@@ -1,0 +1,16 @@
+name: Classroom smoke test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker compose up -d --wait
+      - run: sh tests/smoke.sh
+      - if: failure()
+        run: docker compose logs --tail 50

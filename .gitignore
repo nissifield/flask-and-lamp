@@ -1,0 +1,7 @@
+.env*
+*.sqlite*
+*.log
+*.tar*
+*.zip
+backups/
+.kolibri/

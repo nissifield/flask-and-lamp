@@ -1,0 +1,35 @@
+name: flask-and-lamp
+services:
+  kolibri:
+    image: ghcr.io/learningequality/kolibri:0.19.5@sha256:19810f674f1e94a4f925f4f45f8a45de1735310e83540361c4e8614eca34a9fe
+    restart: unless-stopped
+    environment:
+      KOLIBRI_DISABLE_PING: "true"
+      KOLIBRI_ZEROCONF_ENABLED: "false"
+    volumes:
+      - classroom:/kolibri
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/status/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 90s
+  portal:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    depends_on:
+      kolibri:
+        condition: service_healthy
+    ports:
+      - "${PORTAL_IP:-127.0.0.1}:8080:8080"
+      - "${PORTAL_IP:-127.0.0.1}:8081:8081"
+    environment:
+      PORTAL_IP: "${PORTAL_IP:-127.0.0.1}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./portal:/srv:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://localhost:8080/status/"]
+      interval: 10s
+      timeout: 5s
+volumes:
+  classroom:

@@ -1,0 +1,46 @@
+* { box-sizing: border-box }
+body { margin: auto; width: min(92%, 68rem); background: #fffdf6; color: #203e35; font: 1.075rem/1.55 system-ui, sans-serif }
+header, .brand, .hero { display: flex; align-items: center; justify-content: space-between; gap: .75rem }
+header { padding: 1.4rem 0; flex-wrap: wrap }
+a { color: #1c5449; text-underline-offset: .22em; font-weight: 650 }
+a:hover { text-decoration-thickness: .15em }
+:focus-visible { outline: 4px solid #964214; outline-offset: 4px }
+h1, h2, .brand, summary { font-family: Georgia, serif; line-height: 1.1; letter-spacing: -.035em }
+.brand { font-size: 1.6rem; text-decoration: none }
+.hero { padding: 2rem 6%; border-radius: 1.6rem; background: #dfeee3 }
+.hero img { width: 39%; height: auto }
+.hero p { max-width: 27rem; margin-bottom: 1.6rem }
+h1 { margin: .24em 0; font-size: clamp(2.25rem, 5vw, 4.5rem) }
+h2 { font-size: 2rem; margin: 2rem 0 .6rem }
+p { margin: .6rem 0 1rem }
+strong { display: block; text-transform: uppercase; font: 750 .8rem/1.5 system-ui, sans-serif; letter-spacing: .1em }
+.button { display: inline-block; background: #194d40; color: white; text-decoration: none; padding: .9rem 1.45rem; border-radius: 2rem }
+.button span { margin-left: .7rem }
+.button:hover { background: #123229 }
+aside { padding: 1.2rem 0; border-bottom: 1px solid #d2dbcf }
+.activities { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; align-items: start }
+details { background: #f7e8ce; border-radius: 1rem }
+details:nth-child(2) { background: #e4e9f6 }
+details:nth-child(3) { background: #f9ded4 }
+summary { cursor: pointer; font-size: 1.55rem; font-weight: bold; padding: 1.35rem; list-style: none }
+summary::-webkit-details-marker { display: none }
+summary strong { margin-bottom: .7rem }
+summary::after { content: "+"; float: right }
+details[open] summary::after { content: "−" }
+details p { padding: 0 1.35rem; margin-top: 0 }
+footer { color: #486459; padding: 2rem 0; font-size: .9rem }
+.guide { max-width: 43rem; margin: auto }
+.guide h1 { font-size: clamp(2.15rem, 5vw, 3.7rem) }
+.guide b { font-weight: 700 }
+.guide aside { padding: 1.25rem; background: #f7e8ce; border: none; border-radius: 1rem }
+@media (max-width: 50rem) {
+  .activities { grid-template-columns: 1fr }
+  .hero img { width: 32% }
+  header { font-size: 1rem }
+}
+@media (max-width: 37rem) {
+  .hero { display: block }
+  .hero img { display: none }
+  .brand { font-size: 1.3rem; gap: .35rem }
+  .brand img { width: 32px; height: 32px }
+}
