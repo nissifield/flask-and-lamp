@@ -1,9 +1,11 @@
 """Install the starter unit on an empty, running Flask and Lamp server."""
+import io
 import json
 import os
 from pathlib import Path
 import secrets
 from subprocess import run
+import tarfile
 
 HERE = Path(__file__).resolve().parent
 BOOKS = "2d7b056d668a58ee9244ccf76108cbdb"
@@ -15,8 +17,17 @@ READINGS = [
 
 
 def compose(*args, stdin=None):
-    return run(["docker", "compose", *args], cwd=HERE.parent, check=True,
-               input=stdin, text=True, stdout=-1).stdout.strip()
+    engine = os.environ.get("FLASK_LAMP_ENGINE", "podman")
+    if engine == "podman":
+        command = ["podman-compose"]
+    elif engine == "docker":
+        command = ["docker", "compose"]
+    else:
+        raise ValueError("FLASK_LAMP_ENGINE must be podman or docker")
+    if isinstance(stdin, str):
+        stdin = stdin.encode()
+    return run([*command, *args], cwd=HERE.parent, check=True,
+               input=stdin, stdout=-1).stdout.decode().strip()
 
 
 def execute(*args, stdin=None):
@@ -25,6 +36,17 @@ def execute(*args, stdin=None):
 
 def manage(*args, stdin=None):
     return execute("kolibri", "manage", *args, stdin=stdin)
+
+
+def copy_resources(work):
+    # podman-compose has no cp command. Both providers support binary stdin with -T.
+    data = io.BytesIO()
+    with tarfile.open(fileobj=data, mode="w") as archive:
+        for name in ("resources.py", "channel.py"):
+            archive.add(HERE / name, arcname="scripts/" + name)
+        for name in ("lessons.html", "home.css", "lessons.css"):
+            archive.add(HERE.parent / "portal" / name, arcname="portal/" + name)
+    execute("tar", "-xf", "-", "-C", work, stdin=data.getvalue())
 
 
 def install(destination):
@@ -37,8 +59,7 @@ def install(destination):
 
     work = execute("mktemp", "-d", "/tmp/lamp.XXXXXXXX")
     try:
-        compose("cp", str(HERE), "kolibri:" + work + "/scripts")
-        compose("cp", str(HERE.parent / "portal"), "kolibri:" + work + "/portal")
+        copy_resources(work)
         execute("python", work + "/scripts/resources.py", work + "/portal", work + "/input")
         channel = execute("python", work + "/scripts/channel.py", work + "/input", work + "/stage")
         manage("importchannel", "disk", channel, work + "/stage")

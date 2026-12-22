@@ -1,7 +1,11 @@
 name: flask-and-lamp
+# Both services listen on 8080 and 8081 inside their own network namespaces.
+x-podman:
+  in_pod: false
 services:
   kolibri:
-    image: ghcr.io/learningequality/kolibri:0.19.5@sha256:19810f674f1e94a4f925f4f45f8a45de1735310e83540361c4e8614eca34a9fe
+    # Kolibri 0.19.5
+    image: ghcr.io/learningequality/kolibri@sha256:19810f674f1e94a4f925f4f45f8a45de1735310e83540361c4e8614eca34a9fe
     restart: unless-stopped
     environment:
       KOLIBRI_DISABLE_PING: "true"
@@ -14,7 +18,8 @@ services:
       timeout: 5s
       start_period: 90s
   portal:
-    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    # Caddy 2.11.9-alpine
+    image: docker.io/library/caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     restart: unless-stopped
     depends_on:
       kolibri:
@@ -25,8 +30,8 @@ services:
     environment:
       PORTAL_IP: "${PORTAL_IP:-127.0.0.1}"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./portal:/srv:ro
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro,z
+      - ./portal:/srv:ro,z
     healthcheck:
       test: ["CMD", "wget", "-qO", "/dev/null", "http://localhost:8080/status/"]
       interval: 10s

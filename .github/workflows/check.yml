@@ -3,14 +3,27 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  start:
-    runs-on: ubuntu-latest
+  podman:
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: docker compose up -d --wait
+      - name: Prepare rootless Podman
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y podman aardvark-dns uidmap slirp4netns
+          pipx install podman-compose==1.6.0
+          podman info --format '{{.Host.Security.Rootless}}' | grep -x true
+      - run: podman-compose up -d --wait --wait-timeout 180
       - run: sh tests/smoke.sh
+      - name: Install the starter classroom on the disposable runner
+        run: |
+          python3 classroom/install.py
+          test "$(stat -c %a ~/.local/share/flask-and-lamp/accounts.json)" = 600
+          test "$(curl -fsSL -o /dev/null -w '%{url_effective}' http://127.0.0.1:8080/redirectuser/)" = http://127.0.0.1:8080/en/auth/
       - if: failure()
-        run: docker compose logs --tail 50
+        run: |
+          podman ps -a
+          podman-compose logs --tail 50
