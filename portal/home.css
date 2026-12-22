@@ -2,6 +2,7 @@
 body { margin: auto; width: min(92%, 68rem); background: #fffdf6; color: #203e35; font: 1.075rem/1.55 system-ui, sans-serif }
 header, .brand, .hero { display: flex; align-items: center; justify-content: space-between; gap: .75rem }
 header { padding: 1.4rem 0; flex-wrap: wrap }
+header nav { display: flex; gap: 1.2rem; flex-wrap: wrap }
 a { color: #1c5449; text-underline-offset: .22em; font-weight: 650 }
 a:hover { text-decoration-thickness: .15em }
 :focus-visible { outline: 4px solid #964214; outline-offset: 4px }

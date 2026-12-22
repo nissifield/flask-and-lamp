@@ -1,0 +1,95 @@
+"""Exercise the public Family hub with Playwright and Chromium. No router required."""
+import json
+import os
+from playwright.sync_api import sync_playwright, expect
+
+host = os.getenv("PORTAL_IP", "127.0.0.1")
+base = f"http://{host}:8080"
+
+
+def download(page, name):
+    with page.expect_download() as result:
+        page.click("#download")
+    file = result.value
+    assert file.suggested_filename == name
+    body = file.path().read_text()
+    assert body.strip() == page.locator("#contents").text_content()
+    return body
+
+
+def check(page):
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(base + "/")
+    page.get_by_text("Family hub", exact=True).click()
+    expect(page.locator("#health")).to_have_text("Classroom reachable")
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    target = page.locator("#target")
+    button = page.locator("#download")
+    expect(target).to_have_value("router")
+    target.focus()
+    page.keyboard.press("Tab")
+    expect(page.locator("#devices")).to_be_focused()
+    for mac in ["00:00:00:00:00:00", "FF:FF:FF:FF:FF:FF", "01:00:00:00:00:00", "bad'"]:
+        page.fill("#devices", mac)
+        expect(button).to_be_disabled()
+    page.fill("#devices", "02:00:00:00:00:ab\n02:00:00:00:00:AB\n02:00:00:00:00:02")
+    page.fill("#stop", "08:00")
+    expect(button).to_be_disabled()
+    page.fill("#stop", "10:30")
+    draft = download(page, "openwrt-study-time.txt")
+    assert draft.count("list src_mac") == 2 and "02:00:00:00:00:AB" in draft
+    for field in ["enabled '0'", "start_time '09:00:00'", "stop_time '10:30:00'",
+                  "weekdays 'Mon Tue Wed Thu Fri'", "src 'lan'", "dest 'wan'", "target 'REJECT'"]:
+        assert "option " + field in draft
+    page.select_option("#days", "daily")
+    assert "weekdays" not in page.locator("#contents").text_content()
+    page.click("summary")
+    for mode in ["router", "firefox", "dns"]:
+        target.select_option(mode)
+        for width in [320, 375, 768, 1024, 1440]:
+            page.set_viewport_size({"width": width, "height": 860})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (mode, width)
+    page.fill("#domains", "example.org")
+    for ip in ["", host, "203.0.113.1", "192.168.1.999", "10.0.0.1\n$bad"]:
+        page.fill("#ip", ip)
+        expect(button).to_be_disabled()
+    page.fill("#ip", "192.168.2.52")
+    assert download(page, "adguard-rules.txt") == "||example.org^$client=192.168.2.52\n"
+    page.fill("#check", "https://test.example.org/page")
+    expect(page.locator("#verdict")).to_contain_text("blocked")
+    target.select_option("firefox")
+    expect(page.locator("#domains")).to_have_value("")
+    page.fill("#domains", "example.org\nEXAMPLE.ORG")
+    expect(page.locator("#verdict")).to_contain_text("passes")
+    page.fill("#check", "notexample.org")
+    expect(page.locator("#verdict")).to_contain_text("blocked")
+    rules = json.loads(download(page, "policies.json"))
+    assert rules["policies"]["WebsiteFilter"] == {
+        "Block": ["*://*/*"], "Exceptions": [f"*://{host}/*", "*://*.example.org/*"]
+    }
+    page.select_option("#mode", "block")
+    expect(button).to_be_disabled()
+    page.fill("#server", "study.example.com")
+    for domain in ["example.com", "https://example.org", "example.org^$all", "example.org:80"]:
+        page.fill("#domains", domain)
+        expect(button).to_be_disabled()
+    page.fill("#domains", "example.net")
+    assert json.loads(download(page, "policies.json"))["policies"]["WebsiteFilter"] == {
+        "Block": ["*://*.example.net/*"]
+    }
+    page.click("button[type=reset]")
+    expect(target).to_have_value("router")
+    expect(button).to_be_disabled()
+    target.select_option("dns")
+    expect(page.locator("#domains")).to_have_value("")
+    assert not requests, requests
+    assert not errors, errors
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    check(browser.new_page())
+    browser.close()
+    print("Family hub checks passed")

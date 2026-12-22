@@ -5,6 +5,10 @@ host=${PORTAL_IP:-127.0.0.1}
 base=http://$host:8080
 home_page=$(curl -fsS "$base/")
 printf '%s\n' "$home_page" | grep -F 'Open classroom' >/dev/null
+printf '%s\n' "$home_page" | grep -F 'href="/family/"' >/dev/null
+curl -fsS "$base/family/" | grep -F 'OpenWrt' >/dev/null
+curl -fsS "$base/family/family.js" | grep -F 'WebsiteFilter' >/dev/null
+curl -fsS "$base/family/family.css" >/dev/null
 curl -fsS "$base/preview/" >/dev/null
 curl -fsS "$base/preview/tour.js" >/dev/null
 curl -fsS "$base/preview/score.png" >/dev/null

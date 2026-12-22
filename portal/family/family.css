@@ -1,0 +1,40 @@
+[hidden] { display: none !important }
+.welcome, .builder { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2rem }
+.welcome { align-items: center; padding: 2.3rem 4%; border-radius: 1.6rem; background: #dfeee3 }
+h1 { font-size: clamp(2.1rem, 4vw, 3.55rem) }
+#health { display: block; margin-top: .8rem; font-size: .95rem }
+#health[data-ready]::before { content: "✓ "; color: #166443; font-weight: bold }
+.routes { background: #fffdf6; border-radius: 1rem; padding: 1.25rem 1.6rem }
+.routes a { display: block; padding: .8rem 0; font-size: 1rem }
+.routes a, .help h2 { text-wrap: balance }
+.routes a + a { border-top: 1px solid #d2dbcf }
+.lead, .help { max-width: 46rem }
+.builder { align-items: start; padding: 1rem 0 2rem; border-bottom: 1px solid #d2dbcf }
+form, .plan { padding: 1.5rem; border-radius: 1rem }
+form { background: #f2f1e6 }
+.plan { background: #e4e9f6 }
+.plan h2 { margin-top: .5rem }
+input, select, textarea, button { font: inherit; color: inherit; border: 1px solid #60766b; border-radius: .6rem; background: #fff; padding: .6rem .8rem; min-width: 0 }
+input, select, textarea { width: 100%; font-size: 1rem }
+select { white-space: normal }
+.times { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0 1rem }
+button, select { cursor: pointer }
+button { font-size: 1rem; font-weight: 650 }
+button:disabled { cursor: not-allowed; background: #56665f }
+label { display: block; font-size: 1rem; font-weight: 650; margin: 1rem 0 .35rem }
+form > label:first-child { margin-top: 0 }
+.hint { font-size: .92rem; margin: .45rem 0 1rem }
+.plan .hint { margin-bottom: 0 }
+#verdict { min-height: 1.6em; font-weight: 650 }
+[data-error] { color: #8c2c1b }
+details { margin: .9rem 0 1.25rem; background: #fffdf6 }
+summary { font: 650 1rem system-ui, sans-serif; padding: .85rem; letter-spacing: normal }
+pre { white-space: pre-wrap; margin: 0; padding: 0 .85rem 1rem; font-size: .91rem }
+code, pre, #verdict, #summary { overflow-wrap: anywhere }
+li + li { margin-top: .6rem }
+@media (max-width: 52rem) {
+  .builder, .welcome { grid-template-columns: minmax(0, 1fr); gap: 1rem }
+  .routes, form, .plan { padding: 1rem }
+  .welcome { padding: 1.4rem 1rem }
+  .button { padding: .85rem 1rem; max-width: 100% }
+}

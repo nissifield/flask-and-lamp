@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family hub · Flask and lamp</title>
+<link rel="icon" href="/lamp.svg">
+<link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="family.css">
+<header>
+  <a class="brand" href="/"><img width="40" height="40" src="/lamp.svg" alt="">Flask and lamp</a>
+  <a href="/guide.html">Parent guide ↗</a>
+</header>
+<main>
+  <div class="welcome">
+    <div>
+      <strong>Family hub</strong>
+      <h1>Plan a learning day</h1>
+      <p>Open the classroom to assign a lesson or review progress. Prepare web rules for a learner’s device below.</p>
+      <a class="button" href="/redirectuser/">Open classroom →</a>
+      <span id="health" role="status"></span>
+    </div>
+    <div class="routes">
+      <strong>After signing in</strong>
+      <a href="/en/coach/">Parent · Lessons &amp; reports</a>
+      <a href="/en/facility/#/classes">Admin · Classes &amp; accounts</a>
+      <a href="/en/device/#/settings">Admin · Classroom settings</a>
+    </div>
+  </div>
+  <h2 id="web">Device &amp; web rules</h2>
+  <p class="lead">Prepare a file for an adult to install. This page can’t see your devices or change your network. Drafts stay in this tab. Reset the form before sharing the screen and keep downloaded files private.</p>
+  <noscript>Enable JavaScript to build a file. The classroom and parent guide also have links above.</noscript>
+  <div class="builder" hidden>
+    <form id="rules" autocomplete="off">
+      <label for="target">Where will you apply the rules?</label>
+      <select id="target">
+        <option value="router">OpenWrt · Schedule</option>
+        <option value="dns">AdGuard Home · Sites</option>
+        <option value="firefox">Firefox · Sites</option>
+      </select>
+      <div id="router">
+        <label for="devices">Learner device MAC addresses</label>
+        <textarea id="devices" rows="3" placeholder="02:00:00:00:00:01" spellcheck="false" aria-describedby="device-note"></textarea>
+        <p id="device-note" class="hint">One per line from the router’s active leases. Check the address each device uses on this Wi-Fi. A rotating address can stop the rule working.</p>
+        <label for="days">Pause new internet connections</label>
+        <select id="days">
+          <option value="weekdays">Monday to Friday</option>
+          <option value="daily">Every day</option>
+        </select>
+        <div class="times">
+          <div><label for="start">From</label><input type="time" id="start" value="09:00"></div>
+          <div><label for="stop">Until</label><input type="time" id="stop" value="10:00"></div>
+        </div>
+        <p class="hint">Use the router’s time. Check its clock and time zone first.</p>
+      </div>
+      <div id="browser" hidden>
+        <label for="mode">Firefox browsing</label>
+        <select id="mode">
+          <option value="focus">Allow classroom + list</option>
+          <option value="block">Block sites I list</option>
+        </select>
+        <label for="server">Classroom host on the learner’s device</label>
+        <input id="server" aria-describedby="server-note" spellcheck="false">
+        <p id="server-note" class="hint">Use the host from the learner’s bookmark, without a port. Firefox rules cover every web port on that host.</p>
+      </div>
+      <div id="network" hidden>
+        <label for="ip">Learner device’s reserved IPv4 address</label>
+        <input id="ip" inputmode="decimal" placeholder="192.168.1.52" aria-describedby="ip-note">
+        <p id="ip-note" class="hint">Use the address AdGuard Home sees for this device. A shared router address could affect everyone.</p>
+      </div>
+      <div id="sites" hidden>
+        <label for="domains" id="list-label">Extra sites to allow</label>
+        <textarea id="domains" rows="4" placeholder="example.org" spellcheck="false" aria-describedby="list-note"></textarea>
+        <p class="hint" id="list-note">One domain per line, including its subdomains. Leave blank for classroom only.</p>
+      </div>
+      <button type="reset">Reset rules</button>
+    </form>
+    <section class="plan" aria-labelledby="plan-title">
+      <strong>Draft · Not applied</strong>
+      <h2 id="plan-title">Check the rules</h2>
+      <p id="summary" role="status"></p>
+      <div id="tester" hidden>
+        <label for="check">Check a website without visiting it</label>
+        <input id="check" autocomplete="off" spellcheck="false" placeholder="www.example.org">
+        <p id="verdict" role="status"></p>
+      </div>
+      <details>
+        <summary>Review file contents</summary>
+        <pre id="contents"></pre>
+      </details>
+      <button id="download" class="button" type="button" disabled>Download policies.json</button>
+      <p id="scope" class="hint"></p>
+    </section>
+  </div>
+  <section id="router-help" class="help">
+    <h2>Try a schedule on your OpenWrt router</h2>
+    <p>Start with one learner device. Keep the classroom server on the same LAN and use its local address. This schedule targets traffic from <code>lan</code> to <code>wan</code>. Existing streams may continue. Mobile data and other routes are outside its scope.</p>
+    <ol>
+      <li>Back up the router settings. Use a separate adult device for administration. Check that your firewall uses the zones above.</li>
+      <li>In LuCI, open <b>Network → Firewall → Traffic Rules</b>. Use the file as a reference for a new disabled rule. Never replace your firewall configuration with this file.</li>
+      <li>Check the order against existing rules. Enable for a short test using Save &amp; Apply with rollback. Check a new internet connection and a local lesson during the pause and again afterwards. Check an adult device too.</li>
+      <li>To undo, disable or remove the new rule and apply the change.</li>
+    </ol>
+  </section>
+  <section id="firefox-help" class="help" hidden>
+    <h2>Try it on one Fedora device</h2>
+    <p>Use a dedicated learner computer with a standard Firefox installation. The policy applies to everyone using that installation. On a shared computer it can limit the parent’s browsing too.</p>
+    <ol>
+      <li>Review the file, including the classroom address. If Firefox already has policies, ask the device administrator to merge the changes.</li>
+      <li>As administrator, place <code>policies.json</code> in <code>/etc/firefox/policies/</code>. For Flatpak, use <a href="https://firefox-admin-docs.mozilla.org/guides/policies-configuration/">Mozilla’s installation instructions</a>.</li>
+      <li>Restart Firefox and check <code>about:policies</code>. Open a lesson and its book, then test a site that should be blocked. Some sites need additional domains to work.</li>
+      <li>To undo this test, remove the file you added or restore the previous policy, then restart Firefox.</li>
+    </ol>
+  </section>
+  <section id="dns-help" class="help" hidden>
+    <h2>Try it with AdGuard Home</h2>
+    <p>This option requires an existing AdGuard Home server. DNS rules cover domains, so they can’t filter individual pages or videos.</p>
+    <ol>
+      <li>Reserve the device’s address in your router. Confirm AdGuard Home recognizes the device as a <a href="https://adguard-dns.io/kb/adguard-home/clients/">separate client</a>.</li>
+      <li>Check the address on each line of the file. Paste the lines into <b>Filters → Custom filtering rules</b> and apply them.</li>
+      <li>Test the learner device and a second device. Confirm the classroom still opens. A different DNS resolver, mobile data or a VPN may bypass these rules.</li>
+      <li>To undo, remove only the lines you added and reapply the rules.</li>
+    </ol>
+  </section>
+</main>
+<footer><a href="/">Back to Flask and lamp</a> · <a href="/lessons.html">Practice together</a></footer>
+<script src="family.js"></script>
+</html>

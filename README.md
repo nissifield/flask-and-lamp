@@ -44,6 +44,12 @@ The four lessons cover Bible study with an optional prayer, reading comprehensio
 
 Run `podman-compose stop` to pause and `podman-compose up -d --wait --wait-timeout 180` to resume. For troubleshooting use `podman-compose ps` and `podman-compose logs --tail 50`. Keep logs private. Run `sh tests/smoke.sh` with curl on the host to check a default install.
 
+## Family hub
+
+Open the [Family hub](http://127.0.0.1:8080/family/) from the home page. Sign in to the classroom to use its reports and settings. The public rule builder works locally in a browser. It can prepare a disabled OpenWrt internet schedule for a group of devices, an AdGuard Home block list for one client or a Firefox website policy. Review each file before installing it. The hub has no control over the router or devices.
+
+See the [OpenWrt and Raspberry Pi pilot](docs/family-appliance.md) for a test plan, software and book credits, and the proposed hardware kit. The original project files still need an open source license.
+
 ## Other devices and families
 
 After setup, an adult can opt into a **trusted private network**. Put the host computer’s private IPv4 address in a file named `.env` beside `compose.yaml`, for example `PORTAL_IP=192.168.1.42`. Run `podman-compose up -d --force-recreate --wait --wait-timeout 180`. Open `http://192.168.1.42:8080/` with your actual address on the host and other devices. Allow only trusted devices to reach both ports. Port 8081 serves embedded activities. Remove the setting and repeat the command to return to host-only mode.

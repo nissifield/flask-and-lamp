@@ -1,5 +1,15 @@
 # Resume here · two-household classroom rehearsal
 
+## Family hub and hardware pilot
+
+See [the pilot guide](family-appliance.md) for the device boundaries, kit design, credits and release checks. The hub serves public static files. It holds no router credentials or device inventory. Keep real device identifiers out of screenshots, logs and Git.
+
+- Validated Caddy and restarted only the portal. Both loopback and LAN smoke checks passed. Signed in and out of the three starter roles. The hub links opened the coach dashboard, classes and device settings with the appropriate roles.
+- Run `python tests/family.py` with Playwright 1.66.1 and Chromium installed against the local stack. Set `PORTAL_IP` to exercise a LAN address. The checks cover keyboard focus, five widths from 320 to 1440 px, all downloads, invalid inputs, reset and no network requests during edits. Both addresses passed locally.
+- An isolated Firefox installation accepted the generated classroom-only policy. Classroom sign-in and the resource port were reachable, while a different host returned `NS_ERROR_BLOCKED_BY_POLICY`. AdGuard Home 1.0.3 in a disposable container matched the sample subdomain for the selected IPv4 client and left the second client unaffected in its rule checker.
+- OpenWrt 25.12.7 x86-64 in an isolated container parsed the disabled download with UCI. Enabling it inside the disposable configuration produced the expected firewall4 output for two sample addresses, weekday hours and rejection toward WAN. The container lacked ubus and netlink access. No kernel rules were applied, and no household router, DNS or browser settings changed.
+- Physical OpenWrt and Pi hardware, actual traffic enforcement and mixed client devices remain untested. Inspect the ARM64 and x86-64 Podman jobs on each release. Keep active control and owner pairing out of the HTTP preview.
+
 ## Podman deployment
 
 Use rootless Podman with `podman-compose` 1.6.0. The services need separate network namespaces because they both listen on ports 8080 and 8081. The site files are mounted read-only with shared SELinux labels. Use the explicit Compose provider so Docker Compose cannot take precedence on hosts with both installed.
