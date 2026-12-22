@@ -23,6 +23,25 @@ jobs:
           python3 classroom/install.py
           test "$(stat -c %a ~/.local/share/flask-and-lamp/accounts.json)" = 600
           test "$(curl -fsSL -o /dev/null -w '%{url_effective}' http://127.0.0.1:8080/redirectuser/)" = http://127.0.0.1:8080/en/auth/
+      - name: Restore the Podman volume into a separate project
+        run: |
+          umask 077
+          podman-compose stop
+          podman volume export flask-and-lamp_classroom > "$RUNNER_TEMP/classroom.tar"
+          podman volume create lamp-rehearsal_classroom
+          podman volume import lamp-rehearsal_classroom "$RUNNER_TEMP/classroom.tar"
+          podman-compose -p lamp-rehearsal up -d --wait --wait-timeout 180
+          test "$(curl -fsSL -o /dev/null -w '%{url_effective}' http://127.0.0.1:8080/redirectuser/)" = http://127.0.0.1:8080/en/auth/
+          podman-compose -p lamp-rehearsal exec -T kolibri kolibri manage shell <<'PY'
+          from kolibri.core.auth.models import FacilityUser
+          from kolibri.core.content.models import ContentNode
+          from kolibri.core.exams.models import Exam
+          from kolibri.core.lessons.models import Lesson
+          assert FacilityUser.objects.count() == 3
+          assert ContentNode.objects.filter(available=True).exclude(kind="topic").count() == 7
+          assert Exam.objects.get(active=True).question_count == 6
+          assert Lesson.objects.filter(is_active=True).count() == 4
+          PY
       - if: failure()
         run: |
           podman ps -a
