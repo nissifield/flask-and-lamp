@@ -1,0 +1,5 @@
+# Also accept the local Host header when forwarding through SSH.
+services:
+  portal:
+    environment:
+      LOOPBACK_HOST: "127.0.0.1"

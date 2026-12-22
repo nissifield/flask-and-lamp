@@ -17,6 +17,10 @@ strong { display: block; text-transform: uppercase; font: 750 .8rem/1.5 system-u
 .button { display: inline-block; background: #194d40; color: white; text-decoration: none; padding: .9rem 1.45rem; border-radius: 2rem }
 .button span { margin-left: .7rem }
 .button:hover { background: #123229 }
+.unit { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 2rem 6%; border-bottom: 1px solid #d2dbcf }
+.unit h2 { margin: .45rem 0 }
+.unit p { max-width: 36rem; margin-bottom: 0 }
+.unit a { padding: .6rem 0 }
 aside { padding: 1.2rem 0; border-bottom: 1px solid #d2dbcf }
 .activities { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; align-items: start }
 details { background: #f7e8ce; border-radius: 1rem }
@@ -32,6 +36,8 @@ footer { color: #486459; padding: 2rem 0; font-size: .9rem }
 .guide { max-width: 43rem; margin: auto }
 .guide h1 { font-size: clamp(2.15rem, 5vw, 3.7rem) }
 .guide b { font-weight: 700 }
+.guide li + li { margin-top: .65rem }
+.guide aside + .button { margin-top: 1.25rem }
 .guide aside { padding: 1.25rem; background: #f7e8ce; border: none; border-radius: 1rem }
 @media (max-width: 50rem) {
   .activities { grid-template-columns: 1fr }

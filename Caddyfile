@@ -4,7 +4,7 @@
 }
 
 (allow_hosts) {
-	@unknown not host localhost {$PORTAL_IP}
+	@unknown not host localhost {$PORTAL_IP} {$LOOPBACK_HOST}
 	handle @unknown {
 		respond 403
 	}
@@ -12,7 +12,7 @@
 
 :8080 {
 	import allow_hosts
-	@portal path / /home.css /lamp.svg /guide.html
+	@portal path / /home.css /lamp.svg /guide.html /lessons.html /lessons.css /preview/ /preview/*.png /preview/tour.css /preview/tour.js
 	handle @portal {
 		root * /srv
 		header {
