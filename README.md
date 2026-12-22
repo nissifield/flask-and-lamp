@@ -10,12 +10,12 @@ Preview the [Bible lesson](portal/preview/page0.png), [learner dashboard](portal
 
 ## Start on one computer
 
-Install [Docker with Compose](https://docs.docker.com/compose/install/) using a current Docker Engine (28 or newer). Leave ports 8080 and 8081 free. Start Docker, then run these commands in a terminal.
+Use [Podman](https://podman.io/docs/installation) as your regular Linux user with [podman-compose](https://pypi.org/project/podman-compose/) 1.6.0 and Python 3. Leave ports 8080 and 8081 free. On Fedora, install Podman with `sudo dnf install podman pipx` and the Compose provider with `pipx install podman-compose==1.6.0`. Make sure `~/.local/bin` is on your PATH. Run the commands below on the server. Other devices need only a browser.
 
 ```sh
 git clone https://github.com/nissifield/flask-and-lamp.git
 cd flask-and-lamp
-docker compose up -d --wait
+podman-compose up -d --wait --wait-timeout 180
 ```
 
 You can also [download the ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/heads/main.zip), extract it and run the last command inside the extracted folder.
@@ -24,7 +24,7 @@ You can also [download the ZIP](https://github.com/nissifield/flask-and-lamp/arc
 
 Open the [guided tour](http://127.0.0.1:8080/preview/) to see the learner, parent and administrator screens before signing in. The tour uses screenshots from a disposable classroom. Select **Open classroom** to use your own installation.
 
-For a new, unconfigured server, run `python3 classroom/install.py` from this folder after Docker starts. This imports a local unit and downloads three English picture books from the Book Dash channel. It needs internet during setup. It refuses an existing facility or account file. Keep the server on loopback until setup ends.
+For a new, unconfigured server, run `python3 classroom/install.py` from this folder once the services are healthy. This imports a local unit and downloads three English picture books from the Book Dash channel. It needs internet during setup. It refuses an existing facility or account file. Keep the server on loopback until setup ends.
 
 Open [the portal](http://127.0.0.1:8080/) and select **Open classroom**. The installer saves three randomly generated passwords in `~/.local/share/flask-and-lamp/accounts.json` on the server, readable only by its owner. Store them privately. The file contains the initial values and does not track password changes.
 
@@ -42,13 +42,13 @@ The four lessons cover Bible study with an optional prayer, reading comprehensio
 2. The first visitor to finish classroom setup becomes administrator. Select **Group learning** for managed accounts. Disable guest access and self-registration and require learner passwords. These are choices in the wizard.
 3. Import one small resource and create a class. Preview materials before assigning them. The three home activities work separately and never save progress.
 
-Run `docker compose stop` to pause and `docker compose up -d --wait` to resume. For troubleshooting use `docker compose ps` and `docker compose logs --tail 50`. Keep logs private. Run `sh tests/smoke.sh` with curl on the host to check a default install.
+Run `podman-compose stop` to pause and `podman-compose up -d --wait --wait-timeout 180` to resume. For troubleshooting use `podman-compose ps` and `podman-compose logs --tail 50`. Keep logs private. Run `sh tests/smoke.sh` with curl on the host to check a default install.
 
 ## Other devices and families
 
-After setup, an adult can opt into a **trusted private network**. Put the host computer’s private IPv4 address in a file named `.env` beside `compose.yaml`, for example `PORTAL_IP=192.168.1.42`. Run `docker compose up -d --wait` again. Open `http://192.168.1.42:8080/` with your actual address on the host and other devices. Allow only trusted devices to reach both ports. Port 8081 serves embedded activities. Remove the setting and repeat the command to return to host-only mode.
+After setup, an adult can opt into a **trusted private network**. Put the host computer’s private IPv4 address in a file named `.env` beside `compose.yaml`, for example `PORTAL_IP=192.168.1.42`. Run `podman-compose up -d --force-recreate --wait --wait-timeout 180`. Open `http://192.168.1.42:8080/` with your actual address on the host and other devices. Allow only trusted devices to reach both ports. Port 8081 serves embedded activities. Remove the setting and repeat the command to return to host-only mode.
 
-This preview uses HTTP. Traffic, including sign-in, is unencrypted. Use test data. Avoid public Wi-Fi, port forwarding and internet exposure. See [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/). A secure remote deployment is future work.
+This preview uses HTTP. Traffic, including sign-in, is unencrypted. Use test data. Avoid public Wi-Fi, port forwarding and internet exposure. See [Podman port publishing](https://docs.podman.io/en/latest/markdown/podman-run.1.html). A secure remote deployment is future work.
 
 The assigned-only setting controls classroom browsing. On the local network, someone with an exact resource link can still retrieve an activity or quiz file without signing in. Use the quiz for practice and keep confidential materials out of the library.
 
@@ -58,7 +58,9 @@ With sign-in required, learners may still browse the shared library. For assigne
 
 ## Data and maintenance
 
-Kolibri stores accounts, progress, resources and device identity in the Compose volume `classroom`. **Never run `docker compose down -v` on a valued installation.** Before updating, stop the stack and back up the complete volume including hidden files to protected storage away from this computer. Keep the same Compose project name when upgrading. [Kolibri database backups](https://kolibri.readthedocs.io/en/latest/manage/command_line.html) alone omit resources. A [same-machine restore rehearsal](docs/recovery.md) preserved a book and progress with fictional accounts. Recovery on another host and automatic failover remain untested.
+Kolibri stores accounts, progress, resources and device identity in the Compose volume `classroom`. **Never remove this volume on a valued installation.** Before updating, stop the stack and back up the complete volume including hidden files to protected storage away from this computer. Keep the same user and project name when upgrading. [Kolibri database backups](https://kolibri.readthedocs.io/en/latest/manage/command_line.html) alone omit resources. See the [backup and recovery guide](docs/recovery.md).
+
+**Already running Docker?** Keep using `docker compose` with the current volume until you [migrate the classroom](docs/recovery.md). Podman and Docker have separate storage. Switching commands alone starts an empty classroom. For a fresh Docker installation only, use `FLASK_LAMP_ENGINE=docker python3 classroom/install.py`. The installer defaults to `podman-compose` and never silently switches engines.
 
 The [official Kolibri container](https://github.com/learningequality/kolibri/tree/v0.19.5/docker) and [Caddy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy) are pinned by digest. Caddy serves the home page and routes requests to Kolibri. Kolibri handles all accounts. Statistics pingback and Zeroconf discovery are disabled. This also disables Kolibri update notices, so check upstream releases manually. Online imports still contact external services.
 

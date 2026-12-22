@@ -1,5 +1,11 @@
 # Resume here · two-household classroom rehearsal
 
+## Podman deployment
+
+Use rootless Podman with `podman-compose` 1.6.0. The services need separate network namespaces because they both listen on ports 8080 and 8081. The site files are mounted read-only with shared SELinux labels. Use the explicit Compose provider so Docker Compose cannot take precedence on hosts with both installed.
+
+The [Podman rehearsal](https://github.com/nissifield/flask-and-lamp/actions/runs/50985848944) started the services, checked the routes, installed the Python starter and restored a full Podman volume into a new project. Sign-in returned after restore, with three accounts, seven resources, four lessons and a six-question quiz. The Docker fallback also passed a fresh installation and smoke checks in a disposable project. The earlier browser results below used Docker. The live server was not migrated. A Docker-to-Podman transfer, a physical Fedora client and automatic startup after a reboot still need separate verification.
+
 ## Prototype walkthrough · 22 December 2026
 
 The [16-screen tour](../portal/preview/index.html) uses a fresh test install with fictional accounts. Its screenshots are public, so keep live classroom screens and credentials out of this directory. Open the tour through the portal at `/preview/`. The actual classroom uses `/redirectuser/`.

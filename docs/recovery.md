@@ -1,4 +1,56 @@
-# Rehearse a classroom restore
+# Back up or move a classroom
+
+## Podman
+
+Use the same Linux account that runs the server. Sign everyone out, note a lesson title and a report result, and plan for a short outage. The full volume contains accounts, sessions, progress, books and device identity. The archive is unencrypted, so store it privately outside Git and keep an encrypted copy off the server. Keep the original stopped while the restored device is active.
+
+Run these commands from the project directory in one shell, stopping on any error. The default project uses `flask-and-lamp_classroom`. If you changed the project name, check the volume with `podman volume ls` and substitute the correct name.
+
+```sh
+umask 077
+backup_dir=$(mktemp -d "$HOME/classroom-backup.XXXXXXXX")
+printf '%s\n' "$backup_dir"
+podman-compose stop
+podman volume export flask-and-lamp_classroom > "$backup_dir/classroom.tar"
+tar -tf "$backup_dir/classroom.tar" | grep -E '(^|/)(db.sqlite3|\.node_id)$'
+```
+
+Confirm both files are listed. For a backup only, resume with `podman-compose up -d --wait --wait-timeout 180`. To rehearse a restore, leave the original stopped. Choose a fresh project name for each trial. [Podman import](https://docs.podman.io/en/latest/markdown/podman-volume-import.1.html) merges contents, so the commands below import only if creation of a new volume succeeds.
+
+```sh
+trial=lamp-rehearsal
+if podman volume create "${trial}_classroom"; then
+  podman volume import "${trial}_classroom" "$backup_dir/classroom.tar"
+fi
+```
+
+After a successful import, start the trial on loopback. Use a checkout without LAN overrides for this rehearsal.
+
+```sh
+PORTAL_IP=127.0.0.1 podman-compose -p "$trial" -f compose.yaml up -d --wait --wait-timeout 180
+PORTAL_IP=127.0.0.1 sh tests/smoke.sh
+```
+
+Expect sign-in. If you see initial setup, stop and check the selected volume. Verify the book and report with the existing logins. Stop the trial with `podman-compose -p "$trial" -f compose.yaml down` before restarting the original. Keep the trial volume until you have checked the original.
+
+## Move from Docker to Podman
+
+Use the Docker backup procedure below through step 1. Keep Docker stopped. On the Podman host, use the same pinned project version and an unused volume. From the shell containing the backup path, run the following.
+
+```sh
+gzip -dc "$backup_dir/classroom.tgz" > "$backup_dir/classroom.tar"
+if podman volume create flask-and-lamp_classroom; then
+  podman volume import flask-and-lamp_classroom "$backup_dir/classroom.tar"
+fi
+```
+
+Continue only after all commands succeed. If the volume already exists, investigate it before proceeding. Start with `podman-compose up -d --wait --wait-timeout 180`. If the host also forwards localhost to the LAN address, explicitly select the override with `podman-compose -f compose.yaml -f compose.lan.yaml up -d --wait --wait-timeout 180`. The tested provider ignored `COMPOSE_FILE` inside `.env` when selecting files.
+
+Check the address, sign-in, book, learner progress and coach report before resuming use. Do not run the starter installer on a restore. To roll back before making new changes, stop the Podman project, then restart the original Docker project. Keep the original volume and backup. Any later edits made under Podman will exist only in the new volume.
+
+The initial password file lives outside the volume in `~/.local/share/flask-and-lamp/accounts.json`. When changing hosts, transfer that file privately if needed and check local network settings separately.
+
+## Existing Docker installations
 
 Use fictional accounts on one computer. Start in the project folder with Docker Compose and a working classroom. Make a visible lesson, complete it and check the coach report first. Write down the expected resource title and completion count. Allow time for an outage. No one should use the classroom during this exercise.
 
