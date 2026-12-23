@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family planner · Flask and Lamp</title>
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header><div class="brand"><img src="/lamp.svg" width="44" height="44" alt="">Flask and Lamp</div>
+<button id="logout" hidden>Sign out</button></header>
+<main>
+<p id="locked">Use the private link from the server terminal. If you have already used it, restart the planner for a fresh link.</p>
+<div id="workspace" hidden>
+<div class="intro"><div><strong>Parent workspace</strong><h1>Family planner</h1>
+<p>Edits save as drafts. Review and confirm each control before it affects a device.</p></div>
+<div><span id="mode-badge" class="badge">Drafts only</span><p id="saved" role="status"></p></div></div>
+<div id="message" role="status" tabindex="-1"></div>
+<section id="live-week" hidden aria-labelledby="live-title">
+<div class="spread"><h2 id="live-title">Weekly schedule</h2><strong id="week-state" role="status"></strong></div>
+<p id="live-device"></p>
+<p id="live-hours"></p>
+<p id="live-report" role="status"></p>
+<div class="spread weekly-actions">
+<button id="week-pause" class="primary">Pause 30 minutes</button>
+<button id="week-review">Review changes</button>
+<button id="week-allow">Allow 30 minutes</button>
+<button id="week-disable">Disable schedule</button>
+<button id="week-disconnect" class="quiet">Disconnect</button>
+</div>
+</section>
+<section id="live-sites" hidden aria-labelledby="active-sites">
+<div class="spread"><h2 id="active-sites">Website filter</h2><strong id="sites-state"></strong></div>
+<p id="sites-device"></p>
+<p id="sites-report" role="status"></p>
+<div class="spread weekly-actions">
+<button id="sites-review">Review changes</button>
+<button id="sites-disable">Disable filter</button>
+<button id="sites-disconnect" class="quiet">Disconnect filter</button>
+</div></section>
+<div class="layout">
+<aside>
+<section>
+<h2>Household</h2>
+<nav id="people" aria-label="Profiles"></nav>
+<form id="add-person">
+<label for="person">New profile</label>
+<input id="person" required maxlength="48" placeholder="E.g. Shared tablet">
+<button class="primary">Add profile</button>
+</form>
+</section>
+<section>
+<h2>Shared lists</h2>
+<p>Create a list once and choose which profiles use it.</p>
+<div id="library"></div>
+<button id="new-list">+ Create list</button>
+</section>
+</aside>
+<div>
+<section id="empty">
+<h2>Start with one device</h2>
+<ol><li>Add a profile for a person or a shared device.</li>
+<li>Match a device to its address in Wi-Fi settings.</li>
+<li>Try a schedule or a list and check the result below.</li></ol>
+<p id="count"></p>
+<button type="button" id="refresh-empty">Refresh devices</button>
+<p id="empty-status" role="status"></p>
+</section>
+<div id="profile" hidden>
+<section>
+<div class="spread"><h2 id="heading" tabindex="-1"></h2>
+<div><button id="rename">Rename</button> <button class="quiet" id="remove">Remove</button></div></div>
+<div class="spread device-heading"><h3>Devices</h3>
+<button type="button" id="refresh" aria-controls="lease">Refresh devices</button></div>
+<p id="refresh-status" role="status"></p>
+<div id="devices"></div>
+<details id="assign"><summary>Assign a device</summary>
+<form id="add-device">
+<p id="source"></p>
+<label for="lease">Router suggestions</label>
+<select id="lease"></select>
+<p>Confirm the Wi-Fi address on the device. Names can be shared and private addresses can change. Avoid assigning a Deco unit, router or classroom server.</p>
+<div class="pair">
+<label>Device address<input id="mac" placeholder="02:00:00:00:00:01" maxlength="17" required></label>
+<label>Friendly name<input id="device" placeholder="Reading tablet" required maxlength="48"></label>
+</div>
+<button class="primary">Assign to profile</button>
+</form></details>
+<h3>Internet pauses</h3>
+<p>Use the router’s local time. The selected days start the pause. An earlier end time means the next morning.</p>
+<div id="pauses"></div>
+<form id="add-pause" class="line">
+<label>Starts on<select id="days"><option value="weekdays">Weekdays</option><option value="weekends">Weekends</option><option value="daily">Every day</option></select></label>
+<label>From<input id="start" type="time" value="20:00" required></label>
+<label>Until<input id="end" type="time" value="07:00" required></label>
+<button>Add pause</button>
+</form>
+<div id="publish"></div>
+<h3>Website lists</h3>
+<p>Block sites all day or allow exceptions. A scheduled pause takes priority over both.</p>
+<div id="choices"></div>
+<div class="dns-panel">
+<h3>Filter on your router</h3>
+<p>Use your OpenWrt router and its usual DNS service. No extra account or subscription required.</p>
+<div id="sites-choices"></div>
+</div>
+<details id="nextdns-option">
+<summary>Optional · NextDNS</summary>
+<p>Review the selected lists for a separate NextDNS profile. Devices keep their current DNS settings until you route them to it.</p>
+<button id="dns-review">Review NextDNS lists</button>
+<p id="dns-note" role="status"></p>
+</details>
+</section>
+<section class="preview">
+<strong>Try a new connection</strong>
+<h2>What would happen?</h2>
+<form class="line" id="test">
+<label>Day<select id="day"><option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option></select></label>
+<label>Time<input type="time" id="at" value="09:30" required></label>
+<label class="grow">Website<input id="site" value="games.example" maxlength="253" required></label>
+<button class="primary">Check</button>
+</form>
+<p id="verdict" role="status"></p>
+<p>This checks your draft only. A local book on the same network stays available. Existing streams, mobile data and other DNS services may behave differently.</p>
+<details id="exports"><summary>Review files for this profile</summary>
+<p>Keep files private. Review the plain text domain lists before importing them elsewhere. OpenWrt rules start disabled. Never replace the firewall file.</p>
+<div id="files"></div>
+</details>
+</section>
+</div>
+</div>
+</div>
+<footer class="spread"><span>One-hour session · Sign out before sharing this screen. Reloading requires a new link.</span>
+<button id="forget" hidden>Forget router suggestions</button></footer>
+</div>
+</main>
+<dialog id="sites" aria-labelledby="sites-title">
+<strong>OpenWrt · Website filter</strong>
+<h2 id="sites-title">Review websites</h2>
+<p id="sites-target"></p>
+<p>Only this device’s ordinary IPv4 DNS requests to your router are filtered. Its allowed sites still follow your usual DNS settings. Cached sites, encrypted DNS and mobile data may bypass the filter.</p>
+<div id="sites-rules"></div>
+<div id="sites-setup" hidden>
+<p>The server renews the filter every 30 seconds after sign-out. If renewals stop, the router stops redirecting new connections within 90 seconds.</p>
+<div id="sites-pair">
+<p>In OpenWrt, go to System → Administration → SSH-Keys. Add the entire line including its restrictions. Keep your other keys. Never paste only the ssh-ed25519 part.</p>
+<label for="sites-line">Restricted website key</label>
+<textarea readonly rows="3" id="sites-line" spellcheck="false"></textarea>
+<button id="sites-copy">Copy full line</button>
+</div>
+<button id="sites-verify" class="primary">Verify filter</button>
+</div>
+<div id="sites-approval" hidden>
+<label class="check"><input type="checkbox" id="sites-consent">I checked the device’s Wi-Fi address. It is separate from the router, mesh, server and parent computer. Apply these lists to this device only.</label>
+<button class="primary" disabled id="sites-enable">Apply website filter</button>
+</div>
+<p id="sites-feedback" role="status"></p>
+<button id="sites-cancel">Cancel</button>
+</dialog>
+<dialog id="dns" aria-labelledby="dns-title">
+<strong>NextDNS · Profile review</strong>
+<h2 id="dns-title">Website filters</h2>
+<p id="dns-target"></p>
+<p id="dns-scope">These rules affect every device using the destination profile. A new profile uses NextDNS defaults with query logging off. It does not inherit household settings.</p>
+<div id="dns-diff"></div>
+<p id="dns-access"></p>
+<div id="dns-confirm" hidden>
+<label class="check"><input id="dns-check" type="checkbox">I reviewed the domains and destination. Send these lists to NextDNS.</label>
+<button id="dns-publish" class="primary" disabled>Publish lists</button>
+</div>
+<p id="dns-status" role="status"></p>
+<details id="dns-routing" hidden>
+<summary>Device setup</summary>
+<p>Use a dedicated profile only for the intended devices. These optional NextDNS CLI mappings are for review. Keep the existing default profile and all other mappings. Routing is a separate step.</p>
+<pre id="dns-map"></pre>
+</details>
+<div class="line" id="dns-actions">
+<button id="dns-close">Close</button>
+<button id="dns-verify" hidden>Check published lists</button>
+<button id="dns-undo" hidden>Review previous version</button>
+<button id="dns-unlink" class="quiet" hidden>Unlink</button>
+</div>
+</dialog>
+<dialog id="weekly" aria-labelledby="weekly-title">
+<strong>OpenWrt · Internet pauses</strong>
+<h2 id="weekly-title">Review this device</h2>
+<p id="week-device"></p>
+<div id="week-hours"></div>
+<p>Only new IPv4 connections to the main internet connection are affected. Local learning stays available. Already open streams, IPv6 and mobile data can continue.</p>
+<div id="week-setup" hidden>
+<p>The server checks every 30 seconds, including after sign-out. If the server goes offline, the router allows access again within 90 seconds.</p>
+<div id="week-pair" hidden>
+<h3>Pair this device once</h3>
+<p>In OpenWrt, open System → Administration → SSH-Keys. Add the full line below. The restrictions at the beginning limit the key to this device and IP. Never paste only the ssh-ed25519 part.</p>
+<label for="week-line">Restricted device key</label>
+<textarea readonly rows="3" id="week-line" spellcheck="false"></textarea>
+<button id="week-copy">Copy full line</button>
+</div>
+<button class="primary" id="week-verify">Verify schedule</button>
+</div>
+<div id="week-approval" hidden>
+<p id="week-zone"></p>
+<label class="check"><input type="checkbox" id="week-consent">I matched this address to the device. It is separate from the parent computer, router, mesh and server. Enable manual pauses and only the weekly hours shown above.</label>
+<button class="primary" disabled id="week-enable">Enable weekly schedule</button>
+</div>
+<p id="week-feedback" role="status"></p>
+<button id="week-cancel">Cancel</button>
+</dialog>
+<dialog id="trial" aria-labelledby="test-title">
+<strong>OpenWrt · One device</strong>
+<h2 id="test-title">Test an internet pause</h2>
+<p id="trial-device"></p>
+<p>Only new IPv4 connections from this address to the main internet connection are in scope. Local books stay reachable. Existing streams, IPv6 and mobile data may continue.</p>
+<div id="pair" hidden>
+<h3>1. Authorise this device</h3>
+<p>Compare the address above with the test device’s Wi-Fi settings. In OpenWrt, open System → Administration → SSH-Keys. Add the entire line below, including the restrictions at the beginning. Keep the lease key. Never add just the part starting with ssh-ed25519.</p>
+<label for="trial-line">Restricted public key</label>
+<textarea id="trial-line" readonly rows="3" spellcheck="false"></textarea>
+<div class="spread"><button id="copy-line">Copy full line</button><button id="verify">Verify key</button></div>
+<p id="deadline"></p>
+</div>
+<div id="confirm-test" hidden>
+<h3>2. Confirm the test</h3>
+<label class="check"><input id="consent" type="checkbox">I checked this device’s address. It is a spare device, separate from my computer, the classroom server and all networking equipment.</label>
+<button id="begin" class="primary" disabled>Pause this device for 10 minutes</button>
+</div>
+<div id="running" hidden>
+<h3>Check both devices</h3>
+<p>Open a fresh internet page on the test device and on an adult computer. Open a local book on the test device. If anything unexpected happens, resume immediately.</p>
+<p id="timer"></p>
+</div>
+<p id="trial-status" role="status"></p>
+<button id="end-test">Cancel setup</button>
+</dialog>
+<dialog id="editor" aria-labelledby="edit-title">
+<h2 id="edit-title">Create a list</h2>
+<form id="edit-list">
+<div class="pair">
+<label>List name<input id="title" required maxlength="48" placeholder="Games"></label>
+<label>Action<select id="kind"><option value="block">Block</option><option value="allow">Allow</option></select></label>
+</div>
+<label for="domains">Domains, one per line</label>
+<textarea id="domains" rows="7" required placeholder="games.example"></textarea>
+<p>Subdomains are included. An allow entry is an exception. Other sites are still available. Updating a shared list affects every linked profile.</p>
+<label>Append a text file<input type="file" accept=".txt,text/plain" id="file"></label>
+<p id="problem" role="alert"></p>
+<div class="spread"><button class="primary">Save list</button><button type="button" id="cancel">Cancel</button>
+<button type="button" class="quiet" id="delete">Delete list</button></div>
+</form>
+</dialog>
+</body>
+</html>

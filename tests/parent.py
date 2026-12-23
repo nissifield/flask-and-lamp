@@ -1,0 +1,266 @@
+"""Use fictional households and an isolated home directory for the private planner."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.error import HTTPError
+from urllib.request import urlopen, Request
+
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "parent"))
+from plans import preview, validate, windows
+from trial import target
+from unittest.mock import patch
+
+cli = [sys.executable, str(ROOT / "parent/dashboard.py"), "--port", "0"]
+mac = "02:00:00:00:00:01"
+lease = f"0 {mac} 192.168.4.38 Desk client-id\n"
+
+
+def start(fake_router=False):
+    command = cli
+    if fake_router:
+        # Substitute only the SSH transport in the isolated server process.
+        command = [sys.executable, "-c", """
+import sys
+from pathlib import Path
+from subprocess import CompletedProcess, TimeoutExpired
+from unittest.mock import patch
+sys.path.insert(0, str(Path(sys.argv.pop(1)).parent))
+import dashboard
+
+def ssh(args, **kwargs):
+    assert args[-2:] == ['root@192.168.4.1', '/bin/cat /tmp/dhcp.leases']
+    assert 'StrictHostKeyChecking=yes' in args and 'IdentityAgent=none' in args
+    assert kwargs['timeout'] <= 10 and not kwargs.get('shell')
+    data = (dashboard.DATA / 'fixture').read_bytes()
+    if data == b'error':
+        return CompletedProcess(args, 255, b'', b'Permission denied. private diagnostic')
+    if data == b'timeout':
+        raise TimeoutExpired(args, 8)
+    return CompletedProcess(args, 0, data, b'')
+
+with patch('router.subprocess.run', ssh):
+    dashboard.main()
+""", *cli[1:]]
+    server = subprocess.Popen(command, stdout=subprocess.PIPE, text=True)
+    server.stdout.readline()
+    link = server.stdout.readline().strip()
+    assert link.startswith("http://127.0.0.1:")
+    return server, link
+
+
+def rejected(base, status, **headers):
+    try:
+        urlopen(Request(base + "/open", data=b"{}",
+                        headers={"Content-Type": "application/json", "Origin": base, **headers}), timeout=5)
+    except HTTPError as error:
+        assert error.code == status, error.code
+    else:
+        raise AssertionError("Unexpected access")
+
+
+def plan_checks():
+    p = dict(name="Learner", devices=[dict(mac=mac, name="Tablet")], pauses=[
+        dict(days="weekdays", start="20:00", end="07:00")], lists=["Games", "Exceptions"])
+    plan = validate(dict(people=[p], lists=[
+        dict(name="Games", kind="block", sites=["games.example", "GAMES.example."]),
+        dict(name="Exceptions", kind="allow", sites=["read.games.example"])]))
+
+    with patch("trial.fetch_leases", return_value={"devices": {mac: {"ip": "192.168.4.38"}}}):
+        with patch.dict(os.environ, SSH_CONNECTION="192.168.4.38 5555 192.168.4.30 22"):
+            try:
+                target(None, plan, mac)
+            except ValueError as error:
+                assert "parent session" in str(error)
+            else:
+                raise AssertionError("Offered to pause the management computer")
+        try:
+            target(None, plan, "02:00:00:00:00:02")
+        except ValueError as error:
+            assert "assigned device" in str(error)
+        else:
+            raise AssertionError("Unassigned device accepted")
+
+    def test(day, at, host="games.example"):
+        return preview(plan, 0, day, at, host)["result"]
+
+    assert "paused" in test("Fri", "20:00")
+    assert "paused" in test("Sat", "06:59", "read.games.example")
+    assert "Blocked" in test("Sat", "07:00", "more.games.example")
+    assert "Allowed" in test("Mon", "06:59", "read.games.example")
+    assert "No matching" in test("Sun", "21:00", "moregames.example")
+    assert "Blocked" in test("Mon", "19:59")
+    assert len(list(windows(dict(days="daily", start="16:00", end="00:00")))) == 1
+    for bad in ["01:00:00:00:00:01", "00:00:00:00:00:00", mac + "'"]:
+        try:
+            validate(dict(people=[dict(p, devices=[dict(name="Test", mac=bad)])], lists=plan["lists"]))
+        except ValueError:
+            continue
+        raise AssertionError("Invalid device accepted")
+
+
+def check(browser, directory):
+    raw = lease + f"1 02:00:00:00:00:03 192.168.4.11 Expired *\n" + (
+        "0 02:00:00:00:00:04 192.168.4.1 Router *\n"
+        "0 02:00:00:00:00:05 192.168.4.2 <script> *\n")
+    subprocess.run(cli + ["--leases", "--exclude", "192.168.4.1"], input=raw, check=True, text=True)
+    private = Path(directory) / ".local/share/flask-and-lamp/parent"
+    snapshot = private / "leases.json"
+    assert snapshot.stat().st_mode & 0o777 == 0o600
+    assert not any(value in snapshot.read_text() for value in ["client-id", "script", "Expired", "Router"])
+    server, link = start(fake_router=True)
+    errors = []
+    page = browser.new_page()
+    page.set_default_timeout(4000)
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    base, secret = link.split("/#")
+    try:
+        rejected(base, 401)
+        rejected(base, 403, Origin="https://example.org", Authorization="Bearer " + secret)
+        rejected(base, 403, Host="example.org", Authorization="Bearer " + secret)
+        page.goto(base)
+        expect(page.locator("#workspace")).to_be_hidden()
+        page.goto("about:blank")
+        page.goto(link)
+        expect(page.locator("#count")).to_contain_text("2 recent leases")
+        assert page.url == base + "/"
+        rejected(base, 401, Authorization="Bearer " + secret)
+        page.keyboard.press("Tab")
+        expect(page.locator("#logout")).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(page.locator("#person")).to_be_focused()
+        page.fill("#person", "Sam")
+        page.keyboard.press("Enter")
+        expect(page.locator("#heading")).to_have_text("Sam")
+        page.click("#assign summary")
+        page.select_option("#lease", mac)
+        expect(page.locator("#device")).to_have_value("Desk")
+        original = snapshot.read_bytes()
+        page.click("#refresh")
+        expect(page.locator("#refresh-status")).to_contain_text("Set up")
+        assert snapshot.read_bytes() == original
+        router = private / "router"
+        router.mkdir(mode=0o700)
+        for filename in ("leases_ed25519", "known_hosts"):
+            (router / filename).touch(mode=0o600)
+        (router / "config.json").write_text(json.dumps({"host": "192.168.4.1", "exclude": ["192.168.4.30"]}))
+        fixture = private / "fixture"
+        fixture.write_text(raw + "0 02:00:00:00:00:09 192.168.4.18 NewTablet xyz\n"
+                           "0 02:00:00:00:00:30 192.168.4.30 Server xyz\n")
+        page.fill("#device", "Reading desk")
+        page.click("#refresh")
+        expect(page.locator("#refresh-status")).to_contain_text("1 new suggestion")
+        expect(page.locator("#lease option").nth(1)).to_contain_text("New · NewTablet")
+        expect(page.locator("#lease")).to_have_value(mac)
+        expect(page.locator("#device")).to_have_value("Reading desk")
+        assert "NewTablet" in snapshot.read_text()
+        assert not any(word in snapshot.read_text() for word in ("Server", "Router", "xyz", "Expired"))
+        latest = snapshot.read_bytes()
+        for content, message in [("error", "denied access"), ("timeout", "too long"), ("malformed", "No usable")]:
+            fixture.write_text(content)
+            page.click("#refresh")
+            expect(page.locator("#refresh-status")).to_contain_text(message)
+            assert "private diagnostic" not in page.content()
+            assert snapshot.read_bytes() == latest
+            expect(page.locator("#device")).to_have_value("Reading desk")
+        page.click("#add-device button")
+        expect(page.locator("#devices")).to_contain_text(mac)
+        before = (private / "plan.json").read_bytes()
+        fixture.write_text(lease.replace("4.38", "4.29"))
+        page.click("#refresh")
+        expect(page.locator("#devices")).to_contain_text("192.168.4.29")
+        expect(page.locator("#devices")).to_contain_text("Reading desk")
+        assert (private / "plan.json").read_bytes() == before
+        assert not page.locator(f'#lease option[value="{mac}"]').count()
+        page.click("#assign summary")
+        page.click("#add-pause button")
+        expect(page.locator("#pauses")).to_contain_text("ends next day")
+        page.click("#new-list")
+        page.fill("#title", "Games")
+        page.fill("#domains", "https://bad.example/test")
+        page.click("#edit-list .primary")
+        expect(page.locator("#problem")).to_contain_text("domain")
+        page.fill("#domains", "GAMES.example")
+        page.set_input_files("#file", dict(name="list.txt", mimeType="text/plain",
+                                           buffer=b"# Games\nother.example\ngames.example\n"))
+        page.wait_for_function("document.querySelector('#domains').value.includes('other.example')")
+        page.click("#edit-list .primary")
+        expect(page.locator("#choices")).to_contain_text("Games")
+        page.locator("#choices input").check()
+        expect(page.locator("#verdict")).to_contain_text("Blocked by Games")
+        page.click("#exports summary")
+        for kind, text in [("block", "Blocked domains"), ("router", "OpenWrt draft")]:
+            with page.expect_download() as event:
+                page.get_by_text("Download " + text).click()
+            contents = event.value.path().read_text()
+            if kind == "block":
+                assert contents == "games.example\nother.example\n"
+            else:
+                assert contents.count("enabled '0'") == 2
+                assert contents.count(mac) == 2 and "Sam" not in contents
+                assert "Tue Wed Thu Fri Sat" in contents and "06:59:59" in contents
+        page.select_option("#day", "Sat")
+        page.fill("#at", "06:30")
+        page.click("#test button")
+        expect(page.locator("#verdict")).to_contain_text("paused")
+        page.click("#assign summary")
+        for width in [320, 375, 768, 1024, 1440]:
+            page.set_viewport_size({"width": width, "height": 920})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+        page.click("#library button")
+        page.fill("#title", "Recreation")
+        page.click("#edit-list .primary")
+        expect(page.locator("#choices input")).to_be_checked()
+        expect(page.locator("#choices")).to_contain_text("Recreation")
+        page.fill("#person", "Adult")
+        page.click("#add-person button")
+        expect(page.locator("#heading")).to_have_text("Adult")
+        expect(page.locator("#verdict")).to_contain_text("No matching")
+        if not page.locator("#assign").evaluate("e=>e.open"):
+            page.click("#assign summary")
+        assert not page.locator(f'#lease option[value="{mac}"]').count()
+        page.fill("#mac", mac)
+        page.fill("#device", "Other")
+        page.click("#add-device button")
+        expect(page.locator("#message")).to_contain_text("already")
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.click("#forget")
+        expect(page.locator("#forget")).to_be_hidden()
+        assert not snapshot.exists()
+        page.click("#logout")
+        expect(page.locator("#locked")).to_be_visible()
+        assert mac not in page.content()
+        server.wait(timeout=5)
+        assert not errors, errors
+    finally:
+        server.terminate()
+        server.wait()
+    assert (private / "plan.json").stat().st_mode & 0o777 == 0o600
+    snapshot.write_text(json.dumps(dict(taken=int(time.time()) - 86500, devices={})))
+    server, link = start()
+    try:
+        page.goto(link)
+        expect(page.locator("#devices")).to_contain_text("No current lease")
+        assert not snapshot.exists()
+        expect(page.locator("#verdict")).to_contain_text("Blocked by Recreation")
+        page.click("#logout")
+        assert not errors, errors
+    finally:
+        server.terminate()
+        server.wait()
+
+
+if __name__ == "__main__":
+    plan_checks()
+    with sync_playwright() as pw, tempfile.TemporaryDirectory() as directory:
+        browser = pw.chromium.launch()
+        os.environ["HOME"] = directory
+        check(browser, directory)
+        browser.close()
+    print("Private planner checks passed")

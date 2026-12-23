@@ -22,13 +22,18 @@ jobs:
           podman info --format '{{.Host.Security.Rootless}}' | grep -x true
       - run: podman-compose up -d --wait --wait-timeout 180
       - run: sh tests/smoke.sh
-      - name: Exercise Family hub exports in Chromium
+      - run: python3 tests/weekly.py
+      - run: python3 tests/filters.py
+      - name: Exercise Family hub and private planner in Chromium
         if: runner.arch == 'X64'
         run: |
           python3 -m venv "$RUNNER_TEMP/browser"
           "$RUNNER_TEMP/browser/bin/pip" install playwright==1.66.1
           "$RUNNER_TEMP/browser/bin/playwright" install --only-shell chromium
           "$RUNNER_TEMP/browser/bin/python" tests/family.py
+          "$RUNNER_TEMP/browser/bin/python" tests/parent.py
+          "$RUNNER_TEMP/browser/bin/python" tests/launcher.py
+          "$RUNNER_TEMP/browser/bin/python" tests/dns.py
       - name: Install the starter classroom on the disposable runner
         run: |
           python3 classroom/install.py

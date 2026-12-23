@@ -5,3 +5,4 @@
 *.zip
 backups/
 .kolibri/
+__pycache__/

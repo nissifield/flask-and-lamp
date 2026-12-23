@@ -4,6 +4,8 @@ A family should be able to build the whole system from public instructions, use 
 
 ## What you can try today
 
+For saved drafts and reusable lists, open the separate [private family planner](parent-planner.md). It can refresh leases and apply a schedule and local website filter to a paired device. No external filtering account is required. The following table describes the public hub.
+
 Use test accounts on a trusted LAN. The prototype uses plain HTTP. From the portal select **Family hub**. Sign in to Kolibri for lessons, quizzes and reports. The device tool is a public, browser-only file builder. It does not discover devices, save a family inventory, install software, check whether rules took effect or grant administrative rights.
 
 | Family task | Choose in the hub | Enforcement boundary |
@@ -18,7 +20,7 @@ References include [OpenWrt firewall4 time examples](https://git.openwrt.org/pro
 
 1. Reserve the server address. Open the classroom by local address on a learner device, then open a book. Keep an adult computer available to administer the router. Back up the router configuration first.
 2. In the hub enter the Wi-Fi address from the learner’s current lease. Use a short daytime window. In LuCI create a disabled traffic rule using the downloaded fields. Check zone names, clock, time zone, rule order and device address. Never replace the full firewall file with the download.
-3. Enable with rollback available. Test a fresh internet request before, during and after the window on both devices. During the pause, reopen a lesson and its book from the learner device. Repeat with IPv4 and IPv6. Check behavior after reconnecting to Wi-Fi. Disable the rule after the trial.
+3. Enable with rollback available. Test a fresh internet request before, during and after the window on both devices. During the pause, reopen a lesson and its book from the learner device. Use IPv4 for this milestone. IPv6 enforcement is in the backlog. Check behavior after reconnecting to Wi-Fi. Disable the rule after the trial.
 4. Test site filtering separately. Verify that the resolver sees each device individually before applying a test domain to one address. Compare the results on both devices. Remove only the test rules and verify normal operation.
 5. Repeat with the other device types. Private addresses can rotate. Mobile data, a second network, alternative DNS or a VPN can change which controls apply. Domain filtering cannot distinguish two videos on the same site. App installs, screen locks and off-network restrictions require device-specific controls.
 
