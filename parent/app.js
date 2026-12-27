@@ -138,6 +138,7 @@ async function update(change, next = selected, done = () => {}) {
   busy = true;
   const draft = structuredClone(plan);
   el('workspace').setAttribute('aria-busy', 'true');
+  el('dns-review').disabled = true;
   try {
     change(draft, draft.people[selected]);
     plan = await api('save', draft);
@@ -159,6 +160,7 @@ async function update(change, next = selected, done = () => {}) {
   } finally {
     busy = false;
     el('workspace')?.removeAttribute('aria-busy');
+    if (key) el('dns-review').disabled = false;
   }
 }
 

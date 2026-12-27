@@ -173,7 +173,14 @@ dashboard.serve(0, Account())
                 page.click("#dns-verify")
                 expect(page.locator("#dns-status")).to_contain_text("confirmed")
                 page.click("#dns-close")
-                page.locator("#choices input").last.uncheck()
+                # Hold the save so a fast click cannot silently review the old lists.
+                pending = []
+                page.route("**/save", pending.append, times=1)
+                with page.expect_request("**/save"):
+                    page.locator("#choices input").last.uncheck()
+                expect(page.locator("#dns-review")).to_be_disabled()
+                pending.pop().continue_()
+                expect(page.locator("#dns-review")).to_be_enabled()
                 page.click("#dns-review")
                 expect(page.locator("#dns-diff")).to_contain_text("Remove")
                 page.check("#dns-check")
