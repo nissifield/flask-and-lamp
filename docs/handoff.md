@@ -1,5 +1,20 @@
 # Flask and Lamp pilot handoff
 
+## Willow Bend and parent alerts · 28 December 2026
+
+This candidate adds [ten weeks for ages 7–10](curriculum.md#term-one-for-ages-710). The public term includes teaching notes. Printed learner sheets exclude the key. The private planner previews ten review dates before saving. Test each profile independently. Keep the prior classroom and planner recovery steps in place. Deploy the updated Caddyfile with the portal and rebuild parent assets for Android.
+
+### Checks completed
+
+- Six browser suites passed in Chromium, Firefox and WebKit. New checks cover all 50 activities, the three print modes, keyboard navigation, narrow screens and private weekly review dates spanning a leap day. In Chromium the A4 family, learner and parent PDFs had 31, 21 and 11 pages. Extracted lesson and answer text matched across editions.
+- A separate disposable Android test package on a Pixel 6 Pro used the parent connection and listener with its own key storage. An isolated HTTPS gateway accepted a single-use invitation, refused reuse, opened a saved pairing and signed out. A synthetic pending request produced a generic private notification. An interrupted connection removed it. The prior build failed to restore it. The updated listener restored the pending notification, cleared it after resolution and stopped after revocation. A JVM test separately covers dismissed alerts.
+- The Android test used a test activity, generated invitation, USB loopback and temporary notification permission. It did not exercise the production scan or authentication screens. Existing app pairings stayed separate. The simulated gateway lifecycle covered connection loss and recovery. The Pixel had no ready SIM for a genuine mobile-data rehearsal.
+- A fresh classroom with fictional accounts passed the simulated LAN and tailnet HTTPS rehearsal. Both certificates, an embedded activity, a book, quiz submission, coach report and sign-out were checked.
+
+### Still needed
+
+Use the [attended checks](android.md#attended-pixel-6-pro-check) for the actual parent unlock and QR flow. Verify an independent off-home network and a managed spare device before making enforcement claims. Seek educator and independent family review before treating the project as a complete curriculum. The new term does not automatically record scores in Kolibri.
+
 ## Family roadmap candidate · 28 December 2026
 
 The candidate starts from public commit `d34c8e5`. The earlier Android working copy differs in the README and separate media. The older desktop checkout lacks dozens of newer files. Keep both intact. The candidate omits unpublished film sources, household routes, keys, device records and data. Review [upgrade, privacy, rights and independent pilot requirements](review.md) before release.
