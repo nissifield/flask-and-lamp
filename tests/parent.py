@@ -301,6 +301,13 @@ def check(browser, directory):
         page.press("#milestones button:first-of-type", "Enter")
         expect(page.locator("#progress-note")).to_contain_text("1 of 1 complete")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        # Exercise enlarged text as well as a narrow viewport.
+        page.set_viewport_size({"width": 640, "height": 900})
+        page.evaluate("document.documentElement.style.fontSize = '200%'")
+        assert page.evaluate("getComputedStyle(document.documentElement).fontSize === '32px'")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.evaluate("document.documentElement.style.fontSize = ''")
+        page.set_viewport_size({"width": 320, "height": 720})
         with page.expect_download() as event:
             page.click("#progress-export")
         report = event.value.path().read_text()

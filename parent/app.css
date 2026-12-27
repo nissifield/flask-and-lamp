@@ -21,7 +21,7 @@ nav button,#library button { display:block; width:100%; text-align:left; margin-
 nav button[aria-current],.primary { color:white; background:#194d40; border-color:#194d40 }
 nav span,#library span { display:block; font-size:.85rem; font-weight:450 }
 label { display:block; font-weight:600; margin:.85rem 0 .35rem }
-input,select,textarea,button { max-width:100%; font:inherit; border:1px solid #7d9388; color:inherit; border-radius:.64rem; background:white; padding:.58rem .75rem }
+input,select,textarea,button { max-width:100%; font:inherit; border:1px solid #647b70; color:inherit; border-radius:.64rem; background:white; padding:.58rem .75rem }
 input,select,textarea { display:block; width:100%; font-weight:400; margin:.3rem 0 .65rem }
 input[type=checkbox] { width:1.2rem; height:1.2rem; accent-color:#194d40; margin:0; flex:none }
 .line { align-items:end; justify-content:flex-start }

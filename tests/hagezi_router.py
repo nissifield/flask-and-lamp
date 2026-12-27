@@ -1,4 +1,4 @@
-"""Isolated OpenWrt with a fictional NSFW upstream, allow exceptions and manual lists."""
+"""Isolated OpenWrt with fictional feeds, household exceptions and DNS coverage checks."""
 from contextlib import ExitStack
 from datetime import datetime, timezone
 from ipaddress import IPv4Network
@@ -29,9 +29,17 @@ def scenario(home, page, container, endpoint, execute, http, router, tablet, adu
     gateway = endpoint(router, lan)["IPAddress"]
     upstream = endpoint(adult, lan)["IPAddress"]
     outside = endpoint(site, wan)["IPAddress"]
+    # Two private IPv6 addresses only on this disposable LAN. No host networking.
+    ipv6_router = "fd41:6400:15::1"
+    for client, ip, addr in ((router, gateway, ipv6_router),
+                             (tablet, endpoint(tablet, lan)["IPAddress"], "fd41:6400:15::2")):
+        interface = execute(client, "sh", "-c",
+                            f"ip -o -4 addr | awk '$4 ~ /^{ip}\\// {{print $2}}'").split("@")[0]
+        execute(client, "ip", "-6", "addr", "add", addr + "/64", "dev", interface)
     execute(router, "mkdir", "-p", "/var/run")
     execute(router, "dnsmasq", "-C", "/dev/null", "-R", "-h", "--address=/example/" + outside)
     execute(adult, "mkdir", "-p", "/var/run")
+    execute(adult, "dnsmasq", "-C", "/dev/null", "-R", "-h", "--address=/example/" + outside)
     execute(adult, "dnsmasq", "-C", "/dev/null", "-R", "-h", "-p", "15353",
             "--address=/example/" + outside, "--address=/restricted.example/",
             "--host-record=lamp-nsfw.test,127.0.0.3")
@@ -264,6 +272,11 @@ def scenario(home, page, container, endpoint, execute, http, router, tablet, adu
         approve(first=True)
         check(tablet, blocked=("restricted.example", "www.restricted.example"), allowed=("other.example",))
         check(adult, allowed=("restricted.example",))
+        # Demonstrate the limits advertised by the planner with synthetic names only.
+        for resolver in (upstream, ipv6_router):
+            reply = execute(tablet, "nslookup", "-type=A", "restricted.example", resolver)
+            assert "Address: " + outside in reply, reply
+        print("Router IPv4 policy leaves alternate and IPv6 DNS uncovered", flush=True)
         household()
         person["lists"] = ["Allow", "Custom"]
         plan["lists"] = [dict(name="Allow", kind="allow", sites=["safe.restricted.example"]),
