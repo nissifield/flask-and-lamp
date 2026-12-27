@@ -77,6 +77,33 @@ class Child(unittest.TestCase):
             self.call()
         self.router.assert_not_called()
 
+    def test_tailnet_requires_existing_unique_pairing(self):
+        def remote(action="status", token=self.token):
+            return handle(self.data, "100.64.1.9", action, token, remote=True)
+        self.assertEqual(remote(), self.call())
+        with self.assertRaises(ValueError):
+            remote("pair")
+        with self.assertRaises(ValueError):
+            remote(token="a"*64)
+        self.record.update(state="paused", pause_until=NOW+1800)
+        save(self.week, self.record)
+        self.assertEqual(remote("request")["request"], "pending")
+        self.assertEqual(self.call()["request"], "pending")
+        other = self.data / "schedule-deadbeef1000.json"
+        save(other, dict(self.record, tag="deadbeef1000", device=dict(self.device, ip="192.168.4.36")))
+        save(other.with_suffix(".child"), dict(json.loads(self.week.with_suffix(".child").read_text()),
+                                              tag="deadbeef1000", ip="192.168.4.36"))
+        with self.assertRaises(ValueError):
+            remote()
+        other.with_suffix(".child").unlink()
+        arm(self.data, IP, revoke=True)
+        with self.assertRaises(ValueError):
+            remote()
+        arm(self.data, IP)
+        with self.assertRaises(ValueError):
+            remote("pair")
+        self.assertEqual(self.call("pair"), remote())
+
     def test_one_pending_and_approval(self):
         args = self.pause()
         self.call("request")

@@ -63,20 +63,31 @@ The Java test below simulates app and browser availability, cancellation, offlin
 
 ## Pair over Tailscale
 
-Version 0.2 supports direct Tailscale IPv4 pairing over mobile data. Keep Tailscale connected on both devices, including at home when using this pairing. A saved pairing uses one address. Sign out of the laptop planner before opening the phone planner.
+**At home**, connect to the trusted home Wi-Fi and unlock the planner. **Away from home**, connect to your private Tailscale network and unlock. The updated parent and [child apps](my-lamp.md) try home Wi-Fi first. Each gateway has its own pinned certificate. A failed connection can use the other address. A denied request stays denied. If you switch networks during a planner session, unlock again. Check the current status before retrying an interrupted change.
 
-On a Linux server with a working LAN gateway, run the following once. This restarts the phone service and keeps the LAN listener. For a fresh installation use `android/pair.sh 192.168.4.30 --tailscale` with your own LAN address instead.
+### Enable both connections
+
+On an existing Linux server, update the gateway and schedule worker files together. Finish any open trial and close the planner. With Tailscale running, use the same owner account to restart the gateway with both routes enabled.
 
 ```sh
-python3 parent/phone.py install --tailscale
-~/.local/share/flask-and-lamp/qr/bin/python parent/phone.py invite --tailscale
+python3 parent/phone.py install --dual
 ```
 
-To request another five-minute QR code, repeat only the second command. Scan it, compare the displayed address with `tailscale ip -4` on the server, choose **Pair** and unlock the phone. Try **Refresh devices**, sign out and unlock again. Never assign the parent phone or server to a learner. The server cannot infer the parent's home Wi-Fi address from its VPN address.
+Keep both addresses stable. Allow only trusted family devices to reach TCP 8843 through the home network and the server’s Tailscale interface. The Tailscale CLI and kernel networking are required. Keep public port forwarding off. The classroom uses its [own optional Tailscale setup](classroom-https.md). Adding a route does not extend router pauses or website filtering to other networks.
 
-The optional listener uses port 8843 on the server's [Tailscale IPv4 address](https://tailscale.com/docs/concepts/tailscale-ip-addresses) and binds to the Linux `tailscale0` interface. It needs the Tailscale CLI and kernel networking. Check that your tailnet permits TCP 8843 from your phone. No public port forwarding or exit node is needed. The classroom ports stay unchanged. Each address has a separate pinned certificate. The gateways share a single pairing slot and planner session. Invitations and credentials work only on the interface selected at pairing.
+- **New pairing.** For a fresh installation use `android/pair.sh 192.168.4.30 --dual` with your server’s LAN address. The printed code is for home Wi-Fi. To pair over Tailscale instead, run `~/.local/share/flask-and-lamp/qr/bin/python parent/phone.py invite --tailscale`. Verify the displayed address against `tailscale ip -4` on the server. Each invitation is valid for five minutes on its selected network only.
+- **Existing pairing.** Update the app in place. The stock app needs one successful unlock using the original connection. The authenticated gateway supplies both addresses and pins. They are encrypted separately so the original pairing and app PIN remain valid. No need to revoke or scan a second code. On a fresh unlock the app tries the LAN first.
+- **Existing phone without its original connection.** An owner can build a private update with both public certificate fingerprints. Use the command below, substituting the actual addresses and public certificate files obtained via a trusted channel. Sign `android/build/household/Flask-and-Lamp-unsigned.apk` with the original key. The bundled routes work only if the saved address and pin match. Keep the household APK private.
 
-To switch between LAN and Tailscale, revoke the pairing, forget it on the phone and issue a fresh invitation for the desired address. To turn off the Tailscale listener, run `python3 parent/phone.py install` without the flag. Running the LAN-only setup script also returns to LAN-only mode. If the Tailscale address changes, revoke, stop the service and move the private `phone/tailscale` directory into protected storage before repeating setup.
+```sh
+android/build.sh --unsigned --routes 192.168.4.30 /private/lan.crt 100.64.1.2 /private/tail.crt
+```
+
+The server retains one parent pairing. Revoking it disables both connections and the limited alert credential. Never assign the parent phone or server to a learner. The server cannot infer the parent’s home Wi-Fi address from its VPN address.
+
+### Single-network compatibility
+
+`python3 parent/phone.py install --tailscale` retains the older configuration with two listeners, one permitted network per parent pairing and LAN-only child access. Omitting both flags returns the gateway to LAN only. A remote-only pairing then needs a new LAN invitation after revocation. If a server address or certificate changes, verify the change and replace the affected pairing or private build. Keep the previous certificates and keys backed up privately.
 
 ## Access and recovery
 
@@ -135,7 +146,7 @@ apk="$HOME/Downloads/Flask-and-Lamp-0.2.4.apk"
 
 **Recovery.** On a blocked step, stop with Ctrl+C if needed, sign out if the planner is still open, unlock the Pixel and check the USB authorization, APK, Wi-Fi and host address. Rerun the same command. Closing the QR dialog cancels an unused invitation. If only one side has pairing data, stop and verify the phone and lab directory before proceeding. Never reset the household pairing for a lab check.
 
-**Existing household phone only.** For an owner-confirmed paired Pixel, sign out on the laptop and substitute `--paired` for `--lab 192.168.4.30`. This reads real leases and updates the normal planner snapshot. It skips the outage test and never requests an invitation. Leave Tailscale connected for a remote pairing. The lab Pixel cannot use this mode to reach the household planner.
+**Existing household phone only.** For an owner-confirmed paired Pixel, sign out on the laptop and substitute `--paired` for `--lab 192.168.4.30`. This reads real leases and updates the normal planner snapshot. It skips the outage test and never requests an invitation. For a legacy remote-only pairing, leave Tailscale connected. The lab Pixel cannot use this mode to reach the household planner.
 
 Run `python3 tests/pixel_checks.py` to exercise the runner safeguards without a phone.
 

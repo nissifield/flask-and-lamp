@@ -1,4 +1,4 @@
-"""A LAN-only, device-bound view. The child never receives planner authority."""
+"""A device-bound view with enrollment on the home LAN. The child never receives planner authority."""
 import argparse
 import hashlib
 import json
@@ -91,8 +91,26 @@ def view(control, record, now, timer):
                 can_request=confirmed and result == "none" and window(record, now) is not None)
 
 
-def handle(data, peer, action, token, activity=None):
+def paired_address(data, digest):
+    """Only an enrolled device can identify its LAN record over the tailnet."""
+    matches = []
+    for control in Weekly.existing(data):
+        path = credentials(control)
+        if path.is_file():
+            auth = json.loads(path.read_text())
+            if secrets.compare_digest(auth.get("digest", ""), digest):
+                matches.append(auth["ip"])
+    require(len(matches) == 1)
+    return matches[0]
+
+
+def handle(data, peer, action, token, activity=None, *, remote=False):
     require(action in ("pair", "status", "request") and re.fullmatch("[a-f0-9]{64}", token))
+    digest = hashlib.sha256(token.encode("ascii")).hexdigest()
+    if remote:
+        require(action != "pair")
+        # The request cannot nominate a device. Recheck token, tag and IP under its lock.
+        peer = paired_address(data, digest)
     control = reviewed(data, peer)
     with control.locked():
         now = int(time.time())
@@ -101,7 +119,6 @@ def handle(data, peer, action, token, activity=None):
         require(path.is_file() and record and record["device"]["ip"] == peer)
         auth = json.loads(path.read_text())
         require(auth["tag"] == record["tag"] and auth["ip"] == peer)
-        digest = hashlib.sha256(token.encode("ascii")).hexdigest()
         if action == "pair":
             require("digest" not in auth and auth["expires"] > now and record["enabled"])
             confirm_lease(control, record, peer)

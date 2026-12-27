@@ -199,7 +199,7 @@ public final class Wellbeing {
                     if (!sharing(this)) schedule(this);
                     else if (getSharedPreferences("child", MODE_PRIVATE).contains("data"))
                         ChildApi.post(this, "status");
-                } catch (ChildApi.Unpaired denied) {
+                } catch (ChildRoutes.Unpaired denied) {
                     AppSuspensions.release(this);
                 } catch (Exception offline) {
                     AppSuspensions.expire(this);
@@ -274,13 +274,15 @@ public final class Wellbeing {
     static void settings(Activity activity) {
         boolean enabled = prefs(activity).getBoolean("share", false);
         String state = sharing(activity) ? "Sharing is on. " : "Sharing is off. ";
+        String routes = activity.getString(R.string.tail_server).isEmpty()
+            ? "over home Wi-Fi" : "over home Wi-Fi or Tailscale";
         String policy = AppSuspensions.managed(activity)
             ? "On this managed device, your parent can also pause selected apps and hide their notifications. "
             : "For app timers, open Android Settings and choose Digital Wellbeing and parental controls. ";
         AlertDialog.Builder prompt = new AlertDialog.Builder(activity).setTitle("Daily screen time")
             .setMessage(state + "With Usage access, My Lamp sends your parent today’s screen-on minutes and "
                 + "the names, app IDs and foreground minutes of apps you choose, even when you use them for zero minutes. "
-                + "It updates while open and about every 15 minutes in the background when connected. "
+                + "It updates " + routes + " while open and about every 15 minutes in the background. "
                 + "Android may delay updates. No browsing history is sent. Your family server keeps only "
                 + "the latest summary until the next report or the end of the day. "
                 + policy + "Stop sharing here or revoke Usage access in Android Settings. "

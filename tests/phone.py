@@ -107,7 +107,17 @@ class Phone(unittest.TestCase):
                 self.assertEqual(code,200)
                 for field in ("filter", "adult", "custom", "activity"):
                     self.assertNotIn(field, status)
-                self.assertEqual(self.request("child/request",child)[1]["request"],"pending")
+                with patch.object(self.server, "service_actions"), patch.object(self.server, "remote", True), patch.object(
+                        self.phone, "TAILNET", IPv4Network("127.0.0.0/8")):
+                    self.assertEqual(self.request("child/status",child)[0],403)
+                    with patch.object(self.server, "dual", True):
+                        self.assertEqual(self.request("child/pair",child)[0],403)
+                        self.assertEqual(self.request("child/status",child)[0],200)
+                        self.assertEqual(self.request("child/request",child)[1]["request"],"pending")
+                        self.assertEqual(self.request("routes",child)[0],403)
+                        self.assertEqual(self.request("child/status",parent)[0],403)
+                        self.assertEqual(self.request("open",child)[0],403)
+                self.assertEqual(self.request("child/status",child)[1]["request"],"pending")
                 alerts = self.request("alerts",watch)
                 self.assertEqual(alerts[0],200)
                 self.assertEqual(len(alerts[1]),1)
@@ -229,6 +239,7 @@ class Phone(unittest.TestCase):
         self.assertEqual(self.request("open", self.code)[0], 403)
         self.assertEqual(self.request("open", token, Host="localhost")[0], 403)
         self.assertEqual(self.request("dns/publish", token)[0], 404)
+        self.assertEqual(self.request("routes", token)[0], 404)
 
     def test_invite_expiry(self):
         self.phone.save(self.phone.INVITE, {"digest": self.phone.digest(self.code), "expires": time.time()-1})
