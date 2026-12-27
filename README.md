@@ -25,6 +25,8 @@ The classroom and optional controls are an **early preview**. Setup currently re
 
 The starter unit connects the Good Samaritan with reading, equal sharing and plant growth. Using [Kolibri](https://learningequality.org/kolibri/about-kolibri/), parents can assign lessons and quizzes and review progress. The public practice activities do not require sign-in or save progress.
 
+Continue with [A garden to share](portal/garden.html), a five-day family unit for ages 7–10. See the [learning progression](docs/curriculum.md) for adaptations and gaps. The private [parent planner](docs/parent-planner.md#review-learning-with-one-learner) can record a milestone and review date for each learner.
+
 Once imported, resources are available without internet while the server and local network are running. Internet is needed for the initial download.
 
 ### A look inside

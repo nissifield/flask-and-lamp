@@ -1,5 +1,19 @@
 # Flask and Lamp pilot handoff
 
+## Family roadmap candidate · 28 December 2026
+
+The candidate starts from public commit `d34c8e5`. The earlier Android working copy differs in the README and separate media. The older desktop checkout lacks dozens of newer files. Keep both intact. The candidate omits unpublished film sources, household routes, keys, device records and data. Review [upgrade, privacy, rights and independent pilot requirements](review.md) before release.
+
+| Open issues | Rehearsed with fictional data | Further checks |
+| --- | --- | --- |
+| #13–14 | Scoped custom, Social and NSFW lists, combined resolver, separate device approval, exceptions, unaffected clients, restart, extra time and removal on disposable OpenWrt. Separate Unbound listeners tested with synthetic feeds. | Review restricted keys and listener access on supported hardware. An older key can require re-pairing to use new modes. |
+| #15–18 | Separate Pixel 6 Pro test packages on Android 17. The learner saw pause, a single request and approval through a test gateway, signed into a restored HTTPS classroom and returned to a blank login after closing it. The parent rejected an invalid invite and returned from the Family Link guide. Java recovery fixtures cover lost replies and failed release queries. Simulated gateway and classroom network recovery passed. | No real parent credential or biometric unlock, managed enrollment or independent mobile-data route. IPv6 DNS and a separate resolver both answered a synthetic site the router blocked on IPv4. The planner checklist explains coverage. Encrypted DNS and real dual-stack enforcement remain open. |
+| #19–22 and #33 | [Five-day unit and learning progression](curriculum.md), private milestone revision, per-profile export, restart, sign-out and a coach review of a saved quiz. | Full year-by-year lessons, independent educator review, broader assessments and classroom report integration remain open. |
+| #23–27 | [First-run walkthrough](first-run.md), x86-64 rootless Podman install, second install refused, [encrypted recovery](recovery.md), wrong key, altered archive and existing volume rejection. The coach saw the same score on a restored copy through baseline, candidate and rollback. | This tested the portal with unchanged classroom image versions. Rehearse interrupted migrations, signing continuity and device rollback separately. Verify Raspberry Pi hardware and scheduled recovery in a real maintenance window. |
+| #28–32 | [Review worksheet](review.md), packaged Android notice comparison, planner keyboard and narrow view checks, enlarged text, browser sign-out and isolated learner checks. | Independent security and rights review, owner licensing decision, screen readers, family consent and a pilot remain outstanding. No distribution decision made. |
+
+For repeatable checks use `tests/browsers.sh` in the pinned image, `python3 tests/backup.py` with rootless Podman and GnuPG, and the network rehearsals below. Keep the gateway, browser assets and worker versions together. Run the classroom and the parent planner as separate services. The backup tool covers the classroom volume only.
+
 ## Parent 0.2.6 and My Lamp 0.2.1 · 28 December 2026
 
 [Dual access](android.md#enable-both-connections) preserves existing phone credentials. Home Wi-Fi works without Tailscale. The parent planner and alerts, enrolled child and [HTTPS classroom](classroom-https.md) can use Tailscale away from home. Build and distribute the household APKs privately. Keep enrollment of a new child on home Wi-Fi. Unlock the planner again or reopen the lesson if the network changes mid-session.
