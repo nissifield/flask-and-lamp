@@ -17,10 +17,43 @@ def download(page, name):
     return body
 
 
+def term(page):
+    page.goto(base + "/")
+    page.get_by_role("link", name="Explore the term").click()
+    expect(page.locator("h1")).to_have_text("Willow Bend")
+    expect(page.locator(".weeks a")).to_have_count(10)
+    expect(page.locator(".day")).to_have_count(50)
+    expect(page.locator(".sheet .lines")).to_have_count(50)
+    for number in range(1, 11):
+        section = page.locator(f"#week-{number}")
+        expect(section.locator(".day strong")).to_have_text(
+            ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"])
+        expect(section.locator(".guidebody li")).to_have_count(5)
+        expect(section.locator("details")).to_contain_text("Review and record")
+        expect(page.locator(".weeks a").nth(number-1)).to_have_attribute("href", f"#week-{number}")
+    page.locator(".weeks a").last.press("Enter")
+    expect(page.locator("#week-10")).to_be_in_viewport()
+    page.locator("#week-10 summary").press("Enter")
+    expect(page.locator("#week-10 .guidebody")).to_contain_text("$18 + $6 = $24")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    for pack, lessons, answers in [("learner", 10, 0), ("parent", 0, 10), ("family", 10, 10)]:
+        page.select_option("#pack", pack)
+        page.emulate_media(media="print")
+        page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+        expect(page.locator(".lesson:visible")).to_have_count(lessons)
+        expect(page.locator(".sheet:visible")).to_have_count(lessons)
+        expect(page.locator(".guidebody:visible")).to_have_count(answers)
+        page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        page.emulate_media(media="screen")
+        expect(page.locator("details[open]")).to_have_count(1)
+        expect(page.locator("#week-10 .guidebody")).to_be_visible()
+
+
 def check(page):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.set_viewport_size({"width": 320, "height": 720})
+    term(page)
     page.goto(base + "/garden.html")
     expect(page.locator("h1")).to_have_text("A garden to share")
     expect(page.locator("h2")).to_have_count(5)

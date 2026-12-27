@@ -18,6 +18,8 @@ curl -fsS "$base/preview/" >/dev/null
 curl -fsS "$base/preview/tour.js" >/dev/null
 curl -fsS "$base/preview/score.png" >/dev/null
 curl -fsS "$base/garden.html" | grep -F "Present your plan" >/dev/null
+curl -fsS "$base/term.html" | grep -F "Welcome to Willow Bend" >/dev/null
+curl -fsS "$base/term.css" | grep -F ".weeklinks" >/dev/null
 lessons=$(curl -fsS "$base/lessons.html")
 printf '%s\n' "$lessons" | grep -F 'The Good Samaritan' >/dev/null
 curl -fsS "$base/lessons.css" >/dev/null

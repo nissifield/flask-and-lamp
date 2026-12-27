@@ -16,17 +16,38 @@ Use the [Good Samaritan unit](../portal/lessons.html) to observe retelling and e
 
 For a reader who can model division but needs decoding support, read the garden letter aloud, let them point to clues and keep the remainder problem. For a fluent reader struggling with equal groups, keep the inference question and use six counters before twelve. Revisit an assisted task with new material a week later. Offer speech, signing, drawing or writing throughout.
 
+## Term one for ages 7–10
+
+[Willow Bend](../portal/term.html) is a ten-week project for a mixed-age family. Each week contains five short sessions, a printable sheet, daily worked answers, a teaching demonstration, support and extension options, and a review. Allow about 20–35 minutes per day. Continue the family's own systematic reading, spelling and number practice alongside it. Read passages aloud when decoding would get in the way of the task.
+
+Use **Explore the term** on the running portal. Under **Print edition** choose learner, parent or full family, then **Print or save PDF**. Use A4 portrait, default scale and background graphics for the ruled answer sheets. An extra notebook works too. The public page includes answer keys. Use only the learner PDF if the learner should try the tasks independently.
+
+| Week | Bible reading | Practical work | Evidence to keep |
+| --- | --- | --- | --- |
+| 1 | Genesis 2:8–9, 15 | Read clues, plot directions and design a key | A route another person can follow |
+| 2 | Luke 10:30–37 | Infer a guest’s needs, share objects and test a sign | A fair share with a remainder |
+| 3 | Matthew 7:24–27 | Write instructions, measure and compare bridges | A claim supported by trial data |
+| 4 | Mark 4:30–32 | Separate inference from observation and chart change | A paired chart and a letter |
+| 5 | John 6:1–13 | Edit an invitation and compare fractional parts | Midpoint review and one revision |
+| 6 | Luke 14:28–30 | Compare offers, budget and order decision steps | A receipt and a check of change |
+| 7 | Joshua 4:1–7 | Evaluate two sources and construct a timeline | A labelled exhibit and a question |
+| 8 | James 1:19 | Listen, interpret survey results and allocate space | A floor plan and a reasoned compromise |
+| 9 | Matthew 5:14–16 | Use imagery, repeating patterns and shadow data | Creative and evidence-based captions |
+| 10 | 1 Corinthians 12:12–27 | Present an exhibition and answer a challenge | Three exhibits, a revision and a next goal |
+
+Use [Plan Willow Bend](parent-planner.md#review-learning-with-one-learner) to schedule private weekly reviews. Public lessons do not submit a result. At weeks five and ten, look at individual samples and record the evidence a learner used. A missing attempt gives no information about mastery. Ask another adult to review the plan and sample work before treating the sequence as settled.
+
 ## Coverage still needed for #33
 
 | Strand | Available example | Next missing evidence |
 | --- | --- | --- |
-| Bible and discipleship | Two parables and service activities | Multi-year sequence, genre and contextual review |
-| English | Comprehension, inference and a reply | Systematic phonics, grammar, writing and literature |
-| Mathematics | Equal sharing and remainders | Number progression, geometry, data, algebra and assessment |
-| Science | Plant growth and a comparison | Earth, physical and chemical science with safe practical work |
-| Humanities | A community service scenario | History, civics, economics and geography sequences |
-| Arts | Story drawings | Technique, music, performance and critique |
-| Technology | A design brief | Computing, materials and iterative design |
-| Health and wellbeing | Care for others | Age-appropriate health, movement, safety and relationships |
+| Bible and discipleship | Gospel stories, Old Testament readings, letters and service activities | Multi-year sequence, genre and contextual review |
+| English | Comprehension, inference, dialogue, editing and presentation | Systematic phonics, grammar, writing and literature |
+| Mathematics | Sharing, fractions, measurement, budgets and graphs | Number progression, geometry, data, algebra and assessment |
+| Science | Plant growth, paper bridges and shadow comparisons | Earth, physical and chemical science with safe practical work |
+| Humanities | Maps, fictional local history, budgets and group decisions | History, civics, economics and geography sequences |
+| Arts | Story drawings and repeating designs | Technique, music, performance and critique |
+| Technology | Paper structures, tested signs and ordered decisions | Computing, materials and iterative design |
+| Health and wellbeing | Listening, inclusion and care for others | Age-appropriate health, movement, safety and relationships |
 
 For each year, map prerequisites, term outcomes and weekly time before writing daily guides. Each unit needs source and rights records, accessible materials, alternatives, worked examples, assessment and review dates. A qualified educator and participating families should check the proposed sequence against their intended jurisdiction. Keep gaps visible until a full year has been taught and independently reviewed.
