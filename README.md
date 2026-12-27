@@ -1,6 +1,25 @@
-# Flask and lamp
+# Flask and Lamp
 
-A self-hosted learning portal for a family or trusted parent group. Explore the Good Samaritan, reading and math together, then use [Kolibri](https://learningequality.org/kolibri/about-kolibri/) to assign lessons, run quizzes and review progress. Once imported, resources live on your server. A browser can reach them without internet while the server and local network are running.
+**Equipping minds. Nurturing faith. Preparing hearts.**
+
+A Christian homeschooling, family learning and discipleship platform inspired by the parable of the ten virgins in Matthew 25:1–13.
+
+Flask and Lamp brings academic home education and Christian discipleship together in a family-owned digital classroom. It helps parents teach and learn alongside their children, develop academic knowledge and skills, encourage scientific curiosity and critical thinking, deepen biblical understanding, and nurture faith and Christian character.
+
+## Our purpose
+
+Inspired by the call to spiritual preparedness in Matthew 25:1–13, the flask represents the oil of preparation — nurturing faith and equipping children with knowledge of Scripture — while the lamp reflects the practice of living out that faith with wisdom, love and discernment.
+
+Academic learning and spiritual formation belong together. Flask and Lamp supports parents as educators and disciplers, encouraging children to explore God's world, grow in understanding and apply biblical wisdom to everyday life.
+
+- **Academic homeschooling:** Support literacy, mathematics, science, exploration and parent-led learning.
+- **Christian family learning and discipleship:** Explore Scripture together and connect biblical teaching with everyday decisions and character development.
+- **Digital stewardship:** Encourage responsible technology use, focused learning and healthy family boundaries.
+- **Family ownership:** Host your own classroom and manage learning resources and progress locally.
+
+Flask and Lamp supports parents in these responsibilities; it is not a replacement for a complete homeschool curriculum, Scripture, prayer, Christian fellowship or personal faith.
+
+Explore the Good Samaritan, reading, mathematics and plant growth together, then use [Kolibri](https://learningequality.org/kolibri/about-kolibri/) to assign lessons, run quizzes and review progress. Once imported, resources live on your server. A browser can reach them without internet while the server and local network are running.
 
 **Early preview.** Start on one computer with fictional accounts. The portal and parent guide are in English. The classroom has its own language selector. Each family runs its own server.
 
