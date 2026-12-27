@@ -18,7 +18,36 @@ The starter unit connects the Good Samaritan with reading, equal sharing and pla
 
 Once imported, resources are available without internet while the server and local network are running. Internet is needed for the initial download.
 
+### A look inside
+
+Screenshots use fictional accounts.
+
+| Child: Bible lesson | Parent: learning report |
+| --- | --- |
+| ![A Good Samaritan lesson in the learner's classroom](portal/preview/page0.png) | ![A parent view of lesson progress](portal/preview/report.png) |
+
 ## Get started
+
+### Set up with an AI assistant
+
+If you use Codex or another AI assistant with access to your Linux computer, copy this prompt into it:
+
+```text
+Help me set up https://github.com/nissifield/flask-and-lamp on this Linux computer.
+First read the repository's README, AGENTS.md and docs/setup-reference.md.
+Inspect my system and explain the steps in plain language. Check prerequisites,
+available ports and whether an installation or classroom data already exists.
+Follow the documented setup for a new installation; do not reset or overwrite
+existing data. Keep the initial preview local and use fictional accounts.
+Ask before making privileged system changes or changing network access.
+Keep passwords, account files and logs private; never paste their contents into
+the chat or commit them. Verify the services and guide me to open the classroom.
+Explain any errors, remaining steps and important limitations.
+```
+
+An assistant needs access to your computer to perform setup; otherwise, it can guide you through the steps. Review commands and permission requests before approving them.
+
+### Set up manually
 
 On a Linux computer, install [Podman](https://podman.io/docs/installation), Python 3 and [podman-compose](https://pypi.org/project/podman-compose/) 1.6.0. Leave ports 8080 and 8081 free. Run as your regular user:
 
