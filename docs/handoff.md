@@ -1,4 +1,184 @@
-# Resume here · two-household classroom rehearsal
+# Flask and Lamp pilot handoff
+
+## Parent 0.2.5 and My Lamp 0.2.0 · 27 December 2026
+
+The parent app includes an optional [Google Family Link guide](android.md#use-google-family-link-alongside-the-planner). A simulated Android host covers installed and missing apps, offline and unsupported cases, and cancellation. On Android 15, the guide preserved an unfinished fictional invitation after cancellation and browser handoff. No live Google account, managed phone or biometric enrollment was used.
+
+Run `FLASK_LAMP_ENGINE=podman python3 tests/hagezi_router.py` with the router test prerequisites below. The disposable OpenWrt test compares both devices’ approved policies during manual, scheduled, overlapping and budget pauses, early resume, expiry, midnight rollover and approved extra time. It probes DNS and internet traffic separately and verifies classroom access. A synthetic upstream represents the HaGeZi list. Only the planner clock advances artificially. The regression passed with no change to the router implementation.
+
+The [captioned demo and transcript](demo/README.md) use invented profiles. CI uses the pinned Playwright Python image for Chromium, Firefox and WebKit so that browser system dependencies are available before the tests start. All 18 browser and suite combinations passed locally.
+
+## My Lamp 0.2.0 and parent 0.2.4 · 27 December 2026
+
+Update the gateway and worker source before the two apps. Preserve the original signing keys, pairing records and certificates. This version adds [unlock options and request notifications](android.md#unlock-options), [device activity and schedules](parent-planner.md#daily-budgets-bedtime-and-school-hours) and [optional child sharing](my-lamp.md#share-screen-time). Neither the child interface nor the child gateway responses disclose website settings. No managed-device enrollment is performed.
+
+The isolated OpenWrt rehearsal in `tests/multi_router.py` paired a simulated child, paused internet for 30 minutes, requested time and approved from the parent browser with another device selected. Traffic recovered only for the intended child. DNS filtering, adult access and the local classroom remained available. Both deadlines were checked using timestamps. The lab used a synthetic peer address and timer.
+
+On a disposable Android 15 emulator, the parent app paired using a phone credential, paused and resumed the simulated device, refreshed leases, signed out and reconnected. A separate app PIN was confirmed twice. A wrong PIN was rejected and the correct PIN opened the planner.
+
+The temporary TLS gateway, Chromium at 320 px, Java PIN and usage fixtures, mock suspension recovery, 20 family schedule and permission cases, and a disposable classroom smoke test passed locally. Real biometric enrollment, app suspension under owner authority, background timing under power saving and physical handset delivery require device verification. Keep server and client clocks aligned. The first report after permission withdrawal removes usage totals. Check enforcement status separately from a saved rule.
+
+## My Lamp 0.1.0 and parent 0.2.3 · 27 December 2026
+
+The first child pilot used a separate package and LAN credential. It exercised classroom sign-in, a manual pause, a 30-minute request, an approved extension and access recovery. The parent browser ran with synthetic records. The current gateway limits child replies further and supports optional request notifications.
+
+Run `python3 tests/child.py`, `python3 tests/phone.py` and the Playwright suite `python3 tests/requests_browser.py` for permission boundaries, stale decisions, failure recovery and the parent UI.
+
+## 0.2.2 pilot · 27 December 2026
+
+[HaGeZi NSFW](parent-planner.md#block-adult-sites-with-hagezi-nsfw) is an optional per-profile website filter. The original host signed version code 4 and the USB test phone accepted the in-place update. The deployed resolver passed private access, forwarding, domain and subdomain tests with 315,077 validated entries. The refresh service reloaded the list successfully. The household plan, pairing and router settings were preserved. The recipient phone installation and live enforcement on a household device remain unverified.
+
+Run `python3 tests/hagezi.py` for synthetic parser and recovery checks. With the same rootless Podman and Playwright setup as the router rehearsal, run `FLASK_LAMP_ENGINE=podman python3 tests/hagezi_router.py` for the isolated OpenWrt test. The fixture checks a managed list alone, custom exceptions, manual blocks, draft isolation and removal. It uses a synthetic upstream. The full Unbound feed runs separately on the server.
+
+## 0.2.1 pilot · 27 December 2026
+
+**Home pilot deployed.** The original host signed the APK for an in-place update. The Pixel 6 Pro accepted the update from 0.2.0. Both versions have the same signing certificate. The installed 0.2.1 package matched the signed artifact byte for byte. The workstation's test signer is different. For future updates, use [the original signing host](android.md#build-and-test).
+
+**Classroom.** The [HTTPS override](classroom-https.md) protects both classroom origins. Private CA material stays on the server. The public certificate is needed on each client. Chromium on a disposable stack verified sign-in, Secure cookies, the embedded activity, a PDF, a full quiz, the coach report and sign-out. Recreated stacks retained their respective CAs. The live checks used public pages and synthetic unauthenticated requests without submitting learner work.
+
+**Restart and recovery.** The pre-update backup passed archive checks, eight database checks and ten file checks. The TLS volume was backed up separately. After the Ubuntu VM rebooted, the rootless Docker classroom and portal recovered automatically. The scheduler, loopback sockets and both phone listeners returned. The saved household pairing, planner, certificates and lease access matched the pre-update checksums. Both listeners rejected invalid credentials. The mobile data repeat remains deferred.
+
+**Spare Pixel on OpenWrt.** A separate test plan and temporary combined device key exercised the real router after reboot. Direct IPv4 DNS queries to the router blocked one example domain on the phone and resolved the other. The one-minute scheduled pause blocked new IPv4 connections to the allowed site's HTTPS port. Internet access returned automatically while filtering stayed active. The phone could still open the TLS classroom, and the independent laptop retained both DNS answers, internet access and classroom access. Removing both controls restored both answers. The router key file matched its original checksum, the test tables and DNS directory were gone, and the household plan stayed unchanged. The test used the server pairing API and a short polling interval in an isolated worker. It did not exercise encrypted DNS or a cellular connection.
+
+| Family task | Result on Fedora x86-64 |
+| --- | --- |
+| Sign out on a shared device | A delayed save previously put the cleared plan back in memory. The client now ignores late results. A test holds a save until after sign-out and checks that the plan, leases and pairing list stay cleared. |
+| Navigate by keyboard | Device assignment, list editing, device management and sign-out retain a useful focus target. The parent guide names its privacy and sign-out sections. Automated axe scans reported no violations across eight tested views at 320 px in Chromium. |
+| Recover the phone listener | A recreated Linux interface left the original socket listening on an obsolete interface index. The gateway now checks that binding and retries independently of the LAN. The [namespace rehearsal](android.md#check-gateway-recovery-locally) passed delayed startup, interface replacement with an active session and process restart with a saved pairing. |
+| Use the updated app | Android 15 emulator paired over a loopback gateway, paused a test tablet, preserved adult and classroom traffic, resumed, refreshed leases, signed out and returned with the saved pairing. Local signed, unsigned and separate test variants passed alignment and asset checks. Both signed builds passed signature verification. |
+| Control two devices | Dropbear, nftables and dnsmasq in rootless Podman verified independent website lists, key reuse in both orders, simultaneous pauses, missing and returning leases, independent resume, focus after Manage, and cleanup. The full ten-minute trial expired without manual intervention. Both 90-second timeouts and renewal by a transient user timer after sign-out passed. |
+| Teach offline and recover progress | A clean classroom imported seven resources and four lessons. The learner opened a book and scored 100% on six questions with the classroom offline. The coach saw the result after recreation and in a separate volume restore. Eight nonempty SQLite databases and ten stored files passed integrity checks. Static lessons stayed available during a backend interruption. |
+
+The weekly, filters, pairings, gateway, Pixel and simulated NextDNS suites passed 54 distinct tests. The Family hub, private planner, launcher and simulated DNS browser checks passed in Chromium, Firefox and WebKit. WebKit used temporary Ubuntu libraries on Fedora, with Playwright's distribution check skipped. The Android emulator used software OpenGL after startup crashes with SwiftShader. Neither adjustment changed the app.
+
+The workflow now checks Java address parsing, the unsigned APK and all three browser engines. Hosted CI, ARM64, a physical host power cycle, screen reader use and simultaneous enforcement on multiple physical devices remain unverified. The current router controls cover IPv4 only. Use the HTTPS override for encrypted LAN access.
+
+## Tailscale Android pilot · 27 December 2026
+
+The [Android 0.2 pilot](android.md#pair-over-tailscale) can pair directly over Tailscale. For a remote pairing, leave the phone's VPN on at home too. Installing the optional listener preserves the LAN certificate and shares the single phone slot. Only the private planner gains a listener. The classroom stays on the LAN.
+
+The weekly, filter, pairing and gateway suites passed 36 tests. The Java address checks passed. The updated APK passed alignment and signature checks with the same signer as 0.1. On a disposable planner reached over the actual tailnet, a non-Android TLS client verified the invitation fingerprint, paired, rejected invitation reuse, opened the planner, signed out, reconnected and confirmed revocation. Both live listeners verified their certificates and refused invalid credentials. No live device was enrolled for that test.
+
+A physical phone paired over Tailscale, opened the planner and refreshed devices. The model was unverified in that session. The [Pixel rehearsal](#android-01) below used a separate LAN gateway. The mobile data repeat was deferred. The later local gateway test covers interface replacement and process restart. A physical host reboot remains unverified.
+
+<a id="android-01"></a>
+### ANDROID-01 · Automate the parent planner on a Pixel 6 Pro
+
+**Passed on the isolated LAN pilot · 27 December 2026**
+
+The [attended runner and recovery guide](android.md#attended-pixel-6-pro-check) use Fedora, USB ADB and UI Automator. The Pixel 6 Pro reported Android 17. The installed 0.2.0 pilot matched the signed download, whose signer matched 0.1. The phone started without the app. The owner scanned the private test QR code and authenticated on the phone. The secure WebView exposed the planner controls.
+
+| Check | First run | Second run |
+| --- | --- | --- |
+| Open and refresh | Passed with a new test pairing | Passed with the saved pairing |
+| Sign out and confirm the locked screen | Passed | Passed |
+| Relaunch, authenticate without another scan and refresh | Passed | Passed |
+| Drop the test gateway connection and show an interruption | Passed | Passed |
+| Retry with a fresh snapshot and sign out | Passed | Passed |
+
+Four sessions produced six fresh snapshots and two expected connection errors. The last screen offered **Unlock planner**. USB stayed available throughout. The test listener closed and no invitation remained. The lab keeps its own certificate and pairing for repeat tests. The live phone slot and router settings were untouched.
+
+The weekly, filter, pairing and phone suites passed 36 checks. Seven offline Pixel safeguards and the Java address checks passed. A fresh loopback Podman Compose project passed `sh tests/smoke.sh` and was removed with its volume. The lab uses fictional leases. The household mode, physical router enforcement from the Pixel and unattended authentication were outside this rehearsal.
+
+### ANDROID-02 · Check the Pixel over mobile data
+
+**Deferred at the owner’s request · 27 December 2026**
+
+The [separate Tailscale test](android.md#separate-tailscale-test-on-the-pixel) preserves the LAN pilot pairing. Both installed APKs matched their respective files on Fedora. The separate build passed signature and alignment verification. The DEX, HTML, JavaScript and CSS checked against the signed pilot were identical. The normal signed and unsigned builds still produced the original package. Nine offline runner tests passed.
+
+The test listener bound to the real `tailscale0` device and refused a LAN peer in a local admission check. A separate loopback TLS rehearsal simulated the remote interface and exercised single-use pairing, refresh, interruption, retry, sign-out and reuse of the saved pairing after a gateway restart. The fixture refused writes and router actions. No real remote phone exchange took place in these checks.
+
+The owner reported previous successful remote use and deferred repeating this test. The existing Pixel test packages are still on 0.2.0. Keep each matching APK for future attended runs. Distinguish hotspot access from the Pixel's own cellular service.
+
+## Multi-device and Android pilot · 25 December 2026
+
+The [planner](parent-planner.md#manage-several-devices) now supports several devices. Existing single-purpose keys retain their permissions. New devices may opt into one key for both types of control. Each control requires its own confirmation. The first record retains the original filename. Additional records have a generated suffix. Combined controls use separate hard links to one private key. Before switching machines, disconnect both controls for each device and revoke the phone separately.
+
+- Run `python3 tests/pairings.py` to exercise selection, stale tags, legacy state and shared keys. Run `python tests/multi_router.py` with the pilot dependencies for two learners and an unassigned adult. Dropbear and nftables verified distinct filters, simultaneous pauses, independent resume, loss and return of one lease, control reuse in both orders and full removal. The test uses a disposable OpenWrt lab with simulated netifd. Physical multi-device testing is outstanding.
+- [Android setup and testing](android.md) covers the signed pilot build, service installation and revocation. `python3 tests/phone.py` uses temporary TLS credentials and a real dashboard process. It checks origin and host handling, certificate verification, invitation expiry and reuse, sign-out, revocation and contention with the laptop. The Android 15 emulator paired by pasting the invitation. The app paused an isolated tablet, preserved LAN and adult internet access, resumed, refreshed leases and reconnected with its stored pairing. In a separate run the signed APK scanned an invitation from the emulator camera, opened the planner and refused a new session after server-side revocation. The later [Pixel rehearsal](#android-01) confirmed physical QR pairing.
+- The server timer was upgraded while no live schedules or website filters were configured. The Android gateway is opt-in. The pilot used a loopback gateway and fictional data. Keep private certificates, phone tokens, invites and signing files out of source control.
+
+## Reproduce the family pilot
+
+On 23 December 2026 the clean Docker pilot passed. The offline learner scored 100% and the coach saw the saved result after container recreation. The paused test client reached both the local lesson and Kolibri while the adult client retained external access. Separate runs passed both 90-second expiry checks, UDP and TCP website filtering, and concurrent renewal by a temporary systemd timer after sign-out. The existing classroom passed read-only smoke checks. This rehearsal left the household router unchanged. The later physical trial is recorded below.
+
+Use a local Linux x86-64 engine, OpenSSH client tools, curl, Python 3.10+ and Chromium. The test imports books from the network, creates a separate project, publishes the classroom only on 127.0.0.9 ports 8080 and 8081, and removes its own volume on exit. The router containers use NET_ADMIN and NET_RAW in their own namespaces. The SSH test endpoint binds to an ephemeral loopback port. Keep production data and router keys outside this test.
+
+For rootless Podman, install the Compose provider in the test environment so the YAML reader and command are both available. With Docker Compose, set `FLASK_LAMP_ENGINE=docker` instead. The tests default to Docker for existing test hosts.
+
+```sh
+python3 -m venv /tmp/lamp-browser
+. /tmp/lamp-browser/bin/activate
+python -m pip install playwright==1.66.1 podman-compose==1.6.0
+python -m playwright install --only-shell chromium
+export FLASK_LAMP_ENGINE=podman
+python tests/pilot.py
+python tests/multi_router.py
+```
+
+To repeat the cross-browser checks, start the [local stack](../README.md#start-on-one-computer) first. Use the same virtual environment, with the Playwright system libraries available.
+
+```sh
+python -m playwright install --only-shell chromium firefox webkit
+for browser in chromium firefox webkit; do
+  for suite in family parent launcher dns; do
+    LAMP_BROWSER="$browser" python "tests/$suite.py" || exit 1
+  done
+done
+```
+
+The pilot checks a fresh install and removes the classroom backend’s default route. Only Caddy retains a second network to publish its loopback ports. The browser blocks nonlocal requests. A fictional learner opens a Book Dash PDF on a narrow screen, answers six questions, checks the score and signs out using keyboard navigation. The test connects this disposable portal to the router lab so the paused client can request both a lesson and Kolibri over the LAN. The browser uses the loopback proxy. The tablet and adult clients generate separate packet traffic. The final coach session checks the persisted learner result after container recreation.
+
+- Run `python3 tests/filters.py` for policy precedence, restricted key size, review, renewal isolation and recovery. The default [local website filter](parent-planner.md#filter-websites-locally) works with ordinary OpenWrt DNS. The router test checks plain UDP and TCP queries, exceptions, surrounding domains, edits, listener failure, lease conflicts, disable and disconnect. Existing client-specific upstream policies need separate verification on physical hardware.
+- Run `LAMP_FULL_TIMERS=1 python tests/trial.py` for the full ten-minute trial plus both 90-second expiry checks. Run `LAMP_CHECK_OFFLINE=1 python tests/trial.py` to wait through both actual 90-second timeouts. Run `LAMP_SYSTEMD_TEST=1 python tests/trial.py` on a disposable Linux test host with a user systemd manager to test concurrent renewals after sign-out. This variant uses a transient timer, private test home and disposable router. The standard run checks disconnect and key cleanup instead.
+- `python tests/launcher.py` checks a temporary Linux application shortcut, an actual dashboard process and Chromium. SSH and xdg-open are simulated.
+- During a quick exit from the PDF viewer, one run logged a null sendWithPromise error. The pilot waits for a second page before navigating away. At phone width the swipe area intercepted a center click on the navigation menu. The pilot uses Enter to open it. Touch behavior still needs a physical check.
+
+## Follow-up testing · 25 December 2026
+
+A clean Docker pilot repeated the offline learner quiz, restart and coach report. The two-client lab passed manual pause, early resume, expiry, weekly scheduling, a changed lease, DNS filtering and removal. A separate Dropbear check exercised a short-lived key restricted to two example sites with a normal port 53 redirect already present. Both clients retained unrelated traffic and classroom access. Only the assigned client lost access to the two test domains. Cleanup restored the original table inventory. The launcher, private planner, simulated NextDNS, weekly and local filter suites also passed.
+
+On the household network the assigned phone matched the current OpenWrt lease and Wi-Fi neighbour. A temporary browser check received responses from the local lesson and an external control site. The unassigned server independently verified local classroom access, UDP and TCP DNS and IPv4 HTTPS to the example sites. A browser response alone cannot distinguish a block page from ordinary content.
+
+The physical router accepted the temporary two-domain key, validated the rule, confirmed activation and then confirmed removal. The unassigned server retained UDP and TCP DNS and IPv4 HTTPS for both example domains and the control site during activation. The local lesson was reachable. In a second run on the assigned phone, both example.org and example.com became unreachable while example.net and the local lesson continued responding. The router confirmed removal. Four seconds after the filtered reading, the phone could reach all four destinations again. The unassigned server retained DNS and HTTP 200 responses throughout this run. The temporary test listener was stopped and the server-side test key deleted. The owner can remove the matching temporary public entry in LuCI. The trial used a fixed two-domain key and left no ongoing filter pairing.
+
+## Fedora laptop pilot · 23 December 2026
+
+- On a physical Fedora 45 KDE laptop, desktop validation and menu discovery passed. KDE launched the installed shortcut twice using an existing SSH host alias, the real SSH server and xdg-open. An isolated Brave profile opened the workspace. The private link disappeared from the address bar. The layout fit 320, 375 and 1280 CSS pixels. Keyboard sign-out closed the loopback tunnel and removed the temporary handoff file. The everyday browser profile was left alone.
+- Across household Wi-Fi, the read-only smoke test passed on both classroom ports. Brave opened the family hub, guide, preview, five keyboard-operated lesson sections and the Kolibri sign-in screen. No learner submission was made.
+- A read-only OpenWrt lease check matched the laptop’s current Wi-Fi address and IPv4 address. The router was the laptop’s gateway and DNS server. UDP and TCP lookups of `example.org` succeeded, as did a fresh external IPv4 HTTPS request. The server timer was enabled and active with linger enabled. No schedule or filter was paired.
+- The owner confirmed Deco Access Point mode and opened both an external site and the local homepage on a spare phone before the trial. The planner assignment, OpenWrt lease and Wi-Fi neighbour matched. The owner reported blocked traffic. The ten-minute rule reached zero with 499 rejected packets and the planner cleared its temporary key. The adult laptop kept external IPv4, DNS and classroom access. The phone remained reachable over Wi-Fi.
+- Still to confirm on the phone are local lesson access during a pause and fresh external access after expiry. Remove the matching temporary public entry in LuCI. The separate website filtering trial passed on 25 December. The household has no ongoing pairing from this trial.
+
+## Reusable manual pauses
+
+Use [Pause and resume on demand](parent-planner.md#pause-and-resume-on-demand) to pair without activating draft hours. Manual pauses use the existing timer and restricted weekly key. The worker reads the saved deadline across restarts. Existing weekly records without a manual deadline remain valid. Sign out and reopen an older planner session to load the new controls.
+
+The disposable router rehearsal covers cancelled confirmation, keyboard pause and resume at narrow widths, renewal by a fresh worker, and release after advancing the test deadline. The weekly unit tests also check exact expiry, overlapping hours, stale device and pairing data, timer outages, and preservation of extra time when the router rejects a pause. The physical ten-minute trial used its own temporary key. The reusable controls still need a separate hardware trial.
+
+## Private family planner
+
+The [planner](parent-planner.md) runs on demand outside the public site. It uses a single owner session over loopback or SSH. It supports manual addresses, snapshots and on-demand DHCP refresh using an optional restricted key. A separate temporary test key is scoped to one MAC and IPv4 address. The browser receives only its restricted public line. No private key is sent to the browser.
+
+- Run `python tests/parent.py` with the same Playwright environment as the hub tests. It uses an isolated home directory. Checks include origin and host handling, link reuse, sign-out, five viewport widths, overnight rules, shared lists, file import, disabled downloads, unique assignments, snapshot deletion, persistence and restart.
+- A disposable OpenWrt 25.12.7 filesystem parsed three disabled entries with UCI. Enabling them in that disposable copy rendered the expected weekday, following morning and weekend ranges in firewall4. That export test had no netlink access. The separate live trial rehearsal below exercises packet forwarding.
+- Run `python tests/trial.py` on a disposable Linux Docker host with Chromium and Playwright. Four temporary containers use NET_ADMIN. Two private networks simulate a learner, an adult and an external site behind OpenWrt. Dropbear, nftables, routing and ICMP are real. A stub supplies interface names because the container has no netifd. Tests verified refusal after a lease change, dry-run key validation, selective rejection, local connectivity, manual resume, original table inventory and kernel expiry. The default run shortens the expiry check. Use `LAMP_FULL_TIMERS=1` for the full ten-minute trial and 90-second interruption. The hardware trial and its remaining checks are recorded in the Fedora laptop pilot above.
+- A live read-only lease import and a loopback sign-in succeeded on the classroom host. The planner owner selected a device and the live lease check succeeded. The lease check did not change household rules. Verify the actual Wi-Fi address on the device before any trial. Physical multi-device testing, remote subscriptions and classroom account linking remain future work.
+
+## NextDNS and backlog
+
+- The planner supports local list review and optional session-only API access. It creates a dedicated NextDNS profile, checks for outside edits, publishes the selected domains, verifies the result and offers one previous version. Existing router mappings stay untouched. See [NextDNS setup](parent-planner.md#publish-custom-lists-to-nextdns).
+- Run `python tests/dns.py` in the Playwright environment. Seven checks use a simulated account and HTTP responses. An additional interactive rehearsal verified that a dummy key was neither echoed nor present in the browser or saved state. The public API rejected an unauthenticated request as expected. No authenticated NextDNS write or NextDNS routing change was tested.
+- **Backlog** includes IPv6 enforcement. Current tests cover IPv4 only. Other remaining work includes NextDNS profile routing and subscription updates.
+
+## Weekly schedule checks
+
+On 22 December 2026 the isolated ten-minute trial kept the test client paused at 30, 150, 300, 450, 570 and 590 seconds. At each check the adult client still had external access and the learner could reach the LAN. Access returned after 600 seconds. A separate run confirmed recovery after 92 seconds without a weekly renewal. A clean classroom stack passed the smoke test before and after restart. All 11 weekly unit tests and the browser suites passed.
+
+- `python3 tests/weekly.py` covers calendar boundaries, Melbourne daylight-saving transitions, clock skew, draft isolation, missing assignments and failure recovery. Run it with the standard Python library and time zone data.
+- The isolated Docker rehearsal in `tests/trial.py` also checks the weekly key, real IPv4 web requests, a local lesson, controlled renewal, the extra-time override, disable, reactivation and a changed lease. The regular run invokes the worker directly with an isolated home and simulates timer availability. Set `LAMP_CHECK_OFFLINE=1` to wait for real 90-second expiry.
+- A separate temporary user timer fired at 30-second intervals while the test planner was closed. The learner lost external access at the start, stayed paused through renewal and regained access at the end. The second device and LAN path remained reachable. The rehearsal used synthetic clients, real Dropbear and nftables, and simulated netifd interface lookup. Persistent scheduling on the physical network and a full host reboot remain unverified.
+- Follow the [installation and recovery instructions](parent-planner.md#run-a-weekly-schedule-on-one-device). The service runs independently of the classroom containers. Disable the timer before restoring private state. Keep test credentials outside the repository.
 
 ## Family hub and hardware pilot
 
@@ -8,13 +188,13 @@ See [the pilot guide](family-appliance.md) for the device boundaries, kit design
 - Run `python tests/family.py` with Playwright 1.66.1 and Chromium installed against the local stack. Set `PORTAL_IP` to exercise a LAN address. The checks cover keyboard focus, five widths from 320 to 1440 px, all downloads, invalid inputs, reset and no network requests during edits. Both addresses passed locally.
 - An isolated Firefox installation accepted the generated classroom-only policy. Classroom sign-in and the resource port were reachable, while a different host returned `NS_ERROR_BLOCKED_BY_POLICY`. AdGuard Home 1.0.3 in a disposable container matched the sample subdomain for the selected IPv4 client and left the second client unaffected in its rule checker.
 - OpenWrt 25.12.7 x86-64 in an isolated container parsed the disabled download with UCI. Enabling it inside the disposable configuration produced the expected firewall4 output for two sample addresses, weekday hours and rejection toward WAN. The container lacked ubus and netlink access. No kernel rules were applied, and no household router, DNS or browser settings changed.
-- Physical OpenWrt and Pi hardware, actual traffic enforcement and mixed client devices remain untested. Inspect the ARM64 and x86-64 Podman jobs on each release. Keep active control and owner pairing out of the HTTP preview.
+- Physical OpenWrt checks covered leases, ordinary DNS, a one-device pause and temporary website filtering on one phone. Pi hardware, scheduled enforcement and persistent website filtering on the home router remain untested. Inspect the ARM64 and x86-64 Podman jobs on each release. Keep active control and owner pairing out of the HTTP preview.
 
 ## Podman deployment
 
 Use rootless Podman with `podman-compose` 1.6.0. The services need separate network namespaces because they both listen on ports 8080 and 8081. The site files are mounted read-only with shared SELinux labels. Use the explicit Compose provider so Docker Compose cannot take precedence on hosts with both installed.
 
-The [Podman rehearsal](https://github.com/nissifield/flask-and-lamp/actions/runs/50985848944) started the services, checked the routes, installed the Python starter and restored a full Podman volume into a new project. Sign-in returned after restore, with three accounts, seven resources, four lessons and a six-question quiz. The Docker fallback also passed a fresh installation and smoke checks in a disposable project. The earlier browser results below used Docker. The live server was not migrated. A Docker-to-Podman transfer, a physical Fedora client and automatic startup after a reboot still need separate verification.
+The [Podman rehearsal](https://github.com/nissifield/flask-and-lamp/actions/runs/50985848944) started the services, checked the routes, installed the Python starter and restored a full Podman volume into a new project. Sign-in returned after restore, with three accounts, seven resources, four lessons and a six-question quiz. The Docker fallback also passed a fresh installation and smoke checks in a disposable project. The earlier browser results below used Docker. The live server was not migrated. A Docker-to-Podman transfer and automatic startup after a reboot still need separate verification.
 
 ## Prototype walkthrough · 22 December 2026
 
@@ -40,7 +220,7 @@ The optional [installer](../classroom/install.py) targets the pinned Kolibri 0.1
 
 Two disposable projects exercised installation. Chromium confirmed that a learner could open the Bible lesson, submit the review and see 100% for six correct answers. The class coach saw the score and completion. The first run exposed an issue with the embedded completion button. After switching to the parent frame’s SCORM API, a fresh installation showed **Resource completed** and **Move on** opened the illustrated book. Practice pages passed keyboard and viewport checks from 320 to 1280 CSS pixels.
 
-On the configured server, all three roles reached their respective pages and signed out. The test quiz attempts stayed on the disposable installations. Host checks passed for both the LAN address and loopback, including port 8081 and rejection of unknown hosts. Direct access from a second physical device still needs confirmation. The optional `compose.lan.yaml` permits a loopback Host header when a separate host forwarder is in use. It does not create that forwarder. Keep machine addresses, login details and host service settings outside Git.
+On the configured server, all three roles reached their respective pages and signed out. The test quiz attempts stayed on the disposable installations. Host checks passed for both the LAN address and loopback, including port 8081 and rejection of unknown hosts. The later Fedora pilot confirmed direct access from a second physical device. The optional `compose.lan.yaml` permits a loopback Host header when a separate host forwarder is in use. It does not create that forwarder. Keep machine addresses, login details and host service settings outside Git.
 
 The portal, parent guide and three starter activities run with Kolibri 0.19.5. Follow the [quick start](../README.md) to start a fresh classroom. No real accounts or classroom data are included.
 

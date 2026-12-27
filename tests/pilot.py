@@ -1,0 +1,213 @@
+"""Fresh Podman or Docker classroom, offline learner session and coach report after restart."""
+import argparse
+from contextlib import ExitStack
+from ipaddress import IPv4Address
+import json
+import os
+from pathlib import Path
+import secrets
+import shutil
+import subprocess
+import sys
+import tempfile
+from urllib.parse import urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+from trial import ENGINE, rehearsal
+
+ROOT = Path(__file__).resolve().parents[1]
+HOST = "127.0.0.9"
+BASE = f"http://{HOST}:8080"
+QUIZ = "Who is my neighbor?"
+
+
+def sign_in(page, user, accounts, base=BASE):
+    page.goto(base + "/redirectuser/")
+    field = page.locator('input[type=text]')
+    field.fill(user)
+    field.press("Enter")
+    password = page.locator('input[type=password]')
+    password.fill(accounts[user])
+    password.press("Enter")
+
+
+def sign_out(page):
+    page.get_by_role('button', name='Open site navigation').press('Enter')
+    page.get_by_text("Sign out", exact=True).filter(visible=True).click()
+    expect(page.locator("input[type=text]")).to_be_visible()
+
+
+def browser_test(accounts, coach=False, *, base=BASE, env=None):
+    origin = urlsplit(base)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(env=env)
+        page = browser.new_page(viewport={"width": 1280 if coach else 390, "height": 844},
+                                service_workers="block")
+        page.set_default_timeout(15000)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+
+        def local_only(route):
+            url = urlsplit(route.request.url)
+            if url.hostname == origin.hostname and url.scheme == origin.scheme and url.port in (8080, 8081):
+                return route.continue_()
+            errors.append("Unexpected external request")
+            route.abort()
+
+        page.route("**/*", local_only)
+        if coach:
+            sign_in(page, "parent", accounts, base)
+            expect(page.locator("body")).to_contain_text("Completed by 1 of 1")
+            page.locator("a").filter(has_text=QUIZ).first.click()
+            row = page.locator("tr").filter(has_text="Sample Learner")
+            expect(row).to_contain_text("Completed")
+            expect(row).to_contain_text("100%")
+        else:
+            sign_in(page, "learner", accounts, base)
+            page.get_by_role("button", name="Continue").click()
+            home = page.url
+            page.locator("a").filter(has_text="Good Samaritan").first.click()
+            if origin.scheme == "https":
+                lesson = page.url
+                page.get_by_text("The Good Samaritan", exact=True).last.click()
+                activity = page.frame_locator("iframe").frame_locator("iframe")
+                activity.get_by_role("button", name="I finished this activity").press("Enter")
+                expect(activity.get_by_role("status")).to_contain_text("All done!")
+                assert any(urlsplit(frame.url).port == 8081 for frame in page.frames)
+                page.wait_for_load_state("networkidle")
+                page.goto(lesson)
+                expect(page.locator("body")).to_contain_text("Completed")
+            page.get_by_text("Zenande’s helping hands", exact=True).last.click()
+            expect(page.locator("body")).to_contain_text("Sibusiso Khumalo", timeout=15000)
+            # Wait for the PDF viewer to render the next page before leaving the book.
+            page.mouse.move(190, 320)
+            page.mouse.wheel(0, 550)
+            page.wait_for_function("document.querySelectorAll('canvas').length >= 2")
+            page.wait_for_load_state("networkidle")
+            page.goto(home)
+            page.locator("a").filter(has_text=QUIZ).first.click()
+            answers = ["The Samaritan", "He paid the innkeeper to care for him.",
+                       "He stepped forward, then back.", "She cleared the chair and waved.", "4", "3"]
+            for index, answer in enumerate(answers, 1):
+                expect(page.locator("body")).to_contain_text(f"Question {index} of 6")
+                page.get_by_text(answer, exact=True).last.click()
+                expect(page.get_by_role("radio", checked=True)).to_have_count(1)
+                if index != len(answers):
+                    page.get_by_role("button", name="Next", exact=True).click()
+            page.get_by_role("button", name="Submit quiz").click()
+            expect(page.locator("body")).to_contain_text("Score: 100%")
+        if origin.scheme == "https":
+            cookies = page.context.cookies()
+            assert any(c["name"] == "kolibri" and c["httpOnly"] for c in cookies)
+            assert all(c["secure"] for c in cookies)
+        sign_out(page)
+        assert not errors, errors
+        browser.close()
+
+
+def https_test(work, host, ca, credentials):
+    """Exercise only a freshly provisioned, disposable loopback classroom."""
+    if not host.is_loopback:
+        raise ValueError("Use the dedicated loopback classroom for this test.")
+    # Chromium on Linux has used both NSS locations. Never modify the user's trust store.
+    for database in (work / ".pki/nssdb", work / ".local/share/pki/nssdb"):
+        database.mkdir(mode=0o700, parents=True)
+        cmd = ["certutil", "-d", "sql:" + str(database)]
+        subprocess.run([*cmd, "-N", "--empty-password"], check=True)
+        subprocess.run([*cmd, "-A", "-n", "Disposable classroom", "-t", "C,,", "-i", ca], check=True)
+    env = dict(os.environ, HOME=str(work), XDG_DATA_HOME=str(work / ".local/share"),
+               XDG_CONFIG_HOME=str(work / ".config"))
+    accounts = json.loads(credentials.read_text())
+    for coach in (False, True):
+        browser_test(accounts, coach=coach, base=f"https://{host}:8080", env=env)
+    print("HTTPS learner activity, book, quiz, coach report and sign-out passed")
+
+
+def pilot(work):
+    project = "lamp-pilot-" + secrets.token_hex(6)
+    # Isolate Compose from household .env files and SELinux relabelling of the source tree.
+    for folder in ("portal", "classroom"):
+        shutil.copytree(ROOT / folder, work / folder)
+    shutil.copyfile(ROOT / "Caddyfile", work / "Caddyfile")
+    (work / "compose.yaml").write_text((ROOT / "compose.yaml").read_text().replace(
+        "name: flask-and-lamp", "name: " + project, 1))
+    env = dict(os.environ, PORTAL_IP=HOST, COMPOSE_DISABLE_ENV_FILE="1", COMPOSE_PROJECT_DIR=str(work),
+               COMPOSE_PROJECT_NAME=project, COMPOSE_FILE="compose.yaml", FLASK_LAMP_ENGINE=ENGINE)
+    provider = ["podman-compose"] if ENGINE == "podman" else ["docker", "compose"]
+    provider.extend(["-p", project])
+    offline = work / "offline.yaml"
+    # The browser needs a published loopback port. Only the static proxy has a second network.
+    offline.write_text("""services:
+  portal:
+    networks: [default, edge]
+networks:
+  default: {internal: true}
+  edge: {}
+""")
+
+    def run(*cmd):
+        subprocess.run(cmd, env=env, cwd=work, check=True)
+
+    def compose(*args):
+        run(*provider, *args)
+
+    def up():
+        if ENGINE == "podman":
+            import yaml  # Installed by podman-compose.
+            config = yaml.safe_load(subprocess.check_output([*provider, "config"], env=env, cwd=work))
+            assert config["volumes"] == {"classroom": None}
+            assert sorted(config["services"]["portal"]["ports"]) == [
+                f"{HOST}:8080:8080", f"{HOST}:8081:8081"]
+        else:
+            config = json.loads(subprocess.check_output(
+                [*provider, "config", "--format", "json"], env=env, cwd=work))
+            assert config["volumes"]["classroom"]["name"] == project + "_classroom"
+            assert all(p["host_ip"] == HOST for p in config["services"]["portal"]["ports"])
+        assert config["name"] == project
+        compose("up", "-d", "--wait", "--wait-timeout", "180")
+        run("sh", ROOT / "tests/smoke.sh")
+
+    try:
+        up()
+        run(sys.executable, "-c", "import sys,pathlib; sys.path.insert(0,'classroom'); "
+            "import install; install.install(pathlib.Path(sys.argv[1]))", str(work))
+        credentials = work / "accounts.json"
+        assert credentials.stat().st_mode & 0o777 == 0o600
+        accounts = json.loads(credentials.read_text())
+        compose("down")
+        env["COMPOSE_FILE"] += ":" + str(offline)
+        up()
+        compose("exec", "-T", "kolibri", "python", "-c",
+                "assert all(r.split()[1]!='00000000' for r in open('/proc/net/route').readlines()[1:])")
+        run(sys.executable, ROOT / "tests/family.py")
+        browser_test(accounts)
+        print("Offline learner opened book, scored 100% and signed out", flush=True)
+        # podman-compose ps cannot select a single service. Both providers set these labels.
+        portal, = subprocess.check_output(
+            [ENGINE, "ps", "-q", "--filter", "label=com.docker.compose.project=" + project,
+             "--filter", "label=com.docker.compose.service=portal"], env=env, text=True).split()
+        with ExitStack() as cleanup:
+            rehearsal(cleanup, work / "test-owner", classroom=portal)
+        compose("down")
+        up()
+        browser_test(accounts, coach=True)
+        print("Coach verified the saved learner report after recreation and signed out", flush=True)
+    finally:
+        compose("down", "--volumes")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--https-browser", type=IPv4Address, metavar="LOOPBACK_IP",
+                        help="Submit a quiz in an existing disposable HTTPS test classroom")
+    parser.add_argument("--ca", type=Path, help="Disposable classroom CA certificate")
+    parser.add_argument("--accounts", type=Path, help="Disposable starter credentials")
+    args = parser.parse_args()
+    if any(vars(args).values()) and not all(vars(args).values()):
+        parser.error("Use --https-browser, --ca and --accounts together")
+    with tempfile.TemporaryDirectory() as directory:
+        if args.https_browser:
+            https_test(Path(directory), args.https_browser, args.ca, args.accounts)
+        else:
+            pilot(Path(directory))

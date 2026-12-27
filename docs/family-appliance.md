@@ -4,6 +4,8 @@ A family should be able to build the whole system from public instructions, use 
 
 ## What you can try today
 
+For saved drafts and reusable lists, open the separate [private family planner](parent-planner.md). It can refresh leases, control several devices independently and pair with one [Android parent phone](android.md). No external filtering account is required. The following table describes the public hub.
+
 Use test accounts on a trusted LAN. The prototype uses plain HTTP. From the portal select **Family hub**. Sign in to Kolibri for lessons, quizzes and reports. The device tool is a public, browser-only file builder. It does not discover devices, save a family inventory, install software, check whether rules took effect or grant administrative rights.
 
 | Family task | Choose in the hub | Enforcement boundary |
@@ -18,7 +20,7 @@ References include [OpenWrt firewall4 time examples](https://git.openwrt.org/pro
 
 1. Reserve the server address. Open the classroom by local address on a learner device, then open a book. Keep an adult computer available to administer the router. Back up the router configuration first.
 2. In the hub enter the Wi-Fi address from the learner’s current lease. Use a short daytime window. In LuCI create a disabled traffic rule using the downloaded fields. Check zone names, clock, time zone, rule order and device address. Never replace the full firewall file with the download.
-3. Enable with rollback available. Test a fresh internet request before, during and after the window on both devices. During the pause, reopen a lesson and its book from the learner device. Repeat with IPv4 and IPv6. Check behavior after reconnecting to Wi-Fi. Disable the rule after the trial.
+3. Enable with rollback available. Test a fresh internet request before, during and after the window on both devices. During the pause, reopen a lesson and its book from the learner device. Use IPv4 for this milestone. IPv6 enforcement is in the backlog. Check behavior after reconnecting to Wi-Fi. Disable the rule after the trial.
 4. Test site filtering separately. Verify that the resolver sees each device individually before applying a test domain to one address. Compare the results on both devices. Remove only the test rules and verify normal operation.
 5. Repeat with the other device types. Private addresses can rotate. Mobile data, a second network, alternative DNS or a VPN can change which controls apply. Domain filtering cannot distinguish two videos on the same site. App installs, screen locks and off-network restrictions require device-specific controls.
 
@@ -28,7 +30,7 @@ References include [OpenWrt firewall4 time examples](https://git.openwrt.org/pro
 
 **Separate family and adult access.** For the pilot keep the classroom and test devices on one LAN. For a kit, pilot a separate learner Wi-Fi network that can reach classroom services and the resolver. Restrict the management interfaces to adult devices. Adapt the firewall source zone accordingly. A dedicated learner network can carry a default policy even when a device changes its address.
 
-**Pair locally.** First implement trusted HTTPS and an authenticated owner role distinct from a classroom coach. Pair an adult device with a one-time code shown locally. Let the adult select current leases, give them friendly names and group them by learner or shared use. Keep associations local. A shared tablet needs an explicit profile choice. A classroom login alone cannot identify every user of a network device.
+**Pair locally.** The Android pilot uses certificate-pinned HTTPS and an owner-issued invitation. Check physical pairing and lost-phone recovery on kit hardware. Let the adult select current leases, give them friendly names and group them by learner or shared use. Keep associations local. A shared tablet needs an explicit profile choice. A classroom login alone cannot identify every user of a network device.
 
 **Apply and undo.** Give the router a small authenticated interface limited to named study schedules and device groups. Show a preview, require adult confirmation, retain the previous configuration and revert if connectivity checks fail. Show the last confirmed state with a time stamp. Keep the router password out of the portal. Never accept shell commands or raw firewall files over this interface.
 

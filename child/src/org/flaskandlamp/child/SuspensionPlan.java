@@ -1,0 +1,48 @@
+package org.flaskandlamp.child;
+
+import java.util.HashSet;
+import java.util.Set;
+
+/** Restrict only locally approved packages. Preserve any other administrator's decisions. */
+final class SuspensionPlan {
+    static final long TTL = 45 * 60_000L, RETRY = 60_000L;
+
+    interface Device {
+        boolean owner();
+        boolean eligible(String id);
+        boolean suspended(String id);
+        Set<String> failed(Set<String> ids, boolean suspend);
+        void save(Set<String> owned, long deadline);
+    }
+
+    static void update(Device device, Set<String> previous, Set<String> requested, long now) {
+        if ((previous.isEmpty() && requested.isEmpty()) || !device.owner()) return;
+        Set<String> held = new HashSet<>(), add = new HashSet<>(), remove = new HashSet<>();
+        for (String id : previous) {
+            if (device.suspended(id)) {
+                held.add(id);
+                if (!requested.contains(id) || !device.eligible(id)) remove.add(id);
+            }
+        }
+        for (String id : requested) {
+            if (!held.contains(id) && device.eligible(id) && !device.suspended(id)) add.add(id);
+        }
+
+        if (!remove.isEmpty()) {
+            Set<String> failed = device.failed(remove, false);
+            held.removeAll(remove);
+            held.addAll(failed);
+            if (!failed.isEmpty()) {
+                device.save(held, now + RETRY);
+                return;
+            }
+        }
+        if (!add.isEmpty()) {
+            held.addAll(add);
+            // Arm recovery first. Never make a change we cannot subsequently undo.
+            device.save(held, now + RETRY);
+            held.removeAll(device.failed(add, true));
+        }
+        device.save(held, held.isEmpty() ? 0 : now + TTL);
+    }
+}

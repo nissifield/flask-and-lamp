@@ -33,7 +33,8 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro,z
       - ./portal:/srv:ro,z
     healthcheck:
-      test: ["CMD", "wget", "-qO", "/dev/null", "http://localhost:8080/status/"]
+      # Use a string so podman-compose can replace the health check in HTTPS mode.
+      test: "curl -fsS -o /dev/null http://localhost:8080/status/"
       interval: 10s
       timeout: 5s
 volumes:
