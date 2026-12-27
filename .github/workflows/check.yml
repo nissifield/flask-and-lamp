@@ -27,6 +27,8 @@ jobs:
           java -cp "$RUNNER_TEMP" org.flaskandlamp.child.UsageDayTest
           javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/ChildRoutes.java tests/ChildRoutesTest.java
           java -cp "$RUNNER_TEMP" org.flaskandlamp.child.ChildRoutesTest
+          javac -d "$RUNNER_TEMP" android/src/org/flaskandlamp/parent/RequestAlerts.java tests/RequestAlertsTest.java
+          java -cp "$RUNNER_TEMP" org.flaskandlamp.parent.RequestAlertsTest
           android/build.sh --unsigned
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 android/build/Flask-and-Lamp-unsigned.apk
       - name: Build My Lamp with disposable certificates
