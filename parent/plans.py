@@ -60,7 +60,9 @@ def clock(value):
 
 
 def validate(plan):
-    require(set(plan) == {"people", "lists"})
+    require(set(plan) - {"household"} == {"people", "lists"})
+    scope = plan.get("household", [])
+    require(type(scope) is list and len(set(scope)) == len(scope) and set(scope) <= {"hagezi", "social"})
     people, lists = plan["people"], plan["lists"]
     require(type(people) is list and type(lists) is list)
     require(len(people) <= 50 and len(lists) <= 100, "Use up to 50 profiles and 100 lists.")
@@ -72,14 +74,15 @@ def validate(plan):
             require(name not in names, "Choose a different name. This one is already in use.")
             names.add(name)
     for item in lists:
-        require(set(item) == {"name", "kind", "sites"} and item["kind"] in ("allow", "block"))
+        require(type(item.get("all", False)) is bool and ("all" not in item or item.get("kind") == "block"))
+        require(set(item) - {"all"} == {"name", "kind", "sites"} and item["kind"] in ("allow", "block"))
         require(isinstance(item["sites"], list))
         item["sites"] = sorted(set(map(domain, item["sites"])))
         require(1 <= len(item["sites"]) <= 5000, "Use 1 to 5,000 different domains per list.")
     assigned = set()
     for p in people:
-        require(set(p) - {"hagezi"} == {"name", "devices", "lists", "pauses"})
-        require(type(p.get("hagezi", False)) is bool)
+        require(set(p) - {"hagezi", "social"} == {"name", "devices", "lists", "pauses"})
+        require(all(type(p.get(key, False)) is bool for key in ("hagezi", "social")))
         require(type(p["devices"]) is list and type(p["pauses"]) is list and type(p["lists"]) is list)
         require(len(p["devices"]) <= 32 and len(p["pauses"]) <= 24,
                 "Use up to 32 devices and 24 schedules per profile.")
@@ -112,6 +115,15 @@ def windows(pause):
             yield following, "00:00", end
 
 
+def managed(plan, person):
+    return {name: True for name in ("hagezi", "social")
+            if person.get(name) or name in plan.get("household", [])}
+
+
+def groups_for(person, lists):
+    return [g for g in lists if g.get("all") or g["name"] in person["lists"]]
+
+
 def preview(plan, index, day, at, host, data=None):
     require(type(index) is int and 0 <= index < len(plan["people"]), "Select a profile.")
     require(day in DAYS)
@@ -135,7 +147,7 @@ def preview(plan, index, day, at, host, data=None):
                 *(f"    list src_mac '{d['mac']}'" for d in person["devices"]),
                 f"    option weekdays '{' '.join(days)}'", f"    option start_time '{start}:00'",
                 f"    option stop_time '{stop}'", "    option target 'REJECT'"]))
-    groups = [g for g in plan["lists"] if g["name"] in person["lists"]]
+    groups = groups_for(person, plan["lists"])
     matches = [g for g in groups if any(site == s or site.endswith("." + s) for s in g["sites"])]
     allowed = [g for g in matches if g["kind"] == "allow"]
     if paused:
@@ -144,10 +156,15 @@ def preview(plan, index, day, at, host, data=None):
         result = "Allowed by " + ", ".join(g["name"] for g in allowed) + "."
     elif matches:
         result = "Blocked by " + ", ".join(g["name"] for g in matches) + "."
-    elif person.get("hagezi"):
+    elif feeds := managed(plan, person):
         import hagezi
         from storage import DATA
-        result = ("Blocked by HaGeZi NSFW." if hagezi.matches(data or DATA, site)
+        hits = []
+        if feeds.get("hagezi") and hagezi.matches(data or DATA, site):
+            hits.append("NSFW")
+        if feeds.get("social") and hagezi.matches(data or DATA, site, "both" if feeds.get("hagezi") else "social"):
+            hits.append("Social")
+        result = ("Blocked by HaGeZi " + " and ".join(hits) + "." if hits
                   else "No matching list. Your usual DNS settings would still apply.")
     else:
         result = "No matching list. Your usual DNS settings would still apply."

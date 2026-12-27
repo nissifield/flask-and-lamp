@@ -92,9 +92,11 @@ class Control:
             tag = secrets.token_hex(6)
         if paired or single is filter_command:
             host = None
-            if (self.data / "hagezi/unbound.conf").is_file():
-                import hagezi
-                host = hagezi.info(self.data)["host"]
+            import hagezi
+            hosts = {hagezi.info(self.data, mode)["host"] for mode, (folder, _) in hagezi.MODES.items()
+                     if (self.data / folder / "unbound.conf").is_file()}
+            require(len(hosts) <= 1, "Use one server address for the managed lists.")
+            host = next(iter(hosts), None)
             command = filter_command(device, tag, paired, host)
         else:
             command = single(device, tag)

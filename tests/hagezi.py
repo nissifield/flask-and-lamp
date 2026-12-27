@@ -75,6 +75,26 @@ class Feed(unittest.TestCase):
         self.assertEqual([s.strip() for s in config.splitlines() if s.endswith(" allow")],
                          ["access-control: " + address + "/32 allow" for address in (HOST, ROUTER)])
 
+    @patch.object(hagezi, "SOCIAL_MIN", 2)
+    def test_social_modes_refresh_and_isolation(self):
+        self.refresh()
+        self.source.return_value = FEED.replace(b"NSFW", b"Social Networks").replace(b"blocked", b"social")
+        for mode, number in (("social", 15354), ("both", 15355)):
+            hagezi.refresh(self.data, HOST, ROUTER, mode)
+            conf = self.data / ("hagezi-" + mode) / "unbound.conf"
+            self.assertIn(f"port: {number}", conf.read_text())
+            upstream = ROUTER if mode == "social" else HOST + "@15353"
+            self.assertIn("forward-addr: " + upstream, conf.read_text())
+            self.assertTrue(hagezi.matches(self.data, "www.social.example", mode))
+            self.assertFalse(hagezi.matches(self.data, "blocked.example", mode))
+            before = conf.read_bytes()
+            with patch.object(hagezi, "download", return_value=FEED):
+                with self.assertRaises(ValueError):
+                    hagezi.refresh(self.data, HOST, ROUTER, mode)
+            self.assertEqual(conf.read_bytes(), before)
+        self.assertFalse(hagezi.matches(self.data, "social.example"))
+        self.assertTrue(hagezi.matches(self.data, "blocked.example"))
+
     def test_reject_targets_before_download(self):
         for host, router in ((HOST, HOST), ("127.0.0.1", ROUTER), ("0.0.0.0", ROUTER),
                              (HOST, "8.8.8.8"), (HOST, ROUTER + "\nserver:")):

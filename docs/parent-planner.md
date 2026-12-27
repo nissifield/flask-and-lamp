@@ -234,3 +234,29 @@ The [Dropbear forced command](https://github.com/mkj/dropbear/blob/DROPBEAR_2025
 `~/.local/share/flask-and-lamp/parent/` on the server contains owner-only files. Profile and schedule data are plain JSON. The router directory also contains private SSH identities. Keep these files outside the web root and version control. Stop the planner before copying `plan.json` to protected backup storage. To restore, keep a copy of the current file, restore the previous version with mode 0600 in the same directory and reopen the planner. The optional `leases.json` can be discarded. Disconnect both controls before a migration or restore. The first device uses `schedule.json` and `filters.json`. Extra devices use `schedule-*.json` and `filters-*.json`. Restoring any active record with a valid key and timer can restart enforcement. Prefer restoring drafts and pairing the intended device again. The classroom volume backup does not include these files. Keep downloads, device suggestions and backups outside version control.
 
 See the [pilot checklist](family-appliance.md) before testing actual network changes. Check the router's time zone, daylight saving transitions and access to local books. IPv6 enforcement is in the backlog. The router must see individual clients for [NextDNS conditional profiles](https://github.com/nextdns/nextdns/wiki/Conditional-Profile). Compare generated schedules to [OpenWrt's firewall4 time examples](https://github.com/openwrt/firewall4/blob/master/tests/03_rules/09_time). Keep a separate adult connection and a way to recover access.
+
+## Social networks and household lists
+
+Set up the private resolver described above before applying any managed list. Each entry in **Website lists → Household block lists** defaults to **Selected profiles**. Pick **All managed profiles** to add a block to current and future profiles. Check the names and devices before confirming the draft. Unassigned guests are unaffected. Returning to selected profiles preserves existing direct assignments. Allow lists stay local to a profile.
+
+For example, select NSFW for all managed profiles and turn on **Block social networks with HaGeZi Social** only on the learner profile. Preview an ordinary domain, then review each device separately. Nothing changes on a router until that device is approved. The prior approved filter renews while you edit. A household exception needs an additional check for the exact device, domain and its subdomains. Avoid broad exceptions. Disable an old filter explicitly when removing the last block. Website exceptions never lift an internet pause. NextDNS publishing is a separate whole-profile operation and excludes managed feeds.
+
+Install the optional [Social Networks feed](https://github.com/hagezi/dns-blocklists#social) using the same private addresses as the NSFW setup. Replace both example addresses. Run the combined setup only after both individual resolvers are installed. The combined listener forwards unblocked queries to the NSFW listener.
+
+```sh
+python3 parent/install_hagezi.py --mode social --host 192.168.4.30 --router 192.168.4.1
+python3 parent/install_hagezi.py --mode both --host 192.168.4.30 --router 192.168.4.1
+```
+
+Allow the router and server only on UDP and TCP ports 15353 (NSFW), 15354 (Social) and 15355 (both). Do not expose these listeners publicly. Each runs a separate Unbound service with query logging disabled. The original NSFW listener is unchanged. Social and combined modes independently fetch the [upstream domains](https://github.com/hagezi/dns-blocklists/blob/main/wildcard/social-onlydomains.txt) every eight hours under the [upstream GPL v3 license](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE). No feed ships in the apps. Social targets social networks, excluding messaging and streaming as categories. It cannot reliably block an app, cached lookups, other DNS services, IPv6 or cellular traffic.
+
+The review shows the selected generation and last validated cache time. An older, malformed or unexpectedly small feed leaves the previous configuration in place. Check the corresponding user service and refresh timer if overdue. From the router or server, repeat the NSFW probe with each enabled port. A combined probe should also reach the NSFW listener. Existing restricted keys can reject new lists. If verification fails, check the server, port and current lease first. Document existing policies before disconnecting and replacing an old key, including both approvals for a shared key.
+
+To remove Social, review and reapply all affected devices without Social or disable their filters. Stop the combined listener before the Social listener. Keep NSFW running if still in use. For each retired mode replace MODE with both or social in the following commands.
+
+```sh
+systemctl --user disable --now flask-and-lamp-hagezi-MODE-refresh.timer flask-and-lamp-hagezi-MODE.service
+systemctl --user stop flask-and-lamp-hagezi-MODE-refresh.service
+```
+
+Check that the listeners have stopped before removing their firewall allowances. Retain the disabled configuration privately for rollback.

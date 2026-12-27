@@ -76,5 +76,7 @@ def filter_action(directory, key, action, rules):
         raise ValueError("Unknown filter action.")
     # Older device keys reject this marker rather than silently omitting the managed list.
     payload = "hagezi\n" if rules.get("hagezi") else ""
+    if rules.get("social"):
+        payload = "both\n" if rules.get("hagezi") else "social\n"
     payload += "".join(f"{kind} {site}\n" for kind in ("block", "allow") for site in rules.get(kind, []))
     return _request(directory, key, "lamp-sites-" + action, payload.encode("ascii"))[0].strip()

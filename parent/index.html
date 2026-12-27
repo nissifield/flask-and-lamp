@@ -148,7 +148,13 @@
 <p>Block sites all day or allow exceptions. A scheduled pause takes priority over both.</p>
 <label class="check"><input type="checkbox" id="hagezi" aria-describedby="hagezi-help">Block adult sites with HaGeZi NSFW</label>
 <p id="hagezi-help">The server updates this domain list every eight hours. Allow lists add exceptions. Review and apply the filter separately for each device on OpenWrt.</p>
+<label class="check"><input type="checkbox" id="social" aria-describedby="social-help">Block social networks with HaGeZi Social</label>
+<p id="social-help">Targets social networks, excluding most messaging and streaming services. This filters router DNS, not apps, mobile data, cached answers or encrypted DNS.</p>
 <div id="choices"></div>
+<details id="scopes"><summary>Household block lists</summary>
+<p>All managed profiles includes new profiles. Guests and unassigned devices stay outside the plan. Switching back restores individual selections.</p>
+<div id="scope-options"></div></details>
+<div class="pair-option" id="effective" aria-live="polite"></div>
 <div class="dns-panel">
 <h3>Filter on your router</h3>
 <p>Use your OpenWrt router and its usual DNS service. No extra account or subscription required.</p>
@@ -156,7 +162,7 @@
 </div>
 <details id="nextdns-option">
 <summary>Optional · NextDNS</summary>
-<p>NextDNS uses only custom lists. HaGeZi NSFW stays on your server. Devices keep their current DNS settings until you route them to it.</p>
+<p>NextDNS uses only custom lists. HaGeZi stays on your server. Devices keep their current DNS settings until you route them to it.</p>
 <button id="dns-review">Review NextDNS lists</button>
 <p id="dns-note" role="status"></p>
 </details>
@@ -173,7 +179,7 @@
 <p id="verdict" role="status"></p>
 <p>This checks your draft only. A local book on the same network stays available. Existing streams, mobile data and other DNS services may behave differently.</p>
 <details id="exports"><summary>Review files for this profile</summary>
-<p>Keep files private. Exports omit HaGeZi NSFW. Review custom domain lists before importing them elsewhere. OpenWrt rules start disabled. Never replace the firewall file.</p>
+<p>Keep files private. Exports omit managed lists. Review custom domain lists before importing them elsewhere. OpenWrt rules start disabled. Never replace the firewall file.</p>
 <div id="files"></div>
 </details>
 </section>
@@ -202,6 +208,10 @@
 <button id="sites-verify" class="primary">Verify filter</button>
 </div>
 <div id="sites-approval" hidden>
+<div id="exception-review" hidden>
+<p id="exception-list"></p>
+<label class="check"><input type="checkbox" id="exception-consent">Allow these household exceptions and their subdomains for this device only.</label>
+</div>
 <label class="check"><input type="checkbox" id="sites-consent">I checked the device’s Wi-Fi address. It is separate from the router, mesh, server and parent computer. Apply these lists to this device only.</label>
 <button class="primary" disabled id="sites-enable">Apply website filter</button>
 </div>

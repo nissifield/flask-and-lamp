@@ -294,6 +294,7 @@ function replaceList(item) {
       return;
     }
     const old = d.lists[editing].name;
+    if (item?.kind === 'block' && d.lists[editing].all) item.all = true;
     d.lists.splice(editing, 1, ...(item ? [item] : []));
     for (const p of d.people) {
       p.lists = item ? p.lists.map(n => n === old ? item.name : n) : p.lists.filter(n => n !== old);
@@ -394,10 +395,23 @@ function render() {
   });
   el('library').replaceChildren();
   el('choices').replaceChildren();
-  el('hagezi').checked = !!person?.hagezi;
+  el('scope-options').replaceChildren();
+  for (const [id, name] of Object.entries(managedLists)) {
+    el(id).checked = !!person?.[id] || inherited(id);
+    el(id).disabled = inherited(id);
+    scopeChoice(name, inherited(id), p => !!p[id], (draft, all) => {
+      draft.household = (draft.household || []).filter(key => key !== id);
+      if (all) draft.household.push(id);
+      if (!draft.household.length) delete draft.household;
+    });
+  }
   plan.lists.forEach((g, i) => {
     const open = button(g.name, () => edit(i));
-    const count = plan.people.filter(p => p.lists.includes(g.name)).length;
+    const count = plan.people.filter(p => g.all || p.lists.includes(g.name)).length;
+    if (g.kind === 'block') scopeChoice('Custom · ' + g.name, !!g.all, p => p.lists.includes(g.name), (draft, all) => {
+      if (all) draft.lists[i].all = true;
+      else delete draft.lists[i].all;
+    });
     open.append(node('span', g.kind + ' · ' + countLabel(g.sites.length, 'domain') + ' · ' + countLabel(count, 'profile')));
     el('library').append(open);
     if (!person) return;
@@ -405,7 +419,8 @@ function render() {
     label.className = 'check';
     const check = document.createElement('input');
     check.type = 'checkbox';
-    check.checked = person.lists.includes(g.name);
+    check.checked = !!g.all || person.lists.includes(g.name);
+    check.disabled = !!g.all;
     check.onchange = async () => {
       const activate = check.checked;
       check.disabled = true;
@@ -1173,26 +1188,77 @@ function showMode() {
   el('mode-badge').textContent = modes.length ? modes.join(' · ') : 'Drafts only';
 }
 
-el('hagezi').onchange = async event => {
-  const box = event.target, enabled = box.checked;
-  box.disabled = true;
-  await update((_, person) => {
-    if (enabled) person.hagezi = true;
-    else delete person.hagezi;
-  });
-  if (!key || !box.isConnected) return;
-  box.checked = !!plan.people[selected]?.hagezi;
-  box.disabled = false;
-  if (document.activeElement === document.body) box.focus();
-};
+const managedLists = {hagezi: 'HaGeZi NSFW', social: 'HaGeZi Social'};
+const inherited = id => !!plan.household?.includes(id);
+for (const id of Object.keys(managedLists)) {
+  el(id).onchange = async event => {
+    const box = event.target, enabled = box.checked;
+    box.disabled = true;
+    await update((_, person) => {
+      if (enabled) person[id] = true;
+      else delete person[id];
+    });
+    if (!key || !box.isConnected) return;
+    box.checked = !!plan.people[selected]?.[id] || inherited(id);
+    box.disabled = inherited(id);
+    if (document.activeElement === document.body) box.focus();
+  };
+}
+
+function scopeChoice(name, all, directlySelected, change) {
+  const label = node('label', name);
+  const select = document.createElement('select');
+  select.add(new Option('Selected profiles', 'selected'));
+  select.add(new Option('All managed profiles', 'all'));
+  select.value = all ? 'all' : 'selected';
+  const index = el('scope-options').childElementCount;
+  select.onchange = async () => {
+    const affected = plan.people.map(p => p.name + ' · ' +
+      (p.devices.map(d => d.name).join(', ') || 'no devices') +
+      (directlySelected(p) ? ' (also selected directly)' : ''));
+    select.value = all ? 'all' : 'selected';
+    if (busy || !confirm('Change ' + name + ' to ' + (all ? 'selected profiles' : 'all managed profiles') +
+        '? Review these profiles and devices before changing the draft. Each device needs separate approval.\n' +
+        affected.join('\n'))) return;
+    await update(d => change(d, !all), selected, () => el('scope-options').querySelectorAll('select')[index].focus());
+  };
+  label.append(select);
+  el('scope-options').append(label);
+}
+
+function effectiveLists(person) {
+  const shared = [], direct = [];
+  for (const [id, name] of Object.entries(managedLists)) {
+    if (inherited(id)) shared.push(name);
+    if (person[id]) direct.push(name);
+  }
+  for (const list of plan.lists) {
+    if (list.all) shared.push(list.name);
+    if (person.lists.includes(list.name)) direct.push(list.kind + ' · ' + list.name);
+  }
+  const view = el('effective');
+  view.replaceChildren(node('strong', 'Draft for ' + person.name),
+    node('p', 'Inherited · ' + (shared.join(', ') || 'None')),
+    node('p', 'Direct · ' + (direct.join(', ') || 'None')));
+  if (shared.length && plan.lists.some(g => g.kind === 'allow' && person.lists.includes(g.name))) {
+    view.append(node('p', 'Check exceptions. Allowed domains can override a household block for this device.'));
+  }
+  for (const d of person.devices) {
+    const control = paired('sites', d.mac);
+    const state = control?.enabled && !control.changed ? 'Approved' :
+      control?.enabled ? 'Pending review · previous approval retained' : 'Not applied';
+    view.append(node('p', d.name + ' · ' + state));
+  }
+}
 
 function showSites() {
   showMode();
   const choices = el('sites-choices'), person = plan.people[selected];
   choices.replaceChildren();
   el('live-sites').hidden = !sites;
+  if (person) effectiveLists(person);
   const candidates = person?.devices.filter(d => !paired('sites', d.mac)) || [];
-  if (person && (!person.devices.length || !person.hagezi && !plan.lists.some(g => g.kind === 'block' && person.lists.includes(g.name)))) {
+  if (person && (!person.devices.length || !person.hagezi && !person.social && !plan.household?.length && !plan.lists.some(g => g.kind === 'block' && (g.all || person.lists.includes(g.name))))) {
     choices.append(node('p', 'Assign a device and select a block list to get started.'));
   } else {
     for (const d of candidates) choices.append(button('Filter sites for ' + d.name, () => reviewSites(d)));
@@ -1205,7 +1271,8 @@ function showSites() {
   el('sites-state').textContent = verified ? 'Filter active' :
     state === 'disabled' ? 'Disabled' : enabled ? 'Filtering unconfirmed' : 'Removal unconfirmed';
   el('sites-device').textContent = [device.profile, device.name, device.mac, device.ip].join(' · ');
-  const approved = sites.hagezi ? 'HaGeZi NSFW' + (count ? ' and ' + countLabel(count, 'custom block') : '') :
+  const feeds = Object.keys(managedLists).filter(id => sites[id]).map(id => managedLists[id]);
+  const approved = feeds.length ? feeds.join(' and ') + (count ? ' and ' + countLabel(count, 'custom block') : '') :
     countLabel(count, 'blocked domain');
   el('sites-report').textContent = approved + ' in the approved version. ' +
     (checked ? 'Last check ' + new Date(checked * 1000).toLocaleString() + '. ' : '') +
@@ -1221,7 +1288,7 @@ function siteWait(value) {
   for (const id of ['verify', 'enable', 'cancel', 'review', 'disable', 'disconnect']) {
     el('sites-' + id).disabled = value;
   }
-  if (!siteToken || !el('sites-consent').checked) el('sites-enable').disabled = true;
+  if (!siteToken || !el('sites-consent').checked || (siteProposal?.rules.exceptions?.length && !el('exception-consent').checked)) el('sites-enable').disabled = true;
 }
 
 async function reviewSites(device) {
@@ -1231,7 +1298,8 @@ async function reviewSites(device) {
   el('sites-scope').textContent = '';
   el('sites-feedback').textContent = 'Checking the current device address…';
   el('sites-target').textContent = device.name;
-  el('sites-consent').checked = false;
+  el('sites-consent').checked = el('exception-consent').checked = false;
+  el('exception-review').hidden = true;
   el('sites-setup').hidden = el('sites-approval').hidden = true;
   el('sites-rules').replaceChildren();
   el('sites-copy').textContent = 'Copy full line';
@@ -1246,6 +1314,16 @@ async function reviewSites(device) {
       const {count, version} = siteProposal.feed;
       el('sites-rules').append(node('p', 'HaGeZi NSFW · ' + count.toLocaleString() +
         ' domains · version ' + version + '. This device will follow automatic list updates.'));
+    }
+    if (rules.social) {
+      const {count, version, refreshed} = siteProposal.social;
+      el('sites-rules').append(node('p', 'HaGeZi Social · ' + count.toLocaleString() + ' domains · version ' + version +
+        ' · last validated ' + new Date(refreshed * 1000).toLocaleString() +
+        (Date.now() / 1000 - refreshed > 36000 ? ' · overdue. Check the refresh timer.' : ' · updates every eight hours.')));
+    }
+    if (rules.exceptions?.length) {
+      el('exception-list').textContent = 'Potential household overrides for ' + d.name + ' · ' + rules.exceptions.join(', ');
+      el('exception-review').hidden = false;
     }
     for (const [title, entries] of [['Custom blocks', rules.block], ['Exceptions', rules.allow]]) {
       const group = node('details', '');
@@ -1272,7 +1350,10 @@ async function siteAction(action) {
   try {
     const mac = el('sites').open ? siteMac : sites.device.mac;
     const args = {mac, tag: paired('sites', mac)?.tag};
-    if (action === 'enable') args.token = siteToken;
+    if (action === 'enable') {
+      args.token = siteToken;
+      args.approve_exceptions = el('exception-consent').checked;
+    }
     const result = await api('sites/' + action, args);
     if (!key) return;
     if (action === 'verify') {
@@ -1311,7 +1392,7 @@ el('sites-copy').onclick = async () => {
   }
 };
 el('sites').oncancel = event => { event.preventDefault(); siteAction('cancel'); };
-el('sites-consent').onchange = () => siteWait(false);
+el('exception-consent').onchange = el('sites-consent').onchange = () => siteWait(false);
 el('sites-review').onclick = () => reviewSites(sites.device);
 for (const action of ['verify', 'cancel', 'enable', 'disable']) {
   el('sites-' + action).onclick = () => siteAction(action);
