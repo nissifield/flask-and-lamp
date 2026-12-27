@@ -55,11 +55,12 @@ jobs:
       - name: Prepare rootless Podman
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y podman aardvark-dns uidmap slirp4netns
+          sudo apt-get install -y podman aardvark-dns uidmap slirp4netns gnupg
           pipx install podman-compose==1.6.0
           podman info --format '{{.Host.Security.Rootless}}' | grep -x true
       - run: podman-compose up -d --wait --wait-timeout 180
       - run: sh tests/smoke.sh
+      - run: python3 tests/backup.py
       - run: python3 tests/weekly.py
       - run: python3 tests/filters.py
       - run: python3 tests/hagezi.py

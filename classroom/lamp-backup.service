@@ -1,0 +1,8 @@
+[Unit]
+Description=Encrypt a stopped Flask and Lamp classroom volume
+
+[Service]
+Type=oneshot
+UMask=0077
+EnvironmentFile=%h/.config/flask-and-lamp/backup.env
+ExecStart=/usr/bin/python3 ${BACKUP_TOOL} backup ${CLASSROOM_VOLUME} ${BACKUP_DIRECTORY} ${RECOVERY_FINGERPRINT}

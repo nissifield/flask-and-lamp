@@ -1,6 +1,47 @@
 # Back up or move a classroom
 
-## Podman
+## Encrypted Podman backups
+
+Use the same rootless Podman account. Arrange an outage for the entire export. The helper checks container state before and after copying. It cannot lock out other operators, so avoid starting containers, mounting the volume or running updates during the backup. It never stops or starts services. Check the exact volume with `podman volume ls`. For a default deployment, stop the stack with `podman-compose stop`.
+
+1. Keep a working GnuPG recovery key and its passphrase independently of this server. Import only its public key here. Verify the full fingerprint on the recovery machine and compare it with `gpg --fingerprint` here. Encryption uses the supplied full fingerprint directly. A wrong recipient may make recovery impossible.
+2. Set `RECOVERY_FINGERPRINT` to that fingerprint without spaces. Use a private directory outside Git on storage you control. Check that any removable drive is mounted first.
+3. Run the following commands from the project. Copy the printed SHA-256 and filename to an independent trusted record. Protect this record against alteration. A checksum supplied alongside an untrusted archive cannot establish its origin.
+
+```sh
+python3 classroom/backup.py backup flask-and-lamp_classroom "$HOME/private-backups" "$RECOVERY_FINGERPRINT"
+podman-compose up -d --wait --wait-timeout 180
+sh tests/smoke.sh
+```
+
+If backup fails, check free space, the public key and the outage window. Restart the original classroom before troubleshooting further. Never count a partial file as a backup. Test one recovery before relying on the schedule. Keep an encrypted copy off the server. Keep multiple generations until a replacement has been restored and checked. Review old copies against the family's deletion commitments. The tool never automatically deletes archives.
+
+### Schedule during an existing outage
+
+The optional [user service](../classroom/lamp-backup.service) and [timer](../classroom/lamp-backup.timer) assume the classroom is already stopped on Sunday at 03:00 local time and the user service manager is running. Change the window to suit the household. A running classroom causes a failed job. No outage or restart is automated. Place the files in `~/.config/systemd/user/`. Set the following in a private `~/.config/flask-and-lamp/backup.env`, substituting absolute paths and verified values.
+
+```ini
+BACKUP_TOOL=/absolute/path/to/classroom/backup.py
+CLASSROOM_VOLUME=flask-and-lamp_classroom
+BACKUP_DIRECTORY=/absolute/path/to/private-backups
+RECOVERY_FINGERPRINT=replace-with-full-fingerprint
+```
+
+After a successful manual run, use `systemctl --user daemon-reload` and `systemctl --user enable --now lamp-backup.timer`. Check the next event with `systemctl --user list-timers lamp-backup.timer`. Check the exit status and record the receipt from `journalctl --user -u lamp-backup.service` after every run. There is no external alert. Disable with `systemctl --user disable --now lamp-backup.timer`.
+
+### Restore a trusted copy
+
+On an isolated recovery machine, prepare an empty destination, the private key and a private encrypted temporary filesystem with room for the uncompressed archive. Set `TMPDIR` to that filesystem. Decryption stages plaintext in a temporary file. Set `ARCHIVE` to the encrypted file path and `SHA256` from your independent record. Use a fresh project name. The helper checks the digest, GPG result, archive paths and presence of the database and identity before creating a volume. If import fails, quarantine that volume. Start again under a new name.
+
+```sh
+python3 classroom/backup.py restore rehearsal_classroom "$ARCHIVE" "$SHA256"
+PORTAL_IP=127.0.0.1 podman-compose -p rehearsal -f compose.yaml up -d --wait --wait-timeout 180
+sh tests/smoke.sh
+```
+
+Check the existing login, book, assignment and saved score. Keep the duplicate offline from other classrooms. Sign out, then use `podman-compose -p rehearsal -f compose.yaml down` to stop it. The classroom backup excludes the planner, accounts file, local HTTPS credentials, signing keys, router configuration and phone credentials. Save required server configuration and keys separately under encryption. Revoke obsolete pairings before using restored rules.
+
+## Manual Podman export
 
 Use the same Linux account that runs the server. Sign everyone out, note a lesson title and a report result, and plan for a short outage. The full volume contains accounts, sessions, progress, books and device identity. The archive is unencrypted, so store it privately outside Git and keep an encrypted copy off the server. Keep the original stopped while the restored device is active.
 

@@ -58,6 +58,8 @@ An assistant needs access to your computer to perform setup; otherwise, it can g
 
 ### Set up manually
 
+For a first installation, follow the [setup and recovery walkthrough](docs/first-run.md).
+
 On a Linux computer, install [Podman](https://podman.io/docs/installation), Python 3 and [podman-compose](https://pypi.org/project/podman-compose/) 1.6.0. Leave ports 8080 and 8081 free. Run as your regular user:
 
 ```sh
