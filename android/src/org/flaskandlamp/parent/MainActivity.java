@@ -134,6 +134,7 @@ public final class MainActivity extends Activity {
         note.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         note.setTextColor(0xff873921);
         text(panel,"Your router keys stay on the classroom server.",14);
+        button(panel,"Family Link guide",false,()->new FamilyLinkGuide(this).show());
         root.addView(scroll);
     }
 

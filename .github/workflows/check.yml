@@ -19,6 +19,8 @@ jobs:
           export PATH="$JAVA_HOME/bin:$PATH"
           javac -d "$RUNNER_TEMP" android/src/org/flaskandlamp/parent/ServerAddress.java tests/ServerAddressTest.java
           java -cp "$RUNNER_TEMP" org.flaskandlamp.parent.ServerAddressTest
+          javac -d "$RUNNER_TEMP" android/src/org/flaskandlamp/parent/FamilyLink.java tests/FamilyLinkTest.java
+          java -cp "$RUNNER_TEMP" org.flaskandlamp.parent.FamilyLinkTest
           javac -d "$RUNNER_TEMP" android/src/org/flaskandlamp/parent/ParentPin.java tests/ParentPinTest.java
           java -cp "$RUNNER_TEMP" org.flaskandlamp.parent.ParentPinTest
           javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/{UsageDay,SuspensionPlan}.java tests/UsageDayTest.java
@@ -62,15 +64,11 @@ jobs:
       - name: Exercise the Family hub and private planner across browsers
         if: runner.arch == 'X64'
         run: |
-          python3 -m venv "$RUNNER_TEMP/browser"
-          "$RUNNER_TEMP/browser/bin/pip" install playwright==1.66.1
-          "$RUNNER_TEMP/browser/bin/playwright" install --with-deps --only-shell chromium firefox webkit
-          for browser in chromium firefox webkit; do
-            for suite in family parent launcher dns requests_browser activity_browser; do
-              echo "Running $suite on $browser"
-              LAMP_BROWSER="$browser" "$RUNNER_TEMP/browser/bin/python" "tests/$suite.py"
-            done
-          done
+          # The matching browser image includes Linux libraries and all three engines.
+          # Only the family hub test connects to the runner's loopback classroom.
+          podman run --rm --network=host --shm-size=1g -v "$PWD:/project:ro" -w /project \
+            mcr.microsoft.com/playwright/python@sha256:1d5f6a9023d01cfbde83df74ac04bd7993bdde2ca3533ae78d1d06db8a2bc9f2 \
+            bash tests/browsers.sh
       - name: Install the starter classroom on the disposable runner
         run: |
           python3 classroom/install.py

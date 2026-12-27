@@ -43,6 +43,24 @@ Choose **Request notifications**, confirm the phone lock, select **Start** and g
 
 Keep the paired network route available. Android power saving and network outages can delay delivery or cause a request to expire before it arrives. The listener retries an interrupted connection. Starting needs a working connection. Choose **Request notifications → Stop** to end it. Start it again after a restart or process termination. Signing out closes the planner independently of the listener. Forgetting the phone stops both.
 
+## Use Google Family Link alongside the planner
+
+Choose **Family Link guide** on the parent home screen before or after pairing. It works offline. Choose **Back to planner** to skip it at any time.
+
+- **Already using Family Link?** Choose **Open Family Link** and select your child in Google’s app. Without the app, Android tries the [Family Link website](https://families.google/familylink/). **Get it on Google Play** opens the [Google LLC listing](https://play.google.com/store/apps/details?id=com.google.android.apps.kids.familylink) in Play or a browser.
+- **Setting up supervision?** Check [compatible devices](https://families.google/familylink/device-compatibility/). For an [existing Google Account](https://support.google.com/families/answer/9055704?hl=en), the parent needs their own account and must meet Google’s adult age requirement. Parent and child must live in the same country. Have the child and device nearby for consent. For a [new child account](https://support.google.com/families/answer/7103338?hl=en), follow Google’s age and eligibility guidance. You can keep using the planner if setup is unavailable.
+- **Still blocked after extra time?** A local approval can lift the home internet pause. Check local website rules in the planner and check device locks, app limits and Google content filters in Family Link. Each service keeps its own rules. Changes in one do not update the other.
+
+The app asks before leaving. Choose **Stay here** to cancel. **Continue** starts an external app or opens a fixed public address outside the planner. No child identifiers, household details, settings or pairing keys travel in the link. Google may see your network address and use your signed-in account. Sign in only with Google. Return with Android Back or switch back to Flask and Lamp. The guide never changes pairing, saved rules, accounts or supervision. If a link fails, check your connection and browser or visit the website later.
+
+### Developer checks
+
+Google’s [API directory](https://developers.google.com/apis-explorer) and [OAuth scopes](https://developers.google.com/identity/protocols/oauth2/scopes) did not establish a public API for reading or changing Family Link rules. [Play Age Signals](https://developer.android.com/google/play/age-signals/overview) covers age information and approvals for eligible apps. It grants no documented access to manage household restrictions. No supported child-specific settings link was verified. The guide requests no Google account permission, collects no Google credentials and uses no private API or sync.
+
+Android [package visibility](https://developer.android.com/training/package-visibility/declaring) is scoped to the Family Link package for the [launcher intent](https://developer.android.com/reference/android/content/pm/PackageManager#getLaunchIntentForPackage(java.lang.String)). Installation uses [Google Play’s documented link](https://developer.android.com/distribute/marketing-tools/linking-to-google-play). Before web links, `ACCESS_NETWORK_STATE` lets the app check [Android’s validated network status](https://developer.android.com/develop/connectivity/network-ops/reading-network-state) without sending a probe. This is a snapshot. A browser or network can still fail after handoff.
+
+The Java test below simulates app and browser availability, cancellation, offline access and overlapping restrictions. On a disposable Android 15 emulator without Family Link, cancellation and return from Chrome kept a fictional invitation intact. The Play and existing-account links resolved to Chrome. No Google sign-in, live supervision or installed Family Link session was tested.
+
 ## Pair over Tailscale
 
 Version 0.2 supports direct Tailscale IPv4 pairing over mobile data. Keep Tailscale connected on both devices, including at home when using this pairing. A saved pairing uses one address. Sign out of the laptop planner before opening the phone planner.
@@ -152,6 +170,8 @@ python3 tests/phone.py
 classes=$(mktemp -d)
 javac -d "$classes" android/src/org/flaskandlamp/parent/ServerAddress.java tests/ServerAddressTest.java
 java -cp "$classes" org.flaskandlamp.parent.ServerAddressTest
+javac -d "$classes" android/src/org/flaskandlamp/parent/FamilyLink.java tests/FamilyLinkTest.java
+java -cp "$classes" org.flaskandlamp.parent.FamilyLinkTest
 ```
 
 To compile on a different workstation, use `android/build.sh --unsigned`. Transfer the aligned unsigned APK to the signing host and sign with the existing pilot key. Verify the signer against the previous APK before installing an update.

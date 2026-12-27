@@ -2,7 +2,9 @@
 
 A self-hosted learning portal for a family or trusted parent group. Explore the Good Samaritan, reading and math together, then use [Kolibri](https://learningequality.org/kolibri/about-kolibri/) to assign lessons, run quizzes and review progress. Once imported, resources live on your server. A browser can reach them without internet while the server and local network are running.
 
-**Early preview.** Start on one computer with fictional accounts. The portal and parent guide are in English. The classroom has its own language selector. The repository contains software and instructions only. Each family runs its own server.
+**Early preview.** Start on one computer with fictional accounts. The portal and parent guide are in English. The classroom has its own language selector. Each family runs its own server.
+
+[**Watch the 75-second family demo**](docs/demo/flask-and-lamp.mp4) · [Transcript and captions](docs/demo/README.md)
 
 ![Flask and lamp family classroom with the Good Samaritan unit](portal/preview/home.png)
 
@@ -50,7 +52,7 @@ Open the [Family hub](http://127.0.0.1:8080/family/) from the home page. Sign in
 
 On a learner’s Android phone, [My Lamp](docs/my-lamp.md) shows home internet time and optional screen time, opens the classroom and lets a child request 30 more minutes.
 
-Use the [Android parent app](docs/android.md) or a laptop to [manage several devices](docs/parent-planner.md#manage-several-devices). Each device can use one restricted key for both pauses and local website filtering. Parents can set [daily limits, bedtime and school hours](docs/parent-planner.md#daily-budgets-bedtime-and-school-hours), opt into [request notifications](docs/android.md#request-notifications) and choose a phone lock, app PIN or supported biometrics. Website settings stay private to parents.
+Use the [Android parent app](docs/android.md) or a laptop to [manage several devices](docs/parent-planner.md#manage-several-devices). Each device can use one restricted key for both pauses and local website filtering. Parents can set [daily limits, bedtime and school hours](docs/parent-planner.md#daily-budgets-bedtime-and-school-hours), opt into [request notifications](docs/android.md#request-notifications) and choose a phone lock, app PIN or supported biometrics. Website settings stay private to parents. The optional [Google Family Link guide](docs/android.md#use-google-family-link-alongside-the-planner) helps parents manage separate Google restrictions.
 
 The [private family planner](docs/parent-planner.md) runs separately on a trusted Linux account. Use `python3 parent/dashboard.py` on the server or install the [Linux laptop shortcut](docs/parent-planner.md#linux-laptop-shortcut). Refresh DHCP leases with a dedicated read-only key, save device assignments, build shared domain lists, preview overnight pauses and review disabled OpenWrt drafts. Saved drafts leave the network unchanged. [Apply local website lists](docs/parent-planner.md#filter-websites-locally) to one spare device using OpenWrt and the existing router DNS service. No additional account is required. For [manual pauses](docs/parent-planner.md#pause-and-resume-on-demand), pair one device once, then pause it for 30 minutes or resume early. You can add [weekly hours](docs/parent-planner.md#run-a-weekly-schedule-on-one-device) to the same pairing after a separate review. A separate [ten-minute trial](docs/parent-planner.md#test-one-device-on-openwrt) is available. Both cover new IPv4 internet connections. Use [NextDNS list review](docs/parent-planner.md#publish-custom-lists-to-nextdns) offline or start the planner with `--nextdns` to publish to a dedicated profile. Publishing does not change device routing.
 

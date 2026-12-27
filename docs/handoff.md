@@ -1,5 +1,13 @@
 # Flask and Lamp pilot handoff
 
+## Parent 0.2.5 and My Lamp 0.2.0 · 27 December 2026
+
+The parent app includes an optional [Google Family Link guide](android.md#use-google-family-link-alongside-the-planner). A simulated Android host covers installed and missing apps, offline and unsupported cases, and cancellation. On Android 15, the guide preserved an unfinished fictional invitation after cancellation and browser handoff. No live Google account, managed phone or biometric enrollment was used.
+
+Run `FLASK_LAMP_ENGINE=podman python3 tests/hagezi_router.py` with the router test prerequisites below. The disposable OpenWrt test compares both devices’ approved policies during manual, scheduled, overlapping and budget pauses, early resume, expiry, midnight rollover and approved extra time. It probes DNS and internet traffic separately and verifies classroom access. A synthetic upstream represents the HaGeZi list. Only the planner clock advances artificially. The regression passed with no change to the router implementation.
+
+The [captioned demo and transcript](demo/README.md) use invented profiles. CI uses the pinned Playwright Python image for Chromium, Firefox and WebKit so that browser system dependencies are available before the tests start. All 18 browser and suite combinations passed locally.
+
 ## My Lamp 0.2.0 and parent 0.2.4 · 27 December 2026
 
 Update the gateway and worker source before the two apps. Preserve the original signing keys, pairing records and certificates. This version adds [unlock options and request notifications](android.md#unlock-options), [device activity and schedules](parent-planner.md#daily-budgets-bedtime-and-school-hours) and [optional child sharing](my-lamp.md#share-screen-time). Neither the child interface nor the child gateway responses disclose website settings. No managed-device enrollment is performed.
