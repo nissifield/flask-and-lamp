@@ -72,6 +72,15 @@ def plan_checks():
         dict(name="Games", kind="block", sites=["games.example", "GAMES.example."]),
         dict(name="Exceptions", kind="allow", sites=["read.games.example"])]))
 
+    for due, task, stage in [("2027-02-29", "Read", "Planned"), ("2027-01-01", "", "Complete"),
+                                ("2027-01-01", "Read", "Unknown")]:
+        try:
+            validate(dict(people=[dict(p, goals=[dict(task=task, target=due, stage=stage)])],
+                          lists=plan["lists"]))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Invalid milestone accepted")
     with patch("trial.fetch_leases", return_value={"devices": {mac: {"ip": "192.168.4.38"}}}):
         with patch.dict(os.environ, SSH_CONNECTION="192.168.4.38 5555 192.168.4.30 22"):
             try:
@@ -268,9 +277,28 @@ def check(browser, directory):
         expect(page.locator("#library button")).to_be_focused()
         expect(page.locator("#choices input")).to_be_checked()
         expect(page.locator("#choices")).to_contain_text("Recreation")
+        page.press("#learning summary", "Enter")
+        page.fill("#task", "Sketch two seedlings")
+        page.fill("#target", "2027-02-28")
+        page.press("#add-goal button", "Enter")
+        expect(page.locator("#progress-note")).to_contain_text("Next review on 2027-02-28")
+        page.fill("#goal-task-0", "Sketch three seedlings")
+        page.select_option("#goal-stage-0", "Complete")
+        page.press("#milestones button:first-of-type", "Enter")
+        expect(page.locator("#progress-note")).to_contain_text("1 of 1 complete")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        with page.expect_download() as event:
+            page.click("#progress-export")
+        report = event.value.path().read_text()
+        assert "Sam" in report and "Complete · Sketch three seedlings" in report
+        assert mac not in report and "Recreation" not in report
+        page.fill("#task", "Private draft")
         page.fill("#person", "Adult")
         page.click("#add-person button")
         expect(page.locator("#heading")).to_have_text("Adult")
+        expect(page.locator("#task")).to_have_value("")
+        expect(page.locator("#milestones input")).to_have_count(0)
+        expect(page.locator("#progress-export")).to_be_disabled()
         expect(page.locator("#verdict")).to_contain_text("No matching")
         if not page.locator("#assign").evaluate("e=>e.open"):
             page.click("#assign summary")
@@ -285,7 +313,7 @@ def check(browser, directory):
         assert not snapshot.exists()
         page.press("#logout", "Enter")
         expect(page.get_by_role("heading", name="Planner locked")).to_be_focused()
-        assert mac not in page.content()
+        assert mac not in page.content() and "seedlings" not in page.content()
         server.wait(timeout=5)
         assert not errors, errors
     finally:
@@ -299,6 +327,8 @@ def check(browser, directory):
         expect(page.locator("#devices")).to_contain_text("No current lease")
         assert not snapshot.exists()
         expect(page.locator("#verdict")).to_contain_text("Blocked by Recreation")
+        expect(page.locator("#goal-task-0")).to_have_value("Sketch three seedlings")
+        expect(page.locator("#goal-stage-0")).to_have_value("Complete")
         # Hold a fictional save response until after the owner signs out.
         pending = []
         page.route("**/save", lambda route: pending.append(route))
@@ -310,7 +340,7 @@ def check(browser, directory):
         pending[0].fulfill(status=200, json=pending[0].request.post_data_json)
         page.wait_for_function("!busy")
         assert page.evaluate("plan === null && leases === null && pairings === null")
-        assert mac not in page.content()
+        assert mac not in page.content() and "seedlings" not in page.content()
         assert not errors, errors
     finally:
         server.terminate()

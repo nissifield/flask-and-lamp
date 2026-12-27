@@ -297,7 +297,7 @@ public final class MainActivity extends Activity {
         }
         @JavascriptInterface public void close(){runOnUiThread(()->{if(web==owner)MainActivity.this.close("Signed out.");});}
         @JavascriptInterface public void save(String name,String text){
-            if(name==null||!name.matches("family-(allow|block|router)\\.txt"))return;
+            if(name==null||!name.matches("family-(allow|block|router|progress)\\.txt"))return;
             runOnUiThread(()->{
                 if(web!=owner)return;
                 export=text;

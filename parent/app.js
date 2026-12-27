@@ -148,6 +148,8 @@ async function update(change, next = selected, done = () => {}) {
       el('add-device').reset();
       el('assign').open = false;
       el('add-pause').reset();
+      el('add-goal').reset();
+      el('learning').open = false;
     }
     selected = Math.max(0, Math.min(next, plan.people.length - 1));
     el('message').textContent = '';
@@ -181,7 +183,7 @@ el('rename').onclick = () => {
   if (name !== null) update((_, p) => { p.name = name; });
 };
 el('remove').onclick = () => {
-  if (confirm('Remove this profile, its schedules and device assignments? Shared lists will stay.')) {
+  if (confirm('Remove this profile, its learning plan, schedules and device assignments? Shared lists will stay.')) {
     update(d => d.people.splice(selected, 1));
   }
 };
@@ -371,8 +373,60 @@ function renderDevices(person) {
   if (!person.devices.length) el('devices').textContent = 'No devices assigned. You can still preview this profile.';
 }
 
+submit('add-goal', () => update((_, p) => {
+  (p.goals ||= []).push({task: el('task').value, target: el('target').value, stage: 'Planned'});
+}, selected, () => {
+  el('add-goal').reset();
+  el('task').focus();
+}));
+
+function showGoals(person) {
+  const goals = person?.goals || [];
+  const pending = goals.filter(g => g.stage !== 'Complete').sort((a, b) => a.target.localeCompare(b.target));
+  const summary = !goals.length ? 'No milestones recorded.' :
+    (goals.length - pending.length) + ' of ' + goals.length + ' complete. ' +
+    (pending.length ? 'Next review on ' + pending[0].target + ' · ' + pending[0].task : 'Choose the next goal together.');
+  el('progress-note').textContent = summary;
+  el('progress-export').disabled = !goals.length;
+  el('progress-export').onclick = () => download('family-progress.txt', [
+    'Learning plan · ' + person.name, 'Saved on ' + new Date().toLocaleDateString(), summary, '',
+    ...goals.map(g => [g.target, g.stage, g.task].join(' · '))
+  ].join('\n'));
+  el('milestones').replaceChildren();
+  goals.forEach((goal, i) => {
+    const form = node('form');
+    form.autocomplete = 'off';
+    const task = node('input'), target = node('input'), stage = node('select');
+    task.required = target.required = true;
+    task.maxLength = 120;
+    target.type = 'date';
+    target.max = '9999-12-31';
+    for (const name of ['Planned', 'Practising', 'Complete']) stage.append(node('option', name));
+    for (const [label, field, key] of [['Milestone', task, 'task'], ['Review date', target, 'target'], ['Progress', stage, 'stage']]) {
+      field.id = 'goal-' + key + '-' + i;
+      field.value = goal[key];
+      const caption = node('label', label + ' ' + (i + 1));
+      caption.htmlFor = field.id;
+      form.append(caption, field);
+    }
+    form.append(node('button', 'Save milestone'), button('Remove milestone', () => {
+      if (confirm('Remove this milestone from the learning plan?')) {
+        update((_, p) => p.goals.splice(i, 1), selected, () => el('task').focus());
+      }
+    }));
+    form.onsubmit = event => {
+      event.preventDefault();
+      update((_, p) => {
+        p.goals[i] = {task: task.value, target: target.value, stage: stage.value};
+      }, selected, () => el(stage.id).focus());
+    };
+    el('milestones').append(form);
+  });
+}
+
 function render() {
   const person = plan.people[selected];
+  showGoals(person);
   selectControls();
   el('pair-option').hidden = !person?.devices.some(d => !enrolled(d));
   el('dns-note').textContent = '';
@@ -386,6 +440,8 @@ function render() {
       el('add-device').reset();
       el('assign').open = false;
       el('add-pause').reset();
+      el('add-goal').reset();
+      el('learning').open = false;
       render();
       el('heading').focus();
     });

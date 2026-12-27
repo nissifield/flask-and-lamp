@@ -30,7 +30,8 @@ class Child(unittest.TestCase):
         self.record = dict(device=self.device, tag=TAG, enabled=True, zone="UTC", pauses=[],
                            checked=NOW, state="released", pause_until=0, allow_until=0)
         self.plan = dict(people=[dict(name="Reader", devices=[dict(mac=MAC, name="Tablet")],
-                                      pauses=[], lists=[])], lists=[])
+                                      pauses=[], lists=[], goals=[dict(task="Private goal", target="2027-01-02",
+                                                                     stage="Planned")])], lists=[])
         save(self.week, self.record)
         save(self.data / "plan.json", self.plan)
         save(self.data / "filters.json", dict(device=self.device, tag=TAG, enabled=True, state="active",
@@ -65,7 +66,7 @@ class Child(unittest.TestCase):
     def test_minimal_scope(self):
         result = self.call("request")
         self.assertEqual(result, dict(now=NOW, state="available", next=None, request="none", can_request=False))
-        for key in (MAC, IP, "Reader", "games.example", self.token, TAG):
+        for key in (MAC, IP, "Reader", "Private goal", "games.example", self.token, TAG):
             self.assertNotIn(key, json.dumps(result))
         self.assertNotIn(self.token, self.week.with_suffix(".child").read_text())
         for peer, action, token in [(IP,"pair",self.token), ("192.168.4.25","status",self.token),

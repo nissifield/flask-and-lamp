@@ -260,3 +260,11 @@ systemctl --user stop flask-and-lamp-hagezi-MODE-refresh.service
 ```
 
 Check that the listeners have stopped before removing their firewall allowances. Retain the disabled configuration privately for rollback.
+
+## Review learning with one learner
+
+A profile can hold a learning plan without a paired device. Use a separate profile for each learner. Everyone who can unlock the parent planner can read all profiles. Avoid sensitive notes and identifying details.
+
+Open **Learning plan and progress**, choose a specific task and a date to revisit it. Add up to 24 milestones. Save one revision at a time. The next review uses the earliest unfinished date. Pick **Complete** only after looking at the work together. The report includes saved milestones for the selected profile, without addresses or filtering rules. It is a plain text file. Protect it and delete obsolete copies separately. Removing a milestone or profile also removes its goals from the current plan.
+
+These manual entries live in the private planner's `plan.json`. Include it in a separate protected planner backup. Restoring the classroom volume alone will not restore them. Check the class coach's lesson and quiz records separately. Signing out of the planner does not sign out of Kolibri.

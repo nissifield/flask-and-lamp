@@ -21,7 +21,12 @@ def check(page):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.set_viewport_size({"width": 320, "height": 720})
+    page.goto(base + "/garden.html")
+    expect(page.locator("h1")).to_have_text("A garden to share")
+    expect(page.locator("h2")).to_have_count(5)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.goto(base + "/guide.html")
+    expect(page.locator("body")).to_contain_text("no attempt seen")
     progress = page.get_by_role("complementary", name="Who can see learner progress")
     expect(progress).to_contain_text("Coaches see progress for every learner in their classes")
     expect(page.get_by_role("complementary", name="Signing out on shared screens")).to_contain_text("Sign out")

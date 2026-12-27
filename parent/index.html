@@ -114,6 +114,20 @@
 <section>
 <div class="spread"><h2 id="heading" tabindex="-1"></h2>
 <div><button id="rename">Rename</button> <button class="quiet" id="remove">Remove</button></div></div>
+<details id="learning"><summary>Learning plan and progress</summary>
+<p>Anyone with planner access can read these milestones. Save each change before editing another milestone. Choose one profile per learner. Record classroom work by hand after reviewing it together.</p>
+<form id="add-goal" autocomplete="off">
+<label for="task">What will you practise?</label>
+<input id="task" required maxlength="120" placeholder="Explain why seeds need water">
+<label for="target">Review date</label>
+<input id="target" required type="date" max="9999-12-31">
+<button class="primary">Add milestone</button>
+</form>
+<p id="progress-note" role="status"></p>
+<div id="milestones"></div>
+<p>Save a private text copy only on a trusted device. It includes this profile’s name and saved milestones.</p>
+<button type="button" id="progress-export">Save progress report</button>
+</details>
 <div class="spread device-heading"><h3>Devices</h3>
 <button type="button" id="refresh" aria-controls="lease">Refresh devices</button></div>
 <p id="refresh-status" role="status"></p>

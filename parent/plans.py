@@ -1,4 +1,5 @@
 """Validate a household plan and prepare offline previews. No router or DNS writes."""
+from datetime import date
 from ipaddress import IPv4Address
 import re
 import time
@@ -81,7 +82,19 @@ def validate(plan):
         require(1 <= len(item["sites"]) <= 5000, "Use 1 to 5,000 different domains per list.")
     assigned = set()
     for p in people:
-        require(set(p) - {"hagezi", "social"} == {"name", "devices", "lists", "pauses"})
+        require(set(p) - {"hagezi", "social", "goals"} == {"name", "devices", "lists", "pauses"})
+        goals = p.get("goals", [])
+        require(type(goals) is list and len(goals) <= 24, "Use up to 24 milestones per profile.")
+        for goal in goals:
+            require(type(goal) is dict and set(goal) == {"task", "target", "stage"})
+            task = goal["task"]
+            require(isinstance(task, str) and task.strip() and len(task) <= 120 and task.isprintable(),
+                    "Describe a milestone in 1 to 120 characters.")
+            goal["task"] = task.strip()
+            require(goal["stage"] in ("Planned", "Practising", "Complete"))
+            target = goal["target"]
+            require(isinstance(target, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", target))
+            date.fromisoformat(target)
         require(all(type(p.get(key, False)) is bool for key in ("hagezi", "social")))
         require(type(p["devices"]) is list and type(p["pauses"]) is list and type(p["lists"]) is list)
         require(len(p["devices"]) <= 32 and len(p["pauses"]) <= 24,
