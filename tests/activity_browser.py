@@ -1,5 +1,6 @@
 """Check the family controls against a synthetic planner at phone width. No live device required."""
 import os
+import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -68,6 +69,15 @@ def check(page):
     details = page.locator("#family-details > summary")
     game_box = page.locator(f'#app-choices input[value="{game}"]')
     reader_box = page.locator(f'#app-choices input[value="{reader}"]')
+
+    def submit_and_hold():
+        # Firefox can dispatch the request event before Playwright runs the route handler.
+        assert not saves
+        save.click()
+        deadline = time.monotonic() + 5
+        while not saves and time.monotonic() < deadline:
+            page.wait_for_timeout(10)
+        assert len(saves) == 1, "Expected one intercepted family update"
 
     def poll():
         page.evaluate("refreshControls()")
@@ -163,8 +173,7 @@ def check(page):
     # Clearing all app blocks after consent is lost must still be possible.
     reader_box.uncheck()
     daily.fill("0")
-    with page.expect_request("**/weekly/family"):
-        save.click()
+    submit_and_hold()
     clear = dict(draft, blocked_apps=[], daily=0)
     assert saves[0].request.post_data_json["rules"] == clear
     first.update(family=clear)
@@ -184,15 +193,13 @@ def check(page):
     expect(daily).to_have_value("0")
     expect(page.locator("#app-choices")).to_be_empty()
     daily.fill("90")
-    with page.expect_request("**/weekly/family"):
-        save.click()
+    submit_and_hold()
     assert saves[0].request.post_data_json["previous"] is None
     assert saves[0].request.post_data_json["tag"] == second["tag"]
     saves.pop().fulfill(status=400, json={"error": "Settings changed. Refresh before saving."})
     expect(result).to_contain_text("Settings changed")
     expect(daily).to_have_value("90")
-    with page.expect_request("**/weekly/family"):
-        save.click()
+    submit_and_hold()
     page.locator("#logout").click()
     expect(page.get_by_role("heading", name="Planner locked")).to_be_focused()
     saves.pop().fulfill(json=second)

@@ -1,6 +1,7 @@
 """Use fictional households and an isolated home directory for the private planner."""
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -245,7 +246,7 @@ def check(browser, directory):
         page.fill("#domains", "GAMES.example")
         page.set_input_files("#file", dict(name="list.txt", mimeType="text/plain",
                                            buffer=b"# Games\nother.example\ngames.example\n"))
-        page.wait_for_function("document.querySelector('#domains').value.includes('other.example')")
+        expect(page.locator("#domains")).to_have_value(re.compile(r"other\.example"))
         page.click("#edit-list .primary")
         expect(page.locator("#choices")).to_contain_text("Games")
         page.locator("#choices input").check()
@@ -352,7 +353,11 @@ def check(browser, directory):
         page.press("#logout", "Enter")
         expect(page.get_by_role("heading", name="Planner locked")).to_be_focused()
         pending[0].fulfill(status=200, json=pending[0].request.post_data_json)
-        page.wait_for_function("!busy")
+        # Poll from the test process. The planner forbids eval inside the page.
+        deadline = time.monotonic() + 5
+        while page.evaluate("busy") and time.monotonic() < deadline:
+            page.wait_for_timeout(10)
+        assert not page.evaluate("busy")
         assert page.evaluate("plan === null && leases === null && pairings === null")
         assert mac not in page.content() and "seedlings" not in page.content()
         assert not errors, errors
