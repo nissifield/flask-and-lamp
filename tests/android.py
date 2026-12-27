@@ -48,7 +48,7 @@ def find(label, tap=False, scroll=False):
 
 
 def unlock():
-    time.sleep(1)
+    time.sleep(2)
     adb("shell", "input", "text", "384195")
     adb("shell", "input", "keyevent", "ENTER")
     time.sleep(5)
@@ -103,7 +103,11 @@ with phone.Gateway('127.0.0.1') as server:
             raise RuntimeError("Test gateway did not start")
         adb("shell", "am", "start", "-W", "-n", PACKAGE+"/.MainActivity")
         find("EditText", tap=True)
-        adb("shell", "input", "text", invitation)
+        # Wait for the input connection on software-rendered emulators.
+        time.sleep(2)
+        for offset in range(0, len(invitation), 20):
+            adb("shell", "input", "text", invitation[offset:offset+20])
+        time.sleep(1)
         adb("shell", "input", "keyevent", "BACK")
         find("Use invitation", tap=True)
         find("Pair", tap=True)
@@ -133,6 +137,26 @@ with phone.Gateway('127.0.0.1') as server:
         find("Sign out", tap=True)
         find("Unlock planner")
         print("Lease refresh, sign-out, Keystore reconnect and saved controls verified", flush=True)
+        find("Unlock options", tap=True)
+        unlock()
+        find("Set app PIN", tap=True)
+        find("Confirm app PIN")
+        adb("shell", "input", "text", "492718")
+        adb("shell", "input", "keyevent", "TAB")
+        adb("shell", "input", "text", "492718")
+        find("Save PIN", tap=True)
+        find("Use phone lock")
+        for pin in ("555555", "492718"):
+            find("Unlock planner", tap=True)
+            find("App PIN")
+            adb("shell", "input", "text", pin)
+            find("Unlock", tap=True)
+            if pin == "555555":
+                find("Incorrect app PIN. Try again or use your phone lock.")
+        find("Ready to pause")
+        find("Sign out", tap=True)
+        find("Unlock planner")
+        print("App PIN setup, rejection, successful unlock and sign-out passed", flush=True)
     finally:
         gateway.send_signal(signal.SIGINT)
         gateway.wait(timeout=16)

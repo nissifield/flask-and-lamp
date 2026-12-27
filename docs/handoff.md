@@ -6,6 +6,8 @@ Update the gateway and worker source before the two apps. Preserve the original 
 
 The isolated OpenWrt rehearsal in `tests/multi_router.py` paired a simulated child, paused internet for 30 minutes, requested time and approved from the parent browser with another device selected. Traffic recovered only for the intended child. DNS filtering, adult access and the local classroom remained available. Both deadlines were checked using timestamps. The lab used a synthetic peer address and timer.
 
+On a disposable Android 15 emulator, the parent app paired using a phone credential, paused and resumed the simulated device, refreshed leases, signed out and reconnected. A separate app PIN was confirmed twice. A wrong PIN was rejected and the correct PIN opened the planner.
+
 The temporary TLS gateway, Chromium at 320 px, Java PIN and usage fixtures, mock suspension recovery, 20 family schedule and permission cases, and a disposable classroom smoke test passed locally. Real biometric enrollment, app suspension under owner authority, background timing under power saving and physical handset delivery require device verification. Keep server and client clocks aligned. The first report after permission withdrawal removes usage totals. Check enforcement status separately from a saved rule.
 
 ## My Lamp 0.1.0 and parent 0.2.3 · 27 December 2026
