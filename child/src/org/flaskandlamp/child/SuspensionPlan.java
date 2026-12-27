@@ -16,7 +16,22 @@ final class SuspensionPlan {
     }
 
     static void update(Device device, Set<String> previous, Set<String> requested, long now) {
-        if ((previous.isEmpty() && requested.isEmpty()) || !device.owner()) return;
+        if (previous.isEmpty() && requested.isEmpty()) return;
+        if (!previous.isEmpty() && requested.isEmpty()) {
+            // A boot broadcast or the expiry alarm may be our only release opportunity.
+            // If Android cannot answer yet, keep our ledger and arrange another try.
+            try {
+                reconcile(device, previous, requested, now);
+            } catch (RuntimeException unavailable) {
+                device.save(previous, now + RETRY);
+            }
+        } else {
+            reconcile(device, previous, requested, now);
+        }
+    }
+
+    private static void reconcile(Device device, Set<String> previous, Set<String> requested, long now) {
+        if (!device.owner()) return;
         Set<String> held = new HashSet<>(), add = new HashSet<>(), remove = new HashSet<>();
         for (String id : previous) {
             if (device.suspended(id)) {

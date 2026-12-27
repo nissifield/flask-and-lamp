@@ -144,6 +144,19 @@
 </div>
 <button class="primary">Assign to profile</button>
 </form></details>
+<details id="coverage"><summary>Check what the router can control</summary>
+<p>Check the device’s connection settings together. This checklist sends no probes and stores no answers.</p>
+<label for="path-type">Connection</label>
+<select id="path-type"><option value="">Choose a connection</option>
+<option value="home">Main home Wi-Fi or Ethernet</option><option value="other">Mobile data, guest network, VPN or away</option></select>
+<label for="ip-type">Address types in use</label>
+<select id="ip-type"><option value="">Unsure</option><option value="v4">IPv4 only</option>
+<option value="dual">IPv4 and IPv6</option><option value="v6">IPv6 only</option></select>
+<label for="resolver-type">Device and browser DNS</label>
+<select id="resolver-type"><option value="">Unsure</option><option value="router">Ordinary router DNS</option>
+<option value="other">Private, encrypted or alternate DNS</option></select>
+<p role="status" id="coverage-result"></p>
+</details>
 <div class="pair-option" id="pair-option" hidden>
 <label class="check"><input type="checkbox" id="pair-both">Use one router key for pauses and website filtering</label>
 <p>Optional for a new device. The key permits both controls for that device. Each control still needs separate approval.</p>

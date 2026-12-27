@@ -150,6 +150,7 @@ async function update(change, next = selected, done = () => {}) {
       el('add-pause').reset();
       el('add-goal').reset();
       el('learning').open = false;
+      resetCoverage();
     }
     selected = Math.max(0, Math.min(next, plan.people.length - 1));
     el('message').textContent = '';
@@ -380,6 +381,28 @@ submit('add-goal', () => update((_, p) => {
   el('task').focus();
 }));
 
+function checkCoverage() {
+  const path = el('path-type').value, ip = el('ip-type').value;
+  const router = el('resolver-type').value === 'router';
+  const result = el('coverage-result');
+  if (path !== 'home' || !ip || ip === 'v6') {
+    result.textContent = 'Coverage unconfirmed. Both controls need the managed home network and IPv4.';
+    return;
+  }
+  result.textContent = 'Pauses can affect new IPv4 internet connections. ' +
+    (ip === 'dual' ? 'IPv6 can continue. ' : '') +
+    (router ? 'Website filtering can cover ordinary IPv4 router DNS queries. Cached answers can still work.' :
+      'Website filtering is unconfirmed. Other DNS services can bypass it.') +
+    ' Verify this device’s address and review each control before applying.';
+}
+el('coverage').onchange = checkCoverage;
+function resetCoverage() {
+  el('coverage').open = false;
+  for (const select of el('coverage').querySelectorAll('select')) select.value = '';
+  checkCoverage();
+}
+resetCoverage();
+
 function showGoals(person) {
   const goals = person?.goals || [];
   const pending = goals.filter(g => g.stage !== 'Complete').sort((a, b) => a.target.localeCompare(b.target));
@@ -442,6 +465,7 @@ function render() {
       el('add-pause').reset();
       el('add-goal').reset();
       el('learning').open = false;
+      resetCoverage();
       render();
       el('heading').focus();
     });

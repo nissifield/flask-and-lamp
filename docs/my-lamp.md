@@ -56,3 +56,9 @@ python3 parent/child_access.py revoke 192.168.4.50
 ```
 
 Revoking the app does not disable router controls. Removing the pause pairing also removes the child credential. Before handing over the phone, check for adult accounts or sensitive files, disable USB debugging and remove any installation permissions granted for setup.
+
+### Check or remove an app limit
+
+On a managed test device, compare the parent's saved selection with **Suspended at last sync**. A pending change needs a fresh report. To undo it, clear the app selection, apply to that device, reconnect My Lamp and confirm the app opens. Do this before removing management. An internet extension changes only internet access.
+
+If a reply is lost during suspension, My Lamp schedules a release before the change. It retries failed releases and temporary package-query errors. Android can delay alarms. After reboot check the app again, including with sharing disabled. If it remains blocked, contact the device administrator and check for another policy. Avoid resetting a household phone for this test.
