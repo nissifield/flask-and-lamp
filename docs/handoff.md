@@ -1,5 +1,11 @@
 # Flask and Lamp pilot handoff
 
+## Parent 0.2.6 and My Lamp 0.2.1 · 28 December 2026
+
+[Dual access](android.md#enable-both-connections) preserves existing phone credentials. Home Wi-Fi works without Tailscale. The parent planner and alerts, enrolled child and [HTTPS classroom](classroom-https.md) can use Tailscale away from home. Build and distribute the household APKs privately. Keep enrollment of a new child on home Wi-Fi. Unlock the planner again or reopen the lesson if the network changes mid-session.
+
+The isolated gateway lifecycle rehearsal verified both certificates, connection loss, restoration, peer-bound sessions, revocation and invitation scoping. Child tests covered denied enrollment from the tailnet, device isolation, extra time, stale credentials and duplicate credentials. Both Android route tests check fallback and prevent duplicate submissions. A physical child phone reached the home gateway and classroom sign-in over Wi-Fi. Separate TLS checks verified both classroom origins and gateway admission over the LAN and tailnet. A physical off-home phone session and parent unlock remain to be checked.
+
 ## Parent 0.2.5 and My Lamp 0.2.0 · 27 December 2026
 
 The parent app includes an optional [Google Family Link guide](android.md#use-google-family-link-alongside-the-planner). A simulated Android host covers installed and missing apps, offline and unsupported cases, and cancellation. On Android 15, the guide preserved an unfinished fictional invitation after cancellation and browser handoff. No live Google account, managed phone or biometric enrollment was used.

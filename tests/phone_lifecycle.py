@@ -52,9 +52,9 @@ def add_interface():
 
 
 @contextmanager
-def running(env, failures):
+def running(env, failures, mode="--tailscale"):
     with failures.open("wb") as log:
-        proc = subprocess.Popen([*PHONE, "serve", "--tailscale"], env=env,
+        proc = subprocess.Popen([*PHONE, "serve", mode], env=env,
                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                 stderr=log, start_new_session=True)
         try:
@@ -149,6 +149,45 @@ def exercise(home):
         post(REMOTE, "pairings", token, session)
         post(REMOTE, "logout", token, session)
         print("Gateway restart retained the certificate and pairing. Sign-out passed.", flush=True)
+
+    # Upgrade the existing remote-only credential. No invitation or reset required.
+    subprocess.run([*PHONE, "install", "--dual"], env=env, check=True, stdout=subprocess.DEVNULL)
+    assert "serve --dual" in unit.read_text()
+    with running(env, failures, "--dual"):
+        wait_for(lambda: post(REMOTE, "open", expected=403))
+        pins = post(REMOTE, "routes", token)
+        assert pins == post(LAN, "routes", token)
+        assert (pins["lan"], pins["tail"]) == (LAN, REMOTE)
+        import hashlib
+        for key, cert in (("lan_pin", "server.crt"), ("tail_pin", "tailscale/server.crt")):
+            raw = ssl.PEM_cert_to_DER_cert((directory / cert).read_text())
+            assert pins[key] == hashlib.sha256(raw).hexdigest()
+        session = post(REMOTE, "open", token)["key"]
+        post(LAN, "pairings", token, session, expected=401)
+        post(REMOTE, "logout", token, session)
+        listener = post(REMOTE, "alerts/start", token)["secret"]
+        post(LAN, "routes", listener, expected=403)
+        post(LAN, "alerts", listener)
+        ip("link", "delete", "tailscale0")
+        assert pins == post(LAN, "routes", token)
+        session = post(LAN, "open", token)["key"]
+        post(LAN, "pairings", token, session)
+        post(LAN, "logout", token, session)
+        add_interface()
+        wait_for(lambda: post(REMOTE, "open", expected=403))
+        session = post(REMOTE, "open", token)["key"]
+        post(REMOTE, "logout", token, session)
+        subprocess.run([*PHONE, "revoke"], env=env, check=True, stdout=subprocess.DEVNULL)
+        for address in (LAN, REMOTE):
+            for path in ("routes", "open"):
+                post(address, path, token, expected=403)
+            post(address, "alerts", listener, expected=403)
+        code = subprocess.check_output([*PHONE, "invite"], env=env, text=True)
+        invite = code.splitlines()[-1].split(":")[-1]
+        post(REMOTE, "pair", invite, expected=403)
+        token = post(LAN, "pair", invite)["secret"]
+        post(REMOTE, "routes", token)
+        print("Dual access, network loss, peer separation, revocation and LAN enrollment passed.", flush=True)
 
 
 if __name__ == "__main__":

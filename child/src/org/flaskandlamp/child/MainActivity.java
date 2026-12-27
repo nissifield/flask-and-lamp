@@ -239,7 +239,7 @@ public final class MainActivity extends Activity {
             boolean unpaired = false;
             try {
                 response = ChildApi.post(getApplicationContext(), request ? "request" : "status");
-            } catch (ChildApi.Unpaired e) {
+            } catch (ChildRoutes.Unpaired e) {
                 unpaired = true;
             } catch (Exception unavailable) {
                 // Never show transport errors, addresses or credentials on a child's screen.
@@ -281,11 +281,12 @@ public final class MainActivity extends Activity {
         clearStatus();
         announce(headline, setup ? "Let’s get connected" : "Can’t check right now");
         time.setText("Time unavailable");
+        String connection = getString(R.string.tail_server).isEmpty() ? "your home Wi-Fi" : "home Wi-Fi or Tailscale";
         announce(message, setup
             ? "Connect to your home Wi-Fi. Ask your parent to set up this device, then tap Retry."
             : request
             ? "We couldn’t check if your request arrived. Tap Retry to check before asking again."
-            : "Check your home Wi-Fi and tap Retry. You can still try opening the classroom.");
+            : "Check " + connection + " and tap Retry. You can still try opening the classroom.");
         notice.setVisibility(View.VISIBLE);
     }
 
@@ -300,7 +301,8 @@ public final class MainActivity extends Activity {
         paused = "paused".equals(state);
         boolean known = paused || "available".equals(state);
         setSky(paused);
-        announce(headline, paused ? "Internet paused" : known ? "Internet is on" : "Time unavailable");
+        String scope = getString(R.string.tail_server).isEmpty() ? "Internet" : "Home internet";
+        announce(headline, known ? scope + (paused ? " paused" : " is on") : "Time unavailable");
         long now = status.optLong("now", 0);
         long next = status.optLong("next", 0);
         deadline = 0;

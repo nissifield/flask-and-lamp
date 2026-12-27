@@ -2,6 +2,7 @@
 # Build a locally signed pilot APK with Android SDK Build Tools 35 and JDK 17.
 set -eu
 umask 077
+caller=$PWD
 cd "$(dirname "$0")"
 sdk=${ANDROID_HOME:?Set ANDROID_HOME to your Android SDK}
 tools=$sdk/build-tools/35.0.0
@@ -11,6 +12,10 @@ trap 'rm -rf "$work"' EXIT
 out=build
 unsigned=no
 manifest=AndroidManifest.xml
+usage() {
+  echo "Usage: android/build.sh [--unsigned [--routes LAN_IP LAN_CERT TAIL_IP TAIL_CERT]|--tailnet-test]" >&2
+  exit 2
+}
 case "${1:-}" in
   --tailnet-test)
     # Separate app storage and Keystore namespace preserve the LAN pilot pairing.
@@ -19,9 +24,22 @@ case "${1:-}" in
     sed 's/android:label="Flask and Lamp"/android:label="Lamp Tailnet Test"/' AndroidManifest.xml > "$manifest"
     set -- --rename-manifest-package org.flaskandlamp.parent.tailtest
     ;;
-  --unsigned) unsigned=yes; set -- ;;
+  --unsigned)
+    unsigned=yes
+    shift
+    if [ "$#" -gt 0 ]; then
+      [ "$#" -eq 5 ] && [ "$1" = --routes ] || usage
+      shift
+      out=build/household
+      mkdir -p "$work/assets"
+      script="$PWD/route_asset.py"
+      (cd "$caller" && python3 "$script" "$@") > "$work/assets/server-routes.txt"
+      echo "Private build with gateway addresses. Keep the household APK private." >&2
+    fi
+    set --
+    ;;
   "") set -- ;;
-  *) echo "Usage: android/build.sh [--unsigned|--tailnet-test]" >&2; exit 2 ;;
+  *) usage ;;
 esac
 mkdir -p "$work"/classes "$work"/assets "$out"
 cache=${XDG_CACHE_HOME:-$HOME/.cache}/flask-and-lamp
@@ -43,7 +61,7 @@ jar uf "$work/raw.apk" -C "$work" classes.dex
 "$tools/zipalign" -f 4 "$work/raw.apk" "$work/aligned.apk"
 # A workstation can compile here and leave signing to the original pilot host.
 if [ "${unsigned:-no}" = yes ]; then
-  cp "$work/aligned.apk" build/Flask-and-Lamp-unsigned.apk
+  cp "$work/aligned.apk" "$out/Flask-and-Lamp-unsigned.apk"
   exit 0
 fi
 keys=${XDG_DATA_HOME:-$HOME/.local/share}/flask-and-lamp/android-signing

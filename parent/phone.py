@@ -38,11 +38,11 @@ def digest(token):
     return hashlib.sha256(token.encode("ascii")).hexdigest()
 
 
-def check_token(path, token, remote=False):
+def check_token(path, token, remote=False, *, dual=False):
     if not path.exists() or not re.fullmatch("[a-f0-9]{64}", token):
         return False
     entry = json.loads(path.read_text())
-    return (entry.get("tailscale", False) is remote
+    return ((entry.get("tailscale", False) is remote or (dual and path == PHONE))
             and entry.get("expires", float("inf")) > time.time()
             and secrets.compare_digest(entry["digest"], digest(token)))
 
@@ -60,7 +60,7 @@ def pending_alerts():
     return sorted(markers)
 
 
-def alert_access(token, remote):
+def alert_access(token, remote, dual=False):
     if not PHONE.exists() or not re.fullmatch("[a-f0-9]{64}", token):
         return False
     entry = json.loads(PHONE.read_text())
@@ -68,7 +68,7 @@ def alert_access(token, remote):
     if not listener.is_file():
         return False
     watch = json.loads(listener.read_text())
-    return (entry.get("tailscale", False) is remote and watch["paired"] == entry["digest"]
+    return ((dual or entry.get("tailscale", False) is remote) and watch["paired"] == entry["digest"]
             and secrets.compare_digest(watch["digest"], digest(token)))
 
 
@@ -99,6 +99,17 @@ def certificate(host):
     if f"IP Address:{host}" not in names:
         raise ValueError("Phone certificate address mismatch.")
     return hashlib.sha256(ssl.PEM_cert_to_DER_cert(cert.read_text())).hexdigest()
+
+
+def routes(lan):
+    """Return pins from the installed gateway, even while tailscaled is offline."""
+    tail = json.loads((TAIL_HOME / "address.json").read_text())
+    if IPv4Address(tail) not in TAILNET:
+        raise ValueError("Expected a Tailscale address.")
+    def pin(directory):
+        der = ssl.PEM_cert_to_DER_cert((directory / "server.crt").read_text())
+        return hashlib.sha256(der).hexdigest()
+    return dict(lan=lan, lan_pin=pin(HOME), tail=tail, tail_pin=pin(TAIL_HOME))
 
 
 def invite(host, fingerprint):
@@ -202,14 +213,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(403)
             token = self.headers["Authorization"].removeprefix("Bearer ")
             if self.path.startswith("/child/"):
-                if server.remote or n > 32768 or (payload != b"{}" and self.path != "/child/status"):
+                if (server.remote and not server.dual) or n > 32768 or (payload != b"{}" and self.path != "/child/status"):
                     return self.reply(403)
                 from child_access import handle
                 try:
                     body = json.loads(payload)
                     if not isinstance(body, dict) or set(body) not in (set(), {"activity"}):
                         return self.reply(403)
-                    result = handle(DATA, self.client_address[0], self.path[7:], token, body.get("activity"))
+                    result = handle(DATA, self.client_address[0], self.path[7:], token,
+                                    body.get("activity"), remote=server.remote)
                 except (KeyError, ValueError, OSError):
                     return self.reply(403)
                 return self.reply(200, json.dumps(result).encode())
@@ -221,22 +233,28 @@ class Handler(BaseHTTPRequestHandler):
                     INVITE.unlink()
                     save(PHONE, {"digest": digest(secret), "tailscale": server.remote})
                 return self.reply(200, json.dumps({"secret": secret}).encode())
+            if self.path == "/routes":
+                if not server.dual:
+                    return self.reply(404)
+                if payload != b"{}" or not check_token(PHONE, token, server.remote, dual=True):
+                    return self.reply(403)
+                return self.reply(200, json.dumps(routes(server.lan_host)).encode())
             if self.path == "/alerts/start":
                 with server.lock:
-                    if not check_token(PHONE, token, server.remote):
+                    if not check_token(PHONE, token, server.remote, dual=server.dual):
                         return self.reply(403)
                     limited = secrets.token_hex(32)
                     save(HOME / "alerts.json", dict(paired=digest(token), digest=digest(limited)))
                 return self.reply(200, json.dumps(dict(secret=limited)).encode())
             if self.path == "/alerts":
-                if not alert_access(token, server.remote):
+                if not alert_access(token, server.remote, server.dual):
                     return self.reply(403)
                 if not server.listeners.acquire(False):
                     return self.reply(429)
                 try:
                     # Hold no planner or device locks while waiting for a change.
                     for attempt in range(11):
-                        if not alert_access(token, server.remote):
+                        if not alert_access(token, server.remote, server.dual):
                             return self.reply(403)
                         markers = pending_alerts()
                         output = json.dumps(markers, separators=(",", ":")).encode()
@@ -248,7 +266,7 @@ class Handler(BaseHTTPRequestHandler):
             if not ROUTES.fullmatch(self.path):
                 return self.reply(404)
             with server.lock:
-                if not check_token(PHONE, token, server.remote):
+                if not check_token(PHONE, token, server.remote, dual=server.dual):
                     return self.reply(403, b'{"error":"Phone access revoked. Pair this phone again."}')
                 status, body = server.planner.request(self.path, payload, self.client_address[0],
                                                       server.lan_host, self.headers.get("X-Lamp-Session", ""))
@@ -258,7 +276,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class Gateway(ThreadingHTTPServer):
-    def __init__(self, host, lan=None):
+    def __init__(self, host, lan=None, *, dual=False):
+        self.dual = lan.dual if lan else dual
         self.remote = lan is not None
         if self.remote != (IPv4Address(host) in TAILNET):
             raise ValueError("Incorrect gateway interface for this address.")
@@ -334,7 +353,13 @@ def main():
     parser.add_argument("action", choices=["serve", "invite", "revoke", "install"])
     parser.add_argument("--bind", help="The server's private IPv4 address")
     parser.add_argument("--tailscale", action="store_true", help="Use the server's Tailscale interface")
+    parser.add_argument("--dual", action="store_true",
+                        help="Allow paired devices on both home Wi-Fi and Tailscale")
     args = parser.parse_args()
+    if args.dual:
+        if args.action not in ("serve", "install"):
+            parser.error("Use --dual on install or serve. Invitations remain single-use on one network.")
+        args.tailscale = True
     os.umask(0o077)
     HOME.mkdir(mode=0o700, parents=True, exist_ok=True)
     if any(path.stat().st_mode & 0o077 for path in (DATA, HOME)):
@@ -371,7 +396,7 @@ def main():
         marker = "# Flask and Lamp phone gateway\n"
         if unit.is_symlink() or unit.exists() and not unit.read_text().startswith(marker):
             parser.error("Refusing to overwrite another service.")
-        option = " --tailscale" if args.tailscale else ""
+        option = " --dual" if args.dual else " --tailscale" if args.tailscale else ""
         unit.write_text(marker + f"""[Unit]
 Description=Private Flask and Lamp phone gateway
 After=network-online.target
@@ -391,7 +416,7 @@ WantedBy=default.target
         subprocess.run(["systemctl", "--user", "restart", unit.name], check=True)
         print("Phone service installed. Run the invite command from your private terminal.")
     else:
-        with Gateway(host) as server:
+        with Gateway(host, dual=args.dual) as server:
             if args.tailscale:
                 threading.Thread(target=serve_tailscale, args=(server,), daemon=True).start()
             print("Phone gateway ready on " + server.host, flush=True)

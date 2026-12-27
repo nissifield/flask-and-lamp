@@ -50,6 +50,8 @@ Run `podman-compose stop` to pause and `podman-compose up -d --wait --wait-timeo
 
 Open the [Family hub](http://127.0.0.1:8080/family/) from the home page. Sign in to the classroom to use its reports and settings. The public rule builder works locally in a browser. It can prepare a disabled OpenWrt internet schedule for a group of devices, an AdGuard Home block list for one client or a Firefox website policy. Review each file before installing it. The hub has no control over the router or devices.
 
+[Home Wi-Fi and Tailscale](docs/android.md#enable-both-connections) can share one phone pairing. Use home Wi-Fi without a VPN, or connect through Tailscale away from home. The [HTTPS classroom](docs/classroom-https.md) also supports an optional private Tailscale connection.
+
 On a learner’s Android phone, [My Lamp](docs/my-lamp.md) shows home internet time and optional screen time, opens the classroom and lets a child request 30 more minutes.
 
 Use the [Android parent app](docs/android.md) or a laptop to [manage several devices](docs/parent-planner.md#manage-several-devices). Each device can use one restricted key for both pauses and local website filtering. Parents can set [daily limits, bedtime and school hours](docs/parent-planner.md#daily-budgets-bedtime-and-school-hours), opt into [request notifications](docs/android.md#request-notifications) and choose a phone lock, app PIN or supported biometrics. Website settings stay private to parents. The optional [Google Family Link guide](docs/android.md#use-google-family-link-alongside-the-planner) helps parents manage separate Google restrictions.
@@ -64,7 +66,7 @@ For home devices, follow [Encrypted classroom on the home LAN](docs/classroom-ht
 
 For a disposable HTTP preview on a **trusted private network**, use fictional accounts. Put the host computer’s private IPv4 address in a file named `.env` beside `compose.yaml`, for example `PORTAL_IP=192.168.1.42`. Run `podman-compose up -d --force-recreate --wait --wait-timeout 180`. Open `http://192.168.1.42:8080/` with your actual address on the host and other devices. Allow only trusted devices to reach both ports. Port 8081 serves embedded activities. Remove the setting and repeat the command to return to host-only mode.
 
-The default preview uses HTTP. Traffic, including sign-in, is unencrypted. Use test data. Avoid public Wi-Fi, port forwarding and internet exposure. See [Podman port publishing](https://docs.podman.io/en/latest/markdown/podman-run.1.html). A secure remote deployment is future work.
+The default preview uses HTTP. Traffic, including sign-in, is unencrypted. Use test data. Avoid public Wi-Fi, port forwarding and internet exposure. See [Podman port publishing](https://docs.podman.io/en/latest/markdown/podman-run.1.html). Keep the classroom private to your home network and optional tailnet.
 
 The assigned-only setting controls classroom browsing. On the local network, someone with an exact resource link can still retrieve an activity or quiz file without signing in. Use the quiz for practice and keep confidential materials out of the library.
 

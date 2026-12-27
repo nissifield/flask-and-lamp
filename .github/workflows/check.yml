@@ -25,6 +25,8 @@ jobs:
           java -cp "$RUNNER_TEMP" org.flaskandlamp.parent.ParentPinTest
           javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/{UsageDay,SuspensionPlan}.java tests/UsageDayTest.java
           java -cp "$RUNNER_TEMP" org.flaskandlamp.child.UsageDayTest
+          javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/ChildRoutes.java tests/ChildRoutesTest.java
+          java -cp "$RUNNER_TEMP" org.flaskandlamp.child.ChildRoutesTest
           android/build.sh --unsigned
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 android/build/Flask-and-Lamp-unsigned.apk
       - name: Build My Lamp with disposable certificates
@@ -34,6 +36,11 @@ jobs:
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=Pilot test' -addext 'subjectAltName=IP:192.168.4.30' -addext 'basicConstraints=critical,CA:TRUE' -keyout "$RUNNER_TEMP/test.key" -out "$RUNNER_TEMP/test.crt"
           child/build.sh 192.168.4.30 "$RUNNER_TEMP/test.crt" "$RUNNER_TEMP/test.crt"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 child/build/My-Lamp-unsigned.apk
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=Remote test' -addext 'subjectAltName=IP:100.64.1.2' -keyout "$RUNNER_TEMP/tail.key" -out "$RUNNER_TEMP/tail.crt"
+          child/build.sh 192.168.4.30 "$RUNNER_TEMP/test.crt" "$RUNNER_TEMP/test.crt" 100.64.1.2 "$RUNNER_TEMP/tail.crt"
+          android/build.sh --unsigned --routes 192.168.4.30 "$RUNNER_TEMP/test.crt" 100.64.1.2 "$RUNNER_TEMP/tail.crt"
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 child/build/My-Lamp-unsigned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 android/build/household/Flask-and-Lamp-unsigned.apk
   podman:
     strategy:
       fail-fast: false

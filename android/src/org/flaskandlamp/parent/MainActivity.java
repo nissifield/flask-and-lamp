@@ -33,7 +33,7 @@ public final class MainActivity extends Activity {
     private PlannerUnlock unlock;
     private Connection connection;
     private ValueCallback<Uri[]> upload;
-    private int generation;
+    private volatile int generation;
     private boolean authBusy;
     private long backgroundAt;
     private static final long GRACE = 60000;
@@ -98,7 +98,9 @@ public final class MainActivity extends Activity {
         text(panel,paired()?"Family planner":"Pair your phone",34).setTypeface(Typeface.SERIF);
         invite=null;
         if(paired()){
-            text(panel,"Keep Tailscale connected for a remote pairing. For a local pairing, use your home Wi-Fi.",17);
+            text(panel,getSharedPreferences("private",0).contains("routes")
+                    ? "Home Wi-Fi first, then Tailscale automatically. Keep Tailscale on when away. Unlock again if you switch networks."
+                    : "Try home Wi-Fi first. If your original pairing needs Tailscale, connect it for the first unlock to save both networks.",17);
             open=button(panel,"Unlock planner",true,()->authenticate(null));
             if(unlock.alternative())button(panel,"Use phone lock",false,()->phoneOnly(()->connect(null)));
             button(panel,"Unlock options",false,()->{authBusy=true;unlock.settings();});
@@ -114,7 +116,7 @@ public final class MainActivity extends Activity {
                 }))
                 .setNegativeButton("Cancel",null).show());
         } else {
-            text(panel,"Use Tailscale or home Wi-Fi. Scan the five-minute invitation from your server on a trusted adult’s phone.",16);
+            text(panel,"Scan your server’s five-minute invitation on a trusted adult’s phone. One pairing covers home Wi-Fi and Tailscale when both are enabled.",16);
             open=button(panel,"Scan invitation",true,()->{
                 if(checkSelfPermission(android.Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED)
                     requestPermissions(new String[]{android.Manifest.permission.CAMERA},3);
@@ -159,7 +161,7 @@ public final class MainActivity extends Activity {
         }
         String route=host.startsWith("100.")?"Tailscale":"home Wi-Fi";
         new AlertDialog.Builder(this).setTitle("Pair over "+route+"?")
-            .setMessage("Check that "+host+" is your server. Only use an invitation you created yourself.")
+            .setMessage("Check that "+host+" is your server. Only use an invitation you created yourself. If offered, both home Wi-Fi and Tailscale will be saved.")
             .setPositiveButton("Pair",(d,w)->authenticate(value)).setNegativeButton("Cancel",null).show();
     }
 
@@ -211,6 +213,7 @@ public final class MainActivity extends Activity {
                 }
                 Connection.Reply reply=c.post("/open","{}");
                 if(reply.status!=200)throw new IllegalArgumentException(new JSONObject(reply.text).optString("error","Could not open planner."));
+                c.discover(this,()->attempt==generation);
                 runOnUiThread(()->{
                     if(attempt==generation && !isDestroyed() && !expired())showPlanner(c,reply);
                     else {
@@ -277,14 +280,15 @@ public final class MainActivity extends Activity {
         Connection.Reply first;
         Bridge(WebView v,Connection c,Connection.Reply initial){owner=v;client=c;first=initial;}
         @JavascriptInterface public void send(int id,String path,String json){
-            if(path==null||json==null||path.equals("/pair")||path.equals("/logout")||network.isShutdown())return;
+            if(path==null||json==null||path.equals("/pair")||path.equals("/logout")||path.equals("/routes")||
+                    path.startsWith("/alerts")||network.isShutdown())return;
             network.execute(()->{
                 Connection.Reply reply;
                 try{
                     if(path.equals("/open")){reply=first;first=null;}
                     else reply=client.post(path,json);
                 }catch(Exception e){
-                    reply=new Connection.Reply(503,"{\"error\":\"Connection interrupted. Check the planner status before retrying.\"}");
+                    reply=new Connection.Reply(503,"{\"error\":\"Connection interrupted. If you switched networks, unlock again. Check the planner before retrying.\"}");
                 }
                 if(reply==null)return;
                 String script="window.lampReply("+id+","+reply.status+","+JSONObject.quote(reply.text)+")";
