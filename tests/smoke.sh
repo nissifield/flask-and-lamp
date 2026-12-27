@@ -17,6 +17,7 @@ curl -fsS "$base/family/family.css" >/dev/null
 curl -fsS "$base/preview/" >/dev/null
 curl -fsS "$base/preview/tour.js" >/dev/null
 curl -fsS "$base/preview/score.png" >/dev/null
+curl -fsS "$base/garden.html" | grep -F "Present your plan" >/dev/null
 lessons=$(curl -fsS "$base/lessons.html")
 printf '%s\n' "$lessons" | grep -F 'The Good Samaritan' >/dev/null
 curl -fsS "$base/lessons.css" >/dev/null

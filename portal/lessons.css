@@ -19,3 +19,10 @@ details p { padding: 0 1.25rem 1.25rem }
   .topic svg { margin: 0 auto 1.5rem; width: min(12rem, 80%) }
   nav { gap: .2rem 1rem }
 }
+@media print {
+  header, nav, footer, summary::after { display: none }
+  body { width: auto; color: black; background: white; font-size: 11pt }
+  section { display: block; break-inside: avoid; padding: .6rem 0 }
+  details::details-content { display: block; content-visibility: visible }
+  details > * { display: block }
+}
