@@ -150,6 +150,7 @@ async function update(change, next = selected, done = () => {}) {
       el('add-pause').reset();
       el('add-goal').reset();
       el('learning').open = false;
+      resetTerm();
       resetCoverage();
     }
     selected = Math.max(0, Math.min(next, plan.people.length - 1));
@@ -403,7 +404,65 @@ function resetCoverage() {
 }
 resetCoverage();
 
+const termGoals = [
+  'Draw a map that someone else can use.',
+  'Use clues and equal groups to plan a welcome.',
+  'Compare two designs using a fair test.',
+  'Use a table to explain changes over time.',
+  'Explain equal fractions and review the first four weeks.',
+  'Plan within a budget and check change.',
+  'Compare sources and build a timeline.',
+  'Use a survey to make a decision that includes others.',
+  'Describe a repeating pattern and test a shadow prediction.',
+  'Present evidence, respond to questions and revise a design.'
+];
+
+function resetTerm() {
+  el('add-term').reset();
+  el('term-plan').open = false;
+}
+
+function previewTerm() {
+  const person = plan.people[selected];
+  const saved = person?.goals || [];
+  const date = el('first-review');
+  const preview = el('term-preview');
+  const status = el('term-status');
+  const add = el('add-term').querySelector('button');
+  preview.replaceChildren();
+  add.disabled = true;
+  if (saved.some(g => /^Willow Bend · Week [0-9]+ · /.test(g.task))) {
+    status.textContent = 'This profile already has Willow Bend milestones. Review the existing dates below.';
+  } else if (saved.length + termGoals.length > 24) {
+    status.textContent = 'Ten free milestone spaces are needed. You can still add individual weeks below.';
+  } else if (!date.value || !date.validity.valid || !person) {
+    status.textContent = 'Select a valid first review date to preview all ten weeks.';
+  } else {
+    const first = date.valueAsDate;
+    const goals = termGoals.map((goal, index) => {
+      const day = new Date(first);
+      day.setUTCDate(first.getUTCDate() + 7 * index);
+      const target = day.toISOString().slice(0, 10);
+      preview.append(node('li', target + ' · ' + goal));
+      return {task: 'Willow Bend · Week ' + (index + 1) + ' · ' + goal, target, stage: 'Planned'};
+    });
+    status.textContent = 'Review dates for ' + person.name + '. Existing milestones will stay.';
+    add.disabled = false;
+    return goals;
+  }
+}
+el('first-review').oninput = previewTerm;
+submit('add-term', () => {
+  const goals = previewTerm();
+  if (!goals) return;
+  update((_, person) => { (person.goals ||= []).push(...goals); }, selected, () => {
+    resetTerm();
+    el('term-plan').querySelector('summary').focus();
+  });
+});
+
 function showGoals(person) {
+  previewTerm();
   const goals = person?.goals || [];
   const pending = goals.filter(g => g.stage !== 'Complete').sort((a, b) => a.target.localeCompare(b.target));
   const summary = !goals.length ? 'No milestones recorded.' :
@@ -465,6 +524,7 @@ function render() {
       el('add-pause').reset();
       el('add-goal').reset();
       el('learning').open = false;
+      resetTerm();
       resetCoverage();
       render();
       el('heading').focus();

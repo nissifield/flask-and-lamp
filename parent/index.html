@@ -116,6 +116,17 @@
 <div><button id="rename">Rename</button> <button class="quiet" id="remove">Remove</button></div></div>
 <details id="learning"><summary>Learning plan and progress</summary>
 <p>Anyone with planner access can read these milestones. Save each change before editing another milestone. Choose one profile per learner. Record classroom work by hand after reviewing it together.</p>
+<details id="term-plan">
+<summary>Plan Willow Bend</summary>
+<p>Choose the first review date. Each week gets one editable milestone. Allow for school holidays by changing individual dates after saving.</p>
+<form id="add-term" autocomplete="off">
+<label for="first-review">Week one review date</label>
+<input id="first-review" required type="date" min="0001-01-01" max="9999-10-29">
+<p role="status" id="term-status"></p>
+<ol id="term-preview"></ol>
+<button class="primary" disabled>Add ten milestones</button>
+</form>
+</details>
 <form id="add-goal" autocomplete="off">
 <label for="task">What will you practise?</label>
 <input id="task" required maxlength="120" placeholder="Explain why seeds need water">

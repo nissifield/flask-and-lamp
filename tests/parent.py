@@ -313,11 +313,27 @@ def check(browser, directory):
         report = event.value.path().read_text()
         assert "Sam" in report and "Complete · Sketch three seedlings" in report
         assert mac not in report and "Recreation" not in report
+        page.press("#term-plan summary", "Enter")
+        page.fill("#first-review", "2028-02-25")
+        expect(page.locator("#term-preview li")).to_have_count(10)
+        expect(page.locator("#term-preview li").last).to_contain_text("2028-04-28")
+        page.press("#add-term button", "Enter")
+        expect(page.locator("#progress-note")).to_contain_text("1 of 11 complete")
+        expect(page.locator("#goal-stage-0")).to_have_value("Complete")
+        expect(page.locator("#goal-target-1")).to_have_value("2028-02-25")
+        expect(page.locator("#goal-target-10")).to_have_value("2028-04-28")
+        expect(page.locator("#term-plan summary")).to_be_focused()
+        page.press("#term-plan summary", "Enter")
+        page.fill("#first-review", "2028-04-01")
+        expect(page.locator("#add-term button")).to_be_disabled()
+        expect(page.locator("#term-status")).to_contain_text("already")
         page.fill("#task", "Private draft")
         page.fill("#person", "Adult")
         page.click("#add-person button")
         expect(page.locator("#heading")).to_have_text("Adult")
         expect(page.locator("#task")).to_have_value("")
+        expect(page.locator("#first-review")).to_have_value("")
+        expect(page.locator("#term-preview li")).to_have_count(0)
         expect(page.locator("#path-type")).to_have_value("")
         expect(page.locator("#milestones input")).to_have_count(0)
         expect(page.locator("#progress-export")).to_be_disabled()
@@ -351,6 +367,8 @@ def check(browser, directory):
         expect(page.locator("#verdict")).to_contain_text("Blocked by Recreation")
         expect(page.locator("#goal-task-0")).to_have_value("Sketch three seedlings")
         expect(page.locator("#goal-stage-0")).to_have_value("Complete")
+        expect(page.locator("#goal-task-10")).to_have_value(
+            "Willow Bend · Week 10 · Present evidence, respond to questions and revise a design.")
         # Hold a fictional save response until after the owner signs out.
         pending = []
         page.route("**/save", lambda route: pending.append(route))
