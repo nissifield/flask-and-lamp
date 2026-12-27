@@ -27,10 +27,10 @@ def device_rule(mac, ip, table, seconds):
 def lease_checks(mac, ip):
     return (
         f"awk -v m={mac} -v i={ip} -v t=$(date +%s) "
-        "'!$1 || $1>t {if(tolower($2)==m) a++; if($3==i) b++; if(tolower($2)==m && $3==i) ok=1} "
-        "END {exit !(ok && a==1 && b==1)}' /tmp/dhcp.leases || exit 1; "
-        "lan=$(ubus call network.interface.lan status | jsonfilter -e '@.l3_device'); "
-        "wan=$(ubus call network.interface.wan status | jsonfilter -e '@.l3_device'); "
+        "'!$1||$1>t{x=tolower($2)==m;y=$3==i;a+=x;b+=y;c+=x*y}"
+        "END{exit !(c&&a==1&&b==1)}' /tmp/dhcp.leases || exit 1; "
+        "dev(){ ubus call network.interface.$1 status|jsonfilter -e '@.l3_device'; }; "
+        "lan=$(dev lan); wan=$(dev wan); "
         "case $lan:$wan in :*|*:|*[!a-zA-Z0-9_.:-]*) exit 1;; esac; "
         "[ x$lan != x$wan ] || exit 1; "
     )

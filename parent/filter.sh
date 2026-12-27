@@ -1,46 +1,54 @@
 # Template for one Dropbear forced command. Lines join with spaces.
-# Use single quotes only. Dropbear retains escapes inside the key option.
+# Single quotes only. Dropbear retains escapes inside the key option.
+# Lines starting with WEEK are included only for a dual-purpose key.
 set -eu; umask 077;
-d=/var/run/lamp_sites_TAG; port=PORT;
+t=TAG; p=PORT; f=lamp_sites_$t; a=$SSH_ORIGINAL_COMMAND;
+WEEK w=lamp_week_$t;
+dir() {
+d=/var/run/$f;
 mkdir -p $d; [ ! -L $d ] && ls -nd $d | grep -Eq '^drwx------ +[0-9]+ +0 ' || exit 1;
 cd $d;
-running() {
+};
+live() {
 [ -f pid ] && pid=$(cat pid) && grep -Fq $d/rules /proc/$pid/cmdline;
 };
 stop() {
-nft destroy table ip lamp_sites_TAG;
-if running; then kill $pid; fi;
-rm -f rules pid;
+nft destroy table ip $f; if live; then kill $pid; fi; rm -f rules pid;
 };
-case ${SSH_ORIGINAL_COMMAND-} in
-lamp-sites-stop) stop; rmdir $d; echo stopped-TAG; exit;;
-lamp-sites-check|lamp-sites-renew) LEASE_CHECKS ;;
+case $a in
+lamp-sites-stop) dir; stop; rmdir $d; echo stopped-$t; exit;;
+WEEK lamp-week-resume) nft destroy table ip $w; echo released-$t; exit;;
+lamp-sites-check|lamp-sites-renewWEEK_ACTIONS) LEASE_CHECKS ;;
 *) exit 1;; esac;
-ip=$(ip -o -4 addr show dev $lan | awk 'NR==1 {print $4}' | cut -d/ -f1);
+op=; case $a in *check) op=-c;; esac;
+apply() {
+echo destroy table ip $1';table ip '$1' {set clients {type ether_addr;flags timeout;timeout 90s;elements={DEVICE_MAC};};' $2 '}' | nft $op -f -;
+};
+WEEK case $a in lamp-week-*)
+WEEK apply $w 'chain a {type filter hook forward priority -1;iifname '$lan' oifname '$wan' ip saddr DEVICE_IP ether saddr @clients ct state new reject;};';
+WEEK if [ x$op = x-c ]; then echo ready-$t; uci -q get system.@system[0].zonename; date '+%s %z'; else echo paused-$t; fi; exit;; esac;
+dir;
+ip=$(ip -o -4 addr show dev $lan | awk -F'[ /]+' 'NR==1{print $4}');
 [ -n ${ip:-} ];
 tmp=$(mktemp $d/new.XXXXXX); trap 'rm -f $tmp' EXIT;
-echo server=$ip#53 >$tmp;
-awk -v b=block -v a=allow -v addr=address=/ -v srv=server=/ -v end=/ -v pass=/# '
-NR>5000 || NF!=2 || length($2)>253 || $2 !~ /^[a-z0-9-]+([.][a-z0-9-]+)+$/ {exit 1}
-$1==b {print addr $2 end;next}
-$1==a {print srv $2 pass;next}
-{exit 1} END {if(!NR) exit 1}' >>$tmp;
-apply() {
-echo 'destroy table ip lamp_sites_TAG; create table ip lamp_sites_TAG;
-add set ip lamp_sites_TAG clients { type ether_addr; flags timeout; timeout 90s; };
-add chain ip lamp_sites_TAG redirect_dns { type nat hook prerouting priority -105; policy accept; };
-add rule ip lamp_sites_TAG redirect_dns iifname '$lan' ip saddr DEVICE_IP ether saddr @clients ip daddr '$ip' meta l4proto { udp, tcp } th dport 53 counter redirect to :'$port';
-add chain ip lamp_sites_TAG guard { type filter hook input priority -5; policy accept; };
-add rule ip lamp_sites_TAG guard iifname != lo ip daddr '$ip' meta l4proto { udp, tcp } th dport '$port' ct original proto-dst != 53 drop;
-add element ip lamp_sites_TAG clients { DEVICE_MAC }' | nft $1 -f -;
-};
-if [ $SSH_ORIGINAL_COMMAND = lamp-sites-check ]; then
-dnsmasq --test -C $tmp; apply -c; echo ready-TAG; exit;
-fi;
-if ! running || ! cmp -s rules $tmp; then
+awk -v b=block -v a=allow -v x=address=/ -v y=server=/ -v e=/ -v z=/$ip#53 -v u=server=$ip#53
+FEED -v h=hagezi -v r=server=FEED_IP#15353
+'
+FEED NR==1&&$0==h {u=r;f=1;next}
+NR-f>5000||NF!=2||length($2)>253||$2!~/^[a-z0-9-]+([.][a-z0-9-]+)+$/ {exit 1}
+$1==b {print x $2 e;next}
+$1==a {print y $2 z;next}
+{exit 1} END {if(!NR)exit 1;print u}' >$tmp;
+FEED if grep -q '#15353' $tmp;then nslookup -type=A lamp-nsfw.test FEED_IP:15353|grep -Fq 127.0.0.3;fi;
+if [ x$op = x-c ]; then dnsmasq --test -C $tmp;
+else
+if ! live || ! cmp -s rules $tmp; then
 dnsmasq --test -C $tmp; stop; mv $tmp rules;
-dnsmasq -C $d/rules -x $d/pid -u dnsmasq -z -a $ip -p $port -h -R -c 0
---log-facility=/dev/null --host-record=lamp-check.invalid,127.0.0.2;
+dnsmasq -C $d/rules -x $d/pid -u dnsmasq -z -a $ip -p $p -h -R -c 0
+--log-facility=/dev/null --host-record=lamp.invalid,127.0.0.2;
 fi;
-running && nslookup -type=A lamp-check.invalid $ip:$port | grep -Fq 'Address: 127.0.0.2' || exit 1;
-apply ''; echo active-TAG
+live && nslookup -type=A lamp.invalid $ip:$p | grep -Fq 'Address: 127.0.0.2' || exit 1;
+fi;
+apply $f 'chain a {type nat hook prerouting priority -105;iifname '$lan' ip saddr DEVICE_IP ether saddr @clients ip daddr '$ip' meta l4proto {udp,tcp} th dport 53 counter redirect to :'$p';};
+chain b {type filter hook input priority -5;iifname != lo ip daddr '$ip' meta l4proto {udp,tcp} th dport '$p' ct original proto-dst != 53 drop;};';
+if [ x$op = x-c ]; then echo ready-$t; else echo active-$t; fi

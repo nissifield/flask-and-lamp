@@ -1,16 +1,21 @@
 {
 	admin off
-	auto_https off
+	auto_https {$AUTO_HTTPS:off}
+	local_certs
+	skip_install_trust
+	default_sni {$PORTAL_IP}
 }
 
 (allow_hosts) {
+	@secure protocol https
+	header @secure >Set-Cookie "(.+)" "$1; Secure"
 	@unknown not host localhost {$PORTAL_IP} {$LOOPBACK_HOST}
 	handle @unknown {
 		respond 403
 	}
 }
 
-:8080 {
+{$CLASSROOM_SITE::8080} {
 	import allow_hosts
 	@portal path / /home.css /lamp.svg /guide.html /lessons.html /lessons.css /preview/ /preview/*.png /preview/tour.css /preview/tour.js /family/ /family/family.css /family/family.js
 	handle @portal {
@@ -28,7 +33,7 @@
 }
 
 # Keep embedded learning resources on Kolibri's separate origin.
-:8081 {
+{$RESOURCE_SITE::8081} {
 	import allow_hosts
 	handle {
 		reverse_proxy kolibri:8081

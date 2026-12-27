@@ -1,4 +1,4 @@
-"""Exercise the public Family hub with Playwright and Chromium. No router required."""
+"""Exercise the public Family hub with Playwright. No router required."""
 import json
 import os
 from playwright.sync_api import sync_playwright, expect
@@ -20,6 +20,12 @@ def download(page, name):
 def check(page):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
+    page.set_viewport_size({"width": 320, "height": 720})
+    page.goto(base + "/guide.html")
+    progress = page.get_by_role("complementary", name="Who can see learner progress")
+    expect(progress).to_contain_text("Coaches see progress for every learner in their classes")
+    expect(page.get_by_role("complementary", name="Signing out on shared screens")).to_contain_text("Sign out")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.goto(base + "/")
     page.get_by_text("Family hub", exact=True).click()
     expect(page.locator("#health")).to_have_text("Classroom reachable")
@@ -89,7 +95,7 @@ def check(page):
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    browser = pw[os.getenv("LAMP_BROWSER", "chromium")].launch()
     check(browser.new_page())
     browser.close()
     print("Family hub checks passed")

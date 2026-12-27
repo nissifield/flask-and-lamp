@@ -1,30 +1,15 @@
 """Account-free website filtering on one paired OpenWrt device."""
-import fcntl
-from ipaddress import IPv4Address
 import json
 import os
-from pathlib import Path
-import re
 import secrets
-import subprocess
 import time
 
 from plans import address, domain, require, validate
 from router import filter_action
 import schedule
 from storage import DATA, save
-from trial import lease_checks, public_line, target
-
-
-def command_for(device, tag):
-    require(re.fullmatch("[0-9a-f]{12}", tag))
-    mac = address(device["mac"]).lower()
-    ip = str(IPv4Address(device["ip"]))
-    template = Path(__file__).with_name("filter.sh").read_text()
-    command = " ".join(line.strip() for line in template.splitlines() if not line.startswith("#"))
-    return (command.replace("TAG", tag).replace("PORT", str(20000 + int(tag, 16) % 10000))
-            .replace("DEVICE_IP", ip).replace("DEVICE_MAC", mac)
-            .replace("LEASE_CHECKS", lease_checks(mac, ip)))
+from control import Control, filter_command as command_for
+from trial import target
 
 
 def rules_for(plan, mac):
@@ -41,26 +26,13 @@ def rules_for(plan, mac):
 
     # dnsmasq chooses the longest suffix. Drop narrower blocks inside an allowed subtree.
     block = {s for s in block if not covered(s, allow)}
+    if person.get("hagezi"):
+        return dict(block=sorted(block), allow=sorted(allow), hagezi=True)
     return dict(block=sorted(block), allow=sorted(s for s in allow if covered(s, block)))
 
 
-class Filters:
-    def __init__(self, data, work=None):
-        self.data = data
-        self.router = data / "router"
-        self.path = data / "filters.json"
-        self.key = self.router / "sites_ed25519"
-        self.temp = work / "sites_ed25519" if work else None
-        self.pending = self.token = None
-
-    def load(self):
-        return json.loads(self.path.read_text()) if self.path.exists() else None
-
-    def cancel(self):
-        self.pending = self.token = None
-        if self.temp:
-            self.temp.unlink(missing_ok=True)
-            self.temp.with_suffix(".pub").unlink(missing_ok=True)
+class Filters(Control):
+    stem, identity, label = "filters", "sites", "sites"
 
     def guard_edit(self, plan):
         require(not self.pending, "Finish the website review before editing.")
@@ -69,31 +41,20 @@ class Filters:
             require(rules_for(plan, record["device"]["mac"]) is not None,
                     "Disconnect the website filter before removing this device.")
 
-    def prepare(self, plan, mac):
+    def prepare(self, plan, mac, **options):
         self.cancel()
         mac = address(mac)
         rules = rules_for(plan, mac)
-        require(rules and rules["block"], "Choose a block list with at least one site outside your exceptions.")
-        require(sum(map(len, rules.values())) <= 5000, "Apply up to 5,000 domains at a time.")
+        require(rules and (rules["block"] or rules.get("hagezi")), "Choose a block list with at least one site outside your exceptions.")
+        require(len(rules["allow"]) + len(rules["block"]) <= 5000, "Apply up to 5,000 domains at a time.")
         device = target(self.router, plan, mac)
-        current = self.load()
-        if current:
-            old = current["device"]
-            require(old["mac"] == mac and old["ip"] == device["ip"],
-                    "Disconnect the current website filter before pairing a new device or address.")
-        tag = current["tag"] if current else secrets.token_hex(6)
-        line = None
-        if not current:
-            try:
-                subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(self.temp),
-                                "-C", "flask-lamp-sites-" + tag], check=True, timeout=5,
-                               stdin=subprocess.DEVNULL, capture_output=True)
-                line = public_line(command_for(device, tag), self.temp.with_suffix(".pub").read_text())
-            except (OSError, subprocess.SubprocessError) as exc:
-                self.cancel()
-                raise ValueError("Could not prepare a restricted website key.") from exc
-        self.pending = dict(device=device, tag=tag, rules=rules)
-        return dict(**self.pending, line=line)
+        feed = None
+        if rules.get("hagezi"):
+            import hagezi
+            feed = hagezi.info(self.data)
+        tag, paired, line = self.stage_key(device, command_for, **options)
+        self.pending = dict(device=device, tag=tag, paired=paired, rules=rules)
+        return dict(**self.pending, line=line, feed=feed)
 
     def recheck(self, plan):
         require(self.pending, "Review the lists first.")
@@ -102,7 +63,13 @@ class Filters:
                 target(self.router, plan, mac) == self.pending["device"],
                 "The address, assignment or sites changed. Review again.")
         require(schedule.timer_running(), "Enable the server schedule timer before pairing.")
-        reply = filter_action(self.router, self.key if self.load() else self.temp, "check", self.pending["rules"])
+        try:
+            reply = filter_action(self.router, self.key if self.load() else self.temp, "check", self.pending["rules"])
+        except ValueError as exc:
+            if self.pending["rules"].get("hagezi"):
+                raise ValueError("Check the HaGeZi service and the current device lease. Older website keys "
+                                 "need to be replaced, including both controls for a combined key.") from exc
+            raise
         require(reply == "ready-" + self.pending["tag"], "The router could not validate these rules.")
 
     def sync(self, record):
@@ -124,8 +91,7 @@ class Filters:
         save(self.path, record)
 
     def tick(self):
-        with (self.data / "filters.lock").open("a") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
+        with self.locked():
             record = self.load()
             if not record or (not record["enabled"] and record["state"] == "disabled"):
                 return
@@ -134,19 +100,19 @@ class Filters:
                 record["enabled"] = False
             self.sync(record)
 
-    def status(self, plan):
+    def status(self, plan, timer=None):
         record = self.load()
         if not record:
             return None
         rules = record.pop("rules")
-        return dict(**record, timer=schedule.timer_running(), count=len(rules["block"]),
+        return dict(**record, timer=schedule.timer_running() if timer is None else timer,
+                    count=len(rules["block"]), hagezi=rules.get("hagezi", False),
                     changed=rules != rules_for(plan, record["device"]["mac"]))
 
-    def handle(self, action, args, plan):
-        with (self.data / "filters.lock").open("a") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
+    def handle(self, action, args, plan, **options):
+        with self.locked():
             if action == "prepare":
-                return self.prepare(plan, args["mac"])
+                return self.prepare(plan, args["mac"], **options)
             if action == "verify":
                 self.token = None
                 self.recheck(plan)

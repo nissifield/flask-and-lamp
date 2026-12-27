@@ -1,6 +1,6 @@
 # Plan a child's study time
 
-Use a fictional profile first. The planner saves profiles, device assignments, internet pauses and domain lists. You can check how a new connection would behave and review OpenWrt drafts and plain domain lists. No router access or API key is required to open the planner. Schedules start as drafts. An owner can use [manual pauses](#pause-and-resume-on-demand) and weekly hours on one paired device or run a separate ten-minute trial. Use the [local website filter](#filter-websites-locally) without a subscription. NextDNS publishing is optional.
+Use a fictional profile first. The planner saves profiles, device assignments, internet pauses and domain lists. You can check how a new connection would behave and review OpenWrt drafts and plain domain lists. No router access or API key is required to open the planner. Schedules start as drafts. An owner can use [manual pauses](#pause-and-resume-on-demand) and weekly hours independently on several devices or run a separate ten-minute trial. Use the [local website filter](#filter-websites-locally) without a subscription. NextDNS publishing is optional.
 
 ![An example tablet with a weekday bedtime and a games list](parent-planner.png)
 
@@ -33,6 +33,21 @@ python3 ./lamp-launcher.py adult@server --folder flask-and-lamp --install
 
 Choose **Flask and Lamp Planner** in the applications menu. Use your normal SSH authentication. The shortcut selects a free local port, starts the private planner and opens the browser. Keep the terminal open and sign out in the browser when finished. It stores the server name and folder in the shortcut. The single-use link passes through a temporary file in a private directory for up to 30 seconds. Use the manual SSH command above if the browser cannot open local files. Use the manual command with the extra flag below for optional NextDNS publishing.
 
+### Android phone
+
+Use the [Android parent app](android.md) to open the same planner on a trusted phone over home Wi-Fi or [Tailscale](android.md#pair-over-tailscale). The phone service is optional. Sign out of one client before opening the other.
+
+## Manage several devices
+
+Give each tablet or computer a clear name, then match the Wi-Fi address on the device before assigning it. A shared list or a profile’s hours are a draft. Approve each device individually. An assigned device with no approved controls keeps its usual access.
+
+1. For a newly assigned device, optionally tick **Use one router key for pauses and website filtering** before starting either review. This authorizes both kinds of actions on **one** device and its current IPv4 lease. Leave it unticked to keep separate keys.
+2. Pair the first control using the steps below. Add the full restricted line once in LuCI. Approving a pause does not activate a website filter. When you review the other control on this device, the planner reuses the combined key. Verify and confirm the new control separately.
+3. Repeat for the next device. Select a profile and choose **Manage**, or use **Manage a paired device** at the top to switch. Check the name, address and live status before pressing Pause or Resume. Use the same picker to check each device after changing a shared draft.
+4. Disabling a control keeps its pairing. Disconnecting one half of a combined key leaves the other half active. Keep the public entry until the last control is disconnected. Remove only the matching entry shown in the planner, such as `flask-lamp-device-…` for a combined key. Always keep the read-only lease entry if you still want suggestions.
+
+An existing single-purpose key retains its original permissions. To switch to a combined key, disconnect the old controls for that device, remove their matching entries in LuCI and pair again. If the server predates multiple-device support, rerun [the timer installer](#prepare-the-server-once) once. Each extra pairing uses its own saved record. The current lab covers two paired learners and one unassigned adult. Large deployments and multiple routers are untested.
+
 ## Try a weekday bedtime
 
 1. Add a profile called Sam. Under **Assign a device**, enter a fictional address such as `02:00:00:00:00:01` and a friendly name. Use invented addresses only for practice. Remove this profile before preparing any files for real devices.
@@ -47,14 +62,34 @@ For a text import, use one plain ASCII domain per line. Empty lines and lines be
 
 The standard setup uses the DNS service already running on OpenWrt. A family can use the router’s normal settings without opening another account. On a network that already uses NextDNS, leave the household profile in place. Allowed lookups go back through the router. Rules specific to the original client can behave differently because the router forwards the request. Check a known household restriction on the spare device before relying on the result.
 
+### Block adult sites with HaGeZi NSFW
+
+In the 0.2.2 parent app or desktop planner, select a profile and choose **Block adult sites with HaGeZi NSFW**. You can use this on its own or with custom lists. Under **Filter on your router**, review and apply the filter separately to each intended device. The review shows the current list size and version. Approval includes future automatic list updates. For a previously paired device, a key issued before this feature cannot accept the new list. If verification fails, check the service and lease before replacing an old restricted key. For a combined key, first record both settings, then disconnect both controls and remove only that key before pairing again.
+
+The server uses the [HaGeZi NSFW domain list](https://github.com/hagezi/dns-blocklists#nsfw) under its [upstream license](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE). No feed is bundled with the app or source. The complete list stays on the server. Custom allow entries take priority and use ordinary router DNS. For false positives, add a narrow exception and review the change on that device. The preview includes the current feed. Plain exports and NextDNS carry custom lists only. Removing the checkbox edits a draft. Apply the revised custom blocks, or choose **Disable filter** if the feed was the only block list.
+
+DNS filtering works by domain and subdomain. It cannot distinguish individual pages on shared sites. Cached responses, alternate DNS, encrypted DNS, tunnels and cellular data can bypass the filter. Verify the result on the intended connection.
+
+#### Set up once on the server
+
+Use a reserved private server address, Python 3, systemd user services and the distribution's Unbound package with `unbound` and `unbound-checkconf` on PATH. The existing OpenWrt router should remain the regular resolver. Replace both example IPv4 addresses.
+
+```sh
+python3 parent/install_hagezi.py --host 192.168.4.30 --router 192.168.4.1
+systemctl --user status flask-and-lamp-hagezi.service flask-and-lamp-hagezi-refresh.timer
+dig @192.168.4.30 -p 15353 lamp-nsfw.test A +short
+```
+
+The test returns `127.0.0.3` on the server. Permit TCP and UDP port 15353 from the router on the private LAN only. Keep it off the internet. The dedicated [Unbound](https://unbound.docs.nlnetlabs.nl/en/latest/manpages/unbound.conf.html) instance accepts the server and router addresses, disables query logging, and forwards remaining requests to the router. Never set the router’s default DNS upstream to this service, which would create a loop. The server checks the official feed every eight hours, validates the domain count and syntax, and runs `unbound-checkconf` before replacing its private cache. Failed downloads retain the last validated list. Use `systemctl --user start flask-and-lamp-hagezi-refresh.service` for a manual refresh. Disable or replace all affected device filters before retiring the resolver.
+
 ### First test on one spare device
 
 1. Have the router owner set up [device suggestions](#optional-device-suggestions) and [the server timer](#prepare-the-server-once). Run the installer again if it predates website filtering. Use an OpenWrt router with dnsmasq, Dropbear and nftables. A mesh in access point mode must pass individual device addresses through. A Deco acting as the only router is outside this pilot.
 2. Choose **Refresh devices**. Match the spare tablet’s current Wi-Fi address, assign it to a profile and reserve its IPv4 address. Use a different computer for the planner. Confirm that both computers normally use the OpenWrt LAN address for DNS. Leave whole-house DHCP and DNS settings alone.
 3. Choose **Create list**, name it Trial and block one harmless domain that normally opens on both devices, such as `example.org`. Select the list in the profile. Under **Filter on your router**, choose **Filter sites for** the tablet. Check its address, blocks and exceptions. Each domain includes subdomains. Allow entries remove local blocks only. A local exception cannot override a block upstream.
-4. Copy the full restricted line into LuCI under **System → Administration → SSH-Keys**. Preserve existing keys. **Verify filter** checks the lease, syntax and firewall transaction. Confirm the address and choose **Apply website filter** to start it. Use one filter device at a time. The independent weekly schedule can use this same device.
+4. Copy the full restricted line into LuCI under **System → Administration → SSH-Keys**. Preserve existing keys. **Verify filter** checks the lease, syntax and firewall transaction. Confirm the address and choose **Apply website filter** to start it. Repeat for each intended device. The independent weekly schedule can use the same device.
 5. Check a fresh lookup of the blocked site on each device. Expect a failed lookup on the tablet and the usual answer on the adult computer. Check an unrelated site and the local classroom on both. If the result differs, choose **Disable filter**. Existing connections, cached DNS, encrypted or alternate DNS, mobile data, IPv6 and VPNs may bypass this control. The status panel reports the last router response. It cannot see the browser’s traffic.
-6. Choose **Review website changes** to apply a revised draft. **Disable filter** restores ordinary lookups while keeping the pairing. **Disconnect filter** also removes the private key from the server after the router confirms removal. Delete the matching `flask-lamp-sites-…` public line in LuCI. Disconnect and pair again if the address changes.
+6. Choose **Review website changes** to apply a revised draft. **Disable filter** restores ordinary lookups while keeping the pairing. **Disconnect filter** also removes the private key from the server after the router confirms removal. Follow the disconnect message in the planner. Keep a combined key if the pause controls still need it. Disconnect and pair again if the address changes.
 
 ### Failure and recovery
 
@@ -123,6 +158,14 @@ A suggestion reflects a past lease. Compare it with the address displayed on the
 
 The importer keeps the MAC address, IP, expiry and a simple host name. Expired leases are hidden when the planner opens. A snapshot more than 24 hours old is deleted on the next sign-in. Use **Forget router suggestions** to delete it earlier. Assigned names and addresses remain in the plan. There is no background refresh.
 
+## Daily budgets, bedtime and school hours
+
+Select an enabled device in the private planner. **Device activity** shows the latest report time and marks reports over 45 minutes old as stale. Zero minutes means a measurement was received. Missing usage means a daily budget cannot currently be measured. Open **Screen time, bedtime, school hours and apps**, review the selected device and router time zone, then choose **Apply to this device**. Changes can pause home internet immediately. Save separately on each device.
+
+- Enter a daily budget in screen-on minutes, or 0 to turn it off. A [consenting My Lamp device](my-lamp.md#share-screen-time) reports total interactive minutes. At the limit the router pauses new internet connections until local midnight. A delayed report can delay enforcement. If the last report exhausted the budget, the pause lasts until midnight, explicit withdrawal on a new report, or an override.
+- Bedtime and school hours can each be off, daily, weekdays or weekends. The start day determines overnight coverage. Overlapping weekly, bedtime, school, budget and manual pauses continue until all applicable pauses end. **Allow 30 minutes** temporarily overrides internet pauses. The device stays connected to the local classroom.
+- Only when My Lamp already has Android device or profile owner authority can it request [app suspension](https://developer.android.com/reference/android/app/admin/DevicePolicyManager#setPackagesSuspended(android.content.ComponentName,%20java.lang.String%5B%5D,%20boolean)) within its managed scope. Choose from shared apps. The phone excludes system and essential apps and checks consent again. Check the next report for confirmation. Clear a selection to request release. A 45-minute local deadline requests release after missed updates. Android can delay the alarm. Internet extensions leave app controls unchanged. On an ordinary phone use [Digital Wellbeing timers](https://support.google.com/android/answer/9346420).
+
 ## Pause and resume on demand
 
 For a one-time check, use the [ten-minute trial](#test-one-device-on-openwrt). For everyday use, set up the [read-only lease key](#optional-device-suggestions) and [server timer](#prepare-the-server-once). The trial key cannot be reused. Remove its matching public line after the trial ends.
@@ -132,7 +175,7 @@ For a one-time check, use the [ten-minute trial](#test-one-device-on-openwrt). F
 3. Choose **Copy full line**. In OpenWrt under **System → Administration → SSH-Keys**, add the full restricted line. Preserve existing keys. The new key authorizes checks, short pause renewals and release for this device. It remains paired across planner sessions.
 4. Choose **Verify device**, confirm the address and select **Enable manual pauses**. Look for **Ready to pause**. This leaves internet access on.
 5. Choose **Pause 30 minutes** and confirm the device name and IP. The planner checks the current lease again. New IPv4 connections through the main internet route pause. Local lessons stay available. Existing streams, IPv6, VPNs and mobile data may continue.
-6. Choose **Resume now** to finish early. Otherwise the server releases the pause at the first timer check after the deadline, even after sign-out. **Disable controls** stops pauses but retains the pairing. **Disconnect** removes the server key. Remove the matching public line in OpenWrt afterwards.
+6. Choose **Resume now** to finish early. Otherwise the server releases the pause at the first timer check after the deadline, even after sign-out. **Disable controls** stops pauses but retains the pairing. **Disconnect** removes this pairing. Follow the prompt to keep or remove the matching public line in OpenWrt.
 
 To add weekly hours, edit the draft and choose **Review changes**. The same pairing works for both. When a weekly schedule is enabled, **Allow 30 minutes** resumes access and gives 30 minutes of extra time. A new manual pause replaces extra time. If weekly hours overlap the end of a manual pause, access stays paused until those hours end. Applying a reviewed change clears any extra time or manual pause. Website filters operate independently.
 
@@ -159,7 +202,7 @@ The installer registers a user service and a [calendar timer](https://www.freede
 3. Compare the name, Wi-Fi address, IP and hours. Choose **Copy full line**. In LuCI, open **System → Administration → SSH-Keys** and add the entire line including its restrictions. Keep the read-only key. Never install a bare public key. The weekly key has persistent permission for a dry run, a 90-second pause renewal and removal on this single address pair. It has no general shell command option. The approved hours live on the server.
 4. Choose **Verify schedule**. The server rechecks the device, tests the rule with `nft -c`, and compares the clock and time zone. Confirm the displayed time zone and whether a pause would begin now. Only **Enable weekly schedule** starts enforcement. You can cancel and remove the proposed key instead.
 5. Check the live panel for the approved hours, last router check and next transition. You can sign out. Editing a draft does not change approved hours. Choose **Review changes**, verify again and confirm to apply updates. The same pairing works while both addresses stay the same.
-6. **Allow 30 minutes** restores access immediately and suspends scheduled pauses for 30 minutes. Website filters still apply. **Disable schedule** stops renewals and requests immediate removal while keeping the pairing. **Disconnect** also removes the weekly key from the server. Remove the corresponding `flask-lamp-week-…` line from LuCI afterwards. Disconnect before deleting a paired device or enrolling another one.
+6. **Allow 30 minutes** restores access immediately and suspends scheduled pauses for 30 minutes. Website filters still apply. **Disable schedule** stops renewals and requests immediate removal while keeping the pairing. **Disconnect** removes this pairing. Remove its public entry in LuCI only when the planner says it is no longer shared. Disconnect both controls before deleting a paired device.
 
 ### If the server or router goes offline
 
@@ -188,6 +231,6 @@ The [Dropbear forced command](https://github.com/mkj/dropbear/blob/DROPBEAR_2025
 
 ## Storage and recovery
 
-`~/.local/share/flask-and-lamp/parent/` on the server contains owner-only files. Profile and schedule data are plain JSON. The router directory also contains private SSH identities. Keep these files outside the web root and version control. Stop the planner before copying `plan.json` to protected backup storage. To restore, keep a copy of the current file, restore the previous version with mode 0600 in the same directory and reopen the planner. The optional `leases.json` can be discarded. Disconnect both controls before a migration or restore. Restoring an active `schedule.json` or `filters.json` with a valid key and timer can restart enforcement. Prefer restoring drafts and pairing the intended device again. The classroom volume backup does not include these files. Keep downloads, device suggestions and backups outside version control.
+`~/.local/share/flask-and-lamp/parent/` on the server contains owner-only files. Profile and schedule data are plain JSON. The router directory also contains private SSH identities. Keep these files outside the web root and version control. Stop the planner before copying `plan.json` to protected backup storage. To restore, keep a copy of the current file, restore the previous version with mode 0600 in the same directory and reopen the planner. The optional `leases.json` can be discarded. Disconnect both controls before a migration or restore. The first device uses `schedule.json` and `filters.json`. Extra devices use `schedule-*.json` and `filters-*.json`. Restoring any active record with a valid key and timer can restart enforcement. Prefer restoring drafts and pairing the intended device again. The classroom volume backup does not include these files. Keep downloads, device suggestions and backups outside version control.
 
 See the [pilot checklist](family-appliance.md) before testing actual network changes. Check the router's time zone, daylight saving transitions and access to local books. IPv6 enforcement is in the backlog. The router must see individual clients for [NextDNS conditional profiles](https://github.com/nextdns/nextdns/wiki/Conditional-Profile). Compare generated schedules to [OpenWrt's firewall4 time examples](https://github.com/openwrt/firewall4/blob/master/tests/03_rules/09_time). Keep a separate adult connection and a way to recover access.

@@ -1,0 +1,50 @@
+# My Lamp for a child’s Android phone
+
+**My Lamp** shows this device’s home internet time. **Flask and Lamp** is the separate parent app. Keep the parent app and its test builds disabled or uninstalled on the learner phone.
+
+## What a child sees
+
+- **Internet is on** shows time until the next approved pause. **No time limit set** means there is no upcoming scheduled pause. A parent can still pause access manually. The daily budget appears separately.
+- **Internet paused** shows the expected return time. The server applies changes on the router, so the transition may take another timer cycle. If the current state cannot be verified, the app reports it as unavailable.
+- **Open classroom** opens the local Kolibri sign-in screen. Use a learner account. The classroom stays reachable during a home internet pause. Sign out in Kolibri before closing. Closing clears the app’s classroom cookies. This does not install a certificate in Android’s global trust store.
+- **Today’s screen time** shows minutes left when a daily budget is set. Website settings, categories, domains and counts stay in the parent planner. The router continues filtering during approved extensions.
+
+My Lamp refreshes every 15 seconds while open. Tap **Refresh** to check immediately. Home internet pauses affect new connections through the home router. Mobile data, other networks and offline apps are outside that control.
+
+## Share screen time
+
+Sharing starts off. In **Screen time settings**, review the explanation together, choose any apps to share, and grant Android [Usage access](https://developer.android.com/reference/android/app/usage/UsageStatsManager). An empty selection shares only total screen-on minutes. The phone counts interactive screen time, including the classroom, and keeps raw events local. Selected apps include their labels, package IDs and foreground minutes. Reports also indicate whether app suspension is supported and confirmed. The server stores the latest daily summary in private device state. The running timer clears it at the next router-local day. A time-zone mismatch can make totals unavailable around midnight.
+
+My Lamp also requests a [periodic background update](https://developer.android.com/reference/android/app/job/JobInfo.Builder#setPeriodic(long)) about every 15 minutes while sharing. Android can delay it. A report needs access to the home gateway. **Stop sharing** ends collection and requests release of local suspensions. The next successful status update clears shared totals. The parent can revoke the child pairing to clear the summary and app permissions immediately on the server.
+
+## Ask for more time
+
+During a pause or within 30 minutes of a scheduled pause, tap **Ask for more time**. One request may be pending per device. Requests expire after 15 minutes. In Flask and Lamp 0.2.4 or the desktop planner, open the unlocked planner and look for **Extra time requests**. The panel checks all profiles while open. Parents can also [turn on private alerts](android.md#request-notifications). Choose **Approve 30 minutes** or **Decline**.
+
+Approval resumes a manual pause immediately. For a scheduled pause the extension starts at the pause boundary or, if already paused, at approval. Regular rules then resume. A decline keeps the rules in place and waits five minutes before another request. Website filters remain unchanged. A fresh manual pause, reapproval of hours, or disabling the control cancels the old request.
+
+## Set up a home build
+
+First set up the [HTTPS classroom](classroom-https.md), a LAN [phone gateway](android.md) and [manual or weekly controls](parent-planner.md) for the child's own reserved Wi-Fi address. The parent phone may use the optional Tailscale listener. Child pairing and requests are LAN-only.
+
+Use JDK 17 and Android SDK 35 as in the [Android build instructions](android.md#build-and-test). Obtain the gateway’s public LAN certificate and classroom public CA from the trusted server over authenticated SSH. Verify the fingerprints. Supply the server’s private address and the two public files, replacing the examples below.
+
+```sh
+child/build.sh 192.168.4.30 /private/location/server.crt /private/location/classroom.crt
+```
+
+Sign `child/build/My-Lamp-unsigned.apk` on the trusted signing host. Keep the signed build private to this home. It contains the server address and public certificates. A changed address, replaced gateway certificate or new classroom authority requires a matching build. Use the same signing key and package for an in-place update.
+
+Install the signed app over USB. Verify the learner phone’s current lease and that its Wi-Fi address is reserved. While holding that phone, run the following on the server with the **child device’s** address. Open the app or tap **Retry** within 90 seconds.
+
+```sh
+python3 parent/child_access.py arm 192.168.4.50
+```
+
+The first pairing request from the matching address claims that short window. Enroll only on a trusted LAN and phone. The app generates a private bearer and encrypts it with Android Keystore. The server stores a digest bound to the existing approved device tag and address. No parent invitation or password is shared. To revoke access or replace a lost pairing, run the following on the server.
+
+```sh
+python3 parent/child_access.py revoke 192.168.4.50
+```
+
+Revoking the app does not disable router controls. Removing the pause pairing also removes the child credential. Before handing over the phone, check for adult accounts or sensitive files, disable USB debugging and remove any installation permissions granted for setup.

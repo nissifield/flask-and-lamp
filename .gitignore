@@ -6,3 +6,7 @@
 backups/
 .kolibri/
 __pycache__/
+
+android/build/
+
+child/build/

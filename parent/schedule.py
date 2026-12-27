@@ -1,7 +1,5 @@
 """One paired device with timed pauses and optional weekly hours."""
-from contextlib import contextmanager
 from datetime import datetime
-import fcntl
 from ipaddress import IPv4Address
 import json
 import os
@@ -10,10 +8,12 @@ import subprocess
 import time
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from family_rules import day as local_day, periods, remaining, validate_rules
 from plans import DAYS, address, require, validate, windows
 from router import schedule_action
 from storage import DATA, save
-from trial import device_rule, public_line, target
+from control import Control
+from trial import device_rule, target
 
 TIMER = "flask-and-lamp-schedule.timer"
 
@@ -72,8 +72,8 @@ def due(record, now):
         return True
     local = datetime.fromtimestamp(now, ZoneInfo(record["zone"]))
     day, clock = DAYS[local.weekday()], local.strftime("%H:%M")
-    return any(day in days and start <= clock < end
-               for pause in record["pauses"] for days, start, end in windows(pause))
+    return remaining(record, local.date().isoformat()) == 0 or any(day in days and start <= clock < end
+               for pause in periods(record) for days, start, end in windows(pause))
 
 
 def next_change(record, now):
@@ -86,46 +86,26 @@ def next_change(record, now):
         if not due(record, until):
             return dict(at=until, pause=False)
         now = until
-    if not record["pauses"]:
+    exhausted = remaining(record, local_day(record, now)) == 0
+    if not periods(record) and not exhausted:
         return None
-    boundaries = [window for pause in record["pauses"] for window in windows(pause)]
+    boundaries = [window for pause in periods(record) for window in windows(pause)]
     zone = ZoneInfo(record["zone"])
     for minute in range(now // 60 + 1, now // 60 + 8 * 1440 + 1):
         instant = minute * 60
         local = datetime.fromtimestamp(instant, zone)
         day = DAYS[local.weekday()]
         clock = f"{local.hour:02d}:{local.minute:02d}"
-        paused = instant >= record["allow_until"] and any(
-            day in days and start <= clock < end for days, start, end in boundaries)
+        over_limit = exhausted and remaining(record, local.date().isoformat()) == 0
+        scheduled = any(day in days and start <= clock < end for days, start, end in boundaries)
+        paused = instant >= record["allow_until"] and (over_limit or scheduled)
         if paused != current:
             return dict(at=instant, pause=paused)
     return None
 
 
-class Weekly:
-    def __init__(self, data, work=None):
-        self.data = data
-        self.router = data / "router"
-        self.path = data / "schedule.json"
-        self.key = self.router / "weekly_ed25519"
-        self.temp = work / "weekly_ed25519" if work else None
-        self.pending = None
-        self.token = None
-
-    @contextmanager
-    def locked(self):
-        with (self.data / "schedule.lock").open("a") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
-            yield
-
-    def load(self):
-        return json.loads(self.path.read_text()) if self.path.exists() else None
-
-    def cancel(self):
-        self.pending = self.token = None
-        if self.temp:
-            self.temp.unlink(missing_ok=True)
-            self.temp.with_suffix(".pub").unlink(missing_ok=True)
+class Weekly(Control):
+    stem, identity, label = "schedule", "weekly", "week"
 
     def guard_edit(self, plan):
         record = self.load()
@@ -134,29 +114,14 @@ class Weekly:
                     "Disconnect the pause controls before removing this device.")
         require(not self.pending, "Finish the schedule review before editing.")
 
-    def prepare(self, plan, mac, manual_only=False):
+    def prepare(self, plan, mac, manual_only=False, **options):
         self.cancel()
         mac = address(mac)
         pauses = pauses_for(plan, mac)
         require(pauses is not None, "Choose an assigned device.")
         device = target(self.router, plan, mac)
-        current = self.load()
-        if current:
-            require(current["device"]["mac"] == mac, "Disconnect the other paired device first.")
-            require(current["device"]["ip"] == device["ip"],
-                    "This IP changed. Disconnect the pause controls and pair the device again.")
-        tag = current["tag"] if current else secrets.token_hex(6)
-        line = None
-        if not current:
-            try:
-                subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(self.temp),
-                                "-C", "flask-lamp-week-" + tag], check=True, timeout=5,
-                               stdin=subprocess.DEVNULL, capture_output=True)
-                line = public_line(command_for(device, tag), self.temp.with_suffix(".pub").read_text())
-            except (OSError, subprocess.SubprocessError) as exc:
-                self.cancel()
-                raise ValueError("Could not prepare a separate schedule key.") from exc
-        self.pending = dict(device=device, tag=tag, pauses=[] if manual_only else pauses)
+        tag, paired, line = self.stage_key(device, command_for, **options)
+        self.pending = dict(device=device, tag=tag, paired=paired, pauses=[] if manual_only else pauses)
         return dict(**self.pending, line=line)
 
     def recheck(self, plan):
@@ -175,10 +140,19 @@ class Weekly:
         self.pending["zone"] = zone
         self.token = secrets.token_urlsafe(24)
         self.until = time.monotonic() + 180
-        return dict(token=self.token, zone=zone, starts_paused=due(
-            dict(**self.pending, enabled=True, allow_until=0), time.time()))
+        preview = self.reviewed_record(self.load())
+        return dict(token=self.token, zone=zone, starts_paused=due(preview, time.time()),
+                    preserved_family="family" in preview)
 
-    def sync(self, record, now, force=False, manual=False):
+    def reviewed_record(self, old):
+        record = dict(**self.pending, enabled=True, state="unknown", allow_until=0, pause_until=0, checked=0)
+        if old and old["tag"] == record["tag"] and old["device"]["ip"] == record["device"]["ip"]:
+            for key in ("family", "activity"):
+                if key in old:
+                    record[key] = old[key]
+        return record
+
+    def sync(self, record, now, force=False, manual=False, persist=True):
         """Renew only an approved window. Never read new rules from an edited draft."""
         pause = manual or due(record, now)
         if not force and not pause and record["state"] == "released":
@@ -204,13 +178,17 @@ class Weekly:
                 except (OSError, ValueError):
                     pass
         record["checked"] = now
-        save(self.path, record)
+        if persist:
+            save(self.path, record)
 
     def tick(self):
         with self.locked():
             record = self.load()
             if not record or not record["enabled"]:
                 return
+            if "activity" in record and record["activity"]["day"] != local_day(record, time.time()):
+                record.pop("activity")
+                save(self.path, record)
             plan = validate(json.loads((self.data / "plan.json").read_text()))
             if pauses_for(plan, record["device"]["mac"]) is None:
                 record["enabled"] = False
@@ -224,30 +202,51 @@ class Weekly:
                 "Verification expired. Review the schedule again.")
         self.token = None
         require(self.recheck(plan) == self.pending["zone"], "The router time zone changed. Review again.")
-        record = dict(**self.pending, enabled=True, state="unknown", allow_until=0, pause_until=0, checked=0)
-        if not self.load():
+        old = self.load()
+        record = self.reviewed_record(old)
+        if not old:
             os.replace(self.temp, self.key)
         save(self.path, record)
         self.cancel()
         self.sync(record, int(time.time()), force=True)
 
-    def status(self, plan):
+    def status(self, plan, timer=None):
         record = self.load()
         if not record:
             return None
         now = int(time.time())
-        return dict(**record, timer=timer_running(), next=next_change(record, now), due=due(record, now))
+        request = record.get("time_request")
+        if request and (request["state"] != "pending" or request["expires"] <= now):
+            record.pop("time_request")
+        if "activity" in record and record["activity"]["day"] != local_day(record, now):
+            record["activity"] = dict(record["activity"], minutes=None, apps=[], suspended=[])
+        return dict(**record, remaining=remaining(record, local_day(record, now)), timer=timer_running() if timer is None else timer,
+                    next=next_change(record, now), due=due(record, now))
 
-    def handle(self, action, args, plan):
+    def handle(self, action, args, plan, **options):
         with self.locked():
             if action == "prepare":
-                return self.prepare(plan, args["mac"], args.get("manual_only") is True)
+                return self.prepare(plan, args["mac"], args.get("manual_only") is True, **options)
             if action == "verify":
                 return self.verify(plan)
             if action == "enable":
                 self.enable(plan, args["token"])
             elif action == "cancel":
                 self.cancel()
+            elif action == "family":
+                record = self.load()
+                require(record and record["enabled"] and not self.pending and args["tag"] == record["tag"])
+                require(set(args) == {"mac", "tag", "rules", "previous"} and
+                        args["previous"] == record.get("family"), "Settings changed. Refresh before saving.")
+                now = int(time.time())
+                rules = validate_rules(record, args["rules"], now)
+                device = record["device"]
+                require(timer_running() and target(self.router, plan, device["mac"]) == device,
+                        "Check the timer and device lease before saving.")
+                record["family"] = rules
+                if not due(record, now):
+                    record.pop("time_request", None)
+                self.sync(record, now, force=True)
             elif action == "pause":
                 record = self.load()
                 require(record and record["enabled"] and not self.pending, "Enable device controls first.")
@@ -258,22 +257,26 @@ class Weekly:
                 require(timer_running(), "The server timer is offline. Check it before pausing.")
                 now = int(time.time())
                 require(not due(record, now), "This device already has a pause. Refresh its status.")
+                record.pop("time_request", None)
                 self.sync(record, now, manual=True)
             elif action in ("allow", "disable", "disconnect"):
                 self.cancel()
                 record = self.load()
                 require(record, "No device is paired.")
                 now = int(time.time())
+                record.pop("time_request", None)
                 if action == "allow":
                     require(record["enabled"], "The schedule is disabled.")
-                    record["allow_until"] = now + 1800 if record["pauses"] else 0
+                    record["allow_until"] = now + 1800 if (periods(record) or record.get("family", {}).get("daily")) else 0
                 else:
+                    record.pop("activity", None)
                     record.update(enabled=False, allow_until=0)
                 # Persist the stop intent before contacting the router.
                 record.update(state="unknown", pause_until=0)
                 save(self.path, record)
                 self.sync(record, now, force=True)
                 if action == "disconnect":
+                    self.path.with_suffix(".child").unlink(missing_ok=True)
                     self.path.unlink()
                     self.key.unlink(missing_ok=True)
                     return dict(disconnected=record["tag"], confirmed=record["state"] == "released")

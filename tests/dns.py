@@ -157,7 +157,7 @@ dashboard.serve(0, Account())
             url = server.stdout.readline().strip()
             self.assertTrue(url.startswith("http://127.0.0.1:"))
             with sync_playwright() as pw:
-                browser = pw.chromium.launch()
+                browser = pw[os.getenv("LAMP_BROWSER", "chromium")].launch()
                 page = browser.new_page()
                 errors, destinations = [], []
                 page.on("pageerror", lambda e: errors.append(str(e)))

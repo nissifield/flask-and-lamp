@@ -169,8 +169,27 @@ def check(browser, directory):
             assert "private diagnostic" not in page.content()
             assert snapshot.read_bytes() == latest
             expect(page.locator("#device")).to_have_value("Reading desk")
-        page.click("#add-device button")
+        page.press("#add-device button", "Enter")
         expect(page.locator("#devices")).to_contain_text(mac)
+        expect(page.locator("#assign summary")).to_be_focused()
+        feed = private / "hagezi"
+        feed.mkdir(mode=0o700)
+        conf = feed / "unbound.conf"
+        conf.write_text('# HaGeZi NSFW 2026.1227.0800.28 315077 192.168.4.30\n'
+                        '    local-zone: "demo-example.com." always_nxdomain\n')
+        conf.chmod(0o600)
+        option = page.get_by_role("checkbox", name="Block adult sites with HaGeZi NSFW")
+        expect(option).not_to_be_checked()
+        page.fill("#site", "sub.demo-example.com")
+        option.press("Space")
+        expect(option).to_be_enabled()
+        expect(page.locator("#verdict")).to_contain_text("Blocked by HaGeZi NSFW")
+        expect(page.locator("#sites-choices")).to_contain_text("Filter sites for Reading desk")
+        assert json.loads((private / "plan.json").read_text())["people"][0]["hagezi"] is True
+        option.uncheck()
+        expect(option).to_be_enabled()
+        expect(page.locator("#verdict")).to_contain_text("No matching list")
+        page.fill("#site", "games.example")
         before = (private / "plan.json").read_bytes()
         fixture.write_text(lease.replace("4.38", "4.29"))
         page.click("#refresh")
@@ -213,9 +232,12 @@ def check(browser, directory):
         for width in [320, 375, 768, 1024, 1440]:
             page.set_viewport_size({"width": width, "height": 920})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
-        page.click("#library button")
+        page.set_viewport_size({"width": 320, "height": 720})
+        page.press("#library button", "Enter")
+        expect(page.locator("#title")).to_be_focused()
         page.fill("#title", "Recreation")
-        page.click("#edit-list .primary")
+        page.press("#edit-list .primary", "Enter")
+        expect(page.locator("#library button")).to_be_focused()
         expect(page.locator("#choices input")).to_be_checked()
         expect(page.locator("#choices")).to_contain_text("Recreation")
         page.fill("#person", "Adult")
@@ -233,8 +255,8 @@ def check(browser, directory):
         page.click("#forget")
         expect(page.locator("#forget")).to_be_hidden()
         assert not snapshot.exists()
-        page.click("#logout")
-        expect(page.locator("#locked")).to_be_visible()
+        page.press("#logout", "Enter")
+        expect(page.get_by_role("heading", name="Planner locked")).to_be_focused()
         assert mac not in page.content()
         server.wait(timeout=5)
         assert not errors, errors
@@ -249,7 +271,18 @@ def check(browser, directory):
         expect(page.locator("#devices")).to_contain_text("No current lease")
         assert not snapshot.exists()
         expect(page.locator("#verdict")).to_contain_text("Blocked by Recreation")
-        page.click("#logout")
+        # Hold a fictional save response until after the owner signs out.
+        pending = []
+        page.route("**/save", lambda route: pending.append(route))
+        page.fill("#person", "Late profile")
+        with page.expect_request("**/save"):
+            page.press("#person", "Enter")
+        page.press("#logout", "Enter")
+        expect(page.get_by_role("heading", name="Planner locked")).to_be_focused()
+        pending[0].fulfill(status=200, json=pending[0].request.post_data_json)
+        page.wait_for_function("!busy")
+        assert page.evaluate("plan === null && leases === null && pairings === null")
+        assert mac not in page.content()
         assert not errors, errors
     finally:
         server.terminate()
@@ -259,7 +292,7 @@ def check(browser, directory):
 if __name__ == "__main__":
     plan_checks()
     with sync_playwright() as pw, tempfile.TemporaryDirectory() as directory:
-        browser = pw.chromium.launch()
+        browser = pw[os.getenv("LAMP_BROWSER", "chromium")].launch()
         os.environ["HOME"] = directory
         check(browser, directory)
         browser.close()

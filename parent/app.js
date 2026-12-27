@@ -16,8 +16,64 @@ function button(text, action) {
 let key = location.hash.slice(1);
 history.replaceState(null, '', '/');
 let newDevices = new Set();
+let timeBusy = false, expiryTimer, requestKey = '';
 let sites, siteProposal, siteToken, siteTimer, siteBusy = false;
-let weekly, proposed, approval, weekBusy = false, weekTimer;
+let weekly, proposed, approval, weekBusy = false;
+let pairings = {weekly: [], sites: []}, activeMac, weekMac, siteMac, pollVersion = 0;
+const paired = (kind, mac) => pairings[kind].find(item => item.device.mac === mac);
+const enrolled = d => paired('weekly', d.mac) || paired('sites', d.mac);
+
+function selectControls() {
+  const options = el('control-device');
+  const devices = plan.people.flatMap(p => p.devices.filter(enrolled).map(d => ({
+    mac: d.mac, text: [p.name, d.name, enrolled(d).device.ip].join(' · ')
+  })));
+  if (!devices.some(d => d.mac === activeMac)) {
+    activeMac = plan.people[selected]?.devices.find(enrolled)?.mac;
+  }
+  options.replaceChildren(...devices.map(d => new Option(d.text, d.mac)));
+  if (!activeMac && devices.length) {
+    const placeholder = new Option('Choose another profile’s device', '');
+    placeholder.disabled = true;
+    options.add(placeholder, 0);
+  }
+  options.value = activeMac || '';
+  el('control-picker').hidden = devices.length < 1 || (devices.length === 1 && !!activeMac);
+  weekly = paired('weekly', activeMac);
+  sites = paired('sites', activeMac);
+}
+
+function remember(kind, mac, record) {
+  pollVersion++;
+  pairings[kind] = pairings[kind].filter(r => r.device.mac !== mac);
+  if (record?.device) pairings[kind].push(record);
+  activeMac = mac;
+}
+
+function keyName(kind, result) {
+  return 'flask-lamp-' + (result.paired ? 'device' : kind) + '-' + (result.tag || result.disconnected);
+}
+
+function scopeNote(record) {
+  return !record.paired ? '' : record.line ?
+    'This one key permits both pauses and filtering on this device. Only the control reviewed here will be enabled.' :
+    'Reusing this device’s existing key. Other controls will stay unchanged.';
+}
+
+el('control-device').onchange = () => {
+  if (weekBusy || siteBusy || busy) {
+    el('control-device').value = activeMac;
+    return;
+  }
+  activeMac = el('control-device').value;
+  el('pair-both').checked = false;
+  selected = plan.people.findIndex(p => p.devices.some(d => d.mac === activeMac));
+  el('add-device').reset();
+  el('assign').open = false;
+  el('add-pause').reset();
+  render();
+  if (el('control-picker').hidden) el(weekly ? 'live-title' : 'active-sites').focus();
+};
 
 let plan, leases, selected = 0, editing, busy = false, revision = 0;
 
@@ -28,10 +84,13 @@ function lock() {
   newDevices.clear();
   clearTimeout(poll);
   clearTimeout(siteTimer);
+  clearTimeout(expiryTimer);
+  requestKey = '';
+  familyPrevious = appSignature = familyTag = null;
   sites = siteProposal = siteToken = null;
   el('sites').close();
   el('sites').remove();
-  clearTimeout(weekTimer);
+  pairings = null; activeMac = weekMac = siteMac = null;
   weekly = proposed = approval = null;
   el('weekly').close();
   el('weekly').remove();
@@ -45,6 +104,8 @@ function lock() {
   el('workspace').remove();
   el('logout').remove();
   el('locked').hidden = false;
+  el('locked').querySelector('h1').focus();
+  window.LampNative?.close();
 }
 
 async function api(path, data = {}) {
@@ -59,7 +120,10 @@ async function api(path, data = {}) {
   }
   if (response.status === 413) throw Error('The plan is too large. Keep it below 1 MB.');
   if (!response.ok) throw Error((await response.json()).error || 'Could not save changes.');
-  return response.json();
+  const body = await response.json();
+  // A delayed save or preview must never restore private data after sign-out.
+  if (!key) throw Error('Session ended.');
+  return body;
 }
 
 function warn(error) {
@@ -78,6 +142,8 @@ async function update(change, next = selected, done = () => {}) {
     change(draft, draft.people[selected]);
     plan = await api('save', draft);
     if (next !== selected || plan.people.length !== el('people').childElementCount) {
+      activeMac = null;
+      el('pair-both').checked = false;
       el('add-device').reset();
       el('assign').open = false;
       el('add-pause').reset();
@@ -86,7 +152,7 @@ async function update(change, next = selected, done = () => {}) {
     el('message').textContent = '';
     el('saved').textContent = 'Saved at ' + new Date().toLocaleTimeString();
     render();
-    if (sites) refreshSites();
+    if (pairings.sites.length) queueMicrotask(refreshControls);
     done();
   } catch (error) {
     warn(error);
@@ -186,6 +252,7 @@ submit('add-device', () => update((_, p) => {
 }, selected, () => {
   el('add-device').reset();
   el('assign').open = false;
+  el('assign').querySelector('summary').focus();
   deviceStatus('');
 }));
 submit('add-pause', () => update((_, p) => p.pauses.push({
@@ -229,7 +296,12 @@ function replaceList(item) {
     for (const p of d.people) {
       p.lists = item ? p.lists.map(n => n === old ? item.name : n) : p.lists.filter(n => n !== old);
     }
-  }, selected, () => el('editor').close());
+  }, selected, () => {
+    el('editor').close();
+    const buttons = el('library').querySelectorAll('button');
+    const next = editing < 0 ? buttons.length - 1 : Math.min(editing, buttons.length - 1);
+    (buttons[next] || el('new-list')).focus();
+  });
 }
 submit('edit-list', () => replaceList({
   name: el('title').value.trim(), kind: el('kind').value,
@@ -279,7 +351,18 @@ function renderDevices(person) {
       () => update((_, p) => p.devices.splice(i, 1)));
     const test = button('Test pause', () => prepareTest(d));
     test.setAttribute('aria-label', 'Test pause for ' + d.name);
-    test.disabled = Boolean(weekly?.enabled);
+    test.disabled = Boolean(paired('weekly', d.mac)?.enabled);
+    if (enrolled(d)) {
+      const manage = button('Manage', () => {
+        if (weekBusy || siteBusy || busy) return;
+        activeMac = d.mac;
+        render();
+        el(weekly ? 'live-title' : 'active-sites').focus();
+        el(weekly ? 'live-week' : 'live-sites').scrollIntoView({block: 'center'});
+      });
+      manage.setAttribute('aria-label', 'Manage ' + d.name);
+      row.insertBefore(manage, row.lastChild);
+    }
     row.insertBefore(test, row.lastChild);
   });
   if (!person.devices.length) el('devices').textContent = 'No devices assigned. You can still preview this profile.';
@@ -287,11 +370,15 @@ function renderDevices(person) {
 
 function render() {
   const person = plan.people[selected];
+  selectControls();
+  el('pair-option').hidden = !person?.devices.some(d => !enrolled(d));
   el('dns-note').textContent = '';
   el('people').replaceChildren();
   plan.people.forEach((p, i) => {
     const pick = button(p.name, () => {
-      if (busy) return;
+      if (busy || siteBusy || weekBusy) return;
+      activeMac = p.devices.find(enrolled)?.mac;
+      el('pair-both').checked = false;
       selected = i;
       el('add-device').reset();
       el('assign').open = false;
@@ -305,6 +392,7 @@ function render() {
   });
   el('library').replaceChildren();
   el('choices').replaceChildren();
+  el('hagezi').checked = !!person?.hagezi;
   plan.lists.forEach((g, i) => {
     const open = button(g.name, () => edit(i));
     const count = plan.people.filter(p => p.lists.includes(g.name)).length;
@@ -336,6 +424,8 @@ function render() {
   renderDevices(person);
   showWeekly();
   showSites();
+  showTimeRequests();
+  scheduleRefresh();
   if (!person) return;
   el('pauses').replaceChildren();
   person.pauses.forEach((s, i) => {
@@ -347,6 +437,7 @@ function render() {
 }
 
 function download(name, contents) {
+  if (window.LampNative) return LampNative.save(name, contents);
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([contents + '\n'], {type: 'text/plain'}));
   link.download = name;
@@ -391,9 +482,9 @@ async function openPlanner() {
   const data = await api('open');
   key = data.key;
   plan = data.plan;
-  weekly = data.weekly;
-  sites = data.sites;
+  pairings = data.pairings || {weekly: [data.weekly].filter(Boolean), sites: [data.sites].filter(Boolean)};
   el('nextdns-option').open = data.nextdns;
+  el('nextdns-option').hidden = Boolean(window.LampNative);
   leases = data.leases;
   el('locked').hidden = true;
   el('logout').hidden = el('workspace').hidden = false;
@@ -547,33 +638,138 @@ const hoursText = pauses => pauses.map(p => {
   return days + ' ' + p.start + ' – ' + p.end + (p.end < p.start ? ' next day' : '');
 }).join(' · ');
 
+let familyTag, familyPrevious, appSignature, familyEdited = false;
+const presets = {bedtime: ['daily', '20:30', '07:00'], school: ['weekdays', '09:00', '15:00']};
+
+function showFamily(reset = false) {
+  const {family, activity, remaining, tag, zone, enabled, timer} = weekly;
+  el('activity').hidden = !enabled;
+  const fresh = activity && Date.now() / 1000 - activity.seen < 2700;
+  const ready = activity?.minutes != null;
+  el('last-sync').textContent = activity ? (fresh ? 'Updated ' : 'Last report · stale · ') +
+    new Date(activity.seen * 1000).toLocaleString(undefined, {timeZone: zone}) : 'No report yet';
+  const limit = family?.daily || 0;
+  el('daily-summary').textContent = (ready ? activity.minutes + ' min of screen time today' : 'Screen time unavailable') +
+    (limit ? ' · ' + limit + ' min daily limit' : ' · No daily limit') +
+    (remaining == null ? '' : ' · ' + remaining + ' min left' + (remaining <= 10 ? ' · Low time' : ''));
+  el('daily-progress').hidden = !limit || !ready;
+  el('daily-progress').max = limit || 1;
+  el('daily-progress').value = activity?.minutes || 0;
+  const hours = [family?.bedtime && 'Bedtime · ' + hoursText([family.bedtime]),
+    family?.school && 'School · ' + hoursText([family.school])].filter(Boolean);
+  if (!ready) hours.push('To share usage, open Screen time settings in My Lamp.');
+  el('activity-note').textContent = hours.join(' · ');
+  el('family-zone').textContent = weekly.device.name + ' · Router time · ' + zone;
+  el('family-save').disabled = !enabled || !timer;
+  if (familyTag !== tag || reset || (!familyEdited && JSON.stringify(familyPrevious) !== JSON.stringify(family || null))) {
+    if (familyTag !== tag) el('family-details').open = false;
+    familyTag = tag;
+    familyPrevious = family || null;
+    familyEdited = false;
+    appSignature = '';
+    el('family-result').textContent = '';
+    el('daily').value = limit;
+    for (const [name, defaults] of Object.entries(presets)) {
+      el(name).checked = !!family?.[name];
+      ['days', 'start', 'end'].forEach((field, i) => {
+        el(name + '-' + field).value = family?.[name]?.[field] || defaults[i];
+      });
+    }
+  }
+  const managed = fresh && ready && activity.managed;
+  el('app-note').textContent = managed ?
+    'Select apps to suspend on this managed device. Changes take effect when My Lamp syncs. Internet extensions do not lift app restrictions.' :
+    'App suspension requires a managed Android device and a recent shared report. On a personal phone, use Android’s Digital Wellbeing app timers.';
+  const list = el('app-choices');
+  const signature = JSON.stringify([!!managed, activity?.apps, activity?.suspended, family?.blocked_apps]);
+  if (appSignature === signature) return;
+  const selectedApps = familyEdited ? Array.from(list.querySelectorAll(':checked'), i => i.value) : family?.blocked_apps || [];
+  const focused = list.contains(document.activeElement) && document.activeElement.value;
+  appSignature = signature;
+  list.replaceChildren();
+  const apps = new Map((activity?.apps || []).map(app => [app.id, app]));
+  for (const id of new Set([...apps.keys(), ...selectedApps, ...(family?.blocked_apps || [])])) {
+    const app = apps.get(id);
+    const requested = family?.blocked_apps.includes(id);
+    const actual = activity?.suspended.includes(id);
+    const status = actual ? (requested ? 'Suspended at last sync' : 'Release pending') :
+      requested ? 'Suspension not confirmed' : '';
+    const label = node('label', '');
+    label.className = 'check';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.value = id;
+    input.checked = selectedApps.includes(id);
+    if (!managed || !app) {
+      input.disabled = !input.checked;
+      input.onchange = () => { if (!input.checked) input.disabled = true; };
+    }
+    label.append(input, node('span', [app && app.label, id, app && app.minutes + ' min', status].filter(Boolean).join(' · ')));
+    list.append(label);
+    if (focused === id) input.focus({preventScroll: true});
+  }
+}
+
+el('family-form').oninput = () => { familyEdited = true; el('family-result').textContent = 'Unsaved edits'; };
+el('family-reset').onclick = () => showFamily(true);
+el('family-form').onsubmit = async event => {
+  event.preventDefault();
+  if (!weekly || weekBusy || busy || timeBusy || siteBusy || familyTag !== weekly.tag) return;
+  const rules = {daily: Number(el('daily').value),
+    blocked_apps: Array.from(el('app-choices').querySelectorAll(':checked'), i => i.value)};
+  for (const name of Object.keys(presets)) {
+    rules[name] = el(name).checked ? {days: el(name + '-days').value,
+      start: el(name + '-start').value, end: el(name + '-end').value} : null;
+  }
+  if (!confirm('Apply these controls to ' + weekly.device.profile + ' · ' + weekly.device.name +
+      '? Home internet could pause immediately.')) return;
+  weekBusy = true;
+  pollVersion++;
+  const mac = weekly.device.mac;
+  el('family-form').inert = true;
+  try {
+    const record = await api('weekly/family', {mac, tag: familyTag, rules, previous: familyPrevious});
+    remember('weekly', mac, record);
+    weekly = record;
+    showFamily(true);
+    showWeekly();
+    showTimeRequests();
+    el('family-result').textContent = ['released', 'paused'].includes(record.state) ?
+      'Saved. App changes are confirmed on the next report.' : 'Saved. Check the router before relying on a pause.';
+  } catch (error) {
+    if (key) el('family-result').textContent = error.message;
+  } finally {
+    weekBusy = false;
+    if (key) { el('family-form').inert = false; scheduleRefresh(); }
+  }
+};
+
 function showWeekly() {
-  clearTimeout(weekTimer);
   el('live-week').hidden = !weekly;
   el('publish').replaceChildren();
   showMode();
   const person = plan.people[selected];
-  if (!weekly) {
-    if (person?.devices.length) {
-      el('publish').append(node('p', 'Pair one device for manual pauses. You can apply weekly hours separately.'));
-      for (const device of person.devices) {
-        el('publish').append(button('Pair for manual pauses · ' + device.name, () => reviewWeek(device, true)));
-        if (person.pauses.length) {
-          el('publish').append(button('Set schedule for ' + device.name, () => reviewWeek(device)));
-        }
+  const unpaired = person?.devices.filter(d => !paired('weekly', d.mac)) || [];
+  if (unpaired.length) {
+    el('publish').append(node('p', 'Pair a device for manual pauses or apply the draft hours.'));
+    for (const device of unpaired) {
+      el('publish').append(button('Pair for manual pauses · ' + device.name, () => reviewWeek(device, true)));
+      if (person.pauses.length) {
+        el('publish').append(button('Set schedule for ' + device.name, () => reviewWeek(device)));
       }
     }
-    return;
   }
+  if (!weekly) { familyTag = null; return; }
   const {device, enabled, pauses, zone, state, timer, checked, allow_until: until} = weekly;
   const now = Date.now() / 1000;
   const draft = plan.people.find(p => p.devices.some(d => d.mac === device.mac));
   const differs = !draft || draft.name !== device.profile ||
     draft.devices.find(d => d.mac === device.mac).name !== device.name || hoursText(draft.pauses) !== hoursText(pauses);
   el('live-device').textContent = [device.profile, device.name, device.mac, device.ip].join(' · ');
-  const manual = !pauses.length;
+  showFamily();
+  const manual = !pauses.length && !weekly.family?.bedtime && !weekly.family?.school && !weekly.family?.daily;
   el('live-title').textContent = manual ? 'Manual pauses' : 'Weekly schedule';
-  el('live-hours').textContent = manual ? 'No weekly hours' : hoursText(pauses) + ' · ' + zone;
+  el('live-hours').textContent = !pauses.length ? 'No weekly hours' : hoursText(pauses) + ' · ' + zone;
   let label = 'Disabled';
   let detail = '';
   if (enabled) {
@@ -621,25 +817,125 @@ function showWeekly() {
   if (draft === person && differs) {
     el('publish').append(node('p', 'These changes are a draft. The live controls above are unchanged.'));
   }
-  if (enabled) weekTimer = setTimeout(refreshWeekly, 15000);
 }
 
-async function refreshWeekly() {
-  if (!key || !weekly) return;
-  if (weekBusy) {
-    weekTimer = setTimeout(refreshWeekly, 15000);
+function showTimeRequests() {
+  if (!key || timeBusy) return;
+  clearTimeout(expiryTimer);
+  const now = Date.now();
+  const requests = pairings.weekly.filter(r => r.time_request?.expires * 1000 > now);
+  const result = el('time-result');
+  el('time-requests').hidden = !requests.length && !result.textContent;
+  if (requests.length) {
+    const expires = Math.min(...requests.map(r => r.time_request.expires * 1000));
+    expiryTimer = setTimeout(() => {
+      if (!key || timeBusy) return;
+      result.textContent = 'A request expired without a decision.';
+      result.removeAttribute('data-failed');
+      showTimeRequests();
+    }, expires - now + 1);
+  }
+  // Keep the keyboard position stable across routine status polls.
+  const signature = JSON.stringify(requests.map(r => [r.time_request.id, r.tag, r.device]));
+  if (signature === requestKey) return;
+  requestKey = signature;
+  const list = el('time-list');
+  const focused = list.contains(document.activeElement) && document.activeElement.id;
+  list.replaceChildren();
+  el('time-count').textContent = requests.length ? requests.length + ' pending' : 'None pending';
+  for (const record of requests) {
+    const {device, time_request: request} = record;
+    const who = [device.profile, device.name, device.ip].join(' · ');
+    const row = node('div', '');
+    row.className = 'row';
+    const text = node('span', who);
+    const clock = seconds => new Date(seconds * 1000).toLocaleTimeString();
+    text.append(node('small', 'Requested at ' + clock(request.created) + ' · Expires at ' + clock(request.expires)));
+    row.append(text);
+    for (const action of ['approve', 'decline']) {
+      const label = action === 'approve' ? 'Approve 30 minutes' : 'Decline';
+      const choice = button(label, () => decideTime(action, record, who));
+      choice.id = action + '-' + request.id;
+      choice.setAttribute('aria-label', label + ' for ' + who);
+      if (action === 'approve') choice.className = 'primary';
+      row.append(choice);
+    }
+    list.append(row);
+  }
+  if (focused) (el(focused) || result).focus();
+}
+
+function applyPairings(all) {
+  pairings = all;
+  weekly = paired('weekly', activeMac);
+  sites = paired('sites', activeMac);
+  showWeekly();
+  showSites();
+  showTimeRequests();
+}
+
+async function decideTime(action, record, who) {
+  if (!key || timeBusy) return;
+  const result = el('time-result');
+  const {device: {mac}, tag, time_request: {id, expires}} = record;
+  if (weekBusy || siteBusy || busy || expires * 1000 <= Date.now()) {
+    result.textContent = expires * 1000 <= Date.now() ? 'This request expired.' : 'Finish the current change first.';
+    result.focus();
+    showTimeRequests();
     return;
   }
-  const previous = weekly;
+  timeBusy = true;
+  pollVersion++;
+  clearTimeout(expiryTimer);
+  result.removeAttribute('data-failed');
+  result.textContent = (action === 'approve' ? 'Approving extra time for ' : 'Declining the request from ') + who + '…';
+  result.focus();
+  el('time-list').setAttribute('aria-busy', 'true');
+  for (const item of el('time-list').querySelectorAll('button')) item.disabled = true;
+  for (const item of document.querySelectorAll('#control-picker,#live-week,#live-sites,.layout')) item.inert = true;
   try {
-    const state = await api('weekly/status');
-    if (!key || weekBusy || weekly !== previous) return;
-    weekly = state;
-    showWeekly();
-  } catch {
+    const all = await api('time/' + action, {id, mac, tag});
     if (!key) return;
-    el('week-state').textContent = 'Status unavailable';
-    weekTimer = setTimeout(refreshWeekly, 15000);
+    result.textContent = (action === 'approve' ? 'Approved 30 minutes for ' : 'Declined the request from ') + who + '.';
+    applyPairings(all);
+  } catch (error) {
+    if (!key) return;
+    result.textContent = error.message;
+    result.setAttribute('data-failed', '');
+    queueMicrotask(refreshControls);
+  } finally {
+    timeBusy = false;
+    if (key) {
+      for (const item of document.querySelectorAll('#control-picker,#live-week,#live-sites,.layout')) item.inert = false;
+      el('time-list').removeAttribute('aria-busy');
+      for (const item of el('time-list').querySelectorAll('button')) item.disabled = false;
+      showTimeRequests();
+      scheduleRefresh();
+    }
+  }
+}
+
+function scheduleRefresh() {
+  clearTimeout(siteTimer);
+  if (pairings.weekly.length || pairings.sites.length) siteTimer = setTimeout(refreshControls, 15000);
+}
+
+async function refreshControls() {
+  if (!key) return;
+  if (timeBusy || weekBusy || siteBusy || busy) return scheduleRefresh();
+  const version = ++pollVersion;
+  try {
+    const all = await api('pairings');
+    if (!key || weekBusy || siteBusy || version !== pollVersion) return;
+    applyPairings(all);
+  } catch {
+    if (!key || version !== pollVersion) return;
+    el('week-state').textContent = el('sites-state').textContent = 'Status unavailable';
+    el('week-pause').disabled = true;
+    el('family-save').disabled = true;
+    el('last-sync').textContent = 'Offline · status unavailable';
+  } finally {
+    if (key) scheduleRefresh();
   }
 }
 
@@ -652,6 +948,8 @@ function weekWait(value) {
 async function reviewWeek(device, manualOnly = false) {
   if (busy || weekBusy) return;
   proposed = approval = null;
+  weekMac = device.mac;
+  el('week-scope').textContent = '';
   el('week-device').textContent = device.name;
   el('week-feedback').textContent = 'Checking assignment and lease…';
   el('week-consent').checked = false;
@@ -661,12 +959,13 @@ async function reviewWeek(device, manualOnly = false) {
   el('weekly').showModal();
   weekWait(true);
   try {
-    proposed = await api('weekly/prepare', {mac: device.mac, manual_only: manualOnly});
+    proposed = await api('weekly/prepare', {mac: weekMac, manual_only: manualOnly, pair_both: el('pair-both').checked && !enrolled(device)});
     if (!key) return;
     const d = proposed.device;
     el('week-device').textContent = [d.profile, d.name, d.mac, d.ip].join(' · ');
     el('week-hours').textContent = hoursText(proposed.pauses) || 'Manual pauses only. No weekly hours.';
     el('week-verify').textContent = proposed.pauses.length ? 'Verify schedule' : 'Verify device';
+    el('week-scope').textContent = scopeNote(proposed);
     el('week-pair').hidden = !proposed.line;
     el('week-line').value = proposed.line || '';
     el('week-setup').hidden = false;
@@ -690,15 +989,16 @@ el('week-copy').onclick = async () => {
 el('week-verify').onclick = async () => {
   weekWait(true);
   try {
-    const result = await api('weekly/verify');
+    const result = await api('weekly/verify', {mac: weekMac});
     if (!key) return;
     approval = result.token;
     el('week-zone').textContent = 'Router time zone · ' + result.zone +
-      (result.starts_paused ? '. These hours would pause access now.' : '. These hours allow access now.');
+      (result.starts_paused ? '. These hours would pause access now.' : '. These hours allow access now.') +
+      (result.preserved_family ? ' Existing screen time, bedtime, school and app settings continue.' : '');
     el('week-setup').hidden = true;
     el('week-approval').hidden = false;
     el('week-enable').textContent = !proposed.pauses.length ? 'Enable manual pauses' :
-      weekly?.enabled ? 'Apply updated schedule' : 'Enable weekly schedule';
+      paired('weekly', weekMac)?.enabled ? 'Apply updated schedule' : 'Enable weekly schedule';
     el('week-feedback').textContent = 'Verified. Confirm within three minutes. Applying this review ends any manual pause or extra time.';
     el('week-consent').focus();
   } catch (error) {
@@ -710,23 +1010,24 @@ el('week-verify').onclick = async () => {
 el('week-consent').onchange = () => weekWait(false);
 
 async function weekAction(action) {
-  if (weekBusy) return;
+  if (timeBusy || weekBusy || siteBusy) return;
   if (action === 'enable' && (!approval || !el('week-consent').checked)) return;
   weekWait(true);
   try {
     el('message').textContent = '';
-    const args = action === 'enable' ? {token: approval} : action === 'pause' ? {tag: weekly.tag} : {};
+    const mac = el('weekly').open ? weekMac : weekly.device.mac;
+    const args = {mac, tag: paired('weekly', mac)?.tag};
+    if (action === 'enable') args.token = approval;
     const result = await api('weekly/' + action, args);
     if (!key) return;
+    el('pair-both').checked = false;
+    if (action !== 'cancel') remember('weekly', mac, result);
     if (result?.disconnected) {
-      weekly = null;
-      deviceStatus('Disconnected. Remove flask-lamp-week-' + result.disconnected + ' from OpenWrt.' +
+      deviceStatus((result.retained ? 'Disconnected. Keep the shared key for website filtering.' :
+        'Disconnected. Remove ' + keyName('week', result) + ' from OpenWrt.') +
         (result.confirmed ? '' : ' Release unconfirmed. Any remaining pause expires within 90 seconds.'));
-    } else {
-      weekly = result;
-      if (action === 'cancel' && proposed?.line) {
-        deviceStatus('If you added flask-lamp-week-' + proposed.tag + ', remove it from OpenWrt.');
-      }
+    } else if (action === 'cancel' && proposed?.line) {
+      deviceStatus('If you added ' + keyName('week', proposed) + ', remove it from OpenWrt.');
     }
     proposed = approval = null;
     el('week-line').value = '';
@@ -864,24 +1165,37 @@ function showMode() {
   const modes = [];
   if (weekly?.enabled) modes.push(weekly.pauses.length ? 'Weekly schedule' : 'Manual pauses');
   if (sites?.enabled) modes.push('Website filter');
+  const others = new Set([...pairings.weekly, ...pairings.sites]
+    .filter(r => r.enabled && r.device.mac !== activeMac).map(r => r.device.mac));
+  if (others.size) modes.push(countLabel(others.size, 'other device') + ' enabled');
   el('mode-badge').textContent = modes.length ? modes.join(' · ') : 'Drafts only';
 }
 
+el('hagezi').onchange = async event => {
+  const box = event.target, enabled = box.checked;
+  box.disabled = true;
+  await update((_, person) => {
+    if (enabled) person.hagezi = true;
+    else delete person.hagezi;
+  });
+  if (!key || !box.isConnected) return;
+  box.checked = !!plan.people[selected]?.hagezi;
+  box.disabled = false;
+  if (document.activeElement === document.body) box.focus();
+};
+
 function showSites() {
-  clearTimeout(siteTimer);
   showMode();
   const choices = el('sites-choices'), person = plan.people[selected];
   choices.replaceChildren();
   el('live-sites').hidden = !sites;
-  if (!sites) {
-    if (!person) return;
-    if (!person.devices.length || !plan.lists.some(g => g.kind === 'block' && person.lists.includes(g.name))) {
-      choices.append(node('p', 'Assign a device and select a block list to get started.'));
-    } else {
-      for (const d of person.devices) choices.append(button('Filter sites for ' + d.name, () => reviewSites(d)));
-    }
-    return;
+  const candidates = person?.devices.filter(d => !paired('sites', d.mac)) || [];
+  if (person && (!person.devices.length || !person.hagezi && !plan.lists.some(g => g.kind === 'block' && person.lists.includes(g.name)))) {
+    choices.append(node('p', 'Assign a device and select a block list to get started.'));
+  } else {
+    for (const d of candidates) choices.append(button('Filter sites for ' + d.name, () => reviewSites(d)));
   }
+  if (!sites) return;
   const {device, checked, enabled, state, timer, changed, count} = sites;
   const draft = plan.people.find(p => p.devices.some(d => d.mac === device.mac));
   const stale = !timer || Date.now() / 1000 - checked > 75;
@@ -889,27 +1203,15 @@ function showSites() {
   el('sites-state').textContent = verified ? 'Filter active' :
     state === 'disabled' ? 'Disabled' : enabled ? 'Filtering unconfirmed' : 'Removal unconfirmed';
   el('sites-device').textContent = [device.profile, device.name, device.mac, device.ip].join(' · ');
-  el('sites-report').textContent = countLabel(count, 'blocked domain') + ' in the approved version. ' +
+  const approved = sites.hagezi ? 'HaGeZi NSFW' + (count ? ' and ' + countLabel(count, 'custom block') : '') :
+    countLabel(count, 'blocked domain');
+  el('sites-report').textContent = approved + ' in the approved version. ' +
     (checked ? 'Last check ' + new Date(checked * 1000).toLocaleString() + '. ' : '') +
     (enabled && !verified ? 'Check the server timer, router and current Wi-Fi address. ' : '') +
     (changed ? 'Draft changes have not been applied.' : '');
   el('sites-review').textContent = enabled ? 'Review website changes' : 'Review and enable filter';
   el('sites-disable').hidden = !enabled;
-  choices.append(node('p', draft === person ? 'Review your draft using Website filter above.' :
-    'One device is paired. Disconnect its website filter before pairing another.'));
-  if (enabled || state === 'unknown') siteTimer = setTimeout(refreshSites, 15000);
-}
-
-async function refreshSites() {
-  if (!key || !sites) return;
-  const before = sites;
-  try {
-    const status = await api('sites/status');
-    if (key && !siteBusy && before === sites) sites = status;
-  } catch {
-    if (key && sites === before) sites.timer = false;
-  }
-  if (key) showSites();
+  if (draft === person) choices.append(node('p', 'Review website changes for ' + device.name + ' above.'));
 }
 
 function siteWait(value) {
@@ -922,7 +1224,9 @@ function siteWait(value) {
 
 async function reviewSites(device) {
   if (busy || siteBusy) return;
+  siteMac = device.mac;
   siteToken = siteProposal = null;
+  el('sites-scope').textContent = '';
   el('sites-feedback').textContent = 'Checking the current device address…';
   el('sites-target').textContent = device.name;
   el('sites-consent').checked = false;
@@ -932,11 +1236,16 @@ async function reviewSites(device) {
   el('sites').showModal();
   siteWait(true);
   try {
-    siteProposal = await api('sites/prepare', {mac: device.mac});
+    siteProposal = await api('sites/prepare', {mac: siteMac, pair_both: el('pair-both').checked && !enrolled(device)});
     if (!key) return;
     const {device: d, line, rules} = siteProposal;
     el('sites-target').textContent = [d.profile, d.name, d.mac, d.ip].join(' · ');
-    for (const [title, entries] of [['Block', rules.block], ['Exceptions', rules.allow]]) {
+    if (rules.hagezi) {
+      const {count, version} = siteProposal.feed;
+      el('sites-rules').append(node('p', 'HaGeZi NSFW · ' + count.toLocaleString() +
+        ' domains · version ' + version + '. This device will follow automatic list updates.'));
+    }
+    for (const [title, entries] of [['Custom blocks', rules.block], ['Exceptions', rules.allow]]) {
       const group = node('details', '');
       group.append(node('summary', title + ' · ' + countLabel(entries.length, 'domain')),
         node('pre', entries.join('\n') || 'None'));
@@ -944,6 +1253,7 @@ async function reviewSites(device) {
       el('sites-rules').append(group);
     }
     el('sites-line').value = line || '';
+    el('sites-scope').textContent = scopeNote(siteProposal);
     el('sites-pair').hidden = !line;
     el('sites-setup').hidden = false;
     el('sites-feedback').textContent = 'Review includes only effective blocks and exceptions. No change yet.';
@@ -955,10 +1265,13 @@ async function reviewSites(device) {
 }
 
 async function siteAction(action) {
-  if (siteBusy || (action === 'enable' && (!siteToken || !el('sites-consent').checked))) return;
+  if (timeBusy || weekBusy || siteBusy || (action === 'enable' && (!siteToken || !el('sites-consent').checked))) return;
   siteWait(true);
   try {
-    const result = await api('sites/' + action, action === 'enable' ? {token: siteToken} : {});
+    const mac = el('sites').open ? siteMac : sites.device.mac;
+    const args = {mac, tag: paired('sites', mac)?.tag};
+    if (action === 'enable') args.token = siteToken;
+    const result = await api('sites/' + action, args);
     if (!key) return;
     if (action === 'verify') {
       siteToken = result.token;
@@ -968,9 +1281,11 @@ async function siteAction(action) {
       el('sites-consent').focus();
       return;
     }
-    sites = result?.disconnected ? null : result;
-    const removed = result?.disconnected || (action === 'cancel' && siteProposal?.line && siteProposal.tag);
-    if (removed) deviceStatus('Remove flask-lamp-sites-' + removed + ' from OpenWrt if you added it.');
+    el('pair-both').checked = false;
+    if (action !== 'cancel') remember('sites', mac, result);
+    const removed = result?.disconnected ? result : (action === 'cancel' && siteProposal?.line && siteProposal);
+    if (removed) deviceStatus(removed.retained ? 'Disconnected. Keep the shared key for pause controls.' :
+      'Remove ' + keyName('sites', removed) + ' from OpenWrt if you added it.');
     el('sites-line').value = '';
     el('sites').close();
     siteToken = siteProposal = null;
@@ -979,7 +1294,7 @@ async function siteAction(action) {
   } catch (error) {
     if (!key) return;
     if (el('sites').open) el('sites-feedback').textContent = error.message;
-    else { warn(error); refreshSites(); }
+    else { warn(error); refreshControls(); }
   } finally {
     if (key) siteWait(false);
   }

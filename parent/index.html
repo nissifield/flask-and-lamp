@@ -11,14 +11,27 @@
 <header><div class="brand"><img src="/lamp.svg" width="44" height="44" alt="">Flask and Lamp</div>
 <button id="logout" hidden>Sign out</button></header>
 <main>
-<p id="locked">Use the private link from the server terminal. If you have already used it, restart the planner for a fresh link.</p>
+<div id="locked">
+<h1 tabindex="-1">Planner locked</h1>
+<p>Use the private link from the server terminal. If you have already used it, restart the planner for a fresh link.</p>
+</div>
 <div id="workspace" hidden>
 <div class="intro"><div><strong>Parent workspace</strong><h1>Family planner</h1>
 <p>Edits save as drafts. Review and confirm each control before it affects a device.</p></div>
 <div><span id="mode-badge" class="badge">Drafts only</span><p id="saved" role="status"></p></div></div>
 <div id="message" role="status" tabindex="-1"></div>
+<section id="time-requests" hidden aria-labelledby="time-heading">
+<div class="spread"><h2 id="time-heading">Extra time requests</h2>
+<strong id="time-count" role="status"></strong></div>
+<p id="time-result" role="status" tabindex="-1"></p>
+<div id="time-list"></div>
+</section>
+<div id="control-picker" hidden>
+<label for="control-device">Manage a paired device</label>
+<select id="control-device"></select>
+</div>
 <section id="live-week" hidden aria-labelledby="live-title">
-<div class="spread"><h2 id="live-title">Weekly schedule</h2><strong id="week-state" role="status"></strong></div>
+<div class="spread"><h2 id="live-title" tabindex="-1">Weekly schedule</h2><strong id="week-state" role="status"></strong></div>
 <p id="live-device"></p>
 <p id="live-hours"></p>
 <p id="live-report" role="status"></p>
@@ -29,9 +42,39 @@
 <button id="week-disable">Disable schedule</button>
 <button id="week-disconnect" class="quiet">Disconnect</button>
 </div>
+<div id="activity">
+<div class="spread"><h3>Device activity</h3><span id="last-sync"></span></div>
+<p id="daily-summary"></p>
+<progress id="daily-progress" hidden aria-label="Daily screen time used"></progress>
+<p id="activity-note"></p>
+<details id="family-details">
+<summary>Screen time, bedtime, school hours and apps</summary>
+<form id="family-form">
+<p id="family-zone"></p>
+<label>Daily screen time in minutes (0 turns it off)
+<input id="daily" required type="number" min="0" max="1440" inputmode="numeric" value="0"></label>
+<p>My Lamp shares screen-on minutes with permission. At the limit, home internet pauses until midnight. Offline or delayed reports can delay a pause. Calls and offline apps stay available.</p>
+<div class="pair">
+<fieldset><legend><label class="check"><input id="bedtime" type="checkbox">Bedtime</label></legend>
+<label>Bedtime days<select id="bedtime-days"><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekends">Weekends</option></select></label>
+<div class="line"><label>Starts<input type="time" id="bedtime-start"></label><label>Ends<input type="time" id="bedtime-end"></label></div></fieldset>
+<fieldset><legend><label class="check"><input id="school" type="checkbox">School hours</label></legend>
+<label>School days<select id="school-days"><option value="weekdays">Weekdays</option><option value="daily">Every day</option><option value="weekends">Weekends</option></select></label>
+<div class="line"><label>Starts<input type="time" id="school-start"></label><label>Ends<input type="time" id="school-end"></label></div></fieldset>
+</div>
+<p>Overnight pauses continue into the next day. A pause lasts until all overlapping rules end. Approved extra time temporarily overrides internet pauses.</p>
+<h3>Shared apps</h3>
+<p id="app-note"></p>
+<div id="app-choices"></div>
+<button class="primary" id="family-save">Apply to this device</button>
+<button id="family-reset" type="button">Discard edits</button>
+<p role="status" id="family-result"></p>
+</form>
+</details>
+</div>
 </section>
 <section id="live-sites" hidden aria-labelledby="active-sites">
-<div class="spread"><h2 id="active-sites">Website filter</h2><strong id="sites-state"></strong></div>
+<div class="spread"><h2 id="active-sites" tabindex="-1">Website filter</h2><strong id="sites-state"></strong></div>
 <p id="sites-device"></p>
 <p id="sites-report" role="status"></p>
 <div class="spread weekly-actions">
@@ -87,6 +130,10 @@
 </div>
 <button class="primary">Assign to profile</button>
 </form></details>
+<div class="pair-option" id="pair-option" hidden>
+<label class="check"><input type="checkbox" id="pair-both">Use one router key for pauses and website filtering</label>
+<p>Optional for a new device. The key permits both controls for that device. Each control still needs separate approval.</p>
+</div>
 <h3>Internet pauses</h3>
 <p>Use the router’s local time. The selected days start the pause. An earlier end time means the next morning.</p>
 <div id="pauses"></div>
@@ -99,6 +146,8 @@
 <div id="publish"></div>
 <h3>Website lists</h3>
 <p>Block sites all day or allow exceptions. A scheduled pause takes priority over both.</p>
+<label class="check"><input type="checkbox" id="hagezi" aria-describedby="hagezi-help">Block adult sites with HaGeZi NSFW</label>
+<p id="hagezi-help">The server updates this domain list every eight hours. Allow lists add exceptions. Review and apply the filter separately for each device on OpenWrt.</p>
 <div id="choices"></div>
 <div class="dns-panel">
 <h3>Filter on your router</h3>
@@ -107,7 +156,7 @@
 </div>
 <details id="nextdns-option">
 <summary>Optional · NextDNS</summary>
-<p>Review the selected lists for a separate NextDNS profile. Devices keep their current DNS settings until you route them to it.</p>
+<p>NextDNS uses only custom lists. HaGeZi NSFW stays on your server. Devices keep their current DNS settings until you route them to it.</p>
 <button id="dns-review">Review NextDNS lists</button>
 <p id="dns-note" role="status"></p>
 </details>
@@ -124,7 +173,7 @@
 <p id="verdict" role="status"></p>
 <p>This checks your draft only. A local book on the same network stays available. Existing streams, mobile data and other DNS services may behave differently.</p>
 <details id="exports"><summary>Review files for this profile</summary>
-<p>Keep files private. Review the plain text domain lists before importing them elsewhere. OpenWrt rules start disabled. Never replace the firewall file.</p>
+<p>Keep files private. Exports omit HaGeZi NSFW. Review custom domain lists before importing them elsewhere. OpenWrt rules start disabled. Never replace the firewall file.</p>
 <div id="files"></div>
 </details>
 </section>
@@ -143,6 +192,7 @@
 <div id="sites-rules"></div>
 <div id="sites-setup" hidden>
 <p>The server renews the filter every 30 seconds after sign-out. If renewals stop, the router stops redirecting new connections within 90 seconds.</p>
+<p id="sites-scope"></p>
 <div id="sites-pair">
 <p>In OpenWrt, go to System → Administration → SSH-Keys. Add the entire line including its restrictions. Keep your other keys. Never paste only the ssh-ed25519 part.</p>
 <label for="sites-line">Restricted website key</label>
@@ -190,6 +240,7 @@
 <p>Only new IPv4 connections to the main internet connection are affected. Local learning stays available. Already open streams, IPv6 and mobile data can continue.</p>
 <div id="week-setup" hidden>
 <p>The server checks every 30 seconds, including after sign-out. If the server goes offline, the router allows access again within 90 seconds.</p>
+<p id="week-scope"></p>
 <div id="week-pair" hidden>
 <h3>Pair this device once</h3>
 <p>In OpenWrt, open System → Administration → SSH-Keys. Add the full line below. The restrictions at the beginning limit the key to this device and IP. Never paste only the ssh-ed25519 part.</p>
@@ -201,7 +252,7 @@
 </div>
 <div id="week-approval" hidden>
 <p id="week-zone"></p>
-<label class="check"><input type="checkbox" id="week-consent">I matched this address to the device. It is separate from the parent computer, router, mesh and server. Enable manual pauses and only the weekly hours shown above.</label>
+<label class="check"><input type="checkbox" id="week-consent">I matched this address to the device. It is separate from the parent computer, router, mesh and server. Enable manual pauses and the reviewed controls shown above.</label>
 <button class="primary" disabled id="week-enable">Enable weekly schedule</button>
 </div>
 <p id="week-feedback" role="status"></p>

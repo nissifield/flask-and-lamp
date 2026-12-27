@@ -3,13 +3,40 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Android addresses and compile the unsigned pilot
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          javac -d "$RUNNER_TEMP" android/src/org/flaskandlamp/parent/ServerAddress.java tests/ServerAddressTest.java
+          java -cp "$RUNNER_TEMP" org.flaskandlamp.parent.ServerAddressTest
+          javac -d "$RUNNER_TEMP" android/src/org/flaskandlamp/parent/ParentPin.java tests/ParentPinTest.java
+          java -cp "$RUNNER_TEMP" org.flaskandlamp.parent.ParentPinTest
+          javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/{UsageDay,SuspensionPlan}.java tests/UsageDayTest.java
+          java -cp "$RUNNER_TEMP" org.flaskandlamp.child.UsageDayTest
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          android/build.sh --unsigned
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 android/build/Flask-and-Lamp-unsigned.apk
+      - name: Build My Lamp with disposable certificates
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=Pilot test' -addext 'subjectAltName=IP:192.168.4.30' -addext 'basicConstraints=critical,CA:TRUE' -keyout "$RUNNER_TEMP/test.key" -out "$RUNNER_TEMP/test.crt"
+          child/build.sh 192.168.4.30 "$RUNNER_TEMP/test.crt" "$RUNNER_TEMP/test.crt"
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 child/build/My-Lamp-unsigned.apk
   podman:
     strategy:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,16 +51,24 @@ jobs:
       - run: sh tests/smoke.sh
       - run: python3 tests/weekly.py
       - run: python3 tests/filters.py
-      - name: Exercise Family hub and private planner in Chromium
+      - run: python3 tests/hagezi.py
+      - run: python3 tests/pairings.py
+      - run: python3 tests/phone.py
+      - run: python3 tests/child.py
+      - run: python3 tests/family_rules.py
+      - run: python3 tests/pixel_checks.py
+      - name: Exercise the Family hub and private planner across browsers
         if: runner.arch == 'X64'
         run: |
           python3 -m venv "$RUNNER_TEMP/browser"
           "$RUNNER_TEMP/browser/bin/pip" install playwright==1.66.1
-          "$RUNNER_TEMP/browser/bin/playwright" install --only-shell chromium
-          "$RUNNER_TEMP/browser/bin/python" tests/family.py
-          "$RUNNER_TEMP/browser/bin/python" tests/parent.py
-          "$RUNNER_TEMP/browser/bin/python" tests/launcher.py
-          "$RUNNER_TEMP/browser/bin/python" tests/dns.py
+          "$RUNNER_TEMP/browser/bin/playwright" install --with-deps --only-shell chromium firefox webkit
+          for browser in chromium firefox webkit; do
+            for suite in family parent launcher dns requests_browser activity_browser; do
+              echo "Running $suite on $browser"
+              LAMP_BROWSER="$browser" "$RUNNER_TEMP/browser/bin/python" "tests/$suite.py"
+            done
+          done
       - name: Install the starter classroom on the disposable runner
         run: |
           python3 classroom/install.py
@@ -58,6 +93,12 @@ jobs:
           assert Exam.objects.get(active=True).question_count == 6
           assert Lesson.objects.filter(is_active=True).count() == 4
           PY
+      - name: Check encrypted classroom and resource origins after restore
+        run: |
+          umask 077
+          podman-compose -p lamp-rehearsal -f compose.yaml -f compose.https.yaml up -d --force-recreate --wait --wait-timeout 180
+          podman-compose -p lamp-rehearsal -f compose.yaml -f compose.https.yaml exec -T portal cat /data/caddy/pki/authorities/local/root.crt > "$RUNNER_TEMP/classroom.crt"
+          PORTAL_SCHEME=https CURL_CA_BUNDLE="$RUNNER_TEMP/classroom.crt" sh tests/smoke.sh
       - if: failure()
         run: |
           podman ps -a

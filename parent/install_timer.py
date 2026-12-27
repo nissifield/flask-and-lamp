@@ -19,8 +19,8 @@ def install():
     units = {
         TIMER.replace(".timer", ".service"): f"""[Unit]
 Description=Renew approved Flask and Lamp device controls
-ConditionPathExists=|%h/.local/share/flask-and-lamp/parent/schedule.json
-ConditionPathExists=|%h/.local/share/flask-and-lamp/parent/filters.json
+ConditionPathExistsGlob=|%h/.local/share/flask-and-lamp/parent/schedule*.json
+ConditionPathExistsGlob=|%h/.local/share/flask-and-lamp/parent/filters*.json
 
 [Service]
 Type=oneshot

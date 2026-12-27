@@ -9,8 +9,8 @@ from storage import DATA
 
 if __name__ == "__main__":
     os.umask(0o077)
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        tasks = [pool.submit(service.tick) for service in (Weekly(DATA), Filters(DATA))
-                 if service.path.exists()]
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        tasks = [pool.submit(service.tick) for cls in (Weekly, Filters)
+                 for service in cls.existing(DATA)]
         for task in tasks:
             task.result()

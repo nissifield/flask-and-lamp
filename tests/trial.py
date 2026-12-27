@@ -12,39 +12,45 @@ from contextlib import ExitStack
 
 from playwright.sync_api import sync_playwright, expect
 
-IMAGE = "openwrt/rootfs:x86_64-25.12.7"
+ENGINE = os.getenv("FLASK_LAMP_ENGINE", "docker")
+if ENGINE not in ("podman", "docker"):
+    raise ValueError("Choose podman or docker for the disposable router lab.")
+IMAGE = "docker.io/openwrt/rootfs:x86_64-25.12.7"
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def docker(*args, data=None):
-    return subprocess.run(["docker", *args], input=data, text=True, stdout=subprocess.PIPE,
+def engine(*args, data=None):
+    return subprocess.run([ENGINE, *args], input=data, text=True, stdout=subprocess.PIPE,
                           check=True).stdout.strip()
 
 
-def rehearsal(cleanup, home, classroom=None):
+def rehearsal(cleanup, home, classroom=None, scenario=None):
     prefix = "lamp-" + secrets.token_hex(5)
     lan, wan = prefix + "-lan", prefix + "-wan"
     for network in (lan, wan):
-        docker("network", "create", "--internal", network)
-        cleanup.callback(docker, "network", "rm", network)
+        engine("network", "create", "--internal", network)
+        cleanup.callback(engine, "network", "rm", network)
 
     def container(*args, cmd="sleep 1200"):
-        cid = docker("run", "--rm", "-d", "--cap-add", "NET_ADMIN", *args, IMAGE, "sh", "-ec", cmd)
-        cleanup.callback(docker, "rm", "-f", cid)
+        cid = engine("run", "--rm", "-d", "--cap-add", "NET_ADMIN", "--cap-add", "NET_RAW",
+                     *args, IMAGE, "sh", "-ec", cmd)
+        timeout = ["--time", "1"] if ENGINE == "podman" else []
+        cleanup.callback(engine, "rm", "-f", *timeout, cid)
         return cid
 
     def endpoint(cid, network):
-        return json.loads(docker("inspect", cid))[0]["NetworkSettings"]["Networks"][network]
+        return json.loads(engine("inspect", cid))[0]["NetworkSettings"]["Networks"][network]
 
     def execute(cid, *args, data=None):
-        return docker("exec", "-i", cid, *args, data=data)
+        return engine("exec", "-i", cid, *args, data=data)
 
-    router = container("--sysctl", "net.ipv4.ip_forward=1", "-p", "127.0.0.1::2222",
+    # Podman's default rootless pasta network cannot attach the two internal bridges.
+    router = container("--network", "bridge", "--sysctl", "net.ipv4.ip_forward=1", "-p", "127.0.0.1::2222",
                        cmd="dropbearkey -t ed25519 -f /etc/dropbear/dropbear_ed25519_host_key "
                            ">/dev/null && exec dropbear -FEs -p 2222")
     interfaces = []
     for network in (lan, wan):
-        docker("network", "connect", network, router)
+        engine("network", "connect", network, router)
         ip = endpoint(router, network)["IPAddress"]
         interfaces.append(execute(router, "sh", "-c",
                                   f"ip -o -4 addr | awk '$4 ~ /^{ip}\\// {{print $2}}'").split("@")[0])
@@ -59,8 +65,8 @@ esac
     adult = container("--network", lan)
     site = container("--network", wan)
     if classroom:
-        docker("network", "connect", lan, classroom)
-        cleanup.callback(docker, "network", "disconnect", lan, classroom)
+        engine("network", "connect", lan, classroom)
+        cleanup.callback(engine, "network", "disconnect", lan, classroom)
         classroom_ip = endpoint(classroom, lan)["IPAddress"]
 
     def check_classroom():
@@ -83,10 +89,10 @@ esac
     # Serve a classroom resource over LAN and a website behind the test router.
     for node, body in ((adult, "offline-lesson"), (site, "outside-page")):
         execute(node, "sh", "-ec", f"mkdir /tmp/lesson; echo {body} > /tmp/lesson/book.txt")
-        docker("exec", "-d", node, "uhttpd", "-f", "-p", "0.0.0.0:8080", "-h", "/tmp/lesson")
+        engine("exec", "-d", node, "uhttpd", "-f", "-p", "0.0.0.0:8080", "-h", "/tmp/lesson")
 
     def http(client, dest):
-        request = subprocess.run(["docker", "exec", client, "uclient-fetch", "-4", "-q", "-T", "2",
+        request = subprocess.run([ENGINE, "exec", client, "uclient-fetch", "-4", "-q", "-T", "2",
                                   "-O", "-", f"http://{dest}:8080/book.txt"], capture_output=True,
                                  text=True, timeout=6)
         return request.stdout.strip() if request.returncode == 0 else None
@@ -99,7 +105,7 @@ esac
             check_classroom()
 
     def reaches(client, dest):
-        return subprocess.run(["docker", "exec", client, "ping", "-c", "1", "-W", "1", dest],
+        return subprocess.run([ENGINE, "exec", client, "ping", "-c", "1", "-W", "1", dest],
                               stdout=subprocess.DEVNULL).returncode == 0
 
     assert reaches(tablet, site_ip) and reaches(adult, site_ip) and reaches(tablet, adult_ip)
@@ -108,7 +114,7 @@ esac
     folder = parent / "router"
     folder.mkdir(mode=0o700, parents=True)
     parent.chmod(0o700)
-    port = docker("port", router, "2222/tcp").split(":")[-1]
+    port = engine("port", router, "2222/tcp").split(":")[-1]
     (folder / "config.json").write_text(json.dumps(dict(host="127.0.0.1", port=int(port))))
     host = subprocess.check_output(["ssh-keyscan", "-p", port, "-t", "ed25519", "127.0.0.1"],
                                    stderr=subprocess.DEVNULL)
@@ -141,6 +147,10 @@ dashboard.main()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(link)
+    if scenario:
+        scenario(home, page, container, endpoint, execute, http, router, tablet, adult, site, lan, wan)
+        assert not errors, errors
+        return
     baseline = execute(router, "nft", "list", "tables")
     # If the IP changes between verification and confirmation, no trial may start.
     page.get_by_role("button", name="Test pause for Toy tablet").click()
@@ -335,7 +345,7 @@ schedule.Weekly(schedule.DATA).tick()
         # DNS over TCP prefixes the same query with a two-byte length.
         query = (bytes.fromhex("5678 0100 0001 0000 0000 0000") +
                  b"\x05games\x07example\x00\x00\x01\x00\x01")
-        result = subprocess.run(["docker", "exec", "-i", client, "nc", lan_ip, "53"],
+        result = subprocess.run([ENGINE, "exec", "-i", client, "nc", lan_ip, "53"],
                                 input=len(query).to_bytes(2, "big") + query,
                                 capture_output=True, timeout=6, check=True).stdout
         assert len(result) >= 14 and result[2:4] == query[:2], result

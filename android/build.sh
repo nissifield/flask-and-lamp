@@ -1,0 +1,59 @@
+#!/bin/sh
+# Build a locally signed pilot APK with Android SDK Build Tools 35 and JDK 17.
+set -eu
+umask 077
+cd "$(dirname "$0")"
+sdk=${ANDROID_HOME:?Set ANDROID_HOME to your Android SDK}
+tools=$sdk/build-tools/35.0.0
+platform=$sdk/platforms/android-35/android.jar
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+out=build
+unsigned=no
+manifest=AndroidManifest.xml
+case "${1:-}" in
+  --tailnet-test)
+    # Separate app storage and Keystore namespace preserve the LAN pilot pairing.
+    out=build/tailnet-test
+    manifest="$work/AndroidManifest.xml"
+    sed 's/android:label="Flask and Lamp"/android:label="Lamp Tailnet Test"/' AndroidManifest.xml > "$manifest"
+    set -- --rename-manifest-package org.flaskandlamp.parent.tailtest
+    ;;
+  --unsigned) unsigned=yes; set -- ;;
+  "") set -- ;;
+  *) echo "Usage: android/build.sh [--unsigned|--tailnet-test]" >&2; exit 2 ;;
+esac
+mkdir -p "$work"/classes "$work"/assets "$out"
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/flask-and-lamp
+mkdir -p "$cache"
+zxing=$cache/core-3.5.3.jar
+if [ ! -f "$zxing" ]; then
+  curl -fsSL https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar -o "$work/core.jar"
+  cp "$work/core.jar" "$zxing"
+fi
+echo "8d8064c1636fdaef7189dd9055c7d59950a8940a12f2293956446ec3c109fd82  $zxing" | sha256sum -c -
+cp ../parent/app.js ../parent/app.css ../portal/lamp.svg bridge.js NOTICE "$work/assets/"
+sed 's|<script src="/app.js"|<script src="/bridge.js" defer></script><script src="/app.js"|' ../parent/index.html > "$work/assets/index.html"
+"$tools/aapt2" compile --dir res -o "$work/res.zip"
+"$tools/aapt2" link -o "$work/raw.apk" -I "$platform" --manifest "$manifest" "$@" --java "$work/java" -A "$work/assets" "$work/res.zip"
+javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$platform:$tools/core-lambda-stubs.jar" -classpath "$zxing" -d "$work/classes" "$work"/java/org/flaskandlamp/parent/R.java src/org/flaskandlamp/parent/*.java
+jar cf "$work/app.jar" -C "$work/classes" .
+"$tools/d8" --min-api 28 --lib "$platform" --output "$work" "$work/app.jar" "$zxing"
+jar uf "$work/raw.apk" -C "$work" classes.dex
+"$tools/zipalign" -f 4 "$work/raw.apk" "$work/aligned.apk"
+# A workstation can compile here and leave signing to the original pilot host.
+if [ "${unsigned:-no}" = yes ]; then
+  cp "$work/aligned.apk" build/Flask-and-Lamp-unsigned.apk
+  exit 0
+fi
+keys=${XDG_DATA_HOME:-$HOME/.local/share}/flask-and-lamp/android-signing
+mkdir -p "$keys"
+if [ ! -f "$keys/pilot.p12" ]; then
+  openssl rand -hex 32 > "$keys/pass"
+  keytool -genkeypair -keystore "$keys/pilot.p12" -alias lamp -storepass:file "$keys/pass" -keyalg RSA -keysize 3072 -validity 3650 -dname 'CN=Flask and Lamp local pilot'
+fi
+apk="$out/Flask-and-Lamp.apk"
+"$tools/apksigner" sign --ks "$keys/pilot.p12" --ks-pass "file:$keys/pass" --out "$apk" "$work/aligned.apk"
+"$tools/apksigner" verify --print-certs "$apk"
+sha256sum "$apk" > "$apk.sha256"
+cat "$apk.sha256"

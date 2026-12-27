@@ -2,7 +2,12 @@
 # Read-only checks for a local installation, before or after account setup.
 set -eu
 host=${PORTAL_IP:-127.0.0.1}
-base=http://$host:8080
+scheme=${PORTAL_SCHEME:-http}
+case $scheme in
+  http|https) ;;
+  *) echo "Expected PORTAL_SCHEME=http or https" >&2; exit 1 ;;
+esac
+base=$scheme://$host:8080
 home_page=$(curl -fsS "$base/")
 printf '%s\n' "$home_page" | grep -F 'Open classroom' >/dev/null
 printf '%s\n' "$home_page" | grep -F 'href="/family/"' >/dev/null
@@ -22,13 +27,23 @@ done
 curl -fsS "$base/home.css" >/dev/null
 curl -fsS "$base/lamp.svg" >/dev/null
 curl -fsS "$base/status/" >/dev/null
-case $(curl -fsSL -o /dev/null -w '%{url_effective}' "$base/redirectuser/") in
+destination=$(curl -fsSL --proto-redir "=$scheme" -o /dev/null -w '%{url_effective}' "$base/redirectuser/")
+case $destination in
   "$base"/*/setup/|"$base"/*/auth/) ;;
   *) echo "Expected Kolibri setup or sign-in" >&2; exit 1 ;;
 esac
 # The resource server has no homepage. A proxy failure would return 502.
-test "$(curl -sS -o /dev/null -w '%{http_code}' "http://$host:8081/")" = 404
+test "$(curl -sS -o /dev/null -w '%{http_code}' "$scheme://$host:8081/")" = 404
 for port in 8080 8081; do
-  test "$(curl -sS -H 'Host: invalid.example' -o /dev/null -w '%{http_code}' "http://$host:$port/")" = 403
+  test "$(curl -sS -H 'Host: invalid.example' -o /dev/null -w '%{http_code}' "$scheme://$host:$port/")" = 403
+  if [ "$scheme" = https ]; then
+    # Plain HTTP must fail closed on both TLS ports.
+    test "$(curl -sS -o /dev/null -w '%{http_code}' "http://$host:$port/")" = 400
+  fi
 done
+if [ "$scheme" = https ]; then
+  # Check the CSRF cookie without signing in or writing the token to disk.
+  curl -fsS -X OPTIONS -D - -o /dev/null "$base/api/auth/session/" |
+    grep -Ei '^set-cookie: kolibri_csrftoken=.*; *secure([;[:space:]]|$)' >/dev/null
+fi
 echo 'Portal and classroom checks passed'

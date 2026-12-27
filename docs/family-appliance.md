@@ -4,7 +4,7 @@ A family should be able to build the whole system from public instructions, use 
 
 ## What you can try today
 
-For saved drafts and reusable lists, open the separate [private family planner](parent-planner.md). It can refresh leases and apply a schedule and local website filter to a paired device. No external filtering account is required. The following table describes the public hub.
+For saved drafts and reusable lists, open the separate [private family planner](parent-planner.md). It can refresh leases, control several devices independently and pair with one [Android parent phone](android.md). No external filtering account is required. The following table describes the public hub.
 
 Use test accounts on a trusted LAN. The prototype uses plain HTTP. From the portal select **Family hub**. Sign in to Kolibri for lessons, quizzes and reports. The device tool is a public, browser-only file builder. It does not discover devices, save a family inventory, install software, check whether rules took effect or grant administrative rights.
 
@@ -30,7 +30,7 @@ References include [OpenWrt firewall4 time examples](https://git.openwrt.org/pro
 
 **Separate family and adult access.** For the pilot keep the classroom and test devices on one LAN. For a kit, pilot a separate learner Wi-Fi network that can reach classroom services and the resolver. Restrict the management interfaces to adult devices. Adapt the firewall source zone accordingly. A dedicated learner network can carry a default policy even when a device changes its address.
 
-**Pair locally.** First implement trusted HTTPS and an authenticated owner role distinct from a classroom coach. Pair an adult device with a one-time code shown locally. Let the adult select current leases, give them friendly names and group them by learner or shared use. Keep associations local. A shared tablet needs an explicit profile choice. A classroom login alone cannot identify every user of a network device.
+**Pair locally.** The Android pilot uses certificate-pinned HTTPS and an owner-issued invitation. Check physical pairing and lost-phone recovery on kit hardware. Let the adult select current leases, give them friendly names and group them by learner or shared use. Keep associations local. A shared tablet needs an explicit profile choice. A classroom login alone cannot identify every user of a network device.
 
 **Apply and undo.** Give the router a small authenticated interface limited to named study schedules and device groups. Show a preview, require adult confirmation, retain the previous configuration and revert if connectivity checks fail. Show the last confirmed state with a time stamp. Keep the router password out of the portal. Never accept shell commands or raw firewall files over this interface.
 

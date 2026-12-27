@@ -13,13 +13,12 @@ import tempfile
 import threading
 import time
 
-from filters import Filters
+from pairings import Pairings
 from nextdns import Client, Publisher
-from plans import read_leases, validate, preview
+from plans import address, read_leases, validate, preview
 from router import fetch_leases
 from trial import Trial
 from storage import DATA, save
-from schedule import Weekly
 
 ROOT = Path(__file__).resolve().parent
 FILES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
@@ -86,27 +85,35 @@ class Handler(BaseHTTPRequestHandler):
                 if self.path == "/open" and not srv.opened:
                     # Exchange the single-use fragment for a token kept only in this tab.
                     leases = snapshot()
+                    pairings = srv.controls.status(srv.plan)
                     srv.opened = True
                     srv.key = secrets.token_urlsafe(32)
                     srv.until = time.monotonic() + 3600
                     result = dict(key=srv.key, plan=srv.plan, leases=leases,
-                                  weekly=srv.weekly.status(srv.plan),
-                                  sites=srv.sites.status(srv.plan), nextdns=srv.connected)
+                                  pairings=pairings, nextdns=srv.connected,
+                                  **{kind: items[0] if len(items) == 1 else None
+                                     for kind, items in pairings.items()})
                 elif not srv.opened:
                     return self.reply(401)
                 elif self.path.startswith("/dns/"):
                     result = srv.dns.handle(self.path.removeprefix("/dns/"), args, srv.plan)
-                elif self.path.startswith("/sites/"):
-                    result = srv.sites.handle(self.path.removeprefix("/sites/"), args, srv.plan)
-                elif self.path.startswith("/weekly/"):
-                    action = self.path.removeprefix("/weekly/")
-                    if srv.trial.device and action in ("prepare", "verify", "enable"):
-                        raise ValueError("Finish the ten-minute test before enabling a schedule.")
-                    result = srv.weekly.handle(action, args, srv.plan)
+                elif self.path in ("/time/approve", "/time/decline"):
+                    from child_access import decide
+                    if srv.trial.device:
+                        raise ValueError("Finish the trial before answering time requests.")
+                    result = decide(srv.controls, self.path[6:], args, srv.plan)
+                elif self.path == "/pairings":
+                    result = srv.controls.status(srv.plan)
+                elif self.path.startswith(("/weekly/", "/sites/")):
+                    _, kind, action = self.path.split("/", 2)
+                    if (srv.trial.device and kind == "weekly" and action in ("prepare", "verify", "enable", "pause", "family")
+                            and address(args.get("mac", srv.trial.device["mac"])) == srv.trial.device["mac"]):
+                        raise ValueError("Finish the ten-minute test before pausing this device.")
+                    result = srv.controls.handle(kind, action, args, srv.plan)
                 elif self.path.startswith("/trial/"):
                     action = self.path.removeprefix("/trial/")
-                    if action == "prepare" and (srv.weekly.pending or (srv.weekly.load() or {}).get("enabled")):
-                        raise ValueError("Close schedule setup or disable the live schedule before testing.")
+                    if action == "prepare":
+                        srv.controls.guard_trial(args["mac"])
                     if action == "start" and srv.until - time.monotonic() < 650:
                         raise ValueError("Start a new planner session to allow time for the full test.")
                     result = srv.trial.handle(action, args, srv.plan)
@@ -114,14 +121,13 @@ class Handler(BaseHTTPRequestHandler):
                     if srv.trial.device:
                         raise ValueError("Finish the one-device test before editing profiles.")
                     plan = validate(args)
-                    srv.weekly.guard_edit(plan)
-                    srv.sites.guard_edit(plan)
+                    srv.controls.guard_edit(plan)
                     srv.dns.guard_edit(plan)
                     save(DATA / "plan.json", plan)
                     srv.plan = plan
                     result = plan
                 elif self.path == "/preview":
-                    result = preview(srv.plan, args["person"], args["day"], args["time"], args["site"])
+                    result = preview(srv.plan, args["person"], args["day"], args["time"], args["site"], DATA)
                 elif self.path == "/refresh":
                     if args != {}:
                         return self.reply(400, b'{"error":"Refresh takes no parameters."}')
@@ -153,11 +159,10 @@ def serve(port, dns_client=None):
     plan = validate(json.loads(path.read_text())) if path.exists() else {"people": [], "lists": []}
     with (ThreadingHTTPServer(("127.0.0.1", port), Handler) as srv,
           tempfile.TemporaryDirectory(dir=DATA) as session):
-        srv.sites = Filters(DATA, Path(session))
+        srv.controls = Pairings(DATA, Path(session))
         srv.connected = dns_client is not None
         srv.dns = Publisher(DATA, dns_client)
         srv.trial = Trial(DATA / "router", Path(session))
-        srv.weekly = Weekly(DATA, Path(session))
         srv.host = f"127.0.0.1:{srv.server_port}"
         srv.lock = threading.Lock()
         srv.plan = plan

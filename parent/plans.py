@@ -5,7 +5,7 @@ import time
 
 DAYS = "Mon Tue Wed Thu Fri Sat Sun".split()
 MAC = re.compile(r"[0-9A-F][02468ACE](?::[0-9A-F]{2}){5}")
-DOMAIN = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
+DOMAIN = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,58}[a-z0-9])")
 CLOCK = re.compile(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]")
 
 
@@ -78,7 +78,8 @@ def validate(plan):
         require(1 <= len(item["sites"]) <= 5000, "Use 1 to 5,000 different domains per list.")
     assigned = set()
     for p in people:
-        require(set(p) == {"name", "devices", "lists", "pauses"})
+        require(set(p) - {"hagezi"} == {"name", "devices", "lists", "pauses"})
+        require(type(p.get("hagezi", False)) is bool)
         require(type(p["devices"]) is list and type(p["pauses"]) is list and type(p["lists"]) is list)
         require(len(p["devices"]) <= 32 and len(p["pauses"]) <= 24,
                 "Use up to 32 devices and 24 schedules per profile.")
@@ -111,7 +112,7 @@ def windows(pause):
             yield following, "00:00", end
 
 
-def preview(plan, index, day, at, host):
+def preview(plan, index, day, at, host, data=None):
     require(type(index) is int and 0 <= index < len(plan["people"]), "Select a profile.")
     require(day in DAYS)
     clock(at)
@@ -143,6 +144,11 @@ def preview(plan, index, day, at, host):
         result = "Allowed by " + ", ".join(g["name"] for g in allowed) + "."
     elif matches:
         result = "Blocked by " + ", ".join(g["name"] for g in matches) + "."
+    elif person.get("hagezi"):
+        import hagezi
+        from storage import DATA
+        result = ("Blocked by HaGeZi NSFW." if hagezi.matches(data or DATA, site)
+                  else "No matching list. Your usual DNS settings would still apply.")
     else:
         result = "No matching list. Your usual DNS settings would still apply."
     exports = {kind: "\n".join(sorted({s for g in groups if g["kind"] == kind for s in g["sites"]}))

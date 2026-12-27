@@ -87,3 +87,24 @@ footer { margin-bottom:2rem }
 #sites-rules pre { margin:.2rem 0; background:#f7f5ee }
 #sites-line { font:.9rem/1.4 monospace }
 #sites-choices button,#sites-copy { margin:0 .5rem .5rem 0 }
+.pair-option,#control-picker { background:#f4f5ee; padding:.7rem 1rem; border-radius:.9rem; margin:1rem 0 }
+.pair-option p,.pair-option label,#control-picker label { margin:.2rem 0 }
+.pair-option p { font-size:.95rem }
+#week-scope:empty,#sites-scope:empty { display:none }
+
+#time-requests { background:#fff2d4; border-color:#e6c684 }
+#time-list .row { border-top:1px solid #dbbc7c; padding-top:.9rem; margin-top:.9rem }
+#time-list .row span { font-weight:650; flex-basis:15rem }
+#time-list small { font-weight:400 }
+#time-result { font-weight:650 }
+#time-result:empty { margin:0 }
+
+#activity { margin-top:1.25rem; border-top:1px solid #adcdbc; padding-top:.85rem }
+#activity .spread h3 { padding:0; margin:0; border:0 }
+#last-sync { font-size:.9rem }
+#daily-progress { width:100%; accent-color:#194d40 }
+#family-form { background:#fffdf6 }
+#family-form fieldset { border:1px solid #b4c7b9; border-radius:.75rem; margin:.25rem 0 }
+#family-form .line label { flex:1 1 8rem }
+#family-form button { margin-top:.6rem }
+#family-result { font-weight:650 }

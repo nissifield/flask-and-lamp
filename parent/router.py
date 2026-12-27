@@ -74,5 +74,7 @@ def schedule_action(directory, key, action):
 def filter_action(directory, key, action, rules):
     if action not in ("check", "renew", "stop"):
         raise ValueError("Unknown filter action.")
-    payload = "".join(f"{kind} {site}\n" for kind, sites in rules.items() for site in sites)
+    # Older device keys reject this marker rather than silently omitting the managed list.
+    payload = "hagezi\n" if rules.get("hagezi") else ""
+    payload += "".join(f"{kind} {site}\n" for kind in ("block", "allow") for site in rules.get(kind, []))
     return _request(directory, key, "lamp-sites-" + action, payload.encode("ascii"))[0].strip()

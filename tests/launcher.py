@@ -45,7 +45,7 @@ case "$1" in file://*/open.html) echo "$1" > "$HOME/uri";; *) exit 1;; esac
                 break
             time.sleep(.05)
         with sync_playwright() as pw:
-            browser = pw.chromium.launch()
+            browser = pw[os.getenv("LAMP_BROWSER", "chromium")].launch()
             page = browser.new_page()
             page.goto((home / "uri").read_text().strip(), wait_until="commit")
             expect(page.locator("#workspace")).to_be_visible()
