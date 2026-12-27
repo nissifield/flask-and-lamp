@@ -2,24 +2,20 @@
 
 **Equipping minds. Nurturing faith. Preparing hearts.**
 
-A Christian homeschooling, family learning and discipleship platform inspired by the parable of the ten virgins in Matthew 25:1–13.
+Flask and Lamp is a Christian family learning project that brings academic homeschooling and discipleship together. It offers a home-hosted classroom where parents and children can explore Scripture, practise reading and mathematics, and discover the world together.
 
-Flask and Lamp brings academic home education and Christian discipleship together in a family-owned digital classroom. It helps parents teach and learn alongside their children, develop academic knowledge and skills, encourage scientific curiosity and critical thinking, deepen biblical understanding, and nurture faith and Christian character.
+Inspired by Jesus’ parable of the ten virgins in Matthew 25:1–13, the name reflects a desire to help families prepare: nurturing faith, growing in knowledge of the Bible and encouraging wisdom for everyday life. The flask and lamp remind us to be ready and watchful as we look to Christ.
 
-## Our purpose
+## Learning together
 
-Inspired by the call to spiritual preparedness in Matthew 25:1–13, the flask represents the oil of preparation — nurturing faith and equipping children with knowledge of Scripture — while the lamp reflects the practice of living out that faith with wisdom, love and discernment.
+- **For children:** Read and explore, ask questions, practise new skills and discover how biblical teaching connects with everyday choices.
+- **For parents:** Guide learning, share conversations about faith and use lessons, quizzes and reports to support your child's progress.
+- **For the family:** Build a learning routine that brings academic discovery, Christian character and thoughtful technology use together.
 
-Academic learning and spiritual formation belong together. Flask and Lamp supports parents as educators and disciplers, encouraging children to explore God's world, grow in understanding and apply biblical wisdom to everyday life.
+The starter classroom includes a Good Samaritan Bible lesson, reading comprehension, equal-sharing mathematics and an introduction to plant growth. It uses [Kolibri](https://learningequality.org/kolibri/about-kolibri/) to organise lessons, quizzes and progress reports. Once resources have been imported, they can be accessed without internet while your server and local network are running.
 
-- **Academic homeschooling:** Support literacy, mathematics, science, exploration and parent-led learning.
-- **Christian family learning and discipleship:** Explore Scripture together and connect biblical teaching with everyday decisions and character development.
-- **Digital stewardship:** Encourage responsible technology use, focused learning and healthy family boundaries.
-- **Family ownership:** Host your own classroom and manage learning resources and progress locally.
+Flask and Lamp is designed to support parents in educating and discipling their children. It is an early preview and a supplement to your family's wider learning, worship and fellowship; it is not a complete homeschooling curriculum.
 
-Flask and Lamp supports parents in these responsibilities; it is not a replacement for a complete homeschool curriculum, Scripture, prayer, Christian fellowship or personal faith.
-
-Explore the Good Samaritan, reading, mathematics and plant growth together, then use [Kolibri](https://learningequality.org/kolibri/about-kolibri/) to assign lessons, run quizzes and review progress. Once imported, resources live on your server. A browser can reach them without internet while the server and local network are running.
 
 **Early preview.** Start on one computer with fictional accounts. The portal and parent guide are in English. The classroom has its own language selector. Each family runs its own server.
 
