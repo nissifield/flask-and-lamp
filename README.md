@@ -1,6 +1,6 @@
 # Flask and Lamp
 
-![Flask and Lamp: Equipping minds. Nurturing faith. Preparing hearts. Christian family learning, inspired by Matthew 25:1–13.](docs/images/flask-and-lamp-banner.png)
+![Flask and Lamp: Equipping minds. Nurturing faith. Preparing hearts. ](docs/images/flask-and-lamp-modern-banner.png)
 
 **Equipping minds. Nurturing faith. Preparing hearts.**
 
