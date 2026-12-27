@@ -12,6 +12,15 @@ Inspired by Jesus' parable of the ten virgins in Matthew 25:1–13, the name ref
 
 [Watch the family demo](docs/demo/flask-and-lamp.mp4) · [Transcript and captions](docs/demo/README.md) · [Preview the classroom](portal/preview/home.png)
 
+## A classroom that works for your family
+
+- **Learning in one place:** Combine a Bible-centred starter unit with Kolibri lessons, quizzes and parent reports.
+- **Available on your home network:** Host the classroom on one Linux computer; other household devices can access it in a browser. Imported resources remain available without internet while the server and local network are running.
+- **Fewer interruptions:** With the separately configured OpenWrt controls, a child can keep using the local classroom during a home internet pause and ask a parent for extra time.
+- **Family control:** Keep classroom resources and progress on your own server, choose learning materials and manage access locally.
+
+The classroom and optional controls are an **early preview**. Setup currently requires Linux and container tools; router controls and Android apps need additional configuration. See [Family technology](#family-technology) for their limits.
+
 ## Learn together
 
 The starter unit connects the Good Samaritan with reading, equal sharing and plant growth. Using [Kolibri](https://learningequality.org/kolibri/about-kolibri/), parents can assign lessons and quizzes and review progress. The public practice activities do not require sign-in or save progress.
