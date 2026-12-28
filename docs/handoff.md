@@ -1,5 +1,21 @@
 # Flask and Lamp pilot handoff
 
+## Teaching years and recovery · 28 December 2026
+
+**Owner holds.** Keep #17, #18 and #57 in the backlog until the owner explicitly authorises each item. The [work list](issue-review.md) distinguishes independent review and physical tests from work completed on fictional profiles.
+
+### Before changing years
+
+Back up the [private planner](parent-planner.md#encrypted-planner-snapshot) separately from the [classroom](recovery.md). Follow the [compatibility and rollback rehearsal](upgrade.md) before the first transition. All readers must understand teaching periods, including the dashboard, phone gateway, Android planner assets and renewal workers. A pre-transition copy of the old plan will open on the old version. A saved history will not.
+
+### Results and limits
+
+- For #70 and #71, the [teaching-year exercise](../tests/year_plan.py) fills two successive 46-milestone periods with a February start, keeps the sibling and working week unchanged, corrects an earlier mark and checks each export. Cancellation, lost responses, storage limits and sign-out are covered. The repeat check at 320 px passed in Chromium, WebKit and Firefox. A stale draft that would remove an earlier year was refused through the local TLS phone gateway.
+- A temporary, offline Pixel 6 Pro WebView using the packaged UI and a simulated save endpoint checked a 46-goal transition, interrupted save, retry, period switching and sign-out. The temporary app was removed. This exercise does not verify production device pairing. The unsigned parent package passed the asset check.
+- For #25, a temporary offline learner opened a book and submitted the six-question quiz. The manually invoked scheduled command encrypted the stopped classroom under a public key. An unrelated key failed before volume creation. With the independent recovery key, a separate offline project restored the volume. The coach saw the same 100% result. Both projects were removed. The planner snapshot recovered both periods byte for byte. Check real timer firing, desktop notices and separate hardware independently.
+- For #26, [the upgrade rehearsal](../tests/upgrade.py) checked a full disk, process exits around file replacement and the previous reader at `dbe6a96`. A rollback retained fictional records, approvals and shared key markers. Physical power loss, a signed device rollback and real household credentials were outside this test.
+- Two corrections from the family walkthrough were retested. A period change warns about unsaved milestone edits. Earlier records no longer offer a next-step action that would fill a hidden form. No participant timings, independent educator review or release decision were recorded.
+
 ## Mountain Mail and first-use rehearsal · 28 December 2026
 
 The [work order and outstanding checks](issue-review.md) cover #59–#70. Candidate `14dfd46` combines the development source `ffa83c9` with the public material set `f944faf`. It is an internal rehearsal candidate. The [review worksheet](pilot-review.md) and [support table](pilot-support.md) distinguish current evidence from pending independent checks.
@@ -15,7 +31,7 @@ The [work order and outstanding checks](issue-review.md) cover #59–#70. Candid
 - Guided setup fixtures included blank, stopped, ambiguous and interrupted states. The return path on an isolated rootless Podman project used a temporary project name and account directory, completed an empty starter, reopened it and refused duplicate setup.
 - The independent disposable stack in `tests/pilot.py` repeated import after interruption. The offline learner opened a book and submitted the starter quiz. Two simulated clients checked local classroom access during a pause. After recreation the coach confirmed the score. The private comparison required explicit confirmation and blocked the duplicate. The planner never fetches a learner’s marks.
 - Two synthetic teaching-week walkthroughs used Sam and Robin. They exposed missing links, a missing work date and ambiguous shared-device instructions. Rechecking covered the fixed appointment, material substitute, Wednesday change, replacement sheet, reviewed revision, unreturned work versus zero, scoped tutor copy and carry-forward. These were browser rehearsals. No family timing data was collected.
-- A complete 36-milestone profile retained earlier reviews and evidence after a failed save, retry, two-week holiday and restart. A second learner started out of order and had 40 separate milestones. The year-end test kept an unreturned sheet and a draft private, exported one scored return and added a January milestone with no copied marks. A full profile cannot take another term. Use the [paper fallback](parent-planner.md#start-the-next-year) while retaining its history. Full-year teaching and real calendar changes still need observation.
+- A complete 36-milestone profile retained earlier reviews and evidence after a failed save, retry, two-week holiday and restart. A second learner started out of order and had 40 separate milestones. The year-end test kept an unreturned sheet and a draft private, exported one scored return and added a January milestone with no copied marks. At that revision a full profile could not take another term. The [new year workflow](parent-planner.md#start-the-next-year) now addresses this limit. Full-year teaching and real calendar changes still need observation.
 - A disposable reader without network permission rendered all 100 pages of the 12 new PDFs on a Pixel 6 Pro and was removed. A4 and Letter exports and the browser print selection are digital checks. A physical printer and live screen reader remain untested.
 
 ## The Clockwork Fair and family review · 28 December 2026

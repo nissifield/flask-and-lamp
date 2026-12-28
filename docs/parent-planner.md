@@ -235,6 +235,31 @@ The [Dropbear forced command](https://github.com/mkj/dropbear/blob/DROPBEAR_2025
 
 See the [pilot checklist](family-appliance.md) before testing actual network changes. Check the router's time zone, daylight saving transitions and access to local books. IPv6 enforcement is in the backlog. The router must see individual clients for [NextDNS conditional profiles](https://github.com/nextdns/nextdns/wiki/Conditional-Profile). Compare generated schedules to [OpenWrt's firewall4 time examples](https://github.com/openwrt/firewall4/blob/master/tests/03_rules/09_time). Keep a separate adult connection and a way to recover access.
 
+### Encrypted planner snapshot
+
+The classroom archive excludes the planner. Make a separate snapshot before starting another teaching year. This command protects `plan.json`, including all years, private records, the working week, provider library and device assignments stored there. It excludes account passwords, pairing secrets, router keys, active approvals and service files. For a complete system change, also preserve the full state described in [upgrade and recovery](upgrade.md).
+
+Close the planner and stop writers. Use an existing private directory outside Git on mounted backup storage, owned by you with mode 0700. Set `BACKUP_DIR` to that directory and `RECOVERY_FINGERPRINT` to the verified full fingerprint of the [independent recovery key](recovery.md#encrypted-podman-backups). The server needs only the public key.
+
+```sh
+python3 parent/plan_backup.py backup "$BACKUP_DIR" "$RECOVERY_FINGERPRINT"
+```
+
+Keep the printed SHA-256 and filename in a separate trusted record. Check access to an off-server copy before relying on it. Planner snapshots are manual. The classroom timer does not include them.
+
+On an isolated recovery machine with the matching private key, set `SNAPSHOT` to the encrypted file and `SHA256` from the trusted record. The file must belong to the recovery account with mode 0600. Choose a private directory on encrypted storage for `RECOVERY_DIR`. The recovered file is plaintext.
+
+```sh
+set -eu
+umask 077
+test -d "$RECOVERY_DIR"
+recovered=$(mktemp -d "$RECOVERY_DIR/plan.XXXXXXXX")
+python3 parent/plan_backup.py restore "$SNAPSHOT" "$SHA256" "$recovered"
+python3 parent/upgrade.py "$recovered/plan.json"
+```
+
+Recovery checks the checksum, decrypts and validates the plan before writing into the empty directory. It refuses the live planner directory. Compare a known score, unfinished task, earlier correction and sibling using the [isolated rehearsal](upgrade.md). Keep the original intact until you have checked the restored copy. Never upload a snapshot or a private export to an issue.
+
 ## Social networks and household lists
 
 Set up the private resolver described above before applying any managed list. Each entry in **Website lists → Household block lists** defaults to **Selected profiles**. Pick **All managed profiles** to add a block to current and future profiles. Check the names and devices before confirming the draft. Unassigned guests are unaffected. Returning to selected profiles preserves existing direct assignments. Allow lists stay local to a profile.
@@ -265,7 +290,7 @@ Check that the listeners have stopped before removing their firewall allowances.
 
 A profile can hold a learning plan without a paired device. Use a separate profile for each learner. Everyone who can unlock the parent planner can read all profiles. Avoid sensitive notes and identifying details.
 
-Open **Learning plan and progress**, choose a specific task and a date to revisit it. Add up to 46 milestones. Save one revision at a time. The next review uses the earliest unfinished date. Pick **Complete** only after looking at the work together. The report includes saved milestones for the selected profile, without addresses or filtering rules. It is a plain text file. Protect it and delete obsolete copies separately. Removing a milestone or profile also removes its goals from the current plan.
+Open **Learning plan and progress**, choose a specific task and a date to revisit it. Add up to 46 milestones per teaching period. Save one revision at a time. The next review uses the earliest unfinished date. Pick **Complete** only after looking at the work together. The report includes saved milestones for the selected profile, without addresses or filtering rules. It is a plain text file. Protect it and delete obsolete copies separately. Removing a milestone or profile also removes its goals from the current plan.
 
 Open **Plan a term** under **Learning plan and progress**. Choose Willow Bend, Harbour Lights, The Clockwork Fair or Mountain Mail. Each learner has space for all four terms and six extra milestones. Choose the date of the first review, usually the Friday of week one. Open **Allow for breaks** and enter extra weeks off before any review. For example, two weeks off before week five move reviews five through ten by 14 days. Check the dates, remaining spaces and selected learner, then choose **Add ten milestones**. Edit dates individually for holidays. This needs ten available spaces. The planner checks for existing milestones by the project name and “· Week” prefix. Keep that prefix when editing to prevent duplicate imports. Add an individual milestone manually to replace a deleted week.
 
@@ -275,9 +300,13 @@ These manual entries live in the private planner's `plan.json`. Include it in a 
 
 ### Start the next year
 
-Save a private backup first. Review unfinished tasks with the learner and choose which returns belong in the year-end portfolio. Check the preview before sharing. A lost worksheet can stay unreturned. A draft can stay unmarked.
+1. Save any edits. Review unfinished work with the learner and make the selected year-end portfolio. Take a [private snapshot](#encrypted-planner-snapshot) and follow the [upgrade check](upgrade.md) on every device first. Earlier software cannot read a multi-year plan.
+2. In **Learning plan and progress**, open **Start a new teaching year** for the intended learner. On the first transition, enter when the current year started. Choose a later start date for the next one. February, August or any other month works. A start date labels the period. Review dates do not move work between periods.
+3. Choose unfinished milestones to repeat or leave every box clear for a fresh start. Each selected task starts as **Planned**, due on the new start date. Change those dates individually afterwards. To repeat a full project, leave its weeks unchecked and use **Plan a term** after the transition.
+4. Check the name, date and space count. Choose **Keep this year and start the next**. Earlier attempts, scores and feedback stay attached to their original work. The family week, other profiles and device settings stay as they were.
+5. Use **Teaching period** to review an earlier year, correct a saved result or export a report for that year. Switching years clears the copy selection. Return to **Current** to plan new milestones. Weekly planning always uses current goals.
 
-If space remains, add a new milestone with its own review date in the next year. Verify that it starts as **Planned** with no records. The earlier score belongs to the original work. The 46 spaces cover the whole profile and do not reset in January. At capacity, keep the history intact and use the [paper year map](year-map.html) for new plans. There is no automatic archive or second full year in the same profile yet.
+Each period has 46 milestone spaces per learner. All years share the 1 MiB household save limit. If the previewed change is too large, select fewer repeats and try again. After an interrupted connection, reopen the planner and check the saved year before making further changes. Keep the original records and use the [paper map](year-map.html) if space is tight.
 
 ### Plan a family week
 

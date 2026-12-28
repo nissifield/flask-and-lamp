@@ -1,5 +1,16 @@
 # Back up or move a classroom
 
+## What to keep
+
+| Item | Where to keep it | How to check recovery |
+| --- | --- | --- |
+| Classroom volume with lessons, books, accounts, sessions, progress and device identity | Encrypted archive on private storage, with another copy off the server | Restore to an isolated volume. Compare one known lesson, book and fictional score. |
+| Recovery secret key and passphrase | Under independent custody, away from the server and archive. Only the public key goes on the backup server. | Have the custodian independently verify the full fingerprint and decrypt a rehearsal copy. Test access again before retiring any older key. |
+| Filename, SHA-256 receipt, key fingerprint, volume, date and software revision | A trusted record separate from the archive and server | Match the saved receipt on the recovery machine before use. Record the date and result of a test restore. |
+| Initial login file, planner records, local HTTPS certificates and keys, signing keys, router configuration, phone access and service settings | Separate protected backups outside the classroom volume and Git | Use the [encrypted planner snapshot](parent-planner.md#encrypted-planner-snapshot) for `plan.json`. Check [planner recovery](parent-planner.md#storage-and-recovery) and [upgrade and reversal](review.md#upgrade-and-reversal). Review revocations before switching any credentials back on. |
+
+The encrypted archive carries the classroom’s identity and sessions. Keep a restored copy away from household devices and any live classroom. Do not test a migration against the original.
+
 ## Encrypted Podman backups
 
 Use the same rootless Podman account. Arrange an outage for the entire export. The helper checks container state before and after copying. It cannot lock out other operators, so avoid starting containers, mounting the volume or running updates during the backup. It never stops or starts services. Check the exact volume with `podman volume ls`. For a default deployment, stop the stack with `podman-compose stop`.
@@ -18,7 +29,7 @@ If backup fails, check free space, the public key and the outage window. Restart
 
 ### Schedule during an existing outage
 
-The optional [user service](../classroom/lamp-backup.service) and [timer](../classroom/lamp-backup.timer) assume the classroom is already stopped on Sunday at 03:00 local time and the user service manager is running. Change the window to suit the household. A running classroom causes a failed job. No outage or restart is automated. Place the files in `~/.config/systemd/user/`. Set the following in a private `~/.config/flask-and-lamp/backup.env`, substituting absolute paths and verified values.
+The optional [user service](../classroom/lamp-backup.service), [timer](../classroom/lamp-backup.timer) and [failure notice](../classroom/lamp-backup-failed.service) assume the classroom is already stopped on Sunday at 03:00 local time and the user service manager is running. Change the window to suit the household. A running classroom causes a failed job. No outage or restart is automated. Place all three files in `~/.config/systemd/user/`. Set the following in a private `~/.config/flask-and-lamp/backup.env`, substituting absolute paths and verified values.
 
 ```ini
 BACKUP_TOOL=/absolute/path/to/classroom/backup.py
@@ -27,7 +38,20 @@ BACKUP_DIRECTORY=/absolute/path/to/private-backups
 RECOVERY_FINGERPRINT=replace-with-full-fingerprint
 ```
 
-After a successful manual run, use `systemctl --user daemon-reload` and `systemctl --user enable --now lamp-backup.timer`. Check the next event with `systemctl --user list-timers lamp-backup.timer`. Check the exit status and record the receipt from `journalctl --user -u lamp-backup.service` after every run. There is no external alert. Disable with `systemctl --user disable --now lamp-backup.timer`.
+1. Complete a manual backup and restore first. Scheduled runs require an existing private destination. For a removable disk use a dedicated subdirectory that exists only on that disk. A missing directory stops the job. Check the mount separately.
+2. When ready to install, run `systemctl --user daemon-reload`. During an approved outage, try `systemctl --user start lamp-backup.service` once, then restart the classroom as above. Keep any logs private.
+3. Enable with `systemctl --user enable --now lamp-backup.timer`. Check the next run with `systemctl --user list-timers lamp-backup.timer`. Disable with `systemctl --user disable --now lamp-backup.timer`. A missed window is not automatically replayed.
+4. After each window, check `systemctl --user status lamp-backup.service` and run the command below. Save the printed receipt independently. Replace the sample path and age with your own settings.
+
+```sh
+python3 classroom/backup.py status flask-and-lamp_classroom "$HOME/private-backups" --max-age-days 8
+```
+
+**If the service fails**, systemd starts the local failure notice. It writes a generic journal message and attempts a desktop notification when `notify-send` and a notification session are available. A headless or powered-off machine may show no alert. No email or remote message is sent. Check the exit status yourself, including after a missed window. Use `journalctl --user -u lamp-backup.service -u lamp-backup-failed.service` privately.
+
+The helper marks a scheduled attempt pending before exporting. It replaces the last successful receipt only after publishing the encrypted archive. State lives in `$XDG_STATE_HOME/flask-and-lamp/backups` or `~/.local/state/flask-and-lamp/backups`. Keep it on the server separately from removable storage. The status check fails on an unfinished attempt, missing or stale receipt, missing file or digest mismatch. A failure before the helper starts, such as an unreadable environment file, appears in systemd instead. Status checks do not decrypt or prove recoverability.
+
+After failure, check the classroom is available again. Verify service state, the last completed receipt, storage, free space and the recovery public key. Arrange a fresh outage and repeat the service run. Never clear a warning by editing the receipt or pending file. Avoid concurrent jobs and retention changes during a backup.
 
 ### Review freshness and recoverability
 
@@ -39,15 +63,28 @@ python3 classroom/backup.py history "$HOME/private-backups" --keep 4 --max-age-d
 
 This read-only check returns a failure if there is no recent file, a future date or an empty archive. It ignores symlinks and unrelated filenames. Filename dates cannot prove integrity. A retention review is a reminder to check older copies. No files are deleted. Keep a known-good recovery copy until a newer generation has passed an isolated restore.
 
-On a separate recovery machine with the private key and sufficient protected temporary storage, set `ARCHIVE` and `SHA256` using your independent record. The following checks the encrypted file, decryption, archive paths, database and device identity entries without creating a Podman volume. Like restore, it stages a temporary plaintext file under `TMPDIR`. Follow with an actual login and report check on a restored copy.
+On a separate recovery machine with the private key and sufficient protected temporary storage, set `ARCHIVE` and `SHA256` using your independent record. The following checks the encrypted file, decryption, archive paths and device identity entry without creating a Podman volume. It requires a nonempty main SQLite database with tables and runs SQLite’s integrity check on that file. It does not replay transaction journals, inspect every auxiliary database or validate individual scores. Like restore, it stages a plaintext archive and a separate main database copy under the temporary directory. Set `TMPDIR` to a writable, private encrypted filesystem with space for both. If that directory is missing, the check stops. Follow with an actual login and report check on a restored copy.
 
 ```sh
 python3 classroom/backup.py verify "$ARCHIVE" "$SHA256"
 ```
 
+### Retire one older generation
+
+The timer never deletes archives. Agree how many generations to keep and how long to retain copies. Before retiring anything, verify that a **newer** copy in the retained set has actually been restored and the known record matches. Keep a second independent recovery copy. Use the trusted receipts for both files. The tool checks their digests but cannot establish that a person inspected the restored classroom.
+
+Set `OLD_ARCHIVE` to the full path of one candidate, `OLD_SHA256` to its checksum, `RESTORED_NAME` to the newer filename alone and `RESTORED_SHA256` to that newer checksum. Both archives must be in the same private classroom directory. Preview first.
+
+```sh
+python3 classroom/backup.py retire "$OLD_ARCHIVE" "$OLD_SHA256" --keep 4 \
+  --restored "$RESTORED_NAME" "$RESTORED_SHA256"
+```
+
+Only the named file outside the latest four can be retired. Adjust the count to your policy. Once the owner has reviewed the preview and confirmed the independent copy, repeat the same command with `--delete` at the end to unlink that one file. Review history again. The tool leaves off-site copies, snapshots and receipts untouched. Address these separately under the retention policy.
+
 ### Restore a trusted copy
 
-On an isolated recovery machine, prepare an empty destination, the private key and a private encrypted temporary filesystem with room for the uncompressed archive. Set `TMPDIR` to that filesystem. Decryption stages plaintext in a temporary file. Set `ARCHIVE` to the encrypted file path and `SHA256` from your independent record. Use a fresh project name. The helper checks the digest, GPG result, archive paths and presence of the database and identity before creating a volume. If import fails, quarantine that volume. Start again under a new name.
+On an isolated recovery machine, prepare an empty destination, the private key and a private encrypted temporary filesystem with room for the uncompressed archive. Set `TMPDIR` to that filesystem. Allow temporary space for the plaintext archive and a separate main database copy. Set `ARCHIVE` to the encrypted file path and `SHA256` from your independent record. Use a fresh project name. The helper checks the digest, GPG result, archive paths and presence of the database and identity before creating a volume. If import fails, quarantine that volume. Start again under a new name.
 
 ```sh
 python3 classroom/backup.py restore rehearsal_classroom "$ARCHIVE" "$SHA256"

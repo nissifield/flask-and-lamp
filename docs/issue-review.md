@@ -4,17 +4,17 @@ This is a development snapshot. The [open issue list](https://github.com/nissifi
 
 ## Family pilot work order
 
-Follow [#59](https://github.com/nissifield/flask-and-lamp/issues/59) for the sequence. Keep the original requests below open while collecting evidence.
+The approval holds below take precedence over the work order. Follow [#59](https://github.com/nissifield/flask-and-lamp/issues/59) for the sequence. Keep the original requests below open while collecting evidence.
 
 | Issue | Available to rehearse | Next evidence |
 | --- | --- | --- |
 | #60 | [Offline picnic lesson](start-here.html), [guided setup and recovery](first-run.md) and isolated installation checks | Observe first use by a nontechnical adult after approval. |
 | #61, #62 | [Year map](year-map.html), 200 activities and printable MM1 editions | Independent review of objectives, examples, faith content and gaps. Check printed copies. |
-| #63 | Four term imports with breaks, capacity checks, 46 milestones and project totals per learner | Observe a real year transition. Keep the prior plan backed up outside the classroom. |
+| #63 | Four term imports with breaks, capacity checks, 46 milestones and project totals per learner per period | Observe a real year transition. Keep the prior plan backed up outside the classroom. |
 | #64 | [Printable pilot kit](bridge-pilot.html), both roles rehearsed with fictional work | Physical collation, assistive technology and a second independent adult facilitator. |
 | #65 | [Manual coach comparison](parent-planner.md) with explicit save, private source notes and duplicate checks | Check a wider sample of report types and ambiguous attempts with educators. |
 | #66, #67 | [Equipment table](pilot-support.md), [review worksheet](pilot-review.md) and internal test results | Separate hardware, independent safety, rights, teaching and accessibility reviews. No release decision. |
-| #70 | Synthetic four-term plan, interrupted save, restart, offline learner, coach report and short handover scenarios | A simulated year does not measure daily effort. Approval and consent precede independent fieldwork and publication. |
+| #70, #71 | [Two full teaching years](parent-planner.md#start-the-next-year), repeat choices, interrupted save, near-limit retry, earlier corrections, sibling isolation and dated exports | A simulated year does not measure daily effort. Approval and consent precede independent fieldwork and publication. |
 | #68, #69 | Existing [provider sample](provider-pilot.md) and [age progression](curriculum.md) | Use the first pilot feedback before trialling a two-unit collection and adjacent age bands. |
 
 ## Classroom and controls
@@ -23,11 +23,11 @@ Follow [#59](https://github.com/nissifield/flask-and-lamp/issues/59) for the seq
 | --- | --- | --- |
 | #13, #14 | Synthetic lists on disposable OpenWrt, independent profiles, manual exceptions, restart, extension and removal | Review live feed changes, restricted keys and hardware support. Keep guest devices outside the test. |
 | #15, #16 | Pixel test packages, JVM permission and release fixtures, Android package checks | Attended production unlock, managed spare device, battery restrictions, accessibility services and actual reboot. Do not enroll the family phone. |
-| #17, #18 | Simulated link loss, peer revocation and classroom recovery. Separate IPv6 and alternate DNS checks demonstrate incomplete coverage. | Isolated encrypted DNS and supported dual-stack arrangements, genuinely separate external network and independent physical devices. |
+| #17, #18 | Simulated link loss, peer revocation and classroom recovery. Separate IPv6 and alternate DNS checks demonstrate incomplete coverage. | **Backlog only.** Await explicit owner approval for each issue. |
 | #19, #20, #33 | Four terms, 200 activities, mixed-age adaptations, four subjects, reviews and an [age progression](curriculum.md) | More age bands and terms, independent academic and theological review, access alternatives and local alignment. |
 | #21, #22 | Dated reviews across all four terms, private work history, filtered totals, follow-up reminders and coach verification after classroom recreation | Reconcile a wider selection of coach reports with the private records. Check the new separate counts for unreturned, unmarked and zero-scored work against those reports. |
 | #23, #24 | Optional RAM and disk targets, simulated ARM64 checks, interrupted import and retry on an isolated x86-64 installation | Physical Raspberry Pi, recovery after a power cut and first use by another adult. |
-| #25, #26 | Read-only archive freshness and retention review, independent decryption check and restore to a new volume. Preserved result across recreation. | Rehearse a scheduled outage, failure notification, interrupted version migration and device rollback on spare equipment. |
+| #25, #26 | [Scheduled status, failure notice and verified classroom restore](recovery.md), independent [planner snapshot](parent-planner.md#encrypted-planner-snapshot), [upgrade and rollback rehearsal](upgrade.md) | Observe timer and notification delivery, a real outage and device rollback on spare equipment. |
 | #27 | First-run instructions and checks for pairing, timeouts, extra time, pause removal and connection recovery | Check unsupported firmware and onboarding comprehension with a new operator. |
 | #28, #29, #32 | [Release review](review.md), parent package asset comparison, attribution and household-build rejection | Independent privacy and licensing review, owner’s licence choice and signing approval. |
 | #30, #31 | Keyboard, phone-width, offline and print exercises. [Pilot guide](weekly-pilot.md) uses fictional records. | Screen readers, physical printing and consent before any independent family trial. |
@@ -47,4 +47,4 @@ Follow [#59](https://github.com/nissifield/flask-and-lamp/issues/59) for the seq
 | #55, #58 | [Offline invitation builder](parent-invitation.html), [exchange guide](family-forms.md) and printable [co-op guide](../portal/coop.html) | Safeguarding review, real recipient settings and independent walkthrough. Neither host forms nor invite families automatically. |
 | #56 | Optional adult-entered declaration with private offline explanation and up to three inert HTTPS references. Print and export isolation checked. | Review the wording with educators. Keep all assessment human. Any future AI integration requires a separate explicit request. |
 
-**Hold** — #57 remains excluded from autonomous work. Only an explicit instruction to begin #57 can lift the hold.
+**Owner approval required.** Keep #17, #18 and #57 strictly in the backlog. A general instruction to proceed leaves each hold in place.

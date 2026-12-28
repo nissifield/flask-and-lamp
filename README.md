@@ -78,7 +78,7 @@ From a downloaded copy of this development branch, open [Start here](docs/start-
 
 For a default local Linux classroom, first check the [requirements and safe return instructions](docs/first-run.md). From this branch’s project folder run `python3 classroom/start.py`. Choose a new classroom or check an existing setup. The guided path keeps optional device controls separate.
 
-The [private planner](docs/parent-planner.md#review-learning-with-one-learner) supports four ten-week projects, breaks and up to 46 milestones per profile. An adult can compare an observed Kolibri result against a paper record before saving. See the [support table](docs/pilot-support.md) and [pilot review worksheet](docs/pilot-review.md) before testing.
+The [private planner](docs/parent-planner.md#review-learning-with-one-learner) supports four ten-week projects, breaks and 46 milestones per learner each year. [Start a new year](docs/parent-planner.md#start-the-next-year) with selected unfinished goals, keep earlier feedback and export one year at a time. Back up [the plan](docs/parent-planner.md#encrypted-planner-snapshot) and [the classroom](docs/recovery.md) separately. An adult can compare an observed Kolibri result against a paper record before saving. See the [support table](docs/pilot-support.md) and [pilot review worksheet](docs/pilot-review.md) before testing.
 
 ### Set up with an AI assistant
 

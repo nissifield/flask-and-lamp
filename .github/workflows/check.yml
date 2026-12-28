@@ -66,6 +66,8 @@ jobs:
       - run: python3 tests/assessment.py
       - run: python3 tests/provider.py
       - run: python3 tests/backup.py
+      - run: python3 tests/plan_backup.py
+      - run: python3 tests/upgrade.py
       - run: python3 tests/setup_recovery.py
       - run: python3 tests/preflight.py
       - run: python3 tests/start.py
