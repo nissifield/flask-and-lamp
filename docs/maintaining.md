@@ -5,7 +5,7 @@ The maintainer coordinates scope, checks permissions and makes the merge decisio
 ## When someone offers help
 
 1. Thank them and check the issue, linked PRs and both branches. Identify where the work exists and whether anyone else has started. If the issue is closed, offer an independent review with one question to answer.
-2. Agree on a small outcome, base branch and a way to test it. [Confirm permissions for any submitted material](permissions.md#before-accepting-a-contribution) under [#29](https://github.com/nissifield/flask-and-lamp/issues/29) before accepting it. Until terms are clear, welcome reports and reviews and hold patches with unresolved rights.
+2. Agree on a small outcome, base branch and a way to test it. [Confirm permissions for any submitted material](permissions.md#before-accepting-a-contribution) under [#29](https://github.com/nissifield/flask-and-lamp/issues/29) before accepting it. Check code against AGPL-3.0-only and original lessons and documentation against CC-BY-SA-4.0. Hold patches with unresolved rights.
 3. Keep coordination on the issue. Note who is working on it before starting overlapping work, including work by an AI assistant. Use `good first issue` for a bounded task with a tested starting point and `help wanted` for a defined gap. Leave room for the volunteer to choose or step back.
 
 A useful invitation for an already completed task might read like this.

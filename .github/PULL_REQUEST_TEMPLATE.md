@@ -15,4 +15,4 @@
 ## Before requesting review
 
 - [ ] I checked the target branch and reviewed the full diff for private data.
-- [ ] I have permission to contribute the changes and listed any third-party sources, terms and attribution above.
+- [ ] I can contribute my original code under AGPL-3.0-only and my original teaching material and documentation under CC-BY-SA-4.0 where applicable. I listed third-party terms, credits and any exceptions above.
