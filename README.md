@@ -18,6 +18,21 @@ Our ambition is to build an excellent homeschooling platform for any family, wit
 - **Keep learning without internet:** Download and print the activities, or use imported classroom resources on your home network while the server and local network are running. Initial downloads need internet.
 - **Make the setup your own:** Host learning resources and progress on your own computer, import additional resources and choose what to share with learners. Optional device controls require separate setup.
 
+### From everyday learning to a home education review pack
+
+**The goal:** Give parents one place to plan, teach and record learning, then generate a **Home Education Review Pack** from the work they choose. Instead of gathering records from scattered folders at review time, families could build a picture of progress as they learn.
+
+For example, an Australian family might want to include:
+
+- An annual learning plan, teaching schedule, learning area coverage and resources used.
+- Dated activities, selected completed worksheets and assessment results.
+- Parent observations and photographs of practical activities.
+- Examples showing progress over time and future learning objectives.
+
+**Available now:** The [Australian home education kit](docs/australian-home-education.md) includes a Victorian plan editor and a separate evidence organiser. Parents can record dated examples, observations, resources and next steps, attach selected images during a session, and print a chosen evidence review. The plan and evidence tools work offline.
+
+**Still to build:** A single action that assembles the complete pack across these tools, the classroom and other records. Parents currently bring material together manually; images must be reattached after reopening a saved evidence file. Review the result and check current requirements with your state or territory authority. The tools do not certify compliance or submit reports.
+
 The **[development preview](https://github.com/nissifield/flask-and-lamp/tree/development/family-roadmap)** also explores a digital weekly planner: select a shared project, adapt activities for each child, and print learner pages and a separate teaching guide. It is not part of the main-branch setup below.
 
 ### See the classroom
@@ -54,6 +69,8 @@ Follow two fictional learners through a real screen recording of the [developmen
 | [Harbour Lights](materials/terms/harbour-lights-learner-a4.pdf) | Research stories and publish a harbour newspaper. |
 | [The Clockwork Fair](materials/terms/clockwork-fair-learner-a4.pdf) | Build paper models and investigate a missing key. |
 | [Mountain Mail](materials/terms/mountain-mail-learner-a4.pdf) | Follow map clues, measure rainfall and deliver a letter. |
+
+**[Home education in Australia](docs/australian-home-education.md)** · Try a Victorian learning plan, teach a creek investigation at three levels and print selected evidence for one learner. The [offline folder](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/materials/pilot/australia.zip) includes local planning prompts for every state and territory. Families choose what to share and check requirements with their authority.
 
 **One table, three learning goals.** Build a [paper bridge with siblings](docs/mixed-age.md). One learner counts pencils, another measures the span and a third checks whether the results support a claim. Pick the task by readiness. Download [learner pages](materials/mixed-age/bridge-learners-a4.pdf) and a [separate adult guide](materials/mixed-age/bridge-adults-a4.pdf), also available in US Letter.
 

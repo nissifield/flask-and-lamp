@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<title>Learning evidence · Flask and Lamp</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163d36;--teal:#195f54;--clay:#853d1d;--line:#b2c6bc;--paper:#fffef9}
+html{font:17px/1.5 system-ui,sans-serif;color:var(--ink);background:#f3f2e9;overflow-wrap:anywhere}
+body{margin:0 auto;padding:1rem;max-width:69rem}
+h1,h2,h3{font:700 2rem/1.12 Georgia,serif;margin:0 0 .45em}
+h1{font-size:clamp(2.25rem,5vw,3.65rem);letter-spacing:-.025em}
+h3{font-size:1.42rem;margin-top:.9rem}
+p{margin:.55rem 0}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid #64867c;border-radius:.45rem;background:white;max-width:100%;padding:.55rem .65rem}
+label,legend{font-weight:650;display:block}
+label span,.muted,small{display:block;font-size:.9rem;font-weight:400;color:#465f55}
+input,textarea,select{display:block;margin-top:.3rem;width:100%;min-width:0;font-weight:400}
+input[type=date]{min-height:2.8rem}
+textarea{resize:vertical}
+input[type=checkbox]{accent-color:var(--teal);width:1.22rem;height:1.22rem;flex-shrink:0;margin:0}
+.check{display:flex;align-items:start;gap:.55rem;line-height:1.3;font-weight:500;padding:.3rem 0}
+button,summary{font-weight:650;cursor:pointer}
+button{min-height:2.65rem}
+button.primary{background:var(--teal);color:white;border-color:var(--teal)}
+button:hover:enabled{box-shadow:0 0 0 2px #b2c6bc}
+button:disabled{background:#ecece6;color:#58665e;border-color:var(--line);cursor:default}
+button.warn{color:var(--clay)}
+:focus-visible{outline:3px solid #ba571b;outline-offset:3px}
+a{color:var(--teal);text-underline-offset:.18em}
+[hidden]{display:none!important}
+.top,.row{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
+.top{justify-content:space-between;margin-bottom:1rem}
+.top b{font:700 1.25rem Georgia,serif}
+nav{display:flex;flex-wrap:wrap;gap:.6rem 1rem}
+header,section,aside,footer{padding:clamp(1rem,2.9vw,2rem);border-radius:1.1rem;margin-bottom:1.05rem;background:var(--paper);border:1px solid #d7ded2}
+header{background:#dcece1;display:grid;grid-template-columns:1fr 9.5rem;align-items:center;gap:1em}
+header svg{width:100%;height:auto}
+.kicker{font-size:.82rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--clay);margin:0 0 .5rem}
+.grid,.areas{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.grid>*,.areas>*,.row>*,fieldset{min-width:0}
+.layout{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:1rem;align-items:start}
+.stack{display:grid;gap:.9rem}
+fieldset{margin:0;border:1px solid var(--line);border-radius:.7rem;padding:.65rem .9rem}
+fieldset legend{padding:0 .35rem}
+details{margin-top:.7rem}
+.notice{border-left:4px solid var(--teal);background:#e9f3ed;padding:.7rem 1rem}
+#status:not(:empty){padding:.6rem .9rem;background:#fff2cc;border:1px solid #d8ad58;border-radius:.45rem}
+#status{position:sticky;top:.4rem;z-index:1}
+#cards article{border-top:1px solid var(--line);padding:.9rem 0}
+#cards .row{margin-top:.6rem}
+#cards .check{font-weight:700}
+#cards label.photo{font-weight:500}
+#cards .picked{border-left:4px solid var(--teal);padding-left:.8rem}
+#cards button{font-size:.92rem}
+img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65rem auto}
+#preview{background:white;padding:clamp(.9rem,2vw,1.5rem);border:1px solid var(--line);margin:1rem 0}
+#preview article{border-top:2px solid var(--teal);margin-top:1.1rem;padding-top:.9rem}
+#preview p{white-space:pre-wrap}
+#preview h3{margin:.15em 0}
+#preview strong{font-size:.89em}
+#preview figure{margin:1rem 0 0}
+#preview figcaption{font-style:italic}
+#preview h2{font-size:1.8rem}
+#privacy{background:#e9f3ed;border-radius:.65rem;padding:.75rem}
+#cover{display:none}
+@media (max-width:56rem){.layout{grid-template-columns:1fr}}
+@media (max-width:40rem){
+ body{padding:.7rem}header,.areas,.grid{grid-template-columns:1fr}header svg{display:none}
+ .row button{flex:auto}.top b{font-size:1.08rem}h2{font-size:1.65rem}
+}
+@page{margin:16mm}
+@media print{
+ html,body,section,#preview{color:black;background:white;max-width:none;padding:0;margin:0;border:0;font:11.5pt/1.35 Arial,sans-serif}
+ .screen,body:not(.approved) #preview{display:none!important}
+ body:not(.approved) #cover{display:block}
+ #preview article{border-color:black;break-inside:avoid;margin-top:5mm;padding-top:4mm}
+ #preview p{margin:1.8mm 0}
+ #preview figure{break-inside:avoid}
+ #preview img{max-width:100%;max-height:63mm}
+ #preview h2,#preview h3{break-after:avoid}
+ #preview .kicker{color:black;font-size:10pt;text-transform:none}
+}
+</style>
+</head>
+<body>
+<div class="screen top"><b>Flask and Lamp</b>
+<nav aria-label="Sections"><a href="#child">Learner</a><a href="#entry">Add work</a><a href="#choose">Select</a><a href="#review">Preview</a></nav>
+</div>
+<header class="screen">
+<div><p class="kicker">Victoria · Family records</p>
+<h1>Learning in practice</h1>
+<p>Collect a few dated examples for one learner. Describe what you taught, what happened and what you’ll try next. Print only the examples you choose.</p></div>
+<svg viewBox="0 0 180 146" aria-hidden="true">
+<path fill="#21564a" d="M8 31Q8 20 19 20H65L83 34H161Q172 34 172 45V125H8Z"/>
+<path fill="#fffdf3" d="M36 8H138V112H36Z" transform="rotate(-6 87 60)"/>
+<path fill="#e4a249" d="M53 34H107V40H53Z"/>
+<path fill="none" stroke="#528072" stroke-width="4" d="M53 53h75M53 64h62"/>
+<path fill="#88bca4" d="M7 73H173L164 129Q163 137 154 137H25Q16 137 15 129Z"/>
+<path fill="#fffdf3" d="M53 94H127V115H53Z"/>
+<path fill="#af4d27" d="M80 102h20v5H80Z"/>
+</svg>
+</header>
+<noscript>Open this file in a browser with JavaScript enabled to organise samples and print a review copy.</noscript>
+<main>
+<p class="screen" role="status" id="status" aria-live="polite"></p>
+<section class="screen" id="child">
+<p class="kicker">01 · Private workspace</p>
+<h2>Whose work is this?</h2>
+<p>Works offline. Nothing is uploaded or saved automatically. Each learner’s entries stay in this tab until reset or reload. Save a private working file before closing. Everyone with access to the tab can switch learners.</p>
+<div class="grid">
+<label>Current learner<select id="who"></select></label>
+<label>Private label · never printed<input id="nickname" maxlength="45" autocomplete="off" spellcheck="false"></label>
+</div>
+<div class="row" style="margin-top:.8rem">
+<button id="new">Add learner</button><button id="example">Try a fictional example</button>
+<button class="warn" id="clear">Reset all learners</button></div>
+<details id="files"><summary>Save or reopen a private working file</summary>
+<p>This unencrypted JSON file includes this learner’s notes, judgements and references. It omits pictures and print choices. Keep it in protected storage. Do not send it as a portfolio. Reopen it here and reattach any images you need. Each collection holds up to 200 samples.</p>
+<div class="row"><button id="save">Save current learner</button></div>
+<label>Open a saved JSON copy as a separate learner<input id="load" type="file" accept=".json,application/json"></label>
+</details>
+<details><summary>Optional introduction for the review copy</summary>
+<label>Teaching approach and routine<textarea id="context" rows="3" maxlength="700" autocomplete="off" placeholder="How often did you teach? Which interests shaped the activities?"></textarea></label>
+<p class="muted">Only printed if selected in step 4. Leave names and sensitive personal details out.</p>
+</details>
+</section>
+<div class="layout screen">
+<section id="entry">
+<p class="kicker">02 · Dated evidence</p>
+<h2 id="editTitle">Add a sample</h2>
+<form class="stack" autocomplete="off" id="sample">
+<div class="grid">
+<label>When did it happen?<input id="date" type="date" required min="0001-01-01" max="9999-12-31"></label>
+<label>Evidence type<select id="kind"><option>Work sample</option><option>Parent observation</option><option>Discussion</option><option>Practical activity</option><option>Reading record</option><option>App extract</option><option>Project photo</option></select></label>
+</div>
+<label>Activity title<input id="title" required maxlength="100" placeholder="A bridge made of paper"></label>
+<fieldset><legend>Learning areas · choose at least one</legend>
+<div class="areas" id="areas"></div>
+</fieldset>
+<label>What did you teach or practise?
+<textarea id="activity" required maxlength="520" rows="3" placeholder="Describe the instruction, the activity and any support."></textarea></label>
+<label>Frequency and resources
+<input id="resources" maxlength="240" placeholder="Twice this week with paper, books and a ruler"></label>
+<label>What does this sample show?
+<textarea id="observation" required maxlength="600" rows="3" placeholder="Give a concrete example. What changed since an earlier attempt?"></textarea></label>
+<details id="support"><summary>Paper, file or photo</summary>
+<label>Private reference<span>Use a short label. Avoid names, web addresses and full file paths.</span>
+<input id="reference" maxlength="120" placeholder="Blue folder · sheet 7"></label>
+<label>Optional local picture<span>Choose a cropped JPEG or PNG of the work, up to 4 MiB. Remove faces, names and locations first. Pictures stay in this tab and are excluded from working files.</span>
+<input type="file" accept="image/png,image/jpeg" id="photo"></label>
+<div id="imagebox" hidden>
+<img id="thumb" alt="Selected work sample for private review">
+<label>Describe this image for someone who cannot see it<input id="caption" maxlength="180"></label>
+<button id="detach" type="button">Remove picture</button>
+</div>
+</details>
+<details id="rubric"><summary>My judgement and next step</summary>
+<p>Use your own observations. A reader, scribe or communication aid can support independent reasoning. These descriptions are for family reflection.</p>
+<label>How was this skill demonstrated?<select id="judgement">
+<option value="">Leave unassessed</option>
+<option>With guidance · needed a prompt about the skill</option>
+<option>Independent · explained a new example</option>
+<option>Revisit · needs another opportunity to practise</option>
+</select></label>
+<label>Next teaching step<textarea id="next" rows="2" maxlength="300"></textarea></label>
+</details>
+<label>Private note · never printed<textarea id="note" rows="2" maxlength="400" placeholder="Reminder for the next lesson"></textarea></label>
+<p id="error" role="alert" hidden></p>
+<div class="row"><button type="submit" id="add" class="primary">Add sample</button><button type="button" id="cancel">Clear form</button></div>
+</form>
+</section>
+<section id="choose">
+<p class="kicker">03 · Select for review</p>
+<h2>My samples</h2>
+<p>Choose only work for the child named in your review. Earlier entries stay separate when you add a later attempt.</p>
+<fieldset><legend>Review dates · both days included</legend>
+<p class="muted">Choose a week, term or year. Leave either end open if needed. Work outside the range is deselected and stays in the collection.</p>
+<div class="grid"><label>From<input type="date" id="from" min="0001-01-01" max="9999-12-31"></label>
+<label>Through<input type="date" id="through" min="0001-01-01" max="9999-12-31"></label></div>
+<p id="rangeError" role="alert" hidden>Choose valid dates with the end on or after the start.</p>
+<button type="button" id="allDates">Show all dates</button></fieldset>
+<p class="notice" role="status" id="summary"></p>
+<div id="cards"></div>
+<a href="#review">Check the print preview</a>
+</section>
+</div>
+<section id="review">
+<div class="screen">
+<p class="kicker">04 · Check before sharing</p>
+<h2>Review copy</h2>
+<p>Selected samples print in date order. Your private label and private notes stay out. Check the words you entered for names, sensitive details and information about other children.</p>
+<fieldset id="extras"><legend>Include only if useful</legend>
+<label class="check"><input type="checkbox" id="intro">Teaching approach and routine</label>
+<label class="check"><input type="checkbox" id="refs">Paper or file labels on selected work</label>
+<label class="check"><input type="checkbox" id="levels">My judgements</label>
+<label class="check"><input type="checkbox" id="steps">Next teaching steps</label>
+</fieldset>
+<p id="areaSummary" class="muted"></p>
+</div>
+<div id="preview"></div>
+<div class="screen" id="privacy">
+<label class="check"><input type="checkbox" id="ack">I checked this copy for the correct learner, dates, words and images. I have removed identifying details that do not belong.</label>
+<div class="row"><button id="print" class="primary" disabled>Print or save PDF</button><button id="unselect">Clear print choices</button></div>
+<p class="muted">Check the printer, turn off browser headers and footers to omit local file paths, then inspect the PDF. Keep originals and share copies only. No files are sent by this page.</p>
+</div>
+</section>
+<p id="cover">Select samples and confirm the privacy check in the portfolio before printing.</p>
+</main>
+<footer class="screen">
+<h2>Using this in Victoria</h2>
+<p>The Victorian Registration and Qualifications Authority (VRQA) reviews the education program. It looks at regular and efficient instruction across the eight learning areas as a whole and consistency with Australian democratic principles. A sample can connect several areas. Report what actually happened, including how often and what you used.</p>
+<p>Use the notice for the selected child. A parent’s judgement here is optional. The organiser makes no assessment, compliance finding or submission. It cannot check an exemption or decide what is enough for a review.</p>
+<p>Official guidance opens online only when you follow a link. See <a href="https://www2.vrqa.vic.gov.au/understand-home-education-reviews" target="_blank" rel="noreferrer">VRQA home education reviews</a> and <a href="https://www2.vrqa.vic.gov.au/media/809314" target="_blank" rel="noreferrer">learning area examples</a>.</p>
+<p>On a shared device, save your private work if needed, reset all learners, close the file and clear any unwanted downloads and print jobs. Reset cannot erase saved files.</p>
+</footer>
+<script>
+'use strict';
+const by = id => document.getElementById(id);
+const areas = ['English','Mathematics','Sciences','Languages','The Arts','Health and Physical Education',
+  'Humanities and Social Sciences','Information and Communication Technology and Design and Technology'];
+const fields = ['date','kind','title','activity','resources','observation','reference','judgement','next','note'];
+const children = [];
+let child, editing = null, picture = '', loading = false, generation = 0, dirty = false;
+const node = (tag, text, cls) => {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+};
+function button(text, name, handle) {
+  const b = node('button',text);
+  b.type = 'button';
+  b.setAttribute('aria-label',text + ' · ' + name);
+  b.onclick = handle;
+  return b;
+}
+function check(text, on, change) {
+  const box = node('input'), label = node('label',undefined,'check');
+  box.type = 'checkbox';
+  box.checked = on;
+  box.onchange = () => change(box.checked);
+  label.append(box,document.createTextNode(text));
+  return label;
+}
+for (const area of areas) by('areas').append(check(area,false,()=>{}));
+const boxes = [...by('areas').querySelectorAll('input')];
+const extras = [...by('extras').querySelectorAll('input')];
+const blank = () => ({label:'Learner ' + (children.length + 1), context:'', samples:[]});
+const status = text => {by('status').textContent = text;};
+const formatDate = value => new Intl.DateTimeFormat('en-AU',{
+  day:'numeric',month:'long',year:'numeric',timeZone:'UTC'
+}).format(new Date(value + 'T00:00:00Z'));
+
+function allowDiscard() {
+  return !dirty || confirm('Discard the unfinished sample? Saved entries in this tab will remain.');
+}
+function approved() {
+  const ready = by('ack').checked && !by('ack').disabled;
+  by('print').disabled = !ready;
+  document.body.classList.toggle('approved',ready);
+}
+function invalidate() {
+  by('ack').checked = false;
+  approved();
+}
+function validRange() {
+  const first = by('from'), last = by('through');
+  return first.validity.valid && last.validity.valid && (!first.value || !last.value || first.value <= last.value);
+}
+function inRange(s) {
+  return validRange() && (!by('from').value || s.date >= by('from').value) &&
+    (!by('through').value || s.date <= by('through').value);
+}
+function preview() {
+  const visible = child.samples.filter(inRange);
+  const selected = visible.filter(s=>s.picked);
+  const areaNames = areas.filter(name=>selected.some(s=>s.areas.includes(name)));
+  by('summary').textContent = child.samples.length + ' in this tab · ' + visible.length + ' in range · ' + selected.length + ' selected';
+  by('areaSummary').textContent = areaNames.length ? 'Areas in this selection · ' + areaNames.join(' · ') : '';
+  by('ack').disabled = !selected.length;
+  invalidate();
+  const target = by('preview');
+  target.replaceChildren();
+  if (!selected.length) {
+    target.append(node('p','Select one or more saved samples to see the exact contents here.'));
+    return;
+  }
+  target.append(node('p','Home education · Selected evidence','kicker'),node('h2','Learning in practice'));
+  const dates = [];
+  if (by('from').value) dates.push('From ' + formatDate(by('from').value));
+  if (by('through').value) dates.push('Through ' + formatDate(by('through').value));
+  if (dates.length) target.append(node('p',dates.join(' · ')));
+  if (by('intro').checked && child.context.trim()) target.append(node('p',child.context));
+  for (const s of selected) {
+    const piece = node('article');
+    piece.append(node('p',formatDate(s.date) + ' · ' + s.kind,'kicker'),node('h3',s.title),
+      node('p',s.areas.join(' · ')));
+    function line(title, value) {
+      if (!value.trim()) return;
+      const row = node('p');
+      row.append(node('strong',title + ' · '),document.createTextNode(value));
+      piece.append(row);
+    }
+    line('Teaching and activity',s.activity);
+    line('Frequency and resources',s.resources);
+    line('What I observed',s.observation);
+    if (by('refs').checked) line('Reference',s.reference);
+    if (by('levels').checked) line('Parent reflection',s.judgement);
+    if (by('steps').checked) line('Next step',s.next);
+    if (s.includePicture && s.picture) {
+      const figure = node('figure'), image = node('img');
+      image.alt = s.caption;
+      image.src = s.picture;
+      figure.append(image,node('figcaption',s.caption));
+      piece.append(figure);
+    }
+    target.append(piece);
+  }
+}
+function clearChoices() {
+  for (const s of child.samples) s.picked = s.includePicture = false;
+  for (const extra of extras) extra.checked = false;
+}
+function imageState(src='') {
+  picture = src;
+  by('imagebox').hidden = !src;
+  if (src) by('thumb').src = src;
+  else {
+    by('thumb').removeAttribute('src');
+    by('caption').value = '';
+  }
+  by('caption').required = !!src;
+}
+function clearForm() {
+  generation++;
+  loading = dirty = false;
+  editing = null;
+  by('sample').reset();
+  by('support').open = by('rubric').open = false;
+  by('error').hidden = true;
+  by('add').disabled = false;
+  by('add').textContent = 'Add sample';
+  by('editTitle').textContent = 'Add a sample';
+  imageState();
+}
+function render() {
+  const cards = by('cards');
+  cards.replaceChildren();
+  by('rangeError').hidden = validRange();
+  if (child.samples.length && !child.samples.some(inRange)) cards.append(node('p','No samples in this range.'));
+  if (!child.samples.length) cards.append(node('p','No samples yet. Record a lesson or try the fictional example.'));
+  child.samples.sort((a,b)=>a.date.localeCompare(b.date));
+  for (const s of child.samples) {
+    if (!inRange(s)) {s.picked = s.includePicture = false; continue;}
+    const item = node('article');
+    const photo = check('Also include this picture · ' + s.title,s.includePicture,yes=>{
+      s.includePicture = yes;
+      preview();
+    });
+    photo.classList.add('photo');
+    photo.hidden = !s.picture || !s.picked;
+    item.classList.toggle('picked',!!s.picked);
+    item.append(check(s.title,!!s.picked,yes=>{
+      s.picked = yes;
+      if (!yes) {
+        s.includePicture = false;
+        photo.querySelector('input').checked = false;
+      }
+      photo.hidden = !yes || !s.picture;
+      item.classList.toggle('picked',yes);
+      preview();
+    }),node('small',formatDate(s.date) + ' · ' + s.kind),
+      node('small',s.areas.join(' · ')),node('p',s.observation),photo);
+    const detail = node('details');
+    detail.append(node('summary','Private record'));
+    for (const [key, heading] of Object.entries({activity:'Instruction',resources:'Resources',
+      reference:'Reference',judgement:'Parent reflection',next:'Next step',note:'Private note'})) {
+      if (s[key]) detail.append(node('p',heading+' · '+s[key]));
+    }
+    if (s.picture) {
+      const image = node('img');
+      image.src = s.picture;
+      image.alt = s.caption;
+      detail.append(image);
+    }
+    const actions = node('div',undefined,'row');
+    actions.append(button('Edit',s.title,()=>{
+      if (!allowDiscard()) return;
+      clearForm();
+      editing = s;
+      for (const key of fields) by(key).value = s[key];
+      boxes.forEach((box,i)=>box.checked = s.areas.includes(areas[i]));
+      imageState(s.picture);
+      by('caption').value = s.caption || '';
+      by('support').open = !!(picture || s.reference);
+      by('rubric').open = !!(s.next || s.judgement);
+      by('editTitle').textContent = 'Edit sample';
+      by('add').textContent = 'Save changes';
+      s.picked = s.includePicture = false;
+      render();
+      by('date').focus();
+      status('Editing removes this sample from the print selection. Select it again after checking.');
+    }),button('Remove',s.title,()=>{
+      if (!confirm('Remove this sample from this tab? Saved files will stay unchanged.')) return;
+      if (editing === s) clearForm();
+      child.samples.splice(child.samples.indexOf(s),1);
+      render();
+      status('Sample removed.');
+      by('unselect').focus();
+    }));
+    item.append(detail,actions);
+    cards.append(item);
+  }
+  preview();
+}
+function switchTo(person) {
+  if (child) clearChoices();
+  clearForm();
+  child = person;
+  by('who').replaceChildren(...children.map((c,i)=>new Option(c.label,String(i))));
+  by('who').value = String(children.indexOf(child));
+  by('nickname').value = child.label;
+  by('context').value = child.context;
+  by('load').value = by('from').value = by('through').value = '';
+  for (const d of document.querySelectorAll('#child details')) d.open = false;
+  clearChoices();
+  render();
+}
+function uniqueLabel(name,ignore) {
+  let value = name, i = 2;
+  while (children.some(c=>c !== ignore && c.label.toLowerCase() === value.toLowerCase())) {
+    value = name.slice(0,36) + ' (' + i++ + ')';
+  }
+  return value;
+}
+function register(person) {
+  person.label = uniqueLabel(person.label);
+  children.push(person);
+  switchTo(person);
+}
+by('who').onchange = () => {
+  if (!allowDiscard()) {
+    by('who').value = String(children.indexOf(child));
+    return;
+  }
+  switchTo(children[Number(by('who').value)]);
+  status('Switched learner. Print choices cleared.');
+};
+by('nickname').onchange = () => {
+  child.label = uniqueLabel(by('nickname').value.trim() || child.label,child);
+  by('nickname').value = child.label;
+  by('who').selectedOptions[0].text = child.label;
+  invalidate();
+};
+by('new').onclick = () => {
+  if (!allowDiscard()) return;
+  register(blank());
+  by('nickname').select();
+  status('New workspace. Use initials or another short label.');
+};
+by('context').oninput = () => {child.context = by('context').value; preview();};
+by('clear').onclick = () => {
+  if (!confirm('Clear every learner, picture, unfinished sample and print choice in this tab? Saved files will remain.')) return;
+  children.length = 0;
+  register(blank());
+  status('All learners cleared from this tab. Check saved files and print jobs separately.');
+  by('nickname').focus();
+};
+function error(message) {
+  by('error').textContent = message;
+  by('error').hidden = false;
+}
+by('sample').oninput = () => {
+  dirty = true;
+  by('error').hidden = true;
+  invalidate();
+};
+by('sample').onsubmit = e => {
+  e.preventDefault();
+  if (loading) return;
+  const entry = Object.fromEntries(fields.map(key=>[key,by(key).value.trim()]));
+  entry.areas = areas.filter((_,i)=>boxes[i].checked);
+  if (!entry.areas.length) {
+    error('Choose at least one learning area.');
+    boxes[0].focus();
+    return;
+  }
+  if (!entry.title || !entry.activity || !entry.observation) return error('Please enter a title, activity and observation.');
+  if (picture && !by('caption').value.trim()) return error('Add a short picture description or remove the picture.');
+  entry.picture = picture;
+  entry.caption = by('caption').value.trim();
+  if (!editing && child.samples.length >= 200) return error('This workspace holds 200 samples. Save a working file before starting a new collection.');
+  if (editing) child.samples[child.samples.indexOf(editing)] = entry;
+  else child.samples.push(entry);
+  clearForm();
+  render();
+  status(inRange(entry) ? 'Saved in this tab. Tick the sample in step 3 if you want it printed.' :
+    'Saved outside the review range. Choose Show all dates to see it.');
+  by('date').focus();
+};
+by('cancel').onclick = () => {
+  if (!allowDiscard()) return;
+  clearForm();
+  status('Form cleared.');
+  by('date').focus();
+};
+by('detach').onclick = () => {
+  imageState();
+  dirty = true;
+  invalidate();
+};
+by('photo').onchange = async () => {
+  const file = by('photo').files[0];
+  by('photo').value = '';
+  if (!file) return;
+  const token = ++generation;
+  dirty = loading = true;
+  by('add').disabled = true;
+  imageState();
+  let url;
+  try {
+    if (file.size > 4 * 1024 * 1024) throw Error();
+    const bytes = new Uint8Array(await file.slice(0,8).arrayBuffer());
+    const png = [137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v);
+    const jpg = bytes[0]===255 && bytes[1]===216 && bytes[2]===255;
+    if (!(png && file.type==='image/png' || jpg && file.type==='image/jpeg')) throw Error();
+    // Decode raster data locally and retain only a resized copy of its pixels.
+    const image = new Image();
+    url = URL.createObjectURL(file);
+    image.src = url;
+    await image.decode();
+    if (token !== generation) return;
+    if (!image.naturalWidth || image.naturalWidth * image.naturalHeight > 16000000) throw Error();
+    const canvas = node('canvas');
+    const scale = Math.min(1,1200 / Math.max(image.naturalWidth,image.naturalHeight));
+    canvas.width = Math.max(1,Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1,Math.round(image.naturalHeight * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    imageState(canvas.toDataURL('image/jpeg',.87));
+    by('caption').focus();
+  } catch {
+    if (token === generation) error('Choose a valid JPEG or PNG up to 4 MiB and 16 megapixels. No picture was added.');
+  } finally {
+    if (url) URL.revokeObjectURL(url);
+    if (token === generation) {
+      loading = false;
+      by('add').disabled = false;
+    }
+  }
+};
+const schema = 'flask-lamp-evidence-1';
+function asRecord(s) {
+  return Object.fromEntries([...fields,'areas'].map(key=>[key,s[key]]));
+}
+by('save').onclick = () => {
+  if (dirty) {
+    status('Finish adding or clear the unfinished sample before saving your file.');
+    return;
+  }
+  const data = {schema,label:child.label,context:child.context,samples:child.samples.map(asRecord)};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  const link = node('a');
+  link.href = url;
+  link.download = 'private-learning-records.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  status('Private file prepared. Check your downloads and keep this copy secure. Images stay out.');
+};
+function readCopy(text) {
+  const valid = yes => { if (!yes) throw Error(); };
+  const string = (s,max) => typeof s === 'string' && s.length <= max && !/[\u0000-\u0008\u000b-\u001f]/.test(s);
+  const data = JSON.parse(text);
+  valid(data && data.schema === schema && string(data.label,45) && data.label.trim() &&
+    string(data.context,700) && Array.isArray(data.samples) && data.samples.length<=200);
+  const samples = data.samples.map(s=>{
+    valid(s && typeof s === 'object' && Object.keys(s).length === fields.length+1);
+    for (const key of fields) {
+      const input = by(key);
+      valid(string(s[key],input.maxLength > 0 ? input.maxLength : 100));
+      if (input.required) valid(s[key].trim());
+      if (input.options) valid([...input.options].some(o=>o.value === s[key]));
+    }
+    valid(/^\d{4}-\d\d-\d\d$/.test(s.date) && !s.date.startsWith('0000') &&
+      new Date(s.date+'T00:00:00Z').toISOString().slice(0,10) === s.date);
+    valid(Array.isArray(s.areas) && s.areas.length && new Set(s.areas).size === s.areas.length &&
+      s.areas.every(name=>areas.includes(name)));
+    return asRecord(s);
+  });
+  return {label:data.label.trim(),context:data.context,samples};
+}
+by('load').onchange = async () => {
+  const file = by('load').files[0];
+  by('load').value = '';
+  if (!file || !allowDiscard()) return;
+  const token = generation;
+  try {
+    if (file.size > 4*1024*1024) throw Error();
+    const data = readCopy(await file.text());
+    if (token !== generation) return;
+    register(data);
+    status('Opened as a separate learner. Pictures and print choices are not in the file.');
+  } catch {
+    if (token === generation) status('Could not open this working file. Check the format and 4 MiB limit. No records changed.');
+  }
+};
+by('example').onclick = () => {
+  if (!allowDiscard()) return;
+  const example = {label:'Example · Finch',context:'We explored structures twice a week and discussed our results on Fridays.',samples:[]};
+  function sample(date,title,observation,next) {
+    return {date,title,observation,next,areas:['Mathematics','Sciences'],kind:'Practical activity',
+      activity:'We compared the number of pencils supported by flat and folded paper.',
+      resources:'Two sessions with equal sheets, books, pencils and a ruler.',
+      note:'Fictional reminder for the folder',reference:'Envelope 3',judgement:''};
+  }
+  example.samples.push(sample('2028-03-06','Paper bridge · first trial',
+    'The books moved, so we could not tell which change affected the count.','Mark the positions before testing.'),
+    sample('2028-03-09','Paper bridge · repeat',
+    'This time the gap stayed at 10 cm. Two pencils rested on flat paper and three on folded paper. The learner explained the difference of one.',
+    'Try a different span and state what stayed fixed.'));
+  register(example);
+  status('Added a separate fictional learner. Choose a sample to practise previewing.');
+};
+by('from').oninput = by('through').oninput = render;
+by('allDates').onclick = () => {
+  by('from').value = by('through').value = '';
+  render();
+};
+by('extras').onchange = preview;
+by('ack').onchange = approved;
+by('print').onclick = () => {if (by('ack').checked && !by('ack').disabled) window.print();};
+by('unselect').onclick = () => {clearChoices(); render(); status('All print choices cleared.');};
+window.addEventListener('afterprint',invalidate);
+register(blank());
+</script>
+</body>
+</html>
