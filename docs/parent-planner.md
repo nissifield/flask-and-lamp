@@ -372,6 +372,14 @@ The subject and index details apply only to this copy. They never edit the origi
 
 Changing dates, changing learners or teaching years, saving the plan or choosing **Clear report** discards the preview and selections. The report leaves the family week, records and portfolio selections alone. Planner-only notes, declarations and device details are excluded. Creating a report does not move goals into another year. Use [Start the next year](#start-the-next-year) to select milestones for a new teaching period.
 
+### Review several submissions
+
+Under **Review work and prepare a handover**, open **Review outstanding work in sequence**. Check the learner and teaching period. Select a milestone, then tick individual attempts. **Start selected reviews** opens them in date order. An unreturned task stays separate from an attempt scored zero.
+
+Open the review guide to compare the evidence with the milestone. An exact match to one of the 40 project objectives shows the original review guidance. Check any edited task against its own instructions. Compare classroom entries with the actual Kolibri coach report as saved observations may be out of date.
+
+Preview a reusable comment. **Use this comment** copies it into the current feedback box. Tailor it and decide the status yourself. Each save applies to one attempt. If saving fails, retry on that record. Skip leaves the record as it was. Switching learners or teaching periods ends the sequence. To preserve an earlier response when marking a revision, add a new attempt first.
+
 ### Check progress together
 
 Under **Learning plan and progress**, **Open earliest review** goes to the first unfinished milestone due today or overdue. The reminder uses this device’s local date and includes the learner’s whole plan. Completing a milestone removes its reminder while preserving its work history.

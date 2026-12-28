@@ -1,5 +1,12 @@
 # Flask and Lamp pilot handoff
 
+## Prepare, teach and review a mixed paper week · 28 December 2026
+
+- Use the [resource register](assessment.md#check-a-mixed-resource-pack-before-leaving) for a mix of original practice, manually confirmed attachments, alternatives and deferred work. Check the installed edition and rights before attaching anything. The pack does not retrieve the books. [Starter tests](../tests/assessment.py) exercise offline printing and incomplete matches.
+- Match selected activity codes to the [year map](year-map.html). Forty-eight Chromium PDF exports covered all 200 activities in learner and adult formats on A4 and Letter. Checking extracted text exposed spaces inside large-print references. Normal letter spacing restored all codes in order. [A regression test](../tests/term_four.py) checks the loose bridge and exhibition sheets with Poppler when installed.
+- The [week planner](parent-planner.md#plan-a-family-week) flags repeated supplies using the same label across separate sheets. Confirm quantities and times manually. The [regional planner](planning.md) compares edited headings against current prompts without replacing saved entries. Guidance still requires local verification.
+- [Sequential review](parent-planner.md#review-several-submissions) keeps one learner and teaching period in view. [Tests](../tests/marking.py) compare the 40 guides and exercise failed saves and explicit reuse of feedback. The adult chooses each response. No automated assessment. Automated accessibility scans at 320 pixels found no flagged WCAG A or AA violations in the four views for record selection, the guide, mixed resources and prompt comparison. Spoken and physical checks remain outstanding.
+
 ## Check an unattempted quiz and a submitted zero · 28 December 2026
 
 Two separate disposable Kolibri 0.19.5 classrooms displayed **Has not started** with a dash before any attempt. After submission one showed 0% and the other 50%. The learner and coach saw the expected result across a restart. Manual entry retained the score and stopped a second identical observation. A separate full rehearsal used 100%. These are fictional examples, with no automatic marking of work by an AI service.

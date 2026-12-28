@@ -85,6 +85,7 @@ let plan, leases, selected = 0, editing, busy = false, revision = 0;
 function lock() {
   if (!el('workspace')) return;
   clearComparison();
+  resetMarking();
   fillDeclaration();
   referenceRows.length = 0;
   providerLibrary.clear();
@@ -825,15 +826,176 @@ submit('coach-form', () => {
   el('coach-message').focus();
 });
 
-el('work-entry').addEventListener('input', () => {
+el('work-entry').addEventListener('input', event => {
+  if (event.target.id === 'mark-choice') return;
   el('work-entry').dataset.dirty = 'yes';
   resetComparison();
 });
-function canReplaceEntry() {
-  return !el('work-entry').dataset.dirty || confirm('Discard the unsaved work entry and open this one?');
+function canReplaceEntry(question = 'Discard the unsaved work entry and open this one?') {
+  return !el('work-entry').dataset.dirty || confirm(question);
 }
 
+// Weekly review criteria from the four printable teaching guides. Only an
+// exact saved objective can open that guide. Never infer an edition from a ref.
+const reviewGuides = new Map(Object.entries({
+  "Willow Bend · Week 1 · Draw a map that someone else can use.": "Look for a matching map key, accurate step count and a route another person can follow. If turns are reversed, walk back one segment at a time and try again tomorrow.",
+  "Willow Bend · Week 2 · Use clues and equal groups to plan a welcome.": "Look for two story clues, equal groups with an explained remainder and a change based on feedback. Revisit any missing step with twelve tokens and a new group size.",
+  "Willow Bend · Week 3 · Compare two designs using a fair test.": "Look for an ordered method, a measurement with units and a claim tied to one trial. If the claim is too broad, ask the learner to start again with “In our test…”.",
+  "Willow Bend · Week 4 · Use a table to explain changes over time.": "Look for a readable chart, accurate changes and a distinction between an observation and a possible cause. If needed, compare only days 1 and 7 with blocks.",
+  "Willow Bend · Week 5 · Explain equal fractions and review the first four weeks.": "Record separately how the learner used a map, evidence, change in height and fractions. Select one item to revisit in week six. Keep the first attempt and the revision together.",
+  "Willow Bend · Week 6 · Plan within a budget and check change.": "Check that each subtotal is labelled, the total stays within budget and the learner can explain the decision when funds run short. Retry one shortfall using physical coins.",
+  "Willow Bend · Week 7 · Compare sources and build a timeline.": "Look for a correctly spaced timeline and words showing uncertainty. If a guess appears as fact, ask the learner to mark the evidence that supports it or rewrite it as a possibility.",
+  "Willow Bend · Week 8 · Use a survey to make a decision that includes others.": "Check that the learner distinguishes the most votes from more than half, accounts for every square and hears more than one viewpoint. Repeat the vote with eight pretend visitors if needed.",
+  "Willow Bend · Week 9 · Describe a repeating pattern and test a shadow prediction.": "Look for a complete repeat, an accurate numerical comparison and a distinction between description and measured evidence. Keep the panel for the exhibition.",
+  "Willow Bend · Week 10 · Present evidence, respond to questions and revise a design.": "Review four areas separately. Look for a text clue, a checked calculation, a claim supported by data and a revision that helps a visitor. Compare one early and one recent attempt. Write a specific goal and review date.",
+  "Harbour Lights · Week 1 · Separate a count from a guess in a newspaper report.": "Look for a careful claim, regrouping and a second check. If a guess slips into the headline, ask the learner to point to its evidence and edit one word.",
+  "Harbour Lights · Week 2 · Compare observations and choose a fair headline.": "Check equal graph units, a difference and a limit on the claim. If a large count wins automatically, compare equal time intervals again.",
+  "Harbour Lights · Week 3 · Build a picture key using features that a reader can check.": "Look for a visible distinction, a working path to every picture and an area count. If two pictures share an endpoint, add a question just for that pair.",
+  "Harbour Lights · Week 4 · Explain a packing decision using equal groups and repeated trials.": "Listen for a distinction between full boxes and boxes needed, a precise message and a reason for caution. If the last box disappears, point to the unpacked copies.",
+  "Harbour Lights · Week 5 · Publish a correction supported by a count and a fair comparison.": "Midpoint review. Save a textual clue, a regrouped sum, a fair test and one revision. If help was needed on any part, try just that skill again with a new picture tomorrow.",
+  "Harbour Lights · Week 6 · Use timing and vibration clues to explain a missing sound.": "Check the inference, a time line that crosses an hour and an observation about vibration. If the child counts rings as gaps, bridge neighbouring dots with a finger.",
+  "Harbour Lights · Week 7 · Show equivalent fractions and recommend a material for a model sail.": "Look for equal parts of a fixed whole, clear instructions and a material choice tied to a result. If halves differ in size, fold and compare again.",
+  "Harbour Lights · Week 8 · Use dates and measurements to tell a careful story about change.": "Check a dated caption, equal time intervals and a claim that fits all three widths. If a proposal becomes fact, circle the word that signals a plan.",
+  "Harbour Lights · Week 9 · Write and test a delivery rule that reaches every reader.": "Look for an invitation a stranger can use, two sums and a rule tested with both and neither. If an order fails, trace each mark separately.",
+  "Harbour Lights · Week 10 · Present an edited newspaper and defend its evidence.": "Final review. Save a kind edit, a sourced claim, a checked calculation and a limit on a test. Compare each with week five. Reteach one uncertain step and set a date to try a new example.",
+  "The Clockwork Fair · Week 1 · Separate a promise from a clue and check an inventory.": "Listen for a careful inference, a count across 100 and an addition check. If a promised number becomes an observed one, make two labelled piles and compare them.",
+  "The Clockwork Fair · Week 2 · Describe a turn from a fixed starting point.": "Check the starting point, direction, number of turns and final location. If left and right swap, fix the page in place and trace one turn together.",
+  "The Clockwork Fair · Week 3 · Compare distances using a common start and finish rule.": "Check precise words, a distance found by subtraction and a choice using every trial. If the larger end reading wins automatically, mark the two starts on a strip.",
+  "The Clockwork Fair · Week 4 · Predict linked movements and test a repeating rule.": "Look for the meaning of the metaphor, equal tooth counts and a change of direction at each join. If both wheels get six turns, circle the groups of 16 together.",
+  "The Clockwork Fair · Week 5 · Teach a visitor how a toy moves and check their prediction.": "Midpoint review. Save a clear instruction, a checked prediction, a result that challenged a claim and one revision. If a prompt helped, record it and try a fresh case next week.",
+  "The Clockwork Fair · Week 6 · Reflect a design across a line and check matching pairs.": "Check whether the learner distinguishes inference from fact and checks both row and distance. If dots drift up or down, trace one horizontal row at a time.",
+  "The Clockwork Fair · Week 7 · Find an unknown weight using equal groups on a level balance.": "Look for a fair starting condition, equal changes to both sides and a substitution check. If a single bear gets all 14 blocks, draw a space for each bear.",
+  "The Clockwork Fair · Week 8 · Compare possible outcomes with the results of a small trial.": "Listen for equally likely spaces, the difference between chance and observations, and a possible outcome after a streak. If the next win seems certain, list all possible stops again.",
+  "The Clockwork Fair · Week 9 · Design a show that a visitor can follow in more than one way.": "Look for two matching cues, a correct hour change and one controlled comparison. If minutes reach sixty, split the interval at the next hour and restart at zero.",
+  "The Clockwork Fair · Week 10 · Solve the key mystery and defend a toy demonstration with evidence.": "Final review. Compare week five with a revised clue, a checked calculation, a claim supported by trials and an explanation for a visitor. Pick one new example to revisit in a week.",
+  "Mountain Mail · Week 1 · Use an address clue and a map scale to choose a route.": "Look for a named reader, a scale calculation and separate units for height and length. If steps become kilometres, draw a group of dots under each step and try again.",
+  "Mountain Mail · Week 2 · Explain a rain record and trace a drop through the valley.": "Check that daily amounts add to the final reading when nothing leaves. Ask for one change of state. If the final level is counted twice, cover the earlier marks and count the new ones.",
+  "Mountain Mail · Week 3 · Read temperatures across zero and describe a change of state.": "Listen for a start and finish in the correct order, the size of a change and a visible sign of melting. If the learner counts seven marks as seven moves, trace the gaps instead.",
+  "Mountain Mail · Week 4 · Explain where a stream moved material and what the evidence supports.": "Check the order of events, a comparison of changes and a question about missing evidence. If erosion and deposition blur together, mark a departure point and an arrival point on one drawing.",
+  "Mountain Mail · Week 5 · Choose a wrapper using trial results and a mass limit.": "Midpoint review. Keep a precise instruction, a checked total, an evidence-based choice and a revised claim. If the wrapper was forgotten, rebuild the sum with labelled pieces before trying a new parcel.",
+  "Mountain Mail · Week 6 · Connect an old place name with a new one using independent clues.": "Look for a link supported by a dated notice, an interval check and an honest unknown. If newer always seems more trustworthy, ask which record actually names both places.",
+  "Mountain Mail · Week 7 · Design a stamp that tells a story and fits a budget.": "Check the message, the difference between saving and change, and the predicted print direction. If strips are counted as one stamp, point to every stamp in a strip before pricing it.",
+  "Mountain Mail · Week 8 · Use a vote and a test result to make a fair proposal.": "Check that the learner states another view fairly, uses a strict majority and distinguishes a model from a real site. If the largest group is called a majority, compare it with all other groups together.",
+  "Mountain Mail · Week 9 · Shorten a message and test whether a copy keeps its meaning.": "Look for a concise message that keeps the facts, an accurate count including blanks and a check that catches a changed word. If two messages seem identical, compare one field at a time.",
+  "Mountain Mail · Week 10 · Deliver a reply and compare the evidence for two decisions.": "Year review. Keep a revised inference, a calculation with units and a supported test result. Compare a first and recent sample. Record one change in independence, one unresolved question and a date to try a fresh example."
+}));
+
+// The queue contains indices for one learner and one goal only. It survives
+// just the successful correction of its current entry, never a general render.
+let marking = null;
+function resetMarking() {
+  marking = null;
+  el('mark-current').hidden = el('mark-comments').hidden = true;
+  el('mark-guide').open = false;
+  el('mark-choice').value = '';
+  el('mark-use').disabled = true;
+  for (const id of ['position', 'objective', 'criterion', 'source', 'preview'])
+    el('mark-' + id).textContent = '';
+}
+function showMarking(goals) {
+  const picker = el('mark-goal');
+  picker.onchange = null;
+  picker.replaceChildren();
+  el('mark-pick').replaceChildren();
+  el('marking').open = false;
+  el('mark-context').textContent = '';
+  el('mark-start').disabled = true;
+  const pending = workRows(goals).filter(({record}) =>
+    record.kind !== 'Reviewer comment' && record.status !== 'Reviewed');
+  el('marking').hidden = !pending.length;
+  if (!pending.length) return;
+  const learner = plan.people[selected].name;
+  el('mark-context').textContent = learner + ' · ' + countLabel(pending.length, 'outstanding record') +
+    (earlierPeriod ? ' · Earlier period starting ' + earlierPeriod : ' · Current teaching period');
+  for (const i of new Set(pending.map(row => row.i))) picker.add(new Option(goals[i].task, i));
+  picker.onchange = () => {
+    const list = el('mark-pick');
+    list.replaceChildren();
+    el('mark-start').disabled = true;
+    const rows = pending.filter(row => row.i === Number(picker.value))
+      .sort((a,b) => a.record.date.localeCompare(b.record.date));
+    for (const {record, j} of rows) {
+      const label = node('label'), field = node('input');
+      label.className = 'check';
+      field.type = 'checkbox';
+      field.value = j;
+      label.append(field, node('span', [record.date, record.ref, record.kind, record.status].join(' · ')));
+      list.append(label);
+    }
+  };
+  picker.onchange();
+}
+el('mark-pick').onchange = () => {
+  el('mark-start').disabled = !el('mark-pick').querySelector('input:checked');
+};
+el('mark-start').onclick = () => {
+  const todo = [...el('mark-pick').querySelectorAll('input:checked')].map(field => +field.value);
+  if (busy || !todo.length || !canReplaceEntry()) return;
+  for (const field of el('mark-pick').querySelectorAll('input')) field.checked = false;
+  el('mark-start').disabled = true;
+  reviewOne({goal:+el('mark-goal').value, todo, total:todo.length}, false, '');
+};
+function reviewOne(queue, open, comment) {
+  const {goal, todo, total} = queue;
+  const target = learningPeriod().goals[goal];
+  const record = target.records[todo[0]];
+  workForm(goal, todo[0], record);
+  marking = queue;
+  el('marking').open = false;
+  el('mark-current').hidden = el('mark-comments').hidden = false;
+  el('mark-position').textContent = plan.people[selected].name + ' · Review ' +
+    (total - todo.length + 1) + ' of ' + total + ' · ' + record.ref;
+  el('mark-guide').open = open;
+  el('mark-objective').textContent = target.task;
+  const guide = reviewGuides.get(target.task);
+  el('mark-criterion').textContent = guide ? 'Teaching notes · ' + guide :
+    'No exact weekly guide. Check the original instructions and edition. Identify one demonstrated skill, the support given and a next step.';
+  el('mark-source').textContent = record.kind === 'Kolibri' ?
+    'Check the learner, attempt and date in Kolibri Coach. This saved entry may be stale.' :
+    'Check the reference against the original sample. Accept different explanations supported by evidence.';
+  el('mark-choice').value = comment;
+  el('mark-choice').onchange();
+  el('work-save').textContent = todo.length > 1 ? 'Save and review next' : 'Save last response';
+  el('mark-position').focus();
+}
+function advanceReview(queue, saved) {
+  queue.todo.shift();
+  if (queue.todo.length) {
+    reviewOne(queue, queue.open, queue.comment);
+    return;
+  }
+  workForm();
+  el('work-message').textContent = saved ? 'Last response saved. Review sequence ended.' :
+    'Review sequence ended. Skipped work is unchanged.';
+  el('work-message').focus();
+}
+function currentReview() {
+  return marking && {...marking, todo:[...marking.todo], open:el('mark-guide').open, comment:el('mark-choice').value};
+}
+el('mark-skip').onclick = () => {
+  if (!busy && marking && canReplaceEntry('Discard the unsaved response and skip this record?'))
+    advanceReview(currentReview(), false);
+};
+el('mark-stop').onclick = () => {
+  if (busy || !marking || !canReplaceEntry('Discard this unsaved response and end the sequence?')) return;
+  workForm();
+  el('work-message').textContent = 'Review sequence ended. Earlier saves are unchanged.';
+  el('work-message').focus();
+};
+el('mark-choice').onchange = () => {
+  el('mark-preview').textContent = el('mark-choice').value;
+  el('mark-use').disabled = !el('mark-choice').value;
+};
+el('mark-use').onclick = () => {
+  const field = el('work-feedback'), text = el('mark-choice').value;
+  if (busy || !marking || !text || (field.value && !confirm('Replace this feedback draft with the previewed comment?'))) return;
+  field.value = text;
+  el('work-entry').dataset.dirty = 'yes';
+  field.focus();
+};
+
 function workForm(goalIndex = 0, index = -1, record = null) {
+  resetMarking();
   clearComparison();
   const form = el('work-entry');
   form.reset();
@@ -876,11 +1038,13 @@ submit('work-entry', () => {
   if (declaration) record.declaration = declaration;
   const score = el('work-score');
   record.score = score.disabled || !score.value ? null : score.valueAsNumber;
+  const queue = currentReview();
   update((_, person) => {
     const records = learningPeriod(person).goals[goal].records ||= [];
     if (index < 0) records.push(record);
     else records[index] = record;
   }, selected, () => {
+    if (queue) return advanceReview(queue, true);
     el('work-goal').selectedIndex = goal;
     el('work-message').textContent = (index < 0 ? 'Saved ' : 'Updated ') + record.ref;
     el('work-message').focus();
@@ -1093,6 +1257,7 @@ function listWork() {
 el('work-filter').onchange = el('work-milestone').onchange = el('work-from').oninput = el('work-through').oninput = listWork;
 
 function showPortfolio(goals) {
+  showMarking(goals);
   el('portfolio').hidden = !goals.length;
   el('coach-check').open = false;
   el('coach-learner').textContent = goals.length ? 'Check the classroom record for ' + plan.people[selected].name + '.' : '';
@@ -1392,6 +1557,8 @@ function shortcuts(person, goals) {
   }
   if (!goals.length) return;
   add('Record work', 'work-ref');
+  if (goals.some(g => g.records?.some(r => r.kind !== 'Reviewer comment' && r.status !== 'Reviewed')))
+    add('Review outstanding work', 'marking');
   add('Compare with Kolibri', 'coach-check');
   if (goals.some(g => g.records?.length)) {
     add('Review saved work', 'work-history-title');

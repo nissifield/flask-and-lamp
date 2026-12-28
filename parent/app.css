@@ -212,3 +212,8 @@ body.print-report > :not(#report-printout) { display:none !important }
   #report-printout h4 { break-after:avoid }
   #report-printout article { break-inside:avoid }
 }
+
+#marking fieldset { border:1px solid #8ba298; border-radius:.7rem; margin:.65rem 0 }
+#mark-current,#mark-comments { background:white; border-left:4px solid #518167; padding:.5rem .8rem; margin:.75rem 0 }
+#mark-position,#mark-context { font-weight:650 }
+#mark-preview:empty { margin:0 }

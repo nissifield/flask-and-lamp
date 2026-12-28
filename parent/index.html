@@ -346,6 +346,14 @@
 </details>
 <details id="portfolio" hidden>
 <summary>Review work and prepare a handover</summary>
+<details id="marking" class="private-note" hidden>
+<summary>Review outstanding work in sequence</summary>
+<p id="mark-context"></p>
+<p>Choose one milestone. This list includes assigned, unreturned, attempted and revision work across the selected teaching period. Check actual paper or classroom evidence before marking. Missing work is not a zero.</p>
+<label>Activity to review<select id="mark-goal"></select></label>
+<fieldset><legend>Choose records in date order</legend><div id="mark-pick"></div></fieldset>
+<button type="button" id="mark-start" disabled>Start selected reviews</button>
+</details>
 <details id="coach-check">
 <summary>Compare a Kolibri quiz or lesson</summary>
 <p id="coach-learner"></p>
@@ -411,6 +419,17 @@
 <p>Record paper, spoken or practical work. Compare classroom results above before recording them. These manual entries do not change Kolibri results or complete the milestone.</p>
 <form id="work-entry" autocomplete="off">
 <h3 id="work-heading">Record work</h3>
+<div id="mark-current" class="private-note" hidden>
+<p id="mark-position" role="status" tabindex="-1"></p>
+<details id="mark-guide"><summary>Open review guide for this milestone</summary>
+<p id="mark-objective"></p>
+<p id="mark-criterion"></p>
+<p id="mark-source"></p>
+</details>
+<p>Decide the status yourself. Leave the mark blank when there is no score. Save one response at a time. Leaving the learner, period or record ends this sequence.</p>
+<button type="button" id="mark-skip">Skip without saving</button>
+<button type="button" id="mark-stop">End sequence</button>
+</div>
 <label for="work-goal">Milestone</label>
 <select id="work-goal" required></select>
 <label for="work-ref">Task and edition or attempt</label>
@@ -442,6 +461,18 @@
 <button type="button" id="declaration-clear">Clear declaration and references</button>
 <p>Save the record to apply these changes.</p>
 </details>
+<div id="mark-comments" class="private-note" hidden>
+<label>Reusable comment<select id="mark-choice">
+<option value="">Choose a prompt</option>
+<option value="Point to one detail in your work that supports your answer.">Evidence</option>
+<option value="Explain the steps you used and one way to check your result.">Method</option>
+<option value="Choose one change to try next and explain why it might help.">Revision</option>
+<option value="Please bring the work or talk me through what happened.">Missing work</option>
+</select></label>
+<p id="mark-preview" role="status"></p>
+<button id="mark-use" type="button" disabled>Use this comment</button>
+<p>Applying a prompt fills only the feedback below. Tailor it for this attempt before saving.</p>
+</div>
 <label for="work-feedback">Feedback for the learner or reviewer (optional)</label>
 <input id="work-feedback" maxlength="240">
 <label for="work-next">Agreed next step (optional)</label>
