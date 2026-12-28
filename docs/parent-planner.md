@@ -318,6 +318,10 @@ Each period has 46 milestone spaces per learner. All years share the 1 MiB house
 
 ### Plan a family week
 
+If an appointment takes up part of a teaching day, choose morning or afternoon for flexible work. Check the preview after a move or swap. The planner gives extra activities to full days first. Check fixed times and the actual length of the remaining work yourself. Add any timing reminder the learner needs when preparing a My Lamp day.
+
+For individual work, choose **Model together**, **Try with prompts** or **Try alone**. Record an independent alternative for times when two learners need help together. Check the warnings on the adult plan. The support notes stay off the child’s copy. Update the planner on any device that will open a plan using these new fields.
+
 Try the [four-day walkthrough](weekly-pilot.md). Choose a shared project, add individual practice, check which activities need an adult and print a separate sheet for each learner. The weekly sheet includes names. Use the selective handover below when preparing a copy for another adult.
 
 Use the same material name on each sheet, such as “Laptop”. If more than one sheet uses it on a day, the planner reminds you to check quantities or arrange turns. Open **Check materials** to change the supply status. A task marked as missing still needs attention. Check quantities, synonyms and timing by hand. A repeated name alone cannot tell you how many are available or whether two learners need them at once.
@@ -371,6 +375,12 @@ Under **Copy format**, choose the version you want. An optional **Subject for th
 The subject and index details apply only to this copy. They never edit the original evidence. Clear the preview to start again. Correct or delete any downloaded and printed copies separately.
 
 Changing dates, changing learners or teaching years, saving the plan or choosing **Clear report** discards the preview and selections. The report leaves the family week, records and portfolio selections alone. Planner-only notes, declarations and device details are excluded. Creating a report does not move goals into another year. Use [Start the next year](#start-the-next-year) to select milestones for a new teaching period.
+
+### Choose what to practise next week
+
+Under **Review work and prepare a handover**, open **Review the week and choose practice**. Choose a learner and a starting date. Compare seven days of paper and digital records with the original work. Check missing or older observations in Kolibri before deciding. A score of zero is a recorded result.
+
+Try **Keep**, **Practise**, **Defer** or **Drop** in the preview. Only **Practise** creates a saved goal when you confirm. Choose a review date, then open **Plan my week** and **Use a saved goal** to put it on the timetable. The other choices are temporary. The original attempts and current week stay intact.
 
 ### Review several submissions
 

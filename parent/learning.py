@@ -14,7 +14,7 @@ def validate_week(week, people):
     def text(value, limit):
         check(isinstance(value, str) and len(value) <= limit and value.isprintable())
 
-    check(isinstance(week, dict) and set(week) == {"start", "days", "review", "tasks"})
+    check(isinstance(week, dict) and set(week) - {"windows"} == {"start", "days", "review", "tasks"})
     start = week["start"]
     text(start, 10)
     anchor = date.fromisoformat(start)
@@ -22,17 +22,26 @@ def validate_week(week, people):
     days = week["days"]
     check(isinstance(days, list) and 1 <= len(days) <= 7)
     check(all(type(d) is int and 0 <= d <= 6 for d in days) and days == sorted(set(days)))
+    if "windows" in week:
+        windows = week["windows"]
+        check(isinstance(windows, dict) and set(windows) <= {str(d) for d in days})
+        check(all(value in ("Morning", "Afternoon") for value in windows.values()))
     check(type(week["review"]) is int and week["review"] in days)
     check(isinstance(week["tasks"], list) and len(week["tasks"]) <= 60)
     names = {p["name"] for p in people}
     for task in week["tasks"]:
-        check(isinstance(task, dict) and set(task) - {"supplies"} == {
+        check(isinstance(task, dict) and set(task) - {"supplies", "support", "alternative"} == {
             "name", "task", "material", "day", "mode", "optional", "done", "minutes"})
         text(task["name"], 48)
         check(not task["name"] or task["name"] in names)
         text(task["task"], 120)
         check(bool(task["task"].strip()))
         text(task["material"], 160)
+        if "support" in task:
+            check(task["name"] and task["support"] in ("Model together", "Try with prompts", "Try alone"))
+        if "alternative" in task:
+            text(task["alternative"], 120)
+            check(task["name"] and task["alternative"].strip())
         if "supplies" in task:
             items = [item for item in task["material"].split(",") if item.strip()]
             states = task["supplies"]

@@ -21,6 +21,9 @@ def check(root):
     directory = root / "private"
     plan = fixture(directory)
     original = directory / "plan.json"
+    plan["week"]["windows"] = {"0": "Afternoon"}
+    plan["week"]["tasks"][0].update(support="Model together", alternative="Sort markers")
+
     learner = plan["people"][0]
     first = dict(period="2027-08-15", goals=learner.pop("goals"))
     learner.update(period="2028-08-15", history=[first], goals=[
@@ -42,7 +45,8 @@ def check(root):
     archive = root / name
     assert archive.stat().st_mode & 0o777 == 0o600
     data = archive.read_bytes()
-    assert b"Fictional workbook" not in data and hashlib.sha256(data).hexdigest() == digest
+    assert b"Fictional workbook" not in data and b"Sort markers" not in data
+    assert hashlib.sha256(data).hexdigest() == digest
     recover = (*CLI, "restore", archive, digest, dest)
     for home in ("sender", "unrelated"):
         use_keyring(root, home)

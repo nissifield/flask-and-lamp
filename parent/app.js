@@ -497,11 +497,12 @@ el('period-cancel').onclick = () => {
   showPeriod(plan.people[selected]);
   el('period-start').querySelector('summary').focus();
 };
-function canChangePeriod() {
-  const goals = learningPeriod().goals;
-  const edited = goals.some((goal, i) => ['task', 'target', 'stage'].some(field =>
+function editedMilestones() {
+  return learningPeriod().goals.some((goal, i) => ['task', 'target', 'stage'].some(field =>
     el('goal-' + field + '-' + i).value !== goal[field]));
-  const draft = edited || el('task').value || el('target').value || el('first-review').value ||
+}
+function canChangePeriod() {
+  const draft = editedMilestones() || el('task').value || el('target').value || el('first-review').value ||
     el('work-entry').dataset.dirty;
   return !draft || confirm('Discard unsaved milestones, term dates and work entries to change teaching years?');
 }
@@ -685,6 +686,12 @@ function workDay(daysAgo = 0) {
   const date = new Date();
   date.setDate(date.getDate() - daysAgo);
   return new Date(date - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+function dateOffset(iso, days) {
+  const date = new Date(iso + 'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.getUTCFullYear() > 9999 ? '' : date.toISOString().slice(0, 10);
 }
 
 // Compare just one adult-observed result. The existing work form remains the only
@@ -885,6 +892,7 @@ const reviewGuides = new Map(Object.entries({
 let marking = null;
 function resetMarking() {
   marking = null;
+  el('mark-coach').hidden = true;
   el('mark-current').hidden = el('mark-comments').hidden = true;
   el('mark-guide').open = false;
   el('mark-choice').value = '';
@@ -950,8 +958,9 @@ function reviewOne(queue, open, comment) {
   const guide = reviewGuides.get(target.task);
   el('mark-criterion').textContent = guide ? 'Teaching notes · ' + guide :
     'No exact weekly guide. Check the original instructions and edition. Identify one demonstrated skill, the support given and a next step.';
+  el('mark-coach').hidden = record.kind !== 'Kolibri';
   el('mark-source').textContent = record.kind === 'Kolibri' ?
-    'Check the learner, attempt and date in Kolibri Coach. This saved entry may be stale.' :
+    digitalEvidence(record) + ' Check the learner, attempt and date in Kolibri Coach before saving.' :
     'Check the reference against the original sample. Accept different explanations supported by evidence.';
   el('mark-choice').value = comment;
   el('mark-choice').onchange();
@@ -972,6 +981,10 @@ function advanceReview(queue, saved) {
 function currentReview() {
   return marking && {...marking, todo:[...marking.todo], open:el('mark-guide').open, comment:el('mark-choice').value};
 }
+el('mark-coach').onclick = () => {
+  el('coach-check').open = true;
+  el('coach-check').querySelector('summary').focus();
+};
 el('mark-skip').onclick = () => {
   if (!busy && marking && canReplaceEntry('Discard the unsaved response and skip this record?'))
     advanceReview(currentReview(), false);
@@ -1129,6 +1142,13 @@ el('work-print').onclick = () => {
   }
 };
 
+function digitalEvidence(record) {
+  if (!record) return 'No matching Kolibri entry. Classroom progress is unknown.';
+  const result = ['Assigned', 'Unreturned'].includes(record.status) ? 'No confirmed attempt' :
+    record.score === null ? 'No score recorded' : 'Recorded score ' + record.score + '%';
+  return [record.date, record.status, result].join(' · ') + '. This manual entry may be stale.';
+}
+
 // Count the same records as the visible list. Never infer a mark, completion or
 // outstanding task from missing evidence or an unverified classroom report.
 function reviewOverview(matches) {
@@ -1172,8 +1192,8 @@ function reviewOverview(matches) {
     next.append(node('p', 'No follow-up recorded for an unfinished milestone in this view.'));
   }
   const latest = work.find(r => r.kind === 'Kolibri');
-  el('work-kolibri').textContent = (latest ? 'Latest matching Kolibri entry · ' + latest.date + '. ' :
-    'No matching Kolibri entry. ') + 'Check lesson completion and quiz attempts in the learner’s coach report. This list is updated by hand.';
+  el('work-kolibri').textContent = (latest ? 'Latest matching Kolibri entry · ' : '') +
+    digitalEvidence(latest) + ' Check lesson completion and quiz attempts in the learner’s coach report.';
 }
 
 el('work-week').onclick = () => {
@@ -1256,9 +1276,102 @@ function listWork() {
 }
 el('work-filter').onchange = el('work-milestone').onchange = el('work-from').oninput = el('work-through').oninput = listWork;
 
+// Week-end decisions belong to the current view. Only new practice milestones
+// can be saved. Never change the evidence or replace a household week here.
+function resetPractice(goals) {
+  const panel = el('practice-review'), first = el('practice-start');
+  panel.open = false;
+  panel.hidden = !!earlierPeriod || !goals.some(g => g.records?.some(r => r.kind !== 'Reviewer comment'));
+  first.value = panel.hidden ? '' : plan.week?.start || workDay(6);
+  showPractice();
+}
+
+function showPractice() {
+  const first = el('practice-start'), target = el('practice-target'), list = el('practice-list');
+  const context = el('practice-context');
+  list.replaceChildren();
+  el('practice-preview').replaceChildren();
+  el('practice-message').textContent = context.textContent = target.value = '';
+  el('practice-save').disabled = el('practice-date').hidden = true;
+  if (el('practice-review').hidden) return;
+  if (!first.value || !first.validity.valid) {
+    context.textContent = 'Choose a valid start date with room for a follow-up after the week.';
+    return;
+  }
+  const person = plan.people[selected], through = dateOffset(first.value, 6);
+  target.min = dateOffset(first.value, 7);
+  target.value = dateOffset(first.value, 13) || target.min;
+  const rows = workRows(person.goals).filter(({record}) => record.kind !== 'Reviewer comment' &&
+    record.date >= first.value && record.date <= through).sort((a,b) => a.record.date.localeCompare(b.record.date));
+  context.textContent = [person.name, first.value + ' to ' + through, countLabel(rows.length, 'record')].join(' · ');
+  for (const {goal, record} of rows) {
+    const row = node('article'), label = node('label');
+    const choice = node('select');
+    choice.add(new Option('Leave undecided', ''));
+    for (const value of ['Keep', 'Practise', 'Defer', 'Drop']) choice.add(new Option(value, value));
+    label.append(node('span', [record.date, record.ref, goal.task].join(' · ')), choice);
+    const wording = node('label', 'Practice milestone for ' + record.ref), field = node('input');
+    field.maxLength = 120;
+    field.autocomplete = 'off';
+    field.value = record.next;
+    wording.append(field);
+    wording.hidden = true;
+    choice.onchange = () => { wording.hidden = choice.value !== 'Practise'; };
+    row.append(label, node('p', record.kind === 'Kolibri' ? digitalEvidence(record) :
+      [record.kind, record.status].join(' · ')), wording);
+    list.append(row);
+  }
+}
+
+function previewPractice() {
+  const target = el('practice-target'), preview = el('practice-preview'), person = plan.people[selected];
+  const tasks = [];
+  preview.replaceChildren();
+  for (const row of el('practice-list').children) {
+    const choice = row.querySelector('select').value;
+    if (!choice) continue;
+    const task = row.querySelector('input').value.trim();
+    if (choice === 'Practise') tasks.push(task);
+    preview.append(node('p', choice + ' · ' + row.querySelector('span').textContent +
+      (choice === 'Practise' && task ? ' → ' + task : '')));
+  }
+  el('practice-date').hidden = !tasks.length;
+  const unique = new Set(person.goals.map(g => workKey(g.task)));
+  const before = unique.size;
+  for (const task of tasks) unique.add(workKey(task));
+  const problem = !tasks.length ? 'Choose Practise to add a milestone.' :
+    tasks.includes('') ? 'Enter a milestone for each practice item.' :
+    unique.size !== before + tasks.length ? 'Choose distinct wording for each new milestone or use the existing goal.' :
+    person.goals.length + tasks.length > milestoneLimit ? 'Too many milestones for this teaching year.' :
+    !target.value || !target.validity.valid ? 'Choose a review date after this week.' : '';
+  el('practice-message').textContent = problem ||
+    [person.name, countLabel(tasks.length, 'new milestone'), 'Review on ' + target.value].join(' · ');
+  el('practice-save').disabled = !!problem;
+  return tasks.map(task => ({task, stage:'Planned', target:target.value}));
+}
+el('practice-start').oninput = showPractice;
+el('practice-list').onchange = el('practice-list').oninput = el('practice-target').oninput = previewPractice;
+el('practice-save').onclick = () => {
+  if (busy || earlierPeriod || el('practice-review').hidden) return;
+  const additions = previewPractice();
+  if (el('practice-save').disabled) return;
+  if (marking || el('work-entry').dataset.dirty || editedMilestones()) {
+    el('practice-message').textContent = 'Finish your milestone edits, work entry or review sequence first.';
+    el('practice-message').focus();
+    return;
+  }
+  update((_, person) => person.goals.push(...additions), selected, () => {
+    el('practice-review').open = true;
+    el('practice-message').textContent = 'Added ' + countLabel(additions.length, 'practice milestone') + '.';
+    el('practice-message').focus();
+  });
+};
+
 function showPortfolio(goals) {
   showMarking(goals);
+  resetPractice(goals);
   el('portfolio').hidden = !goals.length;
+  el('coach-local').hidden = !!window.LampNative;
   el('coach-check').open = false;
   el('coach-learner').textContent = goals.length ? 'Check the classroom record for ' + plan.people[selected].name + '.' : '';
   el('coach-goal').replaceChildren(...goals.map((g, i) => new Option(g.task, i)));
@@ -1278,11 +1391,6 @@ const datedReport = (() => {
   const get = id => el('report-' + id);
   const first = get('from'), last = get('through'), kind = get('kind');
   const preview = get('preview');
-  function offset(iso, days) {
-    const date = new Date(iso + 'T00:00:00Z');
-    date.setUTCDate(date.getUTCDate() + days);
-    return date.getUTCFullYear() > 9999 ? '' : date.toISOString().slice(0, 10);
-  }
 
   function uncheck() {
     get('checked').checked = false;
@@ -1313,13 +1421,13 @@ const datedReport = (() => {
     if (kind.value === 'Year') {
       const person = plan.people[selected];
       const next = earlierPeriod && [...person.history, person].find(p => p.period > earlierPeriod);
-      if (next && date === earlierPeriod) last.value = offset(next.period, -1);
+      if (next && date === earlierPeriod) last.value = dateOffset(next.period, -1);
       else {
         const year = new Date(date + 'T00:00:00Z');
         year.setUTCFullYear(year.getUTCFullYear() + 1);
-        last.value = year.getUTCFullYear() > 9999 ? '9999-12-31' : offset(year.toISOString().slice(0, 10), -1);
+        last.value = year.getUTCFullYear() > 9999 ? '9999-12-31' : dateOffset(year.toISOString().slice(0, 10), -1);
       }
-    } else last.value = offset(date, last.readOnly ? 6 : 69);
+    } else last.value = dateOffset(date, last.readOnly ? 6 : 69);
     if (!last.value) get('message').textContent = 'Choose an earlier start date or a shorter reporting period.';
   }
   function dates() {
@@ -1382,7 +1490,7 @@ const datedReport = (() => {
     const week = plan.week;
     const activities = !earlierPeriod && week ? week.tasks
       .filter(t => t.name === person.name)
-      .map(t => ({date:offset(week.start, t.day), task:t}))
+      .map(t => ({date:dateOffset(week.start, t.day), task:t}))
       .filter(a => inside(a.date) && (!period.period || a.date >= period.period))
       .sort((a, b) => a.date.localeCompare(b.date))
       .map(({date, task}) => [date, task.task, task.minutes + ' min', task.done ? 'Done' : 'Planned',
@@ -1559,6 +1667,8 @@ function shortcuts(person, goals) {
   add('Record work', 'work-ref');
   if (goals.some(g => g.records?.some(r => r.kind !== 'Reviewer comment' && r.status !== 'Reviewed')))
     add('Review outstanding work', 'marking');
+  if (!earlierPeriod && goals.some(g => g.records?.some(r => r.kind !== 'Reviewer comment')))
+    add('Review the week and choose practice', 'practice-review');
   add('Compare with Kolibri', 'coach-check');
   if (goals.some(g => g.records?.length)) {
     add('Review saved work', 'work-history-title');

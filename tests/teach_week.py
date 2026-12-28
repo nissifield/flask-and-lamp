@@ -72,6 +72,7 @@ def equipment(page):
     page.select_option('#teach-swap-first', '1')
     page.select_option('#teach-swap-second', '2')
     expect(page.locator('#teach-swap-preview')).to_contain_text('study laptop')
+    expect(page.locator('#teach-swap-preview')).to_contain_text('Afternoon only')
     expect(page.locator('#teach-swap-preview')).not_to_contain_text('Private')
     expect(warning).to_be_empty()
     page.click('#teach-swap-apply')
@@ -134,6 +135,9 @@ def private(page):
         page.locator('#week-panel > summary').press('Enter')
         page.fill('#teach-start', '2028-02-28')
         page.locator('#teach-days input').nth(4).uncheck()
+        expect(page.locator('#teach-window-4')).to_be_disabled()
+        page.locator('#teach-window-1').select_option('Afternoon')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.select_option('#teach-template', '19')
         page.click('#week-settings button:not(#teach-apply)')
         expect(page.locator('#teach-preview')).to_contain_text('Harbour Lights 10')
@@ -147,6 +151,13 @@ def private(page):
         page.select_option('#teach-template', '2')
         page.click('#week-settings button:not(#teach-apply)')
         expect(page.locator('#teach-preview')).to_contain_text('5 activities')
+        expect(page.locator('#teach-preview')).to_contain_text('2028-02-29 · Afternoon only')
+        page.select_option('#teach-window-0', 'Morning')
+        expect(page.locator('#teach-apply')).to_be_hidden()
+        page.click('#week-settings button:not(#teach-apply)')
+        expect(page.locator('#teach-preview')).to_contain_text('2028-02-28 · Morning only · 25 min')
+        expect(page.locator('#teach-preview')).to_contain_text('2028-02-29 · Afternoon only · 25 min')
+        expect(page.locator('#teach-preview')).to_contain_text('2028-03-01 · 50 min')
         expect(page.locator('#teach-live')).to_be_hidden()
         page.click('#teach-apply')
         output = page.locator('#teach-output')
@@ -184,10 +195,13 @@ def private(page):
         expect(output).not_to_contain_text('use a worked example')
         page.click('#teach-add > summary')
 
-        def add(who, title, mode, optional=False):
+        def add(who, title, mode, optional=False, support=''):
             page.select_option('#teach-who', who)
             page.fill('#teach-name', title)
             page.fill('#teach-material', title + ' kit')
+            if support:
+                page.select_option('#teach-support', support)
+                page.fill('#teach-alternative', 'Private practice with counters')
             page.select_option('#teach-mode', mode)
             page.locator('#teach-optional').set_checked(optional)
             page.click('#teach-task button')
@@ -195,8 +209,13 @@ def private(page):
 
         page.select_option('#teach-who', 'Robin')
         page.fill('#teach-material', 'Private draft kit')
+        page.fill('#teach-alternative', 'Private draft alternative')
+        page.select_option('#teach-support', 'Try alone')
         page.select_option('#teach-who', '')
         expect(page.locator('#teach-material')).to_have_value('')
+        expect(page.locator('#teach-adapt')).to_be_hidden()
+        expect(page.locator('#teach-alternative')).to_have_value('')
+        expect(page.locator('#teach-support')).to_have_value('')
         add('Robin', 'Botany', 'Adult help')
         page.get_by_label('Robin · Botany kit').select_option('oral')
         expect(output).to_contain_text('explain aloud')
@@ -211,7 +230,10 @@ def private(page):
         page.select_option('#teach-person', 'Robin')
         expect(page.get_by_label('Robin · Botany kit')).to_have_value('oral')
         add('Sam', 'Choir', 'Fixed')
-        add('Sam', 'Clay', 'Adult help', True)
+        add('Sam', 'Clay', 'Together', True, 'Try with prompts')
+        expect(output).to_contain_text('Private practice with counters')
+        expect(page.locator('#teach-alternative')).to_have_value('')
+        expect(page.locator('#teach-support')).to_have_value('')
         page.get_by_label('Sam · Clay kit').select_option('paper')
         expect(output).to_contain_text('use paper instead')
         expect(page.locator('#teach-items')).not_to_contain_text('Botany')
@@ -239,12 +261,31 @@ def private(page):
         assert all(word not in printed for word in excluded + ('Sign out', 'Finish')), printed
         page.uncheck('#teach-short')
         clay = output.locator('article').filter(has_text='Clay')
+        expect(clay.locator('select option').nth(1)).to_contain_text('Afternoon only')
         clay.locator('select').select_option('1')
         clay.get_by_text('Move', exact=True).click()
         expect(page.locator('#teach-conflict')).to_be_empty()
         page.select_option('#teach-view', '1')
         expect(clay).to_be_visible()
         expect(choir).to_have_count(0)
+        expect(output).to_contain_text('Afternoon only')
+        page.press('#teach-paper > summary', 'Enter')
+        page.locator('#teach-paper-pick input').last.check()
+        page.press('#teach-copy > summary', 'Enter')
+        page.locator('#teach-pick input').last.check()
+        expect(page.locator('#teach-copy-heading')).to_contain_text('Afternoon only')
+        with page.expect_download() as individual:
+            page.click('#teach-save')
+        page.press('#teach-print', 'Enter')
+        for copy in (page.evaluate('window.printed'), individual.value.path().read_text(),
+                     page.locator('#teach-paper-preview').text_content()):
+            assert 'Clay' in copy and 'Afternoon only' in copy
+            assert 'Try with prompts' not in copy and 'Private practice' not in copy
+        expect(page.locator('#teach-copy-preview')).to_contain_text('Clay')
+        expect(page.locator('#teach-copy-preview')).not_to_contain_text('Private practice')
+        page.select_option('#teach-person', 'Robin')
+        expect(output).not_to_contain_text('Private practice')
+        page.select_option('#teach-person', 'Sam')
         clay.get_by_text('Finish').click()
         expect(clay).to_contain_text('Done')
         page.click('#teach-undo')
@@ -263,6 +304,9 @@ def private(page):
         page.select_option('#teach-target', '0')
         preview = page.locator('#teach-changes')
         expect(preview).to_contain_text('Clay')
+        expect(preview).to_contain_text('Afternoon only')
+        expect(preview).to_contain_text('Morning only')
+        expect(preview).to_contain_text('Private practice')
         expect(preview).to_contain_text('A fixed event')
         expect(preview).to_contain_text('separate adult help')
         expect(preview).not_to_contain_text('Botany')
@@ -281,6 +325,8 @@ def private(page):
         page.select_option('#teach-template', 'carry')
         page.click('#week-settings button:not(#teach-apply)')
         expect(page.locator('#teach-preview')).to_contain_text('Fixed event will leave')
+        expect(page.locator('#teach-preview')).to_contain_text('2028-03-07 · Afternoon only')
+        expect(page.locator('#teach-preview')).to_contain_text('Try with prompts')
         page.once('dialog', lambda dialog: dialog.accept())
         page.click('#teach-apply')
         expect(output).to_contain_text('2028-03-06')
@@ -290,6 +336,21 @@ def private(page):
         expect(stock).to_contain_text('0 of 4 ready · 0 missing')
         expect(output).not_to_contain_text('use paper instead')
         expect(output).not_to_contain_text('borrow or take turns')
+        expect(clay).to_contain_text('Private practice')
+        expect(clay).to_contain_text('Try with prompts')
+        clay.get_by_text('Finish').click()
+        expect(clay).to_contain_text('Done')
+        page.click('#teach-setup > summary')
+        page.fill('#teach-start', '2028-03-13')
+        page.select_option('#teach-template', 'repeat')
+        page.click('#week-settings button:not(#teach-apply)')
+        expect(page.locator('#teach-preview')).to_contain_text('2028-03-14 · Afternoon only')
+        page.once('dialog', lambda dialog: dialog.accept())
+        page.click('#teach-apply')
+        expect(output).to_contain_text('2028-03-14 · Afternoon only')
+        page.select_option('#teach-person', 'Sam')
+        expect(clay).to_contain_text('Try with prompts')
+        expect(clay).not_to_contain_text('Done')
         equipment(page)
         page.click('#logout')
         expect(page.locator('#locked')).to_be_visible()
@@ -311,6 +372,22 @@ if __name__ == '__main__':
                 optional=False, done=False, minutes=10)
     week = dict(start='2028-01-01', days=[0], review=0, tasks=[task])
     validate_week(week, [])
+    learner = dict(task, name='Sam', support='Model together', alternative='Use a diagram')
+    validate_week(dict(week, windows={'0': 'Morning'}, tasks=[learner]), [{'name': 'Sam'}])
+    for invalid in (None, [], {'1': 'Morning'}, {'0': 'all'}, {'0': True}, {'00': 'Afternoon'}):
+        try:
+            validate_week(dict(week, windows=invalid), [])
+        except ValueError:
+            continue
+        raise AssertionError(invalid)
+    for invalid in (dict(task, support='Try alone'), dict(task, alternative='A'),
+                    dict(learner, support='Unknown'), dict(learner, alternative='x' * 121),
+                    dict(learner, alternative='line\nbreak'), dict(learner, alternative=True)):
+        try:
+            validate_week(dict(week, tasks=[invalid]), [{'name': 'Sam'}])
+        except ValueError:
+            continue
+        raise AssertionError(invalid)
     task['supplies'] = ['ready', 'paper']
     validate_week(week, [])
     for invalid in (None, [], 'ready', ['ready'], ['ready', True], ['ready', 'private text']):

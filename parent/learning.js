@@ -59,7 +59,13 @@ const learningWeek = (() => {
     const date = iso(start, offset);
     return new Date(date).toLocaleDateString(undefined, {weekday:'short', timeZone:'UTC'}) + ' ' + date;
   };
-  const available = () => Array.from(get('days').querySelectorAll(':checked'), box => +box.value);
+  const available = () => Array.from(get('days').querySelectorAll('input:checked'), box => +box.value);
+  const windowLabel = (sheet, day) => sheet.windows?.[day] ? ' · ' + sheet.windows[day] + ' only' : '';
+  const teachingDay = (sheet, day) => dayName(sheet.start,day) + windowLabel(sheet,day);
+  const needsAdult = t => !t.done && (t.mode === 'Adult help' || t.support === 'Model together' ||
+    t.support === 'Try with prompts');
+  const guidance = t => [t.support, t.alternative && 'Independent alternative · ' + t.alternative]
+    .filter(Boolean).join(' · ');
   const note = message => { get('note').textContent = message; };
   function options(select, values, fallback = '') {
     const last = select.value;
@@ -74,14 +80,22 @@ const learningWeek = (() => {
     const dates = available();
     get('days').querySelectorAll('span').forEach((item, i) => {
       item.textContent = valid ? dayName(get('start').value, i) : 'Day ' + (i+1);
+      const select = get('window-' + i);
+      select.setAttribute('aria-label', 'Teaching time on ' + item.textContent);
+      select.disabled = !dates.includes(i);
     });
-    options(get('review'), valid ? dates.map(i => [i, dayName(get('start').value,i)]) : [], dates.at(-1));
+    const draft = {start:get('start').value, windows:readWindows(dates)};
+    options(get('review'), valid ? dates.map(i => [i, teachingDay(draft,i)]) : [], dates.at(-1));
+  }
+  function readWindows(days) {
+    return Object.fromEntries(days.map(i => [i,get('window-' + i).value]).filter(([,value]) => value));
   }
   function setDates() {
     const sheet = plan.week;
     get('start').value = sheet?.start || today();
     get('days').querySelectorAll('input').forEach((box,i) => {
       box.checked = sheet ? sheet.days.includes(i) : i < 5;
+      get('window-' + i).value = sheet?.windows?.[i] || '';
     });
     showDays();
     if (sheet) get('review').value = sheet.review;
@@ -90,6 +104,7 @@ const learningWeek = (() => {
     const start = get('start').value, days = available(), review = +get('review').value;
     const choice = get('template').value;
     if (!days.length) return note('Choose at least one teaching day.');
+    const windows = readWindows(days);
     const tasks = [];
     if (choice === 'carry' || choice === 'repeat') {
       for (const previous of plan.week.tasks) {
@@ -104,15 +119,22 @@ const learningWeek = (() => {
       }
     } else if (choice !== 'blank') {
       const [label, , materials, activities] = templates[+choice];
+      // Keep a lesson on each available day when possible. Put extra lessons on full days first.
+      const slots = [...days], full = days.filter(d => !windows[d]);
+      if (full.length && full.length < days.length) {
+        for (let i=0; slots.length < activities.length; i++) slots.push(full[i % full.length]);
+        slots.sort((a,b) => a-b);
+      }
       activities.forEach((task,i) => tasks.push({
         name:'', task:label + ' · ' + task, material:materials,
-        mode:'Together', minutes:25, day:days[Math.floor(i * days.length / activities.length)],
+        mode:'Together', minutes:25, day:slots[Math.floor(i * slots.length / activities.length)],
         optional:false, done:false
       }));
     }
     preview = {start, days, review, tasks};
+    if (Object.keys(windows).length) preview.windows = windows;
     const box = get('preview');
-    box.replaceChildren(node('p', 'Review on ' + dayName(start,review) + ' · ' + tasks.length + ' activities'));
+    box.replaceChildren(node('p', 'Review on ' + teachingDay(preview,review) + ' · ' + tasks.length + ' activities'));
     if (plan.week) {
       for (const t of plan.week.tasks.filter(t => t.mode === 'Fixed')) {
         const date = iso(plan.week.start,t.day);
@@ -121,13 +143,20 @@ const learningWeek = (() => {
         }
       }
     }
-    for (const t of tasks) box.append(node('p', [iso(start,t.day), t.name || 'Shared', t.task].join(' · ')));
+    for (const day of days) {
+      const entries = tasks.filter(t => t.day === day);
+      const minutes = entries.reduce((sum,t) => sum + t.minutes,0);
+      box.append(node('b', teachingDay(preview,day) + ' · ' + minutes + ' min across all activities'));
+      for (const t of entries) box.append(node('p', [t.name || 'Shared', t.task, t.mode, t.minutes + ' min',
+        t.optional && 'Optional', guidance(t)].filter(Boolean).join(' · ')));
+      if (entries.filter(needsAdult).length > 1) box.append(node('div','Plan separate adult help times.'));
+      if (windows[day] && entries.some(t => t.mode === 'Fixed'))
+        box.append(node('div','Check fixed times separately. Only flexible work follows the teaching window.'));
+      checkMaterials(box, entries, start, day, {all:true});
+    }
     const preparation = supplyGroups(tasks);
     if (preparation.length) box.append(node('div', 'Gather · ' +
       preparation.map(item => (item.name ? item.name + ' · ' : '') + item.label).join(' / ')));
-    for (const day of days) {
-      checkMaterials(box, tasks.filter(t => t.day === day), start, day, {all:true});
-    }
     get('apply').hidden = false;
     get('apply').focus();
   }
@@ -150,6 +179,8 @@ const learningWeek = (() => {
   }
   function goals() {
     const person = plan.people.find(p => p.name === get('who').value);
+    get('adapt').hidden = get('adapt').disabled = !person;
+    if (!person) get('support').value = get('alternative').value = '';
     const choices = (person?.goals || []).map(g => [g.task,g.task]);
     options(get('goal'), [['','Write an activity'], ...choices]);
     get('goal').disabled = !choices.length;
@@ -179,12 +210,12 @@ const learningWeek = (() => {
     if (!moved.length) return warn('No unfinished flexible work for this learner on this day.');
     const tasks = sheet.tasks.filter(t => t.day === +target && (!t.name || t.name === who));
     const minutes = [...tasks, ...moved].reduce((sum,t) => sum + t.minutes, 0);
-    box.append(node('p', who + ' · ' + dayName(sheet.start,+view) + ' → ' + dayName(sheet.start,+target)));
-    for (const t of moved) box.append(node('p', t.task + ' · ' + t.minutes + ' min'));
+    box.append(node('p', who + ' · ' + teachingDay(sheet,+view) + ' → ' + teachingDay(sheet,+target)));
+    for (const t of moved) box.append(node('p', [t.task,t.minutes + ' min',guidance(t)].filter(Boolean).join(' · ')));
     box.append(node('p', 'New total for that day including shared and optional work · ' + minutes + ' min'));
     if (tasks.some(t => t.mode === 'Fixed')) box.append(node('p','A fixed event is already scheduled that day.'));
     if (sheet.tasks.filter(t => (t.day === +target || moved.includes(t)) &&
-        t.mode === 'Adult help' && !t.done).length > 1) box.append(node('p','Plan separate adult help times.'));
+        needsAdult(t)).length > 1) box.append(node('p','Plan separate adult help times.'));
     checkMaterials(box, [...sheet.tasks.filter(t => t.day === +target), ...moved], sheet.start, +target);
     get('move-day').disabled = false;
     return moved;
@@ -322,6 +353,8 @@ const learningWeek = (() => {
     if (!ready) return;
     const day = iso(plan.week.start, +view);
     get('copy-heading').textContent = 'For ' + who + ' · ' + day + ' · unfinished activities only';
+    if (plan.week.windows?.[view]) get('copy-heading').append(' · ' + plan.week.windows[view] +
+      ' only. Add this to the reminder if the learner needs it on their copy.');
     const choices = available.map(task => {
       const label = node('label');
       label.className = 'check';
@@ -375,7 +408,7 @@ const learningWeek = (() => {
     const first = get('swap-first'), second = get('swap-second');
     function list(field, entries) {
       options(field, [['','Choose an activity'], ...entries.map(([i,t]) =>
-        [i, dayName(week.start,t.day) + ' · ' + t.task + ' · ' + t.minutes + ' min'])]);
+        [i, teachingDay(week,t.day) + ' · ' + t.task + ' · ' + t.minutes + ' min'])]);
       field.value = '';
       field.disabled = !entries.length;
     }
@@ -399,9 +432,9 @@ const learningWeek = (() => {
         const tasks = next.tasks.filter(t => t.day === day);
         const included = tasks.filter(t => !t.name || t.name === who);
         const minutes = included.reduce((sum,t) => sum+t.minutes,0);
-        box.append(node('b',dayName(week.start,day) + ' · ' + minutes + ' min including shared and optional work'));
-        for (const t of included) box.append(node('p', [t.task,t.mode,t.minutes+' min',t.done?'Done':''].filter(Boolean).join(' · ')));
-        if (tasks.filter(t => t.mode==='Adult help' && !t.done).length > 1)
+        box.append(node('b',teachingDay(week,day) + ' · ' + minutes + ' min including shared and optional work'));
+        for (const t of included) box.append(node('p', [t.task,t.mode,t.minutes+' min',t.done?'Done':'',guidance(t)].filter(Boolean).join(' · ')));
+        if (tasks.filter(needsAdult).length > 1)
           box.append(node('p','Plan separate adult help times.'));
         checkMaterials(box, tasks, week.start, day);
       }
@@ -443,7 +476,7 @@ const learningWeek = (() => {
       print.disabled = true;
       const selected = tasks.filter((_,i)=>fields[i].checked);
       checked.disabled = !selected.length || selected.length > 3;
-      const lines = ['Learning day · '+date, 'Tick the activities you try. Keep a drawing, sample or spoken explanation.'];
+      const lines = ['Learning day · '+date+windowLabel(plan.week,+view), 'Tick the activities you try. Keep a drawing, sample or spoken explanation.'];
       for (const t of selected) {
         lines.push('',(t.done ? '[x] ' : '[ ] ') + t.task, t.mode + ' · ' + t.minutes + ' min' + (t.optional?' · Optional':''));
         if (t.material) lines.push('Gather · '+t.material);
@@ -478,19 +511,19 @@ const learningWeek = (() => {
     prepareSwap(who,view);
     preparePaperDay(view,tasks);
     const targets = sheet.days.filter(d => view !== 'week' && d !== +view);
-    options(get('target'), [['','Choose a day'], ...targets.map(d=>[d,dayName(sheet.start,d)])]);
+    options(get('target'), [['','Choose a day'], ...targets.map(d=>[d,teachingDay(sheet,d)])]);
     get('target').value = '';
     get('target').disabled = !who || !targets.length;
     previewMove();
     const output = get('output');
     output.replaceChildren(node('h3', (who || 'Shared activities') + ' · ' + sheet.start),
-      node('p', 'Review together on ' + dayName(sheet.start,sheet.review)));
+      node('p', 'Review together on ' + teachingDay(sheet,sheet.review)));
     prepareItems(tasks, output);
     for (const day of days) {
       const entries = tasks.filter(t=>t.day===day);
       const minutes = entries.reduce((sum,t)=>sum+t.minutes,0);
       const date = iso(sheet.start,day);
-      output.append(node('h4', (date === today() ? 'Today · ' : '') + dayName(sheet.start,day) + ' · ' + minutes + ' min'));
+      output.append(node('h4', (date === today() ? 'Today · ' : '') + teachingDay(sheet,day) + ' · ' + minutes + ' min'));
       if (!entries.length) output.append(node('p','No activities on this sheet.'));
       for (const task of entries) {
         const index = sheet.tasks.indexOf(task);
@@ -501,13 +534,15 @@ const learningWeek = (() => {
           row.dataset.next = '';
           row.tabIndex = -1;
         }
+        // Like the action controls, this adult-only div is excluded from print and text copies.
+        if (guidance(task)) row.append(node('div', 'Private · ' + guidance(task)));
         const tools = node('div');
         tools.append(button(task.done ? 'Reopen' : 'Finish', () =>
           change(index,t=>{ t.done=!t.done; }, 'Activity updated. Record evidence separately in the learner’s profile.')));
         if (task.mode !== 'Fixed' && sheet.days.length > 1) {
           const move = node('select');
           move.setAttribute('aria-label','Move ' + task.task);
-          options(move, sheet.days.map(d=>[d,dayName(sheet.start,d)]),day);
+          options(move, sheet.days.map(d=>[d,teachingDay(sheet,d)]),day);
           tools.append(move,button('Move',()=>change(index,t=>{t.day=+move.value;},'Activity moved.')));
         }
         tools.append(button('Remove',()=>{
@@ -519,7 +554,7 @@ const learningWeek = (() => {
         output.append(row);
       }
     }
-    const conflicts = days.filter(d => sheet.tasks.filter(t=>t.day===d && !t.done && t.mode==='Adult help').length>1);
+    const conflicts = days.filter(d => sheet.tasks.filter(t=>t.day===d && needsAdult(t)).length>1);
     get('conflict').textContent = conflicts.length ? 'Plan separate adult help times on ' +
       conflicts.map(d=>iso(sheet.start,d)).join(', ') + '.' : '';
     for (const day of days) {
@@ -545,7 +580,12 @@ const learningWeek = (() => {
     for (let i=0;i<7;i++) {
       const label=node('label'), box=node('input');
       box.type='checkbox'; box.value=i; label.className='check';
-      label.append(box,node('span')); get('days').append(label);
+      const group=node('div'), select=node('select');
+      select.id='teach-window-' + i;
+      options(select, [['','All day'], ['Morning','Morning only'], ['Afternoon','Afternoon only']]);
+      label.append(box,node('span'));
+      group.append(label,select);
+      get('days').append(group);
     }
     templates.forEach(([label,title],i)=>get('template').add(new Option(label + ' · ' + title,String(i))));
     el('week-settings').oninput = showDays;
@@ -565,16 +605,21 @@ const learningWeek = (() => {
     get('who').onchange = () => {
       goals();
       get('goal').value = get('name').value = get('material').value = '';
+      get('support').value = get('alternative').value = '';
     };
     get('goal').onchange = () => { get('name').value = get('goal').value; };
     submit('teach-task',()=>{
       const sheet=structuredClone(plan.week), name=get('who').value;
-      sheet.tasks.push({name, task:get('name').value.trim(), material:get('material').value.trim(),
+      const task = {name, task:get('name').value.trim(), material:get('material').value.trim(),
         day:+get('day').value, minutes:+get('minutes').value, optional:get('optional').checked,
-        mode:get('mode').value, done:get('done').checked});
+        mode:get('mode').value, done:get('done').checked};
+      if (name && get('support').value) task.support = get('support').value;
+      if (name && get('alternative').value.trim()) task.alternative = get('alternative').value.trim();
+      sheet.tasks.push(task);
       save(sheet,'Activity added.',()=>{
         get('person').value = name; get('view').value='week'; get('short').checked=false;
         get('name').value=get('material').value=get('goal').value='';
+        get('support').value = get('alternative').value = '';
         get('done').checked=get('optional').checked=false;
         draw(); get('name').focus();
       });
@@ -647,7 +692,7 @@ const learningWeek = (() => {
       get('swap-apply').disabled=true;
       return clearDay();
     }
-    const days=plan.week.days.map(i=>[i,dayName(plan.week.start,i)]);
+    const days=plan.week.days.map(i=>[i,teachingDay(plan.week,i)]);
     options(get('day'),days,days[0][0]);
     options(get('view'),[['week','Whole week'],...days],'week');
     draw();

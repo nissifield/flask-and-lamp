@@ -39,10 +39,13 @@ def sample(task):
         record(4, "Local quiz", "Kolibri", score=0),
         record(5, "Already reviewed", status="Reviewed"),
         record(6, "Paper reply", "Reviewer comment")])
-    custom = dict(goal, task=task + " Edited", records=[record(7, "New challenge")])
+    goal["records"][0]["next"] = "Try a stronger fold"
+    custom = dict(goal, task=task + " Edited", records=[record(7, "New challenge", "Kolibri")])
     sibling = dict(goal, records=[record(1, "Sibling model")])
     earlier = dict(goal, records=[record(1, "Archived work")])
-    return validate(dict(people=[
+    return validate(dict(week=dict(start="2028-04-01", days=[0, 2, 3], review=3, tasks=[
+        dict(task="Count books", name="Lou", day=0, mode="Independent", minutes=15,
+             material="", done=True, optional=False)]), people=[
         dict(name="Ari", goals=[goal, custom], devices=[], lists=[], pauses=[], period="2028-01-01",
              history=[dict(period="2027-01-01", goals=[earlier])]),
         dict(name="Lou", goals=[sibling], devices=[], lists=[], pauses=[])], lists=[]))
@@ -133,6 +136,17 @@ def exercise(page, home):
         page.press("#mark-skip", "Enter")
         expect(position).to_contain_text("4 of 4 · Local quiz")
         expect(guide).to_contain_text("may be stale")
+        expect(guide).to_contain_text("Recorded score 0%")
+        page.press("#mark-coach", "Enter")
+        expect(page.locator("#coach-check > summary")).to_be_focused()
+        coach = page.locator("#coach-local a")
+        expect(coach).to_be_visible()
+        expect(coach).to_have_attribute("href", "http://127.0.0.1:8080/en/coach/")
+        expect(coach).to_have_attribute("rel", "noopener noreferrer")
+        expect(coach).to_have_attribute("target", "_blank")
+        expect(page.locator("#work-kolibri")).to_contain_text("No score recorded")
+        page.select_option("#work-filter", "Unreturned")
+        expect(page.locator("#work-kolibri")).to_contain_text("Classroom progress is unknown")
         expect(score).to_have_value("0")
         page.select_option("#work-status", "Reviewed")
         page.press("#work-save", "Enter")
@@ -158,8 +172,52 @@ def exercise(page, home):
         page.once("dialog", lambda dialog: dialog.accept())
         page.press("#mark-stop", "Enter")
         expect(feedback).to_have_value("")
+        page.select_option("#jump-to", "practice-review")
+        page.press("#planner-jump button", "Enter")
+        expect(page.locator("#practice-review > summary")).to_be_focused()
+        actions = page.locator("#practice-list select")
+        save = page.locator("#practice-save")
+        summary = page.locator("#practice-preview")
+        expect(actions).to_have_count(6)
+        expect(save).to_be_disabled()
+        expect(page.locator("#practice-context")).to_contain_text("Ari · 2028-04-01 to 2028-04-07")
+        for i, action in enumerate(("Keep", "Practise", "Defer", "Drop")):
+            actions.nth(i).select_option(action)
+            expect(summary).to_contain_text(action)
+        for secret in ("Private drawer", "Archived work", "Sibling model", "Paper reply", "New challenge"):
+            expect(summary).not_to_contain_text(secret)
+        expect(page.locator("#practice-list input:visible")).to_have_value("Try a stronger fold")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.fill("#practice-target", "2028-04-07")
+        expect(save).to_be_disabled()
+        page.fill("#practice-target", "2028-04-14")
+        page.fill("#goal-task-0", "Milestone draft")
+        save.press("Enter")
+        expect(page.locator("#practice-message")).to_contain_text("Finish your milestone edits")
+        expect(page.locator("#goal-task-0")).to_have_value("Milestone draft")
+        page.fill("#goal-task-0", task)
+        assert json.loads(path.read_text()) == baseline
+        page.route("**/save", lambda route: route.fulfill(status=400, json={"error": "Retry practice"}), times=1)
+        save.press("Enter")
+        expect(page.locator("#message")).to_contain_text("Retry practice")
+        expect(summary).to_contain_text("Try a stronger fold")
+        assert json.loads(path.read_text()) == baseline
+        save.press("Enter")
+        expect(page.locator("#practice-message")).to_contain_text("Added 1 practice milestone")
+        baseline["people"][0]["goals"].append(dict(task="Try a stronger fold", target="2028-04-14", stage="Planned"))
+        assert json.loads(path.read_text()) == baseline
+        expect(summary).to_be_empty()
+        actions.nth(1).select_option("Practise")
+        expect(save).to_be_disabled()
+        expect(page.locator("#practice-message")).to_contain_text("distinct wording")
+        page.fill("#practice-start", "2028-04-07")
+        expect(actions).to_have_count(1)
+        expect(summary).to_be_empty()
+        expect(page.locator("#practice-list")).to_contain_text("New challenge")
         page.select_option("#period-view", "2027-01-01")
         jump()
+        expect(page.locator("#practice-review")).to_be_hidden()
+        expect(actions).to_have_count(0)
         expect(picks).to_have_count(1)
         picks.first.check()
         page.press("#mark-start", "Enter")
@@ -188,4 +246,4 @@ if __name__ == "__main__":
         page.set_default_timeout(4500)
         exercise(page, home)
         browser.close()
-    print("Matched guides, private review queue, comment preview, save retry and isolation passed")
+    print("Matched guides, private queue, Coach link, selected practice, save retry and isolation passed")

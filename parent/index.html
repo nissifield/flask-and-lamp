@@ -34,7 +34,9 @@
 <summary>Set dates and choose a starting plan</summary>
 <form id="week-settings" autocomplete="off">
 <label>First day of the week<input id="teach-start" type="date" required min="0001-01-01" max="9999-12-25"></label>
-<fieldset><legend>Days available</legend><div id="teach-days" class="line"></div></fieldset>
+<fieldset><legend>Days available</legend>
+<p>Choose when flexible work can happen. For a co-op morning, choose Afternoon only. Check minutes and fixed appointment times yourself. These choices follow the day positions when the start date changes.</p>
+<div id="teach-days" class="line"></div></fieldset>
 <label>Review together on<select id="teach-review" required></select></label>
 <label>Starting plan<select id="teach-template">
 <option value="blank">Empty week</option>
@@ -53,6 +55,13 @@
 <label>For whom?<select id="teach-who"></select></label>
 <label>Use a saved goal<select id="teach-goal"></select></label>
 <label>Activity or objective<input id="teach-name" maxlength="120" required></label>
+<fieldset id="teach-adapt" hidden disabled><legend>Private planning for this learner</legend>
+<p>Use recent work to choose support for this activity. These choices stay in the adult planner and follow the activity into a repeated week.</p>
+<label>Readiness for this task<select id="teach-support">
+<option value="">Leave open</option><option>Model together</option><option>Try with prompts</option><option>Try alone</option>
+</select></label>
+<label>Independent alternative (optional)<input id="teach-alternative" maxlength="120"></label>
+</fieldset>
 <label>Materials or resource reference<input id="teach-material" maxlength="160" aria-describedby="teach-tip"></label>
 <p id="teach-tip">Use commas to separate supplies. Include quantities if useful. Keep shared descriptions suitable for everyone.</p>
 <div class="line">
@@ -354,9 +363,22 @@
 <fieldset><legend>Choose records in date order</legend><div id="mark-pick"></div></fieldset>
 <button type="button" id="mark-start" disabled>Start selected reviews</button>
 </details>
+<details id="practice-review" class="private-note" hidden>
+<summary>Review the week and choose practice</summary>
+<p>Read the saved work for seven days with your learner. Keep what worked, practise a skill again, defer a decision or drop an activity from future plans. These choices clear when you change dates, switch profiles or save.</p>
+<label>First day to review<input id="practice-start" type="date" min="0001-01-01" max="9999-12-24"></label>
+<p id="practice-context" role="status"></p>
+<div id="practice-list"></div>
+<label id="practice-date" hidden>Review new practice on<input id="practice-target" type="date" max="9999-12-31"></label>
+<div id="practice-preview"></div>
+<p id="practice-message" tabindex="-1" role="status"></p>
+<p>Only the practice wording and review date become new planned milestones. Check the wording before saving. All original records and weekly activities stay in place. To schedule a milestone, choose <b>Use a saved goal</b> when adding an activity in <b>Plan my week</b>.</p>
+<button type="button" id="practice-save" disabled>Add selected practice milestones</button>
+</details>
 <details id="coach-check">
 <summary>Compare a Kolibri quiz or lesson</summary>
 <p id="coach-learner"></p>
+<p id="coach-local" hidden><a href="http://127.0.0.1:8080/en/coach/" target="_blank" rel="noopener noreferrer">Open Kolibri Coach on this computer in a new tab</a>. For a secure or remote classroom, use your usual classroom bookmark instead.</p>
 <p>In your local classroom open <b>Coach → Quizzes</b> or <b>Coach → Lessons</b>. Choose the class and activity, then check the learner and work date. Compare one observation here. Keep both accounts private and sign out of both tools afterwards.</p>
 <form id="coach-form" autocomplete="off">
 <label>Milestone<select id="coach-goal" required></select></label>
@@ -425,6 +447,7 @@
 <p id="mark-objective"></p>
 <p id="mark-criterion"></p>
 <p id="mark-source"></p>
+<button type="button" id="mark-coach" hidden>Go to Kolibri comparison</button>
 </details>
 <p>Decide the status yourself. Leave the mark blank when there is no score. Save one response at a time. Leaving the learner, period or record ends this sequence.</p>
 <button type="button" id="mark-skip">Skip without saving</button>
