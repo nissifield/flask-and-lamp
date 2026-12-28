@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A family year · Flask and Lamp learning map</title>
+<style>
+* { box-sizing:border-box }
+html { background:#eeeade; color:#143d36; font:16px/1.4 system-ui,sans-serif; overflow-wrap:anywhere }
+body { margin:0 auto; max-width:61rem }
+section { background:#fffefa; margin:1rem auto; padding:clamp(1rem,4vw,3.4rem) }
+h1,h2,h3 { margin:0 0 .45em; line-height:1.14; font-family:Georgia,serif }
+h1 { font-size:clamp(2rem,6vw,3.6rem) }
+h2 { font-size:clamp(1.7rem,4vw,2.5rem) }
+h3 { margin-top:1em; font-size:1.35rem }
+p { margin:.6em 0 }
+a { color:#1b5e4c; text-underline-offset:3px }
+a:focus-visible { outline:3px solid #a24421 }
+.kicker, .reference { color:#884324; font-size:.86em; font-weight:750; letter-spacing:.05em }
+.kicker { text-transform:uppercase; margin:0 0 .55em }
+aside { background:#e4f1ea; border-left:4px solid #286052; padding:.85em 1em; margin:.8em 0 }
+nav { display:grid; grid-template-columns:1fr 1fr; gap:.5em 1em }
+nav a { display:block; padding:.5em 0 }
+article { border-top:1px solid #6b857b; display:grid; grid-template-columns:39% 1fr; gap:1.4em; padding:1.15em 0 }
+article h3 { font-size:1.18em; margin:.12em 0 .35em }
+article p { margin:.2em 0 }
+ol { list-style:none; margin:0; padding:0 }
+li { display:grid; grid-template-columns:2.3em 1.45em 1fr; margin:.17em 0 }
+li span { color:#7b3e24; font-weight:650 }
+li:last-child { font-weight:650 }
+footer { border-top:1px solid; padding-top:.5em; font-size:.93em; margin-top:1em }
+.grid { display:grid; grid-template-columns:1fr 1fr; column-gap:1.8em }
+.line { min-height:2.6em; border-bottom:1px dotted #61796e; margin:0 }
+@media screen and (max-width:44rem) {
+  nav,article,.grid { grid-template-columns:1fr }
+  article { gap:.6em }
+}
+@page { margin:13mm 14mm }
+@media print {
+  html, section { background:white; color:#111; margin:0; padding:0 }
+  body { max-width:none }
+  section { break-before:page; font:11pt/1.35 Arial,sans-serif }
+  section:first-child { break-before:auto }
+  h1 { font-size:26pt }
+  h2 { font-size:21pt }
+  h3 { font-size:14pt }
+  article { break-inside:avoid; font-size:10.6pt; line-height:1.23; padding:.65em 0; gap:1em }
+  article p { margin:.15em 0 }
+  article h3 { font-size:12pt }
+  aside { background:white; border:1px solid; padding:.52em; margin:.45em 0 }
+  nav { gap:.15em 1em }
+  nav a { padding:.2em 0 }
+  .kicker, .reference, li span, a { color:inherit }
+  .kicker { margin-bottom:.25em }
+  footer { margin-top:.3em }
+  .screen { display:none }
+}
+</style>
+</head>
+<body><main>
+<section id="start">
+<p class="kicker">Flask and Lamp · Ages 7–10 · 01 / 12</p>
+<h1>A family year in four projects</h1>
+<p>Choose one story, check the starting skill and try a week. You set the dates. These forty project weeks fit around separate reading, spelling and number lessons. A week count alone says little about subject coverage.</p>
+<aside>Four project packs offer 200 practice activities. This map follows each pack in order. Independent academic, theological and local review remain open.</aside>
+<nav aria-label="Find a project">
+<a href="#WB-1">02–03 · Willow Bend</a>
+<a href="#HL-1">04–05 · Harbour Lights</a>
+<a href="#CF1-1">06–07 · The Clockwork Fair</a>
+<a href="#MM1-1">08–09 · Mountain Mail</a>
+<a href="#paths">10 · Join partway through</a>
+<a href="#coverage">11 · Coverage and gaps</a>
+<a href="#reflection">12 · Review and reflect</a>
+</nav>
+<h3>Find today’s activity</h3>
+<p>Use the project name, local week and weekday in the printed pack. For example, HL week 3 Wednesday means Harbour Lights, “Postcards from the shore”, the third activity. MM1-4-3 is Mountain Mail week 4 Wednesday. Weekdays give an order, so Tuesday’s activity can move to another day.</p>
+<p><b>N</b> introduces a skill in this sequence. Model a step first. <b>P</b> practises or transfers a skill. Let the learner attempt it before prompting. <b>R</b> checks learning. Ask for a reason and keep a dated sample. These letters describe the task. A learner may still need a first demonstration at P or R.</p>
+<h3>Make room for family life</h3>
+<p>Allow five 20–35 minute sessions per week, about 100–175 minutes total. Bring paper and a pencil every week. Gather any extra items in the left column. Read aloud, dictate, sign, draw or move markers as useful. Choose an everyday service question if you skip a passage. Provide your own alternative where needed, particularly in Willow Bend.</p>
+<p>Keep Friday’s response. After each fifth week, pause for a review and optionally leave a week free for rest, catch-up or a local visit. After week ten, compare two samples, choose one next goal and take a break before the next project. Move or split sessions freely.</p>
+<footer>Print this sheet and the next five-week block. Use the project’s learner pages for tasks and the separate teaching notes for answers. Keep family records private.</footer>
+</section>
+<section id="WB-1">
+<p class="kicker">Flask and Lamp · Term 1 · WB · 02 / 12</p>
+<h2>Willow Bend · Weeks 1–5</h2>
+<aside>Each week · 5 × 20–35 min · <b>N</b> introduce · <b>P</b> practise · <b>R</b> review · Keep Friday’s response.</aside>
+<article id="WB-week-1">
+<div><h3>1 · A place at the bend</h3>
+<p><b>Before</b> · Count to six.</p>
+<p><b>Prepare</b> · Grid paper, pencil, counters.</p>
+<p><b>Access</b> · Trace raised grid lines.</p></div>
+<div><p><b>Trace steps and use a map key.</b></p>
+<ol>
+<li id="WB-1-1"><span>Mon</span><b>N</b> Link enjoyment with caring for a place.</li>
+<li id="WB-1-2"><span>Tue</span><b>N</b> Match clues and write a new direction.</li>
+<li id="WB-1-3"><span>Wed</span><b>N</b> Count spaces along two routes.</li>
+<li id="WB-1-4"><span>Thu</span><b>N</b> Test a key with distinct symbols.</li>
+<li id="WB-1-5"><span>Fri</span><b>R</b> Give a return route and a correction.</li>
+</ol></div>
+</article>
+<article id="WB-week-2">
+<div><h3>2 · The basket on the step</h3>
+<p><b>Before</b> · Count to eighteen.</p>
+<p><b>Prepare</b> · Eighteen counters, three paper circles.</p>
+<p><b>Access</b> · Move marks in rows.</p></div>
+<div><p><b>Share fairly and welcome guests.</b></p>
+<ol>
+<li id="WB-2-1"><span>Mon</span><b>N</b> Retell three acts of help in order.</li>
+<li id="WB-2-2"><span>Tue</span><b>N</b> Infer a need and write dialogue.</li>
+<li id="WB-2-3"><span>Wed</span><b>N</b> Divide into equal shares with leftovers.</li>
+<li id="WB-2-4"><span>Thu</span><b>P</b> Test and revise a welcome sign.</li>
+<li id="WB-2-5"><span>Fri</span><b>R</b> Explain a share and one sign change.</li>
+</ol></div>
+</article>
+<article id="WB-week-3">
+<div><h3>3 · A bridge made of paper</h3>
+<p><b>Before</b> · Compare counts.</p>
+<p><b>Prepare</b> · Two identical paper sheets, two books of equal height, pencils.</p>
+<p><b>Access</b> · Use Friday’s trial data.</p></div>
+<div><p><b>Test a bridge design fairly.</b></p>
+<ol>
+<li id="WB-3-1"><span>Mon</span><b>N</b> Link a foundation to a choice.</li>
+<li id="WB-3-2"><span>Tue</span><b>N</b> Sequence actions with exact verbs.</li>
+<li id="WB-3-3"><span>Wed</span><b>N</b> Measure a gap and equal overlaps.</li>
+<li id="WB-3-4"><span>Thu</span><b>N</b> Hold span and load positions constant.</li>
+<li id="WB-3-5"><span>Fri</span><b>R</b> Recommend a design and give a limit.</li>
+</ol></div>
+</article>
+<article id="WB-week-4">
+<div><h3>4 · The willow nursery</h3>
+<p><b>Before</b> · Count square units.</p>
+<p><b>Prepare</b> · Grid paper, pencil, two colours or patterns.</p>
+<p><b>Access</b> · Read the pairs aloud.</p></div>
+<div><p><b>Explain change from a graph.</b></p>
+<ol>
+<li id="WB-4-1"><span>Mon</span><b>N</b> Caption a contrast in a parable.</li>
+<li id="WB-4-2"><span>Tue</span><b>N</b> Separate observation from inference.</li>
+<li id="WB-4-3"><span>Wed</span><b>N</b> Tabulate heights and compare gains.</li>
+<li id="WB-4-4"><span>Thu</span><b>N</b> Draw a paired chart from zero.</li>
+<li id="WB-4-5"><span>Fri</span><b>R</b> Give the gardener a reasoned reply.</li>
+</ol></div>
+</article>
+<article id="WB-week-5">
+<div><h3>5 · The halfway picnic</h3>
+<p><b>Before</b> · Share twelve marks.</p>
+<p><b>Prepare</b> · Two equal paper rectangles, twelve counters, previous work.</p>
+<p><b>Access</b> · Talk through the display.</p></div>
+<div><p><b>Review a claim about equal parts.</b></p>
+<ol>
+<li id="WB-5-1"><span>Mon</span><b>P</b> Separate retelling from imagined speech.</li>
+<li id="WB-5-2"><span>Tue</span><b>P</b> Clarify an invitation and punctuation.</li>
+<li id="WB-5-3"><span>Wed</span><b>N</b> Model halves and quarters of twelve.</li>
+<li id="WB-5-4"><span>Thu</span><b>P</b> Test a fraction claim with unequal wholes.</li>
+<li id="WB-5-5"><span>Fri</span><b>R</b> Defend and revise a picnic display.</li>
+</ol></div>
+</article>
+<footer>Pause for a midpoint check. Keep one independent explanation and repeat one assisted step. <a class="screen" href="#start">Index</a></footer>
+</section>
+<section id="WB-6">
+<p class="kicker">Flask and Lamp · Term 1 · WB · 03 / 12</p>
+<h2>Willow Bend · Weeks 6–10</h2>
+<aside>Each week · 5 × 20–35 min · <b>N</b> introduce · <b>P</b> practise · <b>R</b> review · Keep Friday’s response.</aside>
+<article id="WB-week-6">
+<div><h3>6 · The market purse</h3>
+<p><b>Before</b> · Add small amounts.</p>
+<p><b>Prepare</b> · Paper coins worth one dollar each, pencil, scrap paper.</p>
+<p><b>Access</b> · Say each subtotal.</p></div>
+<div><p><b>Budget and verify change.</b></p>
+<ol>
+<li id="WB-6-1"><span>Mon</span><b>N</b> Explain costs beyond money.</li>
+<li id="WB-6-2"><span>Tue</span><b>N</b> Remove pressure from an advert.</li>
+<li id="WB-6-3"><span>Wed</span><b>N</b> Add item costs and calculate change.</li>
+<li id="WB-6-4"><span>Thu</span><b>N</b> Test steps for a budget shortfall.</li>
+<li id="WB-6-5"><span>Fri</span><b>R</b> Produce a receipt and two checks.</li>
+</ol></div>
+</article>
+<article id="WB-week-7">
+<div><h3>7 · A tale of two notices</h3>
+<p><b>Before</b> · Put dates in order.</p>
+<p><b>Prepare</b> · Paper strips, pencil, coloured pencils.</p>
+<p><b>Access</b> · Lay out dated slips.</p></div>
+<div><p><b>Distinguish plans from events.</b></p>
+<ol>
+<li id="WB-7-1"><span>Mon</span><b>P</b> Explain an object as a reminder.</li>
+<li id="WB-7-2"><span>Tue</span><b>N</b> Compare a notice with a diary.</li>
+<li id="WB-7-3"><span>Wed</span><b>N</b> Space events on a scaled timeline.</li>
+<li id="WB-7-4"><span>Thu</span><b>P</b> Label a fact, inference and uncertainty.</li>
+<li id="WB-7-5"><span>Fri</span><b>R</b> Caption two sources and their limits.</li>
+</ol></div>
+</article>
+<article id="WB-week-8">
+<div><h3>8 · A quiet corner</h3>
+<p><b>Before</b> · Count sixteen cells.</p>
+<p><b>Prepare</b> · Grid paper, sixteen paper squares, pencil.</p>
+<p><b>Access</b> · Direct a partner’s layout.</p></div>
+<div><p><b>Decide how to share a room.</b></p>
+<ol>
+<li id="WB-8-1"><span>Mon</span><b>N</b> Confirm a speaker’s meaning.</li>
+<li id="WB-8-2"><span>Tue</span><b>N</b> Link contrasting needs with “but”.</li>
+<li id="WB-8-3"><span>Wed</span><b>N</b> Compare a vote lead with a majority.</li>
+<li id="WB-8-4"><span>Thu</span><b>P</b> Map areas under space constraints.</li>
+<li id="WB-8-5"><span>Fri</span><b>R</b> Revise a plan and explain the trade-off.</li>
+</ol></div>
+</article>
+<article id="WB-week-9">
+<div><h3>9 · A lantern for the hall</h3>
+<p><b>Before</b> · Compare lengths.</p>
+<p><b>Prepare</b> · Paper, pencil, a card, desk lamp or supplied observations.</p>
+<p><b>Access</b> · Use the supplied widths.</p></div>
+<div><p><b>Pair a pattern with shadow data.</b></p>
+<ol>
+<li id="WB-9-1"><span>Mon</span><b>P</b> Link visible help with service.</li>
+<li id="WB-9-2"><span>Tue</span><b>N</b> Write a simile and explain it.</li>
+<li id="WB-9-3"><span>Wed</span><b>N</b> Use a repeat to predict a later shape.</li>
+<li id="WB-9-4"><span>Thu</span><b>P</b> Test position against shadow width.</li>
+<li id="WB-9-5"><span>Fri</span><b>R</b> Pair factual and imaginative captions.</li>
+</ol></div>
+</article>
+<article id="WB-week-10">
+<div><h3>10 · Welcome to Willow Bend</h3>
+<p><b>Before</b> · Choose three samples.</p>
+<p><b>Prepare</b> · Earlier work, three sheets of paper, counters.</p>
+<p><b>Access</b> · Dictate a private tour.</p></div>
+<div><p><b>Present and improve an exhibit.</b></p>
+<ol>
+<li id="WB-10-1"><span>Mon</span><b>P</b> Name a contribution and give thanks.</li>
+<li id="WB-10-2"><span>Tue</span><b>P</b> Introduce three pieces with a question.</li>
+<li id="WB-10-3"><span>Wed</span><b>R</b> Verify spending and equal shares.</li>
+<li id="WB-10-4"><span>Thu</span><b>R</b> Recheck a claim and improve a label.</li>
+<li id="WB-10-5"><span>Fri</span><b>R</b> Give a tour, revision and next goal.</li>
+</ol></div>
+</article>
+<footer>Term review. Compare two dated samples and decide what to carry into the next project. <a class="screen" href="#start">Index</a></footer>
+</section>
+<section id="HL-1">
+<p class="kicker">Flask and Lamp · Term 2 · HL · 04 / 12</p>
+<h2>Harbour Lights · Weeks 1–5</h2>
+<aside>Each week · 5 × 20–35 min · <b>N</b> introduce · <b>P</b> practise · <b>R</b> review · Keep Friday’s response.</aside>
+<article id="HL-week-1">
+<div><h3>1 · A harbour newspaper</h3>
+<p><b>Before</b> · Count groups of ten.</p>
+<p><b>Prepare</b> · Paper, pencil, counters or marks.</p>
+<p><b>Access</b> · Circle marks together.</p></div>
+<div><p><b>Fact-check a count.</b></p>
+<ol>
+<li id="HL-1-1"><span>Mon</span><b>P</b> Explain why witnesses matter.</li>
+<li id="HL-1-2"><span>Tue</span><b>P</b> Sort observations from guesses.</li>
+<li id="HL-1-3"><span>Wed</span><b>N</b> Regroup ones into a new ten.</li>
+<li id="HL-1-4"><span>Thu</span><b>N</b> Compare methods of tallying.</li>
+<li id="HL-1-5"><span>Fri</span><b>R</b> Revise a headline and check the sum.</li>
+</ol></div>
+</article>
+<article id="HL-week-2">
+<div><h3>2 · The wind desk</h3>
+<p><b>Before</b> · Read a simple chart.</p>
+<p><b>Prepare</b> · Paper, pencil, two paper strips.</p>
+<p><b>Access</b> · Use the supplied counts.</p></div>
+<div><p><b>Compare counts in equal times.</b></p>
+<ol>
+<li id="HL-2-1"><span>Mon</span><b>P</b> Explain a worried question.</li>
+<li id="HL-2-2"><span>Tue</span><b>P</b> Infer a cause from movement.</li>
+<li id="HL-2-3"><span>Wed</span><b>P</b> Compare labelled bars from zero.</li>
+<li id="HL-2-4"><span>Thu</span><b>P</b> Test distance with a steady rhythm.</li>
+<li id="HL-2-5"><span>Fri</span><b>R</b> Limit a headline to observed times.</li>
+</ol></div>
+</article>
+<article id="HL-week-3">
+<div><h3>3 · Postcards from the shore</h3>
+<p><b>Before</b> · Count square units.</p>
+<p><b>Prepare</b> · Paper, pencil, ruler or square grid.</p>
+<p><b>Access</b> · Use spoken traits.</p></div>
+<div><p><b>Classify by visible features.</b></p>
+<ol>
+<li id="HL-3-1"><span>Mon</span><b>P</b> Describe a small living detail.</li>
+<li id="HL-3-2"><span>Tue</span><b>P</b> Match a clue to a shell.</li>
+<li id="HL-3-3"><span>Wed</span><b>N</b> Double side lengths and compare areas.</li>
+<li id="HL-3-4"><span>Thu</span><b>N</b> Sort animals with yes or no questions.</li>
+<li id="HL-3-5"><span>Fri</span><b>R</b> Test a picture key on a shell.</li>
+</ol></div>
+</article>
+<article id="HL-week-4">
+<div><h3>4 · The delivery boat</h3>
+<p><b>Before</b> · Share into sixes.</p>
+<p><b>Prepare</b> · Paper, pencil, counters or marks.</p>
+<p><b>Access</b> · Cross off drawn spaces.</p></div>
+<div><p><b>Pack copies and compare trials.</b></p>
+<ol>
+<li id="HL-4-1"><span>Mon</span><b>P</b> Explain how sharing work can help.</li>
+<li id="HL-4-2"><span>Tue</span><b>P</b> Replace vague words in a message.</li>
+<li id="HL-4-3"><span>Wed</span><b>P</b> Decide when a remainder needs a box.</li>
+<li id="HL-4-4"><span>Thu</span><b>P</b> Compare the lowest trial results.</li>
+<li id="HL-4-5"><span>Fri</span><b>R</b> Explain packing and a model’s limits.</li>
+</ol></div>
+</article>
+<article id="HL-week-5">
+<div><h3>5 · The first edition</h3>
+<p><b>Before</b> · Regroup tens.</p>
+<p><b>Prepare</b> · Paper and pencil. Earlier work optional.</p>
+<p><b>Access</b> · Have a partner read.</p></div>
+<div><p><b>Publish a supported correction.</b></p>
+<ol>
+<li id="HL-5-1"><span>Mon</span><b>P</b> Invite constructive advice.</li>
+<li id="HL-5-2"><span>Tue</span><b>P</b> Correct an overstatement with a count.</li>
+<li id="HL-5-3"><span>Wed</span><b>R</b> Check tens, ones and the next full pack.</li>
+<li id="HL-5-4"><span>Thu</span><b>N</b> Compare lifts per minute.</li>
+<li id="HL-5-5"><span>Fri</span><b>R</b> Save a story before and after editing.</li>
+</ol></div>
+</article>
+<footer>Pause for a midpoint check. Keep one independent explanation and repeat one assisted step. <a class="screen" href="#start">Index</a></footer>
+</section>
+<section id="HL-6">
+<p class="kicker">Flask and Lamp · Term 2 · HL · 05 / 12</p>
+<h2>Harbour Lights · Weeks 6–10</h2>
+<aside>Each week · 5 × 20–35 min · <b>N</b> introduce · <b>P</b> practise · <b>R</b> review · Keep Friday’s response.</aside>
+<article id="HL-week-6">
+<div><h3>6 · The missing bell</h3>
+<p><b>Before</b> · Count by fives.</p>
+<p><b>Prepare</b> · Paper, pencil, ruler or paper strip.</p>
+<p><b>Access</b> · Use visual or touch cues.</p></div>
+<div><p><b>Relate sound to vibration.</b></p>
+<ol>
+<li id="HL-6-1"><span>Mon</span><b>P</b> Describe a changed response.</li>
+<li id="HL-6-2"><span>Tue</span><b>N</b> Use a pause to create suspense.</li>
+<li id="HL-6-3"><span>Wed</span><b>N</b> Count time gaps across the hour.</li>
+<li id="HL-6-4"><span>Thu</span><b>N</b> Relate a buzz to movement.</li>
+<li id="HL-6-5"><span>Fri</span><b>R</b> Write and solve a timed sound puzzle.</li>
+</ol></div>
+</article>
+<article id="HL-week-7">
+<div><h3>7 · A patchwork sail</h3>
+<p><b>Before</b> · Recognise halves.</p>
+<p><b>Prepare</b> · Paper, pencil, square grid or folded paper.</p>
+<p><b>Access</b> · Trace a paper crease.</p></div>
+<div><p><b>Choose a model sail.</b></p>
+<ol>
+<li id="HL-7-1"><span>Mon</span><b>P</b> Explain how a craft can be shared.</li>
+<li id="HL-7-2"><span>Tue</span><b>P</b> Order precise folding instructions.</li>
+<li id="HL-7-3"><span>Wed</span><b>P</b> Show equivalent halves on a grid.</li>
+<li id="HL-7-4"><span>Thu</span><b>P</b> Compare stretch in repeated tests.</li>
+<li id="HL-7-5"><span>Fri</span><b>R</b> Justify a pattern and fabric choice.</li>
+</ol></div>
+</article>
+<article id="HL-week-8">
+<div><h3>8 · Yesterday at the quay</h3>
+<p><b>Before</b> · Order dates.</p>
+<p><b>Prepare</b> · Paper, pencil, counters or marks.</p>
+<p><b>Access</b> · Read widths as a list.</p></div>
+<div><p><b>Explain a change over time.</b></p>
+<ol>
+<li id="HL-8-1"><span>Mon</span><b>P</b> Give a reason for sharing memories.</li>
+<li id="HL-8-2"><span>Tue</span><b>P</b> Distinguish a plan from a diary event.</li>
+<li id="HL-8-3"><span>Wed</span><b>P</b> Measure intervals on a timeline.</li>
+<li id="HL-8-4"><span>Thu</span><b>N</b> Plot widths and spot a reversal.</li>
+<li id="HL-8-5"><span>Fri</span><b>R</b> Write a dated label and open question.</li>
+</ol></div>
+</article>
+<article id="HL-week-9">
+<div><h3>9 · The travelling press</h3>
+<p><b>Before</b> · Add two durations.</p>
+<p><b>Prepare</b> · Paper, pencil, twelve paper squares or marks.</p>
+<p><b>Access</b> · Mark each requested item.</p></div>
+<div><p><b>Test a delivery rule.</b></p>
+<ol>
+<li id="HL-9-1"><span>Mon</span><b>P</b> Offer a newcomer a clear cue.</li>
+<li id="HL-9-2"><span>Tue</span><b>P</b> Write a complete invitation.</li>
+<li id="HL-9-3"><span>Wed</span><b>P</b> Compare routes after a delay.</li>
+<li id="HL-9-4"><span>Thu</span><b>N</b> Test both, either and neither cases.</li>
+<li id="HL-9-5"><span>Fri</span><b>R</b> Verify a packing list for three readers.</li>
+</ol></div>
+</article>
+<article id="HL-week-10">
+<div><h3>10 · Harbour Lights goes to print</h3>
+<p><b>Before</b> · Explain one source.</p>
+<p><b>Prepare</b> · Paper and pencil. Earlier work optional.</p>
+<p><b>Access</b> · Dictate three panels.</p></div>
+<div><p><b>Defend an edited newspaper.</b></p>
+<ol>
+<li id="HL-10-1"><span>Mon</span><b>P</b> Give a specific helpful edit.</li>
+<li id="HL-10-2"><span>Tue</span><b>R</b> Check a headline against two clues.</li>
+<li id="HL-10-3"><span>Wed</span><b>R</b> Count packets and empty places.</li>
+<li id="HL-10-4"><span>Thu</span><b>R</b> Identify a tie and a missing condition.</li>
+<li id="HL-10-5"><span>Fri</span><b>R</b> Present an edit and its evidence.</li>
+</ol></div>
+</article>
+<footer>Term review. Compare two dated samples and decide what to carry into the next project. <a class="screen" href="#start">Index</a></footer>
+</section>
+<section id="CF1-1">
+<p class="kicker">Flask and Lamp · Term 3 · CF1 · 06 / 12</p>
+<h2>The Clockwork Fair · Weeks 1–5</h2>
+<aside>Each week · 5 × 20–35 min · <b>N</b> introduce · <b>P</b> practise · <b>R</b> review · Keep Friday’s response.</aside>
+<article id="CF1-week-1">
+<div><h3>1 · The trunk of wonders</h3>
+<p><b>Before</b> · Count on by tens.</p>
+<p><b>Prepare</b> · Paper, pencil and a folded page for a ticket.</p>
+<p><b>Access</b> · Cover a few paper marks.</p></div>
+<div><p><b>Separate evidence from claims.</b></p>
+<ol>
+<li id="CF1-1-1"><span>Mon</span><b>P</b> Explain care in a search.</li>
+<li id="CF1-1-2"><span>Tue</span><b>P</b> Infer a suspect and ask a question.</li>
+<li id="CF1-1-3"><span>Wed</span><b>N</b> Count on through a hundred.</li>
+<li id="CF1-1-4"><span>Thu</span><b>P</b> Suggest rival causes of a mark.</li>
+<li id="CF1-1-5"><span>Fri</span><b>R</b> Check a shortage and query a claim.</li>
+</ol></div>
+</article>
+<article id="CF1-week-2">
+<div><h3>2 · The painted roundabout</h3>
+<p><b>Before</b> · Name four positions.</p>
+<p><b>Prepare</b> · Paper, pencil and a folded paper pointer or a finger.</p>
+<p><b>Access</b> · Use a spoken loop.</p></div>
+<div><p><b>Track a moving pointer.</b></p>
+<ol>
+<li id="CF1-2-1"><span>Mon</span><b>P</b> Explain a fair first choice.</li>
+<li id="CF1-2-2"><span>Tue</span><b>N</b> Change viewpoint using a landmark.</li>
+<li id="CF1-2-3"><span>Wed</span><b>N</b> Find equivalent quarter turns.</li>
+<li id="CF1-2-4"><span>Thu</span><b>P</b> Isolate a rider from a sticking place.</li>
+<li id="CF1-2-5"><span>Fri</span><b>R</b> Describe a shortcut from a fixed start.</li>
+</ol></div>
+</article>
+<article id="CF1-week-3">
+<div><h3>3 · The runaway wagon</h3>
+<p><b>Before</b> · Subtract two readings.</p>
+<p><b>Prepare</b> · Paper and pencil. A ruler is optional.</p>
+<p><b>Access</b> · Count spaces on a strip.</p></div>
+<div><p><b>Compare travel distances.</b></p>
+<ol>
+<li id="CF1-3-1"><span>Mon</span><b>P</b> Give a reason for a pause.</li>
+<li id="CF1-3-2"><span>Tue</span><b>P</b> Show speed with precise verbs.</li>
+<li id="CF1-3-3"><span>Wed</span><b>P</b> Subtract a nonzero start reading.</li>
+<li id="CF1-3-4"><span>Thu</span><b>P</b> Compare the shortest surface runs.</li>
+<li id="CF1-3-5"><span>Fri</span><b>R</b> Recommend a track from all trials.</li>
+</ol></div>
+</article>
+<article id="CF1-week-4">
+<div><h3>4 · The fox with two wheels</h3>
+<p><b>Before</b> · Count equal groups.</p>
+<p><b>Prepare</b> · Paper and pencil. Use marks for wheel teeth.</p>
+<p><b>Access</b> · Group marks for teeth.</p></div>
+<div><p><b>Predict linked motion.</b></p>
+<ol>
+<li id="CF1-4-1"><span>Mon</span><b>P</b> Identify a barrier and a response.</li>
+<li id="CF1-4-2"><span>Tue</span><b>N</b> Explain how a metaphor works.</li>
+<li id="CF1-4-3"><span>Wed</span><b>N</b> Relate tooth counts to whole turns.</li>
+<li id="CF1-4-4"><span>Thu</span><b>N</b> Trace direction across wheel joins.</li>
+<li id="CF1-4-5"><span>Fri</span><b>R</b> Predict turns and direction together.</li>
+</ol></div>
+</article>
+<article id="CF1-week-5">
+<div><h3>5 · A rehearsal behind the curtain</h3>
+<p><b>Before</b> · Recall quarter turns.</p>
+<p><b>Prepare</b> · Paper and pencil. Earlier tickets are optional.</p>
+<p><b>Access</b> · Point while a partner reads.</p></div>
+<div><p><b>Teach and test a toy.</b></p>
+<ol>
+<li id="CF1-5-1"><span>Mon</span><b>P</b> Explain why to check a claim.</li>
+<li id="CF1-5-2"><span>Tue</span><b>P</b> Replace unclear stage directions.</li>
+<li id="CF1-5-3"><span>Wed</span><b>R</b> Check a turn prediction.</li>
+<li id="CF1-5-4"><span>Thu</span><b>R</b> Find a trial that disproves “always”.</li>
+<li id="CF1-5-5"><span>Fri</span><b>R</b> Revise a demonstration for a visitor.</li>
+</ol></div>
+</article>
+<footer>Pause for a midpoint check. Keep one independent explanation and repeat one assisted step. <a class="screen" href="#start">Index</a></footer>
+</section>
+<section id="CF1-6">
+<p class="kicker">Flask and Lamp · Term 3 · CF1 · 07 / 12</p>
+<h2>The Clockwork Fair · Weeks 6–10</h2>
+<aside>Each week · 5 × 20–35 min · <b>N</b> introduce · <b>P</b> practise · <b>R</b> review · Keep Friday’s response.</aside>
+<article id="CF1-week-6">
+<div><h3>6 · The folded butterfly</h3>
+<p><b>Before</b> · Count from a line.</p>
+<p><b>Prepare</b> · Paper, pencil and an optional square grid.</p>
+<p><b>Access</b> · Say each row and gap.</p></div>
+<div><p><b>Reflect a pattern.</b></p>
+<ol>
+<li id="CF1-6-1"><span>Mon</span><b>P</b> Explain the effect of a detail.</li>
+<li id="CF1-6-2"><span>Tue</span><b>N</b> Write two endings from one clue.</li>
+<li id="CF1-6-3"><span>Wed</span><b>N</b> Locate a reflection across a line.</li>
+<li id="CF1-6-4"><span>Thu</span><b>P</b> Check equal distances and rows.</li>
+<li id="CF1-6-5"><span>Fri</span><b>R</b> Repair and verify a wing design.</li>
+</ol></div>
+</article>
+<article id="CF1-week-7">
+<div><h3>7 · The balancing bear</h3>
+<p><b>Before</b> · Share equal groups.</p>
+<p><b>Prepare</b> · Paper, pencil and equal-sized marks for weights.</p>
+<p><b>Access</b> · Cross out marks in pairs.</p></div>
+<div><p><b>Balance unknown weights.</b></p>
+<ol>
+<li id="CF1-7-1"><span>Mon</span><b>P</b> Explain why fair measures matter.</li>
+<li id="CF1-7-2"><span>Tue</span><b>P</b> Write a question and reply in dialogue.</li>
+<li id="CF1-7-3"><span>Wed</span><b>N</b> Preserve equality on a balance.</li>
+<li id="CF1-7-4"><span>Thu</span><b>N</b> Check empty pans before weighing.</li>
+<li id="CF1-7-5"><span>Fri</span><b>R</b> Find one bear’s weight and verify it.</li>
+</ol></div>
+</article>
+<article id="CF1-week-8">
+<div><h3>8 · The wheel of surprises</h3>
+<p><b>Before</b> · Name parts of eight.</p>
+<p><b>Prepare</b> · Paper and pencil. A page folded into eight parts is optional.</p>
+<p><b>Access</b> · Use a spoken tally.</p></div>
+<div><p><b>Compare chance with results.</b></p>
+<ol>
+<li id="CF1-8-1"><span>Mon</span><b>P</b> Describe a fair selection.</li>
+<li id="CF1-8-2"><span>Tue</span><b>P</b> Replace a misleading promise.</li>
+<li id="CF1-8-3"><span>Wed</span><b>N</b> Count equally likely outcomes.</li>
+<li id="CF1-8-4"><span>Thu</span><b>N</b> Explain variation in a short trial.</li>
+<li id="CF1-8-5"><span>Fri</span><b>R</b> Design and explain a fair spinner.</li>
+</ol></div>
+</article>
+<article id="CF1-week-9">
+<div><h3>9 · The silent performance</h3>
+<p><b>Before</b> · Count past an hour.</p>
+<p><b>Prepare</b> · Paper, pencil and a page to use as a cue card.</p>
+<p><b>Access</b> · Use visible or spoken cues.</p></div>
+<div><p><b>Plan an accessible show.</b></p>
+<ol>
+<li id="CF1-9-1"><span>Mon</span><b>P</b> Identify a way to include a child.</li>
+<li id="CF1-9-2"><span>Tue</span><b>N</b> Translate sounds into visible cues.</li>
+<li id="CF1-9-3"><span>Wed</span><b>P</b> Add intervals across the hour.</li>
+<li id="CF1-9-4"><span>Thu</span><b>P</b> Separate card size from distance.</li>
+<li id="CF1-9-5"><span>Fri</span><b>R</b> Give a running order and paired cues.</li>
+</ol></div>
+</article>
+<article id="CF1-week-10">
+<div><h3>10 · The smallest performer</h3>
+<p><b>Before</b> · Relate groups to turns.</p>
+<p><b>Prepare</b> · Paper and pencil. Bring earlier tickets if available.</p>
+<p><b>Access</b> · Direct a partner’s hands.</p></div>
+<div><p><b>Defend a toy prediction.</b></p>
+<ol>
+<li id="CF1-10-1"><span>Mon</span><b>P</b> Thank a helper for a specific action.</li>
+<li id="CF1-10-2"><span>Tue</span><b>R</b> Revise an inference with new evidence.</li>
+<li id="CF1-10-3"><span>Wed</span><b>R</b> Check linked turns in reverse.</li>
+<li id="CF1-10-4"><span>Thu</span><b>R</b> Compare all trials against a target.</li>
+<li id="CF1-10-5"><span>Fri</span><b>R</b> Present a test, edit and question.</li>
+</ol></div>
+</article>
+<footer>Term review. Compare two dated samples and decide what to carry into the next project. <a class="screen" href="#start">Index</a></footer>
+</section>
+<section id="MM1-1">
+<p class="kicker">Flask and Lamp · Term 4 · MM1 · 08 / 12</p>
+<h2>Mountain Mail · Weeks 1–5</h2>
+<aside>Each week · 5 × 20–35 min · <b>N</b> introduce · <b>P</b> practise · <b>R</b> review · Keep Friday’s response.</aside>
+<article id="MM1-week-1">
+<div><h3>1 · A letter without a street</h3>
+<p><b>Before</b> · Count equal jumps.</p>
+<p><b>Prepare</b> · Paper, pencil and marks for map steps.</p>
+<p><b>Access</b> · List stops in order.</p></div>
+<div><p><b>Use scale to infer an address.</b></p>
+<ol>
+<li id="MM1-1-1"><span>Mon</span><b>P</b> Explain why a message needs clarity.</li>
+<li id="MM1-1-2"><span>Tue</span><b>N</b> Identify an audience from a salutation.</li>
+<li id="MM1-1-3"><span>Wed</span><b>N</b> Use a map scale to compare routes.</li>
+<li id="MM1-1-4"><span>Thu</span><b>N</b> Read a height profile in order.</li>
+<li id="MM1-1-5"><span>Fri</span><b>R</b> Give a route and an address clue.</li>
+</ol></div>
+</article>
+<article id="MM1-week-2">
+<div><h3>2 · Rain at the ridge</h3>
+<p><b>Before</b> · Read equal units.</p>
+<p><b>Prepare</b> · Paper and pencil. A square grid is optional.</p>
+<p><b>Access</b> · Read rainfall as a list.</p></div>
+<div><p><b>Trace water through a valley.</b></p>
+<ol>
+<li id="MM1-2-1"><span>Mon</span><b>P</b> Describe rain in a comparison.</li>
+<li id="MM1-2-2"><span>Tue</span><b>N</b> Connect cause and result in a letter.</li>
+<li id="MM1-2-3"><span>Wed</span><b>N</b> Find daily rain from running totals.</li>
+<li id="MM1-2-4"><span>Thu</span><b>N</b> Link evaporation, clouds and rain.</li>
+<li id="MM1-2-5"><span>Fri</span><b>R</b> Send a weather card with a check.</li>
+</ol></div>
+</article>
+<article id="MM1-week-3">
+<div><h3>3 · The frozen postbag</h3>
+<p><b>Before</b> · Count steps on a line.</p>
+<p><b>Prepare</b> · Paper, pencil and a number line or spoken counts.</p>
+<p><b>Access</b> · Trace an ordered scale.</p></div>
+<div><p><b>Track changes of state.</b></p>
+<ol>
+<li id="MM1-3-1"><span>Mon</span><b>P</b> Retell an image of thawing.</li>
+<li id="MM1-3-2"><span>Tue</span><b>P</b> Replace a vague word with evidence.</li>
+<li id="MM1-3-3"><span>Wed</span><b>N</b> Count temperature changes past zero.</li>
+<li id="MM1-3-4"><span>Thu</span><b>N</b> Distinguish melting from freezing.</li>
+<li id="MM1-3-5"><span>Fri</span><b>R</b> Explain a change with readings.</li>
+</ol></div>
+</article>
+<article id="MM1-week-4">
+<div><h3>4 · The wandering stream</h3>
+<p><b>Before</b> · Subtract two readings.</p>
+<p><b>Prepare</b> · Paper, pencil and marks for grains of sand.</p>
+<p><b>Access</b> · Tell the changes aloud.</p></div>
+<div><p><b>Explain a changing bank.</b></p>
+<ol>
+<li id="MM1-4-1"><span>Mon</span><b>P</b> Connect water with the land.</li>
+<li id="MM1-4-2"><span>Tue</span><b>N</b> Sequence a causal paragraph.</li>
+<li id="MM1-4-3"><span>Wed</span><b>P</b> Compare losses from marked banks.</li>
+<li id="MM1-4-4"><span>Thu</span><b>N</b> Distinguish erosion from deposition.</li>
+<li id="MM1-4-5"><span>Fri</span><b>R</b> Report a result and a limitation.</li>
+</ol></div>
+</article>
+<article id="MM1-week-5">
+<div><h3>5 · A parcel for the pass</h3>
+<p><b>Before</b> · Add groups of hundreds.</p>
+<p><b>Prepare</b> · Paper and pencil. Earlier cards are optional.</p>
+<p><b>Access</b> · Use supplied trial results.</p></div>
+<div><p><b>Choose protective packaging.</b></p>
+<ol>
+<li id="MM1-5-1"><span>Mon</span><b>P</b> Connect useful work to a need.</li>
+<li id="MM1-5-2"><span>Tue</span><b>P</b> Revise an unclear parcel label.</li>
+<li id="MM1-5-3"><span>Wed</span><b>N</b> Relate grams to a kilogram limit.</li>
+<li id="MM1-5-4"><span>Thu</span><b>P</b> Compare materials under equal tests.</li>
+<li id="MM1-5-5"><span>Fri</span><b>R</b> Revise a parcel proposal with evidence.</li>
+</ol></div>
+</article>
+<footer>Pause for a midpoint check. Keep one independent explanation and repeat one assisted step. <a class="screen" href="#start">Index</a></footer>
+</section>
+<section id="MM1-6">
+<p class="kicker">Flask and Lamp · Term 4 · MM1 · 09 / 12</p>
+<h2>Mountain Mail · Weeks 6–10</h2>
+<aside>Each week · 5 × 20–35 min · <b>N</b> introduce · <b>P</b> practise · <b>R</b> review · Keep Friday’s response.</aside>
+<article id="MM1-week-6">
+<div><h3>6 · Two names for a village</h3>
+<p><b>Before</b> · Order two dated records.</p>
+<p><b>Prepare</b> · Paper, pencil and three paper slips or marks.</p>
+<p><b>Access</b> · Arrange source cards.</p></div>
+<div><p><b>Trace a changed place name.</b></p>
+<ol>
+<li id="MM1-6-1"><span>Mon</span><b>P</b> Explain a memorial’s purpose.</li>
+<li id="MM1-6-2"><span>Tue</span><b>P</b> Compare evidence for two names.</li>
+<li id="MM1-6-3"><span>Wed</span><b>P</b> Find years between dated events.</li>
+<li id="MM1-6-4"><span>Thu</span><b>N</b> Order undisturbed layers by age.</li>
+<li id="MM1-6-5"><span>Fri</span><b>R</b> Link two names in an archive note.</li>
+</ol></div>
+</article>
+<article id="MM1-week-7">
+<div><h3>7 · A stamp for the valley</h3>
+<p><b>Before</b> · Multiply small amounts.</p>
+<p><b>Prepare</b> · Paper, pencil and a folded page or words.</p>
+<p><b>Access</b> · Describe a design aloud.</p></div>
+<div><p><b>Budget a commemorative stamp.</b></p>
+<ol>
+<li id="MM1-7-1"><span>Mon</span><b>P</b> Explain fair sharing of resources.</li>
+<li id="MM1-7-2"><span>Tue</span><b>N</b> Write a short commemorative caption.</li>
+<li id="MM1-7-3"><span>Wed</span><b>P</b> Compare bundles and single prices.</li>
+<li id="MM1-7-4"><span>Thu</span><b>N</b> Test a reversed print design.</li>
+<li id="MM1-7-5"><span>Fri</span><b>R</b> Defend a stamp and a budget.</li>
+</ol></div>
+</article>
+<article id="MM1-week-8">
+<div><h3>8 · Seats at the council</h3>
+<p><b>Before</b> · Identify half of a set.</p>
+<p><b>Prepare</b> · Paper and pencil. Use marks for votes.</p>
+<p><b>Access</b> · Use spoken voting totals.</p></div>
+<div><p><b>Make a shared decision.</b></p>
+<ol>
+<li id="MM1-8-1"><span>Mon</span><b>P</b> Listen to an overlooked group.</li>
+<li id="MM1-8-2"><span>Tue</span><b>N</b> Explain another view before replying.</li>
+<li id="MM1-8-3"><span>Wed</span><b>P</b> Distinguish a lead from a majority.</li>
+<li id="MM1-8-4"><span>Thu</span><b>N</b> Compare runoff from two surfaces.</li>
+<li id="MM1-8-5"><span>Fri</span><b>R</b> Support a motion and note a cost.</li>
+</ol></div>
+</article>
+<article id="MM1-week-9">
+<div><h3>9 · The message relay</h3>
+<p><b>Before</b> · Count symbols in groups.</p>
+<p><b>Prepare</b> · Paper, pencil and two scraps to compare copies.</p>
+<p><b>Access</b> · Dictate to a scribe.</p></div>
+<div><p><b>Test a relay message.</b></p>
+<ol>
+<li id="MM1-9-1"><span>Mon</span><b>P</b> Explain why letters travel.</li>
+<li id="MM1-9-2"><span>Tue</span><b>N</b> Compress a message without losing detail.</li>
+<li id="MM1-9-3"><span>Wed</span><b>P</b> Check groups against a length limit.</li>
+<li id="MM1-9-4"><span>Thu</span><b>N</b> Test a copying rule and compare reuse.</li>
+<li id="MM1-9-5"><span>Fri</span><b>R</b> Keep a checked message and revision.</li>
+</ol></div>
+</article>
+<article id="MM1-week-10">
+<div><h3>10 · The keepers of the lake</h3>
+<p><b>Before</b> · Choose an earlier sample.</p>
+<p><b>Prepare</b> · Paper and pencil. Earlier work is optional.</p>
+<p><b>Access</b> · Give a private presentation.</p></div>
+<div><p><b>Deliver and reflect.</b></p>
+<ol>
+<li id="MM1-10-1"><span>Mon</span><b>P</b> Connect different roles to one aim.</li>
+<li id="MM1-10-2"><span>Tue</span><b>R</b> Write a reply supported by two clues.</li>
+<li id="MM1-10-3"><span>Wed</span><b>R</b> Check route and spending constraints.</li>
+<li id="MM1-10-4"><span>Thu</span><b>R</b> Defend a claim with measured evidence.</li>
+<li id="MM1-10-5"><span>Fri</span><b>R</b> Present a reply and a year reflection.</li>
+</ol></div>
+</article>
+<footer>End of year. Compare the first and last projects and record a next goal on sheet 12. <a class="screen" href="#start">Index</a></footer>
+</section>
+<section id="paths">
+<p class="kicker">Flask and Lamp · Family pathways · 10 / 12</p>
+<h2>Joining partway through</h2>
+<p>Start with a theme the child wants to explore. Read the “Before” line and ask the learner to show the skill on a small example. If it is new, model one step and try a second example. Use the earlier week below as a bridge. Skip any entry test that would duplicate good recent evidence.</p>
+<aside>Joining a review week without earlier work? Use a fresh example. For the Willow Bend exhibition, make a small route, chart and caption first. The later projects offer sample evidence inside the final tasks.</aside>
+<h3>How the same skills return</h3>
+<p><b>Reason from a clue.</b> Willow Bend 1 links directions to a tree. Harbour Lights 1 separates observation from guesswork. The Clockwork Fair 10 changes a conclusion after new evidence. Mountain Mail 6 applies the same check to a place name.</p>
+<p><b>Group and compare.</b> Willow Bend 2 shares counters. Harbour Lights 4 uses a remainder to allocate boxes. The Clockwork Fair 7 solves equal groups with an unknown. Mountain Mail 7 compares pack costs. Teach number facts separately if counting slows the reasoning.</p>
+<p><b>Investigate.</b> Willow Bend 3 introduces a fair comparison. Harbour Lights 2 repeats it with a strip of paper. The Clockwork Fair 9 isolates card size from distance. Mountain Mail 5 transfers the method to parcel materials.</p>
+<div class="grid">
+<div><h3>A younger reader</h3>
+<p>Join at Harbour Lights 4. Read the story aloud. Ask for nine marks in groups of four, then try the larger problem. Let the child point and dictate a message.</p>
+<p><b>Keep</b> a drawing showing why a partial box still counts. <b>Repeat</b> the task with ten papers if a group disappears. <b>Defer</b> independent transcription while continuing separate reading lessons.</p></div>
+<div><h3>An older learner</h3>
+<p>Join at The Clockwork Fair 4. Ask for four groups of six and two groups of twelve. If the totals match, predict how a middle wheel changes the last wheel’s direction.</p>
+<p><b>Keep</b> a labelled prediction. <b>Repeat</b> with a fresh tooth count if the direction is right but turns are wrong. <b>Defer</b> half turns until whole turns are secure, then try the stretch task.</p></div>
+</div>
+<footer>These are illustrative paths. Choose support by what the learner shows, including through speech, signing or a scribe. <a class="screen" href="#start">Index</a></footer>
+</section>
+<section id="coverage">
+<p class="kicker">Flask and Lamp · Coverage and open questions · 11 / 12</p>
+<h2>What needs separate teaching?</h2>
+<p>References use the project codes on sheets 2–9. The examples show where an idea appears. They do not establish mastery or a local curriculum match.</p>
+<div class="grid">
+<div>
+<h3>Bible and discipleship</h3>
+<p>WB 2 retelling, HL 6 listening, CF1 7 honest measures, MM1 8 service. Add sustained reading in context. Ask a theological reviewer about genre, interpretive choices and voluntary participation.</p>
+<h3>English</h3>
+<p>WB 3 verbs, HL 5 editing, CF1 6 endings, MM1 10 letters. Add systematic decoding, fluency, spelling, grammar, handwriting and extended reading and composition.</p>
+<h3>Mathematics</h3>
+<p>WB 5 fractions, HL 1 regrouping, CF1 8 chance, MM1 1 scale. Add sequenced place value, fact recall, written operations, geometry and independent checks.</p>
+<h3>Science</h3>
+<p>WB 4 plant data, HL 6 vibration, CF1 3 motion, MM1 2–5 water and materials. Add sustained practical work, living systems and a broader sequence in matter and energy.</p>
+</div>
+<div>
+<h3>Humanities</h3>
+<p>WB 7 timelines, HL 8 sources, MM1 6–8 place names, trade and civic choices. Add local geography, documented history and community perspectives using suitable sources.</p>
+<h3>Arts</h3>
+<p>WB 9 captions, HL 7 patterns, CF1 9 performance, MM1 7 stamp design. Add music, technique, sustained making and response to artists’ work.</p>
+<h3>Technology</h3>
+<p>WB 6 checking steps, HL 9 rules, CF1 4 gears, MM1 9 relay tests. Add digital creation, computing, privacy and extended design projects.</p>
+<h3>Wellbeing</h3>
+<p>WB 8 listening, HL 9 welcome, CF1 3 rest, MM1 8 participation. Add age-appropriate relationships, movement, health and safety education.</p>
+</div>
+</div>
+<aside><b>Independent academic review</b> · Which entry skills are assumed too early? Check calculations, language load, experiment limits, access barriers and the evidence needed to progress. Record sample, concern, reviewer, date and follow-up separately.</aside>
+<footer>Carry one unresolved question into your next planning meeting. <a class="screen" href="#start">Index</a></footer>
+</section>
+<section id="reflection">
+<p class="kicker">Flask and Lamp · Copy for each learner · 12 / 12</p>
+<h2>Review and reflect</h2>
+<p>Use at week five, week ten or the end of the year. Date a sample, ask the learner to explain one decision and note any prompt that helped. A scribe or read-aloud support can preserve independent reasoning. Leave missing evidence open.</p>
+<p class="line"><b>Project, week and date</b></p>
+<p class="line"><b>I kept this because…</b></p>
+<p class="line"><b>One decision I can now explain…</b></p>
+<p class="line"><b>I changed my mind when…</b></p>
+<p class="line"><b>Next time I want to try…</b></p>
+<h3>Look across the year</h3>
+<p>Pick a first and a recent example from different projects. Compare a reading clue, a calculation and an investigation. Where did a prompt become unnecessary? Ask the learner to choose one goal. Keep a gap visible if no new example is available.</p>
+<p class="line"><b>Continue independently</b></p>
+<p class="line"><b>Repeat with help or defer until</b></p>
+<p class="line"><b>Separate teaching, resource and next review</b></p>
+<h3>Questions to confirm locally</h3>
+<p><b>#49</b> · Which local learning areas, year names, language choices and dates should replace the project labels? Confirm with the family, school or relevant authority.</p>
+<p><b>#50 Singapore</b> · Which individual arrangements, subjects, language work, milestones and assessment dates apply? <b>#51 Philippines</b> · Which competencies, portfolio samples and review meetings does the participating school expect?</p>
+<p><b>#52 Other settings</b> · Which state, province, country or programme applies? Check calendar, evidence format, learning time and reporting arrangements against current local sources before using the plan.</p>
+<footer>Keep the completed sheet private. These questions are planning prompts only. <a class="screen" href="#start">Index</a></footer>
+</section>
+</main>
+</body>
+</html>

@@ -1,8 +1,12 @@
 # Print and teach offline
 
-**Ages 7–10 · 30 weeks · 150 daily activities**
+**Ages 7–10 · 40 weeks · 200 daily activities**
 
-Start with [one activity](practice/harbour-lights-week-4-wednesday.pdf) and a pencil, or choose a full term below. Open a PDF and use **Download raw file** to save it before you go offline. The PDFs work without a server or classroom account. Keep completed sheets private. Printing a practice assessment does not send a score to Kolibri.
+Try [A picnic for everyone](practice/picnic-for-everyone.pdf) with twelve marks and a pencil. For the adult, twelve shared equally among three gives four each. With four people, everyone gets three. Open a PDF and use **Download raw file** to save it before you go offline. The PDFs work without a server or classroom account. Keep completed sheets private. Printing a practice assessment does not send a score to Kolibri.
+
+## Plan a teaching year
+
+Download the twelve-page map in [A4](planning/teaching-year-a4.pdf) or [US Letter](planning/teaching-year-letter.pdf). Start with one five-week block. Each entry describes preparation, prior knowledge and evidence of learning. The final pages include suggestions for starting partway through, supplementary teaching needs and a review sheet. This is a flexible sequence with coverage gaps. It has not been independently certified against a local curriculum.
 
 ## Choose a term
 
@@ -13,12 +17,24 @@ Each ten-week project combines Bible study, English, maths and science. Print th
 | **Willow Bend** · Plan a riverside exhibition | [A4](terms/willow-bend-learner-a4.pdf) · [US Letter](terms/willow-bend-learner-letter.pdf) | [A4](terms/willow-bend-teaching-guide-a4.pdf) · [US Letter](terms/willow-bend-teaching-guide-letter.pdf) |
 | **Harbour Lights** · Make a harbour newspaper | [A4](terms/harbour-lights-learner-a4.pdf) · [US Letter](terms/harbour-lights-learner-letter.pdf) | [A4](terms/harbour-lights-teaching-guide-a4.pdf) · [US Letter](terms/harbour-lights-teaching-guide-letter.pdf) |
 | **The Clockwork Fair** · Solve a mystery at a travelling toy fair | [A4](terms/clockwork-fair-learner-a4.pdf) · [US Letter](terms/clockwork-fair-learner-letter.pdf) | [A4](terms/clockwork-fair-teaching-guide-a4.pdf) · [US Letter](terms/clockwork-fair-teaching-guide-letter.pdf) |
+| **Mountain Mail** · Find a mountain postal route | [A4](terms/mountain-mail-learner-a4.pdf) · [US Letter](terms/mountain-mail-learner-letter.pdf) | [A4](terms/mountain-mail-teaching-guide-a4.pdf) · [US Letter](terms/mountain-mail-teaching-guide-letter.pdf) |
 
 ## Try a shorter lesson
 
 - **One session** — [Pack every copy](practice/harbour-lights-week-4-wednesday.pdf) asks how many boxes a boat will need to deliver 29 newspapers. For a practical science activity, try [Paper bridges](practice/paper-bridges.pdf) with two books and six pencils.
 - **One week** — Try Willow Bend’s bridge project with the [learner sheets](practice/bridges-week-learner.pdf) and [teaching notes](practice/bridges-week-teaching-guide.pdf). Or work through *A garden to share* with the [learner activities](practice/garden-learner.pdf) and [adult guide](practice/garden-teaching-guide.pdf).
 - **Review** — Print the [starter readings, questions and blank answer sheet](practice/starter-review.pdf). Use the [offline alternatives](practice/offline-alternatives.pdf) if the companion books are unavailable. Write one next step on a [feedback slip](practice/feedback-slips.pdf).
+
+## Rehearse a week with fictional learners
+
+[Download the complete offline kit](pilot/bridge-kit.zip), extract the folder and open `docs/bridge-pilot.html`. The adult facilitator keeps the event cards, private checks and adult notes separate. Try it yourself with fictional profiles. Do not collect information about children.
+
+| Print single-sided | A4 | US Letter |
+| --- | --- | --- |
+| Participant task and two fictional learner cards | [1 page](pilot/participant-a4.pdf) | [1 page](pilot/participant-letter.pdf) |
+| Facilitator instructions, consent, events, observation sheet and reset | [4 pages](pilot/facilitator-a4.pdf) | [4 pages](pilot/facilitator-letter.pdf) |
+
+For a lost worksheet, print [Thursday’s experiment](pilot/bridge-replacement.pdf). The kit also includes the blank family week, learner pages and separate teaching notes.
 
 ## Plan and review
 
@@ -42,4 +58,4 @@ Start with a [blank family week](planning/family-week.pdf). The regional sheets 
 - [Prepare an invitation](../docs/family-forms.md) using the [plain email template](../docs/family-invitation.txt), Google Forms or Microsoft Forms. To choose the questions offline, download the [invitation builder](../docs/parent-invitation.html) and open the saved HTML file in a browser. Nothing is sent automatically.
 - [Prepare a tutoring enquiry](planning/tutor-enquiry.pdf). Write down a topic and the question you want to discuss before contacting an educator.
 
-The [Clockwork Fair source](https://github.com/nissifield/flask-and-lamp/blob/ef417707e2d4a258fc3d93557a61f9810acf76a7/portal/term-three.html) and [curriculum map](https://github.com/nissifield/flask-and-lamp/blob/ef417707e2d4a258fc3d93557a61f9810acf76a7/docs/curriculum.md) include weekly objectives and adaptations. The other PDFs come from the [earlier teaching collection](https://github.com/nissifield/flask-and-lamp/tree/afeb04146848f0c39c55b0c1bc79e7b849ecf8e3). These projects cover part of a curriculum.
+The [curriculum guide](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/curriculum.md) describes the four projects. The [earlier teaching collection](https://github.com/nissifield/flask-and-lamp/tree/afeb04146848f0c39c55b0c1bc79e7b849ecf8e3) and [Clockwork Fair source](https://github.com/nissifield/flask-and-lamp/blob/ef417707e2d4a258fc3d93557a61f9810acf76a7/portal/term-three.html) remain available. Match the edition on a replacement page with the adult guide. Mountain Mail uses MM1.

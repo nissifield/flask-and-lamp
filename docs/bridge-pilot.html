@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>A week at the kitchen table · Adult rehearsal · Flask and Lamp</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f3ef;color:#203e35;font:1.05rem/1.48 system-ui,sans-serif;overflow-wrap:anywhere}
+main,nav{max-width:46rem;margin:1rem auto;padding:0 1rem}
+section{background:white;margin-bottom:1.5rem;padding:clamp(1rem,5vw,2.6rem);border:1px solid #adbcb2}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.13;margin:.5em 0 .28em}
+h1,h2{font-size:clamp(1.9rem,5vw,2.65rem);letter-spacing:-.025em}
+h3{font-size:1.35em}p,ol,ul{margin:.35em 0 .9em}
+ol,ul{padding-left:1.25em}li{margin:.42em 0}
+header{font-size:.82em;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.35em;border-top:4px solid;padding-top:.75em}
+header span:last-child{color:#84431c}
+blockquote,.note{margin:1em 0;border-left:4px solid #a25a2b;padding:.6em 1em;background:#f7f4ea}
+blockquote{font:1.1em/1.4 Georgia,serif}
+a{color:#125a48;text-underline-offset:.18em}a:focus-visible,button:focus-visible{outline:3px solid #a25a2b;outline-offset:3px}
+button{background:#164637;color:white;border:2px solid #164637;border-radius:.35em;padding:.65em;font:inherit;cursor:pointer;min-height:44px}
+nav div{display:flex;gap:.6em;flex-wrap:wrap}
+.card{border:1px dashed #4c665b;margin-top:1em;padding:.75em 1em;break-inside:avoid}
+.card h3,.card p:last-child{margin:0}
+table{border-collapse:collapse;width:100%;font-size:.91em;table-layout:fixed}
+caption{text-align:left;font-weight:bold;margin:.3em 0}
+td,th{padding:.48em;border:1px solid #66786e;text-align:left}
+th:first-child{width:46%}tbody th{font-weight:normal}
+.line{display:block;border-bottom:1px solid #798780;height:1.9em}
+@page{margin:15mm}
+@media print{
+ body{color:black;background:white;font:11.5pt/1.32 Arial,sans-serif}
+ main,section{margin:0;max-width:none;padding:0;border:0}
+ section+section{break-before:page}nav{display:none}
+ h1,h2{font-size:25pt}h3{font-size:14pt}
+ header span:last-child{color:black}
+ .note,blockquote{background:none;border-color:black}
+ .card{margin-top:3mm}th,td{padding:1.7mm}
+ body[data-copy="participant"] .host,body[data-copy="host"] .participant{display:none}
+ body[data-copy="host"] .host:first-of-type,body[data-copy="host"] #begin{break-before:auto}
+}
+</style>
+<nav aria-label="Facilitator print controls">
+ <h1>A week at the kitchen table</h1>
+ <p>Adult rehearsal · Willow Bend, week three. This file contains the whole script. Share only the participant printout at the start. Print single-sided with browser headers and footers off.</p>
+ <div><button type="button" data-print="participant">Print participant sheet</button>
+ <button type="button" data-print="host">Print facilitator kit</button></div>
+ <p>Screen reader users can jump by heading. Start at <a href="#begin">Set up the rehearsal</a>. For an adult using assistive technology, provide just the participant page first. Read each event aloud at its turn or give a separate accessible copy.</p>
+ <p><a href="../materials/planning/family-week.pdf">Blank week</a> · <a href="../materials/practice/bridges-week-learner.pdf">Learner week</a> · <a href="../materials/practice/bridges-week-teaching-guide.pdf">Adult guide</a> · <a href="../materials/pilot/bridge-replacement.pdf">Replacement activity</a> · <a href="#observe">Blank comparison</a></p>
+ <noscript>Use the <a href="../materials/pilot/participant-a4.pdf">participant PDF</a> or <a href="../materials/pilot/facilitator-a4.pdf">facilitator PDF</a>. Printing this whole file includes the facilitator pages.</noscript>
+</nav>
+<main>
+<section class="participant" aria-labelledby="try">
+<header><span>Flask and Lamp · Willow Bend 03</span><span>Participant · 1 of 1</span></header>
+<h2 id="try">Can a paper bridge hold six pencils?</h2>
+<p>You are the adult planning a short week. Use only the fictional work supplied. You may ask for help, take a break, skip anything or stop. Leave real names and accounts out.</p>
+<h3>Choose one role</h3>
+<p><b>Parent.</b> Teach two siblings, Sam and Robin, at one table. Use one set of supplies. You’re the only adult.</p>
+<p><b>Educator.</b> Teach a mixed-age group. Sam and Robin are the two learners you’ll follow. The group shares one device. Sam’s family needs a paper copy to take home.</p>
+<div class="card"><h3>Sam · count and describe</h3>
+<p>Sam likes to explain things aloud. Count the pencils and show the numbers with marks. An adult can read the instructions.</p></div>
+<div class="card"><h3>Robin · compare and explain</h3>
+<p>Robin can read a simple graph. Compare two results. If there’s time, add a graph on squared paper. Keep this extra task off Sam’s sheet.</p></div>
+<h3>Plan your week</h3>
+<p>Use 6–9 March 2028, Monday to Thursday. Keep Tuesday morning free for a fixed appointment. Review on Thursday. Use the five activities from <i>A bridge made of paper</i>. The printed day names give the order. You choose when each one happens.</p>
+<p>Prepare one shared supplies list, a learner copy for each person and a separate teaching guide. There is one printer. Set the device aside while teaching. Pick it up for reprints, reports and planning.</p>
+<p class="note"><b>Pause here.</b> Tell the facilitator when you’re ready. They’ll give you each change of plan in turn. No need to finish every step.</p>
+</section>
+<section class="host" id="begin" aria-labelledby="setup">
+<header><span>Flask and Lamp · Adult rehearsal</span><span>Facilitator · 1 of 4</span></header>
+<h2 id="setup">Set up the rehearsal</h2>
+<p>Practise alone first. Obtain owner approval before inviting an independent adult. No children need to take part. Use a disposable classroom and fictional profiles, or rehearse on paper. Keep real accounts and household settings out of reach.</p>
+<h3>Prepare two identical rounds</h3>
+<ol>
+<li>For each round, put the participant sheet, two blank week plans, two copies of the learner week and one separate adult guide on the table. Keep the replacement, event cards and observation sheets with you.</li>
+<li>Gather two equal-height books, two identical sheets, a ruler, six pencils and one device for the table. Keep squared paper unavailable. Allow spoken or drawn responses. Offer an accessible copy or reader before timing.</li>
+<li>Choose the parent or educator role. Keep the same role, materials and events in both rounds. Compare the usual method with Flask and Lamp. Reverse the order for the next rehearsal. Use a fresh scorecard per role.</li>
+<li>For the digital round prepare a clean local planner and classroom. Provide the first-use instructions. Measure the first lesson and coach report separately. If unavailable, mark those steps unobserved.</li>
+</ol>
+<h3>Read before making notes</h3>
+<blockquote>We’re testing the instructions. I’ll note which tasks you complete, where you ask for help, the time spent and anything you would change. We won’t record your screen, voice or identity. You can skip any task or stop, and I’ll discard your notes if you withdraw. You can check my notes before we finish. I’ll delete them by the date below. Do you agree to take part?</blockquote>
+<p>Delete by ___________________ &nbsp; Adult agreed verbally □</p>
+<p class="note">Set the date before asking. Without agreement stop and discard notes. Never record names, contact details, passwords, photos, scores tied to real people or device logs. Publishing findings requires separate permission.</p>
+</section>
+<section class="host" aria-labelledby="events">
+<header><span>Willow Bend · Week three</span><span>Facilitator · 2 of 4</span></header>
+<h2 id="events">Reveal one change at a time</h2>
+<p>Cut along the dotted edges or read each card aloud. Wait for the adult to finish or skip a step. Keep the next card hidden. Use the same events in both rounds.</p>
+<div class="card"><h3>1 · The cupboard</h3>
+<p>There’s only one pair of books and no squared paper. Make a plan that works today. Leave a reminder for the person setting up. Prepare the essential work for Sam.</p></div>
+<div class="card"><h3>2 · An unexpected trip</h3>
+<p>Wednesday is no longer available. Keep Tuesday’s appointment and rearrange the unfinished work. The sheet for <b>Thursday · Test a fold</b> is lost. Replace only that activity. Put the device aside again.</p></div>
+<div class="card"><h3>3 · What came back</h3>
+<p>Sam’s paper reads “Flat 1, folded 4.” Sam explains aloud, “I moved the books between tests.” Robin’s graph hasn’t been returned. A fictional coach report for 9 March 2028 shows Robin submitted the starter quiz and scored 0%. Decide what to record and give one next step.</p></div>
+<div class="card"><h3>4 · A second attempt</h3>
+<p>Sam returns a note. “This time the gap stayed at 10 cm. Flat 2, folded 3.” Keep the first attempt. Prepare a question for a tutor about Sam’s second trial. Show the copy you would pass on. Send nothing.</p></div>
+<div class="card"><h3>5 · Next Monday</h3>
+<p>The tutor writes “Try three trials with the same gap.” Decide what to practise next week. Check what remains unfinished and what should stay in the past week. Leave the shared device ready for the next adult.</p></div>
+</section>
+<section class="host" id="observe" aria-labelledby="compare">
+<header><span>Willow Bend · Observation sheet</span><span>Facilitator · 3 of 4</span></header>
+<h2 id="compare">Compare two rounds</h2>
+<p>Role &nbsp; □ Parent &nbsp; □ Educator &nbsp; &nbsp; First &nbsp; □ Usual &nbsp; □ Flask and Lamp</p>
+<p>Leave unobserved cells blank. Write zero only when you observed zero. Stop the active timer while waiting. Count paper used in excess of what the task needed.</p>
+<table>
+<caption>One role per sheet · minutes unless marked count</caption>
+<thead><tr><th scope="col">Measure</th><th scope="col">Usual</th><th scope="col">Flask and Lamp</th></tr></thead>
+<tbody>
+<tr><th scope="row">Setup and first lesson</th><td></td><td></td></tr>
+<tr><th scope="row">Find the parent report</th><td></td><td></td></tr>
+<tr><th scope="row">Plan and prepare</th><td></td><td></td></tr>
+<tr><th scope="row">Daily admin and reprint</th><td></td><td></td></tr>
+<tr><th scope="row">Review and handover</th><td></td><td></td></tr>
+<tr><th scope="row">Prepare next week</th><td></td><td></td></tr>
+<tr><th scope="row">Waiting, separate from active time</th><td></td><td></td></tr>
+<tr><th scope="row">Repeated entries · count</th><td></td><td></td></tr>
+<tr><th scope="row">Requests for help · count</th><td></td><td></td></tr>
+<tr><th scope="row">Unused pages · count</th><td></td><td></td></tr>
+<tr><th scope="row">Missing tasks · count</th><td></td><td></td></tr>
+<tr><th scope="row">Duplicate tasks · count</th><td></td><td></td></tr>
+</tbody></table>
+<h3>Ask the adult</h3>
+<p>Where did you hesitate or need a hand? What would you skip next time?<span class="line"></span><span class="line"></span></p>
+<h3>Stop and record separately</h3>
+<p>Did a page expose private details or was a step inaccessible? Stop that step. Note only the task, barrier and recovery. Do not copy the exposed details.<span class="line"></span><span class="line"></span></p>
+</section>
+<section class="host" aria-labelledby="reset">
+<header><span>Willow Bend · Rehearsal checks</span><span>Facilitator · 4 of 4</span></header>
+<h2 id="reset">Check the work and reset</h2>
+<p>Keep this page private until the round ends. Let the adult find a solution. For each step below mark unaided, helped, skipped or blocked.</p>
+<ol>
+<li><b>Prepare.</b> One supplies list, separate tasks and separate teaching notes. Sharing the books or using example data works. A hand-drawn grid is one possible substitute.</li>
+<li><b>Recover.</b> Tuesday’s appointment stays fixed. Use Move on shared tasks. Rescheduling a learner’s day moves only their own flexible work. Only the missing activity gets a replacement. Sam’s essentials exclude Robin’s optional graph.</li>
+<li><b>Review.</b> Sam’s first trial changed two things. A useful next step is to control the gap. Robin’s unreturned paper is distinct from a submitted zero. Look for both attempts in Sam’s history.</li>
+<li><b>Hand over.</b> Ask the adult to read the preview. Only the chosen evidence and question belong in it. Keep sibling details, private notes, device controls and credentials out.</li>
+<li><b>Continue.</b> Check that unfinished work and the tutor’s suggestion can be found next week. Watch for missing or repeated tasks and completed work accidentally reopened.</li>
+</ol>
+<h3>Between rounds and at the end</h3>
+<p>□ Sign out of Kolibri and the private planner separately. Close tabs. Reopen and check the device shows no previous work without sign-in.</p>
+<p>□ Collect printouts and clear test downloads and print queues. Ask the operator to reset only the disposable profiles and test environment. Never delete a household classroom. Use a clean starting copy for round two.</p>
+<p>□ Let the adult check the anonymous notes and withdraw them. Honour the deletion date. Discard the fictional work. Share no findings without permission.</p>
+<h3>Fix and repeat</h3>
+<p>Address privacy, recovery and access failures first. Which step changed, and what happened when you repeated it?<span class="line"></span><span class="line"></span></p>
+</section>
+</main>
+<script>
+for (const button of document.querySelectorAll('[data-print]')) {
+  button.addEventListener('click', () => {
+    document.body.dataset.copy = button.dataset.print;
+    window.print();
+  });
+}
+window.addEventListener('afterprint', () => delete document.body.dataset.copy);
+</script>
+</html>
