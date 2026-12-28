@@ -52,7 +52,15 @@ details{margin-top:.7rem}
 #cards article{border-top:1px solid var(--line);padding:.9rem 0}
 #cards .row{margin-top:.6rem}
 #cards .check{font-weight:700}
-#cards label.photo{font-weight:500}
+#cards label.photo,#cards label.rubric-choice{font-weight:500}
+#criteria fieldset{margin:.8rem 0;background:#f1f5ef}
+#criteria label{margin-bottom:.7rem}
+#criteria legend{color:var(--teal)}
+#criteria select{white-space:normal}
+.criteria-list{padding-left:1.35em}
+.criteria-list li{margin:.45em 0;break-inside:avoid}
+.criteria-list p{white-space:pre-wrap;margin:.15em 0}
+#preview h4{margin-bottom:.3em;break-after:avoid}
 #cards .picked{border-left:4px solid var(--teal);padding-left:.8rem}
 #cards button{font-size:.92rem}
 img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65rem auto}
@@ -118,7 +126,7 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 <button id="new">Add learner</button><button id="example">Try a fictional example</button>
 <button class="warn" id="clear">Reset all learners</button></div>
 <details id="files"><summary>Save or reopen a private working file</summary>
-<p>This unencrypted JSON file includes this learner’s notes, judgements and references. It omits pictures and print choices. Keep it in protected storage. Do not send it as a portfolio. Reopen it here and reattach any images you need. Each collection holds up to 200 samples.</p>
+<p>This unencrypted JSON file includes this learner’s notes, judgements, rubrics, feedback and references. It omits pictures and print choices. Keep it in protected storage. Do not send it as a portfolio. Reopen it here and reattach any images you need. Each collection holds up to 200 samples. Earlier version 1 files open without criteria. Save a new version 2 copy to keep rubrics.</p>
 <div class="row"><button id="save">Save current learner</button></div>
 <label>Open a saved JSON copy as a separate learner<input id="load" type="file" accept=".json,application/json"></label>
 </details>
@@ -157,14 +165,19 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 <button id="detach" type="button">Remove picture</button>
 </div>
 </details>
-<details id="rubric"><summary>My judgement and next step</summary>
+<details id="rubric"><summary>My judgement, rubric and next step</summary>
 <p>Use your own observations. A reader, scribe or communication aid can support independent reasoning. These descriptions are for family reflection.</p>
-<label>How was this skill demonstrated?<select id="judgement">
+<label>Overall judgement · optional<select id="judgement">
 <option value="">Leave unassessed</option>
 <option>With guidance · needed a prompt about the skill</option>
 <option>Independent · explained a new example</option>
 <option>Revisit · needs another opportunity to practise</option>
 </select></label>
+<h3>My rubric</h3>
+<p>Add up to eight things to look for. For example, check “Kept the gap fixed” separately from “Explained the change in load”. Choose a judgement yourself or leave it open. Nothing is scored or averaged.</p>
+<p class="muted">Each criterion uses the descriptions above. The rubric and feedback stay private unless you include this sample’s rubric in step 3. Choose overall judgements separately in step 4.</p>
+<div id="criteria"></div>
+<button type="button" id="criterionAdd">Add criterion</button>
 <label>Next teaching step<textarea id="next" rows="2" maxlength="300"></textarea></label>
 </details>
 <label>Private note · never printed<textarea id="note" rows="2" maxlength="400" placeholder="Reminder for the next lesson"></textarea></label>
@@ -175,7 +188,7 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 <section id="choose">
 <p class="kicker">03 · Select for review</p>
 <h2>My samples</h2>
-<p>Choose only work for the child named in your review. Earlier entries stay separate when you add a later attempt.</p>
+<p>Choose only work for the child named in your review. Use <b>Another attempt</b> to keep the earlier work and reuse the criteria with a fresh judgement.</p>
 <fieldset><legend>Review dates · both days included</legend>
 <p class="muted">Choose a week, term or year. Leave either end open if needed. Work outside the range is deselected and stays in the collection.</p>
 <div class="grid"><label>From<input type="date" id="from" min="0001-01-01" max="9999-12-31"></label>
@@ -195,9 +208,10 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 <fieldset id="extras"><legend>Include only if useful</legend>
 <label class="check"><input type="checkbox" id="intro">Teaching approach and routine</label>
 <label class="check"><input type="checkbox" id="refs">Paper or file labels on selected work</label>
-<label class="check"><input type="checkbox" id="levels">My judgements</label>
+<label class="check"><input type="checkbox" id="levels">Overall parent judgements only</label>
 <label class="check"><input type="checkbox" id="steps">Next teaching steps</label>
 </fieldset>
+<p class="muted">Include individual rubrics in step 3. Check each piece of feedback before sharing.</p>
 <p id="areaSummary" class="muted"></p>
 </div>
 <div id="preview"></div>
@@ -309,6 +323,7 @@ function preview() {
     line('What I observed',s.observation);
     if (by('refs').checked) line('Reference',s.reference);
     if (by('levels').checked) line('Parent reflection',s.judgement);
+    if (s.includeCriteria) showCriteria(piece,s.criteria);
     if (by('steps').checked) line('Next step',s.next);
     if (s.includePicture && s.picture) {
       const figure = node('figure'), image = node('img');
@@ -321,7 +336,7 @@ function preview() {
   }
 }
 function clearChoices() {
-  for (const s of child.samples) s.picked = s.includePicture = false;
+  for (const s of child.samples) s.picked = s.includeCriteria = s.includePicture = false;
   for (const extra of extras) extra.checked = false;
 }
 function imageState(src='') {
@@ -334,10 +349,69 @@ function imageState(src='') {
   }
   by('caption').required = !!src;
 }
+function renumber() {
+  const rows = by('criteria').children;
+  by('criterionAdd').disabled = rows.length >= 8;
+  for (const [i,row] of [...rows].entries()) {
+    row.querySelector('legend').textContent = 'Criterion ' + (i+1);
+    row.querySelector('button').setAttribute('aria-label','Remove criterion ' + (i+1));
+  }
+}
+function addCriterion(values = {}) {
+  const row = node('fieldset');
+  row.append(node('legend'));
+  const criterion = node('input'), judgement = node('select'), feedback = node('textarea');
+  criterion.maxLength = 120;
+  criterion.value = values.criterion || '';
+  criterion.placeholder = 'Describe one observable skill';
+  for (const option of by('judgement').options) {
+    judgement.add(new Option(option.text.split(' · ')[0],option.value));
+  }
+  judgement.value = values.judgement || '';
+  feedback.rows = 2;
+  feedback.maxLength = 300;
+  feedback.value = values.feedback || '';
+  for (const [caption,control] of [['What to look for',criterion],['My judgement',judgement],
+    ['Evidence or feedback · optional',feedback]]) {
+    const label = node('label',caption);
+    label.append(control);
+    row.append(label);
+  }
+  row.append(button('Remove criterion','',()=>{
+    const next = row.nextElementSibling;
+    row.remove();
+    renumber();
+    dirty = true;
+    invalidate();
+    (next?.querySelector('input') || by('criterionAdd')).focus();
+  }));
+  by('criteria').append(row);
+  renumber();
+  return criterion;
+}
+by('criterionAdd').onclick = () => {
+  dirty = true;
+  invalidate();
+  addCriterion().focus();
+};
+function showCriteria(parent, criteria) {
+  if (!criteria.length) return;
+  const list = node('ol',undefined,'criteria-list');
+  for (const row of criteria) {
+    const entry = node('li');
+    entry.append(node('b',row.criterion));
+    if (row.judgement) entry.append(node('p',row.judgement));
+    if (row.feedback) entry.append(node('p',row.feedback));
+    list.append(entry);
+  }
+  parent.append(node('h4','Parent rubric'),list);
+}
 function clearForm() {
   generation++;
   loading = dirty = false;
   editing = null;
+  by('criteria').replaceChildren();
+  renumber();
   by('sample').reset();
   by('support').open = by('rubric').open = false;
   by('error').hidden = true;
@@ -354,7 +428,7 @@ function render() {
   if (!child.samples.length) cards.append(node('p','No samples yet. Record a lesson or try the fictional example.'));
   child.samples.sort((a,b)=>a.date.localeCompare(b.date));
   for (const s of child.samples) {
-    if (!inRange(s)) {s.picked = s.includePicture = false; continue;}
+    if (!inRange(s)) {s.picked = s.includeCriteria = s.includePicture = false; continue;}
     const item = node('article');
     const photo = check('Also include this picture · ' + s.title,s.includePicture,yes=>{
       s.includePicture = yes;
@@ -362,24 +436,34 @@ function render() {
     });
     photo.classList.add('photo');
     photo.hidden = !s.picture || !s.picked;
+    const include = check('Include this rubric, judgements and feedback · ' + s.title,s.includeCriteria,yes=>{
+      s.includeCriteria = yes;
+      preview();
+    });
+    include.classList.add('rubric-choice');
+    include.hidden = !s.picked || !s.criteria.length;
     item.classList.toggle('picked',!!s.picked);
     item.append(check(s.title,!!s.picked,yes=>{
       s.picked = yes;
       if (!yes) {
-        s.includePicture = false;
+        s.includeCriteria = s.includePicture = false;
+        include.querySelector('input').checked = false;
         photo.querySelector('input').checked = false;
       }
+      include.hidden = !yes || !s.criteria.length;
       photo.hidden = !yes || !s.picture;
       item.classList.toggle('picked',yes);
       preview();
     }),node('small',formatDate(s.date) + ' · ' + s.kind),
-      node('small',s.areas.join(' · ')),node('p',s.observation),photo);
+      node('small',s.areas.join(' · ')),node('p',s.observation),photo,include);
+    if (s.criteria.length) item.append(node('small',s.criteria.length === 1 ? '1 criterion' : s.criteria.length + ' criteria'));
     const detail = node('details');
     detail.append(node('summary','Private record'));
     for (const [key, heading] of Object.entries({activity:'Instruction',resources:'Resources',
       reference:'Reference',judgement:'Parent reflection',next:'Next step',note:'Private note'})) {
       if (s[key]) detail.append(node('p',heading+' · '+s[key]));
     }
+    showCriteria(detail,s.criteria);
     if (s.picture) {
       const image = node('img');
       image.src = s.picture;
@@ -387,7 +471,9 @@ function render() {
       detail.append(image);
     }
     const actions = node('div',undefined,'row');
-    actions.append(button('Edit',s.title,()=>{
+    const label = s.title + ' · ' + formatDate(s.date);
+    item.querySelector('input').setAttribute('aria-label',label);
+    actions.append(button('Edit',label,()=>{
       if (!allowDiscard()) return;
       clearForm();
       editing = s;
@@ -396,14 +482,29 @@ function render() {
       imageState(s.picture);
       by('caption').value = s.caption || '';
       by('support').open = !!(picture || s.reference);
-      by('rubric').open = !!(s.next || s.judgement);
+      for (const row of s.criteria) addCriterion(row);
+      by('rubric').open = !!(s.criteria.length || s.next || s.judgement);
       by('editTitle').textContent = 'Edit sample';
       by('add').textContent = 'Save changes';
-      s.picked = s.includePicture = false;
+      s.picked = s.includeCriteria = s.includePicture = false;
       render();
       by('date').focus();
       status('Editing removes this sample from the print selection. Select it again after checking.');
-    }),button('Remove',s.title,()=>{
+    }),button('Another attempt',label,()=>{
+      if (!allowDiscard()) return;
+      clearForm();
+      for (const key of ['kind','title']) by(key).value = s[key];
+      boxes.forEach((box,i)=>box.checked = s.areas.includes(areas[i]));
+      for (const {criterion} of s.criteria) addCriterion({criterion});
+      by('rubric').open = !!s.criteria.length;
+      by('editTitle').textContent = 'Another attempt';
+      by('add').textContent = 'Add new attempt';
+      dirty = true;
+      clearChoices();
+      render();
+      by('date').focus();
+      status('Earlier work kept. Add a new date, activity and observation. Previous judgements and feedback were left behind.');
+    }),button('Remove',label,()=>{
       if (!confirm('Remove this sample from this tab? Saved files will stay unchanged.')) return;
       if (editing === s) clearForm();
       child.samples.splice(child.samples.indexOf(s),1);
@@ -490,6 +591,20 @@ by('sample').onsubmit = e => {
   }
   if (!entry.title || !entry.activity || !entry.observation) return error('Please enter a title, activity and observation.');
   if (picture && !by('caption').value.trim()) return error('Add a short picture description or remove the picture.');
+  entry.criteria = [];
+  const names = new Set();
+  for (const row of by('criteria').children) {
+    const input = row.querySelector('input');
+    const criterion = input.value.trim();
+    if (!criterion || names.has(criterion.toLowerCase())) {
+      by('rubric').open = true;
+      input.focus();
+      return error('Give each criterion a different description, or remove the unused row.');
+    }
+    names.add(criterion.toLowerCase());
+    entry.criteria.push({criterion,judgement:row.querySelector('select').value,
+      feedback:row.querySelector('textarea').value.trim()});
+  }
   entry.picture = picture;
   entry.caption = by('caption').value.trim();
   if (!editing && child.samples.length >= 200) return error('This workspace holds 200 samples. Save a working file before starting a new collection.');
@@ -554,9 +669,10 @@ by('photo').onchange = async () => {
     }
   }
 };
-const schema = 'flask-lamp-evidence-1';
+const schema = 'flask-lamp-evidence-2';
+const maxFileBytes = 4*1024*1024;
 function asRecord(s) {
-  return Object.fromEntries([...fields,'areas'].map(key=>[key,s[key]]));
+  return Object.fromEntries([...fields,'areas','criteria'].map(key=>[key,s[key]]));
 }
 by('save').onclick = () => {
   if (dirty) {
@@ -564,7 +680,19 @@ by('save').onclick = () => {
     return;
   }
   const data = {schema,label:child.label,context:child.context,samples:child.samples.map(asRecord)};
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  const text = JSON.stringify(data);
+  const file = new Blob([text],{type:'application/json'});
+  if (file.size > maxFileBytes) {
+    status('This copy exceeds 4 MiB. Shorten your notes and try saving again.');
+    return;
+  }
+  try {
+    readCopy(text);
+  } catch {
+    status('Could not prepare a file that will reopen. Check pasted text for special control characters.');
+    return;
+  }
+  const url = URL.createObjectURL(file);
   const link = node('a');
   link.href = url;
   link.download = 'private-learning-records.json';
@@ -576,10 +704,25 @@ function readCopy(text) {
   const valid = yes => { if (!yes) throw Error(); };
   const string = (s,max) => typeof s === 'string' && s.length <= max && !/[\u0000-\u0008\u000b-\u001f]/.test(s);
   const data = JSON.parse(text);
-  valid(data && data.schema === schema && string(data.label,45) && data.label.trim() &&
+  const exact = (obj,keys) => obj && typeof obj === 'object' && !Array.isArray(obj) &&
+    Object.keys(obj).length === keys.length && keys.every(k=>Object.hasOwn(obj,k));
+  valid(exact(data,['schema','label','context','samples']));
+  const legacy = data.schema === 'flask-lamp-evidence-1';
+  valid((legacy || data.schema === schema) && string(data.label,45) && data.label.trim() &&
     string(data.context,700) && Array.isArray(data.samples) && data.samples.length<=200);
   const samples = data.samples.map(s=>{
-    valid(s && typeof s === 'object' && Object.keys(s).length === fields.length+1);
+    valid(exact(s,legacy ? [...fields,'areas'] : [...fields,'areas','criteria']));
+    const criteria = legacy ? [] : s.criteria;
+    valid(Array.isArray(criteria) && criteria.length <= 8);
+    const names = new Set();
+    for (const row of criteria) {
+      valid(exact(row,['criterion','judgement','feedback']) && string(row.criterion,120) &&
+        row.criterion.trim() && !/[\r\n]/.test(row.criterion) && string(row.feedback,300) &&
+        [...by('judgement').options].some(o=>o.value === row.judgement));
+      const name = row.criterion.trim().toLowerCase();
+      valid(!names.has(name));
+      names.add(name);
+    }
     for (const key of fields) {
       const input = by(key);
       valid(string(s[key],input.maxLength > 0 ? input.maxLength : 100));
@@ -590,7 +733,7 @@ function readCopy(text) {
       new Date(s.date+'T00:00:00Z').toISOString().slice(0,10) === s.date);
     valid(Array.isArray(s.areas) && s.areas.length && new Set(s.areas).size === s.areas.length &&
       s.areas.every(name=>areas.includes(name)));
-    return asRecord(s);
+    return asRecord({...s,criteria});
   });
   return {label:data.label.trim(),context:data.context,samples};
 }
@@ -600,7 +743,7 @@ by('load').onchange = async () => {
   if (!file || !allowDiscard()) return;
   const token = generation;
   try {
-    if (file.size > 4*1024*1024) throw Error();
+    if (file.size > maxFileBytes) throw Error();
     const data = readCopy(await file.text());
     if (token !== generation) return;
     register(data);
@@ -616,6 +759,10 @@ by('example').onclick = () => {
     return {date,title,observation,next,areas:['Mathematics','Sciences'],kind:'Practical activity',
       activity:'We compared the number of pencils supported by flat and folded paper.',
       resources:'Two sessions with equal sheets, books, pencils and a ruler.',
+      criteria:[
+        {criterion:'Keep the gap fixed',judgement:'',feedback:''},
+        {criterion:'Compare two pencil counts',judgement:'',feedback:''}
+      ],
       note:'Fictional reminder for the folder',reference:'Envelope 3',judgement:''};
   }
   example.samples.push(sample('2028-03-06','Paper bridge · first trial',
@@ -623,6 +770,8 @@ by('example').onclick = () => {
     sample('2028-03-09','Paper bridge · repeat',
     'This time the gap stayed at 10 cm. Two pencils rested on flat paper and three on folded paper. The learner explained the difference of one.',
     'Try a different span and state what stayed fixed.'));
+  example.samples[0].criteria[0].feedback = 'Mark the starting positions on the table.';
+  example.samples[1].criteria[0].feedback = 'You checked both ends before testing again.';
   register(example);
   status('Added a separate fictional learner. Choose a sample to practise previewing.');
 };
