@@ -35,12 +35,12 @@ Preview the [Bible lesson](../portal/preview/page0.png), [learner dashboard](../
 Use [Podman](https://podman.io/docs/installation) as your regular Linux user with [podman-compose](https://pypi.org/project/podman-compose/) 1.6.0, curl and Python 3.10 or later. Leave ports 8080 and 8081 free. On Fedora, install Podman with `sudo dnf install podman pipx` and the Compose provider with `pipx install podman-compose==1.6.0`. Make sure `~/.local/bin` is on your PATH. Run the commands below on the server. Other devices need only a browser.
 
 ```sh
-git clone https://github.com/nissifield/flask-and-lamp.git
+git clone --single-branch --branch family-preview-rc2 https://github.com/nissifield/flask-and-lamp.git
 cd flask-and-lamp
 python3 classroom/start.py
 ```
 
-You can also [download the ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/heads/main.zip), extract it and run the last command inside the extracted folder.
+For offline lessons, [download the RC2 source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc2.zip), extract the whole folder and open <code>docs/start-here.html</code>. Guided recovery needs a Git checkout to identify the version.
 
 ### Install the starter classroom
 

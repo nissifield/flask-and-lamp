@@ -93,6 +93,10 @@ def guide(returning):
         return stop(RECOVERY if returning else "Setup stopped before installation. Try option 1 for a paper lesson.")
     secure = True
     if not returning:
+        if not (certificate.ROOT / ".git").exists():
+            print("This folder lacks the Git history needed for guided backup and recovery.")
+            print("For a lasting classroom, press Enter to cancel and follow docs/ubuntu-setup.md.")
+            print("An extracted ZIP still works for offline lessons and temporary testing.")
         print("This creates a classroom on this computer only. Internet is needed for the software and three books.")
         print("It enables HTTPS on ports 8080 and 8081 and exports a public certificate.")
         print("You decide whether to trust it in a dedicated browser profile.")

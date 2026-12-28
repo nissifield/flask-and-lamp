@@ -137,6 +137,17 @@ class Guide(unittest.TestCase):
             report.assert_called_once_with([])
         self.assertFalse(self.actions)
 
+    def test_extracted_source_warns_before_installation(self):
+        with patch.object(certificate, "ROOT", Path(self.home)):
+            log = self.visit(["2", ""])
+            self.assertIn("guided backup and recovery", log)
+            self.assertIn("docs/ubuntu-setup.md", log)
+            self.assertIn("Cancelled before installation", log)
+            self.assertFalse(self.actions)
+            # A linked Git worktree has a .git file instead of a directory.
+            (Path(self.home) / ".git").touch()
+            self.assertNotIn("lacks the Git history", self.visit(["2", ""]))
+
     def test_new_and_return(self):
         self.visit(['2', ''])
         self.assertFalse(self.actions)

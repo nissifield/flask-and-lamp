@@ -37,9 +37,11 @@ pipx ensurepath
 Close Terminal and open a new one. If you already have this candidate’s checkout, open Terminal in that folder and skip the download. Otherwise use a new folder and run these commands once.
 
 ```sh
-git clone --single-branch --branch release/family-preview-rc1 https://github.com/nissifield/flask-and-lamp.git lamp-rc1
-cd lamp-rc1
+git clone --single-branch --branch family-preview-rc2 https://github.com/nissifield/flask-and-lamp.git lamp-rc2
+cd lamp-rc2
 ```
+
+Git may display a “detached HEAD” notice. This is expected when you select a specific release tag.
 
 ## Check the tools
 
@@ -54,7 +56,7 @@ podman info --format '{{.Host.Security.Rootless}}'
 python3 -B classroom/family_restore.py check
 ```
 
-Expect Python 3.10 or newer, Ubuntu's Podman 4.9 series, the Compose executable installed by pipx (normally under `~/.local/bin`), **podman-compose version 1.6.0** and **true**. Rootless means the classroom runs under your own account. The last command checks Git and GnuPG and shows the project revision. Compare it with [#32](https://github.com/nissifield/flask-and-lamp/issues/32) and keep it with your installation notes. Stop if it differs. No backup has been made yet.
+Expect Python 3.10 or newer, Ubuntu's Podman 4.9 series, the Compose executable installed by pipx (normally under `~/.local/bin`), **podman-compose version 1.6.0** and **true**. Rootless means the classroom runs under your own account. The last command checks Git and GnuPG and shows the project revision. Compare it with the source revision in the [RC2 release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) and keep it with your installation notes. Stop if it differs. No backup has been made yet.
 
 - Wrong Compose version or missing command? Use `pipx list` to check which version was installed. Sign out of Ubuntu and back in, then check the path again. Stop if another copy still takes precedence.
 - Missing user mappings or a failed rootless check? Ask the administrator to check this account's [Podman user and group ranges](https://docs.podman.io/en/v4.9.3/markdown/podman.1.html#rootless-mode) in `/etc/subuid` and `/etc/subgid`. Keep the classroom under its original user.

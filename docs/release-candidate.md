@@ -1,6 +1,6 @@
-# Family preview RC1 review
+# Family preview RC2 review
 
-**For engineering review with fictional records only.** There is no signed release, migration recommendation or permission to recruit families. [#32](https://github.com/nissifield/flask-and-lamp/issues/32) records the exact candidate revision and check results. A new head needs a new comparison.
+**For engineering review with fictional records only.** There is no signed release, migration recommendation or permission to recruit families. See the [RC2 release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) for the exact revision and test results. [Issue #32](https://github.com/nissifield/flask-and-lamp/issues/32) retains the earlier review history.
 
 ## What to compare
 
@@ -14,11 +14,11 @@
 
 ## Review an exact revision
 
-Use an unused folder and an isolated machine. Copy the full reviewed commit from #32. These steps check the committed files without starting services. The checks below use Python 3.10+, Git, GnuPG, OpenSSL and Poppler tools. On Ubuntu, add `poppler-utils` to the [prerequisite packages](ubuntu-setup.md#install-the-missing-tools).
+Use an unused folder and an isolated machine. Copy the full source revision from the RC2 release notes. These steps check the committed files without starting services. The checks below use Python 3.10+, Git, GnuPG, OpenSSL and Poppler tools. On Ubuntu, add `poppler-utils` to the [prerequisite packages](ubuntu-setup.md#install-the-missing-tools).
 
 ```sh
-git clone --single-branch --branch release/family-preview-rc1 https://github.com/nissifield/flask-and-lamp.git lamp-rc1
-cd lamp-rc1
+git clone --single-branch --branch family-preview-rc2 https://github.com/nissifield/flask-and-lamp.git lamp-rc2
+cd lamp-rc2
 git rev-parse HEAD
 ```
 

@@ -1,5 +1,12 @@
 # Flask and Lamp pilot handoff
 
+## Family Preview RC2 · 29 December 2026
+
+- Follow the [candidate guide](release-candidate.md) for a tagged Git checkout. The detailed setup reference previously selected main. The launcher now warns before a new installation from an extracted folder because guided recovery needs the Git revision. All 19 setup tests and the capacity checks passed locally.
+- A failed replacement used to clear the picture and description in the editing form. The offline Chromium regression reproduced the loss, then passed after the fix. A valid replacement requires a fresh description. The Australian kit contains the same organiser. Only that file changed inside the kit.
+- On Fedora, the first disposable recovery trial hit container DNS timeouts alongside exhausted file watchers. Releasing temporary test agents and restarting the test portal restored service. The revised rehearsal only creates its test keyrings when needed and releases them before the restored classroom starts. A fresh unattended run verified the original HTTPS issuer, a fictional 50% score, the saved planner and an offline restored classroom. The host limits stayed unchanged.
+- See the [RC2 release record](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) for checks on the published revision. Independent recovery, privacy review, signed upgrades, physical printing and assistive technology trials remain open.
+
 ## HTTPS setup and certificate recovery · 29 December 2026
 
 Use [the guided setup](first-run.md) for a new loopback classroom and [the LAN instructions](classroom-https.md) to change the binding. Keep the original project name and back up both volumes. An older LAN installation must include the HTTPS override when the portal is recreated. Existing running services do not change until upgraded.

@@ -8,7 +8,7 @@ Flask and Lamp helps families and educators learn together with printable projec
 
 The project is inspired by Christian faith and takes its name from Jesus' parable in Matthew 25:1–13. The starter classroom includes a Bible-based unit alongside other learning activities and resources.
 
-**Release candidate for review** · [Check the candidate and its limits](docs/release-candidate.md). Use a separate test installation with invented records.
+**[Family Preview RC2](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2)** · [Check the candidate and its limits](docs/release-candidate.md). Use a separate test installation with invented records.
 
 **Early preview** · These projects cover part of a home education program. Start with fictional accounts. The portal and parent guide are in English. The classroom has a language selector.
 
@@ -110,7 +110,7 @@ Screenshots use fictional accounts.
 
 From an extracted copy of this candidate, open [Start here](docs/start-here.html) in your browser. The ten-minute lesson works offline. The [teaching year map](docs/year-map.html) and [adult rehearsal](docs/bridge-pilot.html) can also be opened from the folder.
 
-For a default local Linux classroom, first check the [requirements and safe return instructions](docs/first-run.md). From this branch’s project folder run `python3 classroom/start.py`. Choose a new classroom or check an existing setup. The guided path keeps optional device controls separate.
+For a default local Linux classroom, first check the [requirements and safe return instructions](docs/first-run.md). From the Git checkout run `python3 classroom/start.py`. Choose a new classroom or check an existing setup. The guided path keeps optional device controls separate.
 
 The [private planner](docs/parent-planner.md#review-learning-with-one-learner) supports four ten-week projects, breaks and 46 milestones per learner each year. [Start a new year](docs/parent-planner.md#start-the-next-year) with selected unfinished goals, keep earlier feedback and export one year at a time. Back up [the plan](docs/parent-planner.md#encrypted-planner-snapshot) and [the classroom](docs/recovery.md) separately. An adult can compare an observed Kolibri result against a paper record before saving. See the [support table](docs/pilot-support.md) and [pilot review worksheet](docs/pilot-review.md) before testing.
 
@@ -123,7 +123,7 @@ For a first installation, follow the [setup and recovery walkthrough](docs/first
 On other Linux systems, install [Podman](https://podman.io/docs/installation), Python 3.10 or later, curl and [podman-compose](https://pypi.org/project/podman-compose/) 1.6.0. Leave ports 8080 and 8081 free. Run as your regular user:
 
 ```sh
-git clone --branch release/family-preview-rc1 https://github.com/nissifield/flask-and-lamp.git
+git clone --branch family-preview-rc2 https://github.com/nissifield/flask-and-lamp.git
 cd flask-and-lamp
 python3 classroom/start.py
 ```
@@ -147,7 +147,7 @@ For manual setup, troubleshooting and other options, see the [detailed setup ref
 If you use Codex or another AI assistant with access to your Linux computer, copy this prompt into it:
 
 ```text
-Help me set up https://github.com/nissifield/flask-and-lamp on this Linux computer.
+Help me set up tag family-preview-rc2 of https://github.com/nissifield/flask-and-lamp on this Linux computer.
 First read the repository's README, AGENTS.md and docs/setup-reference.md.
 Inspect my system and explain the steps in plain language. Check prerequisites,
 available ports and whether an installation or classroom data already exists.
