@@ -1,5 +1,7 @@
 # Back up or move a classroom
 
+**HTTPS installations** · Back up [the certificate volume](classroom-https.md#recovery) separately from the classroom. Keep both offline during a backup. Use the original HTTPS Compose files when restarting. Base-only examples below are for isolated HTTP previews. Never serve an HTTP restore on the LAN.
+
 ## Podman
 
 Use the same Linux account that runs the server. Sign everyone out, note a lesson title and a report result, and plan for a short outage. The full volume contains accounts, sessions, progress, books and device identity. The archive is unencrypted, so store it privately outside Git and keep an encrypted copy off the server. Keep the original stopped while the restored device is active.
@@ -15,7 +17,7 @@ podman volume export flask-and-lamp_classroom > "$backup_dir/classroom.tar"
 tar -tf "$backup_dir/classroom.tar" | grep -E '(^|/)(db.sqlite3|\.node_id)$'
 ```
 
-Confirm both files are listed. For a backup only, resume with `podman-compose up -d --wait --wait-timeout 180`. To rehearse a restore, leave the original stopped. Choose a fresh project name for each trial. [Podman import](https://docs.podman.io/en/latest/markdown/podman-volume-import.1.html) merges contents, so the commands below import only if creation of a new volume succeeds.
+Confirm both files are listed. For a backup only, resume with `podman-compose start`. To rehearse a restore, leave the original stopped. Choose a fresh project name for each trial. [Podman import](https://docs.podman.io/en/latest/markdown/podman-volume-import.1.html) merges contents, so the commands below import only if creation of a new volume succeeds.
 
 ```sh
 trial=lamp-rehearsal
@@ -44,7 +46,7 @@ if podman volume create flask-and-lamp_classroom; then
 fi
 ```
 
-Continue only after all commands succeed. If the volume already exists, investigate it before proceeding. Start with `podman-compose up -d --wait --wait-timeout 180`. If the host also forwards localhost to the LAN address, explicitly select the override with `podman-compose -f compose.yaml -f compose.lan.yaml up -d --wait --wait-timeout 180`. The tested provider ignored `COMPOSE_FILE` inside `.env` when selecting files.
+Continue only after all commands succeed. If the volume already exists, investigate it before proceeding. For HTTPS restore the matching certificate volume before startup and use `podman-compose -f compose.yaml -f compose.https.yaml up -d --wait --wait-timeout 180`. Keep any previous LAN override before the HTTPS file. The tested provider ignored `COMPOSE_FILE` inside `.env` when selecting files.
 
 Check the address, sign-in, book, learner progress and coach report before resuming use. Do not run the starter installer on a restore. To roll back before making new changes, stop the Podman project, then restart the original Docker project. Keep the original volume and backup. Any later edits made under Podman will exist only in the new volume.
 
@@ -109,8 +111,9 @@ Open a fresh browser profile. Sign in with the original fictional learner, reope
 ```sh
 trial_compose down
 trial_compose ps
-docker compose up -d --wait
-sh tests/smoke.sh
+docker compose start
+# For HTTPS, use the saved classroom root and original hostname.
+PORTAL_SCHEME=https PORTAL_IP=localhost CURL_CA_BUNDLE="$HOME/.local/share/flask-and-lamp/classroom.crt" sh tests/smoke.sh
 ```
 
 Confirm the trial is stopped before starting the original. Check the original report again. The trial volume remains separate so you can investigate a failed restore. Record its project name privately. Remove only the disposable trial data after checking its identity. Never remove the original volume.

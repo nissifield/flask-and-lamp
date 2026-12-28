@@ -1,0 +1,44 @@
+"""Check new installation gates with fictional capacities, including simulated ARM64."""
+from contextlib import redirect_stdout
+from io import StringIO
+import os
+from pathlib import Path
+import sys
+import tempfile
+from types import SimpleNamespace
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "classroom"))
+import preflight
+
+
+def exercise(home, arch, volume, ports, rootless, result, *targets):
+    def output(*args, **kwargs):
+        return f"{rootless} {home}" if "info" in args[0] else "test-compose"
+
+    log = StringIO()
+    with (patch.dict(os.environ, {"HOME": home}, clear=True),
+          patch("platform.machine", return_value=arch), patch("platform.system", return_value="Linux"),
+          patch("shutil.disk_usage", return_value=SimpleNamespace(free=10 * 2**30)),
+          patch("shutil.which", return_value="example"), patch("preflight.free", return_value=ports),
+          patch("os.sysconf", side_effect=[2**19, 4096]),
+          patch("subprocess.check_output", side_effect=output),
+          patch("subprocess.run", return_value=SimpleNamespace(returncode=volume)),
+          redirect_stdout(log)):
+        assert preflight.main(list(targets)) == result, log.getvalue()
+    return log.getvalue()
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as home:
+        for arch in ("aarch64", "x86_64"):
+            exercise(home, arch, 1, True, "true", 0, "--memory-mib", "2048", "--storage-gib", "10")
+        issues = exercise(home, "armv7l", 0, False, "false", 1,
+                          "--memory-mib", "2049", "--storage-gib", "11")
+        for error in ("ARM64", "8080", "8081", "rootless", "Existing", "memory is below", "storage is below"):
+            assert error in issues, error
+        path = Path(home) / ".local/share/flask-and-lamp/accounts.json"
+        path.parent.mkdir(parents=True)
+        path.symlink_to("missing")
+        assert "account file" in exercise(home, "arm64", 1, True, "true", 1)
+    print("Installation capacity, conflict and preservation checks passed")

@@ -6,6 +6,7 @@ from pathlib import Path
 import secrets
 from subprocess import run
 import tarfile
+import tempfile
 
 HERE = Path(__file__).resolve().parent
 BOOKS = "2d7b056d668a58ee9244ccf76108cbdb"
@@ -49,12 +50,27 @@ def copy_resources(work):
     execute("tar", "-xf", "-", "-C", work, stdin=data.getvalue())
 
 
+def save_accounts(credentials, passwords):
+    # A power loss must not leave a half-written file blocking a fresh setup.
+    with tempfile.NamedTemporaryFile(mode="w", dir=credentials.parent) as pending:
+        json.dump(passwords, pending, indent=2)
+        pending.write("\n")
+        pending.flush()
+        os.fsync(pending.fileno())
+        os.link(pending.name, credentials)  # Publish only if still absent.
+        directory = os.open(credentials.parent, os.O_DIRECTORY | os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+
+
 def install(destination):
     provision = (HERE / "provision.py").read_text()
     manage("shell", stdin=provision + "\ncheck_empty()\n")
     destination.mkdir(mode=0o700, parents=True, exist_ok=True)
     credentials = destination / "accounts.json"
-    if credentials.exists():
+    if credentials.exists() or credentials.is_symlink():
         raise FileExistsError(f"Refusing to replace {credentials}")
 
     work = execute("mktemp", "-d", "/tmp/lamp.XXXXXXXX")
@@ -70,9 +86,7 @@ def install(destination):
     manage("importchannel", "network", BOOKS)
     manage("importcontent", "--fail-on-error", "--node_ids", ",".join(READINGS), "network", BOOKS)
     passwords = {user: secrets.token_urlsafe(15) for user in ("admin", "parent", "learner")}
-    with os.fdopen(os.open(credentials, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as out:
-        json.dump(passwords, out, indent=2)
-        out.write("\n")
+    save_accounts(credentials, passwords)
     # Send credentials on stdin only. No passwords in command arguments or container files.
     manage("shell", stdin=provision + f"\nprovision({passwords!r}, {channel!r}, {READINGS!r})\n")
     print(f"Family classroom ready. Save the private logins from {credentials}.")

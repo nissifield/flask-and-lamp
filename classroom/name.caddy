@@ -1,0 +1,10 @@
+# Added only on an existing HTTPS classroom. The IP sites keep their own certificates.
+https://{$CLASSROOM_HOST}:8080 {
+	tls {$CLASSROOM_TLS:internal}
+	import classroom_handlers
+}
+
+https://{$CLASSROOM_HOST}:8081 {
+	tls {$CLASSROOM_TLS:internal}
+	import resource_handlers
+}

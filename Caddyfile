@@ -9,13 +9,13 @@
 (allow_hosts) {
 	@secure protocol https
 	header @secure >Set-Cookie "(.+)" "$1; Secure"
-	@unknown not host localhost {$PORTAL_IP} {$LOOPBACK_HOST}
+	@unknown not host localhost {$PORTAL_IP} {$LOOPBACK_HOST} {$CLASSROOM_HOST}
 	handle @unknown {
 		respond 403
 	}
 }
 
-{$CLASSROOM_SITE::8080} {
+(classroom_handlers) {
 	import allow_hosts
 	@portal path / /home.css /lamp.svg /guide.html /lessons.html /lessons.css /preview/ /preview/*.png /preview/tour.css /preview/tour.js /family/ /family/family.css /family/family.js
 	handle @portal {
@@ -33,9 +33,20 @@
 }
 
 # Keep embedded learning resources on Kolibri's separate origin.
-{$RESOURCE_SITE::8081} {
+(resource_handlers) {
 	import allow_hosts
 	handle {
 		reverse_proxy kolibri:8081
 	}
 }
+
+{$CLASSROOM_SITE::8080} {
+	import classroom_handlers
+}
+
+{$RESOURCE_SITE::8081} {
+	import resource_handlers
+}
+
+# Optional validated home or owned hostname on both HTTPS origins.
+import /etc/caddy/names/*.caddy

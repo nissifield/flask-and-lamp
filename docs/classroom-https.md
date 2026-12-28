@@ -2,11 +2,34 @@
 
 The classroom uses port 8080. Embedded activities use a separate origin on port 8081. Enable HTTPS on both ports together and use the same address on each. The planner and Android gateway keep their own authentication and certificates. Keep all three services private.
 
+## Choose the right setup
+
+- **New classroom on one computer** · Run `python3 classroom/start.py` and choose **2**. This starts both HTTPS ports on loopback, checks the classroom and exports the public certificate. [Trust this classroom](first-run.md#trust-this-classroom) before signing in.
+- **Another household device** · Set up the accounts locally first. Follow the steps below to enable a specific home address. Changing the address is a separate decision.
+- **Optional name** · After HTTPS works, use [a name such as lamp.home.arpa or your own certificate](classroom-names.md). The guide explains private DNS and renewing certificates you supply.
+
+The base Compose file alone supports a disposable HTTP preview on IPv4 loopback. Keep it on that computer with fictional data. The portal refuses LAN HTTP. Once the project has used HTTPS, its certificate volume also prevents returning to an HTTP preview by dropping the override. Keep that volume and the original project name. A new volume cannot remember prior use.
+
 ## Switch an existing classroom
 
-Have everyone sign out first. Keep a verified classroom backup, a copy of the current Compose settings and an independent way to reach the server. Use the same project directory, engine and project name as the existing installation. A different project will create empty volumes.
+Have everyone sign out. Keep a verified classroom backup, the original Compose settings and an independent way to reach the server. Keep the same project directory, engine, Linux user and project name. A different project creates empty storage.
 
-For Docker Compose, keep the existing `PORTAL_IP` value in `.env`. Append `:compose.https.yaml` to the existing `COMPOSE_FILE` there, or set `COMPOSE_FILE=compose.yaml:compose.https.yaml` if there is no override. Preserve `compose.lan.yaml` if already present. Use the LAN address below in place of the example.
+For home Wi-Fi, set `PORTAL_IP` in the project’s `.env` to the computer’s reserved private IPv4 address, for example `PORTAL_IP=192.168.1.42`. Preserve any other settings. Check that your shell has no conflicting overrides. Leave the address unset to stay on this computer only. Keep both ports private and disable port forwarding. Use the same Compose files on future starts. Preserve any existing LAN override before the HTTPS file.
+
+### Rootless Podman
+
+On an existing, running classroom, recreate only the portal. Replace the example address with the one in your settings. For a host-only setup use `127.0.0.1`. Stop on any error.
+
+```sh
+podman-compose -f compose.yaml -f compose.https.yaml up -d --no-deps --force-recreate --wait --wait-timeout 180 portal
+python3 classroom/certificate.py --host 192.168.1.42
+```
+
+For a custom project use the original `-p` option and pass the same name to `certificate.py --project`. The helper checks both bindings and verifies the two HTTPS endpoints. It saves only the public root at `~/.local/share/flask-and-lamp/classroom.crt`. If that file already exists, its certificate must match. The helper never changes a client trust store. After a restart repeat the check with the same address.
+
+### Docker Compose
+
+For a running Docker installation, append `:compose.https.yaml` to the existing `COMPOSE_FILE` in `.env`, or set `COMPOSE_FILE=compose.yaml:compose.https.yaml` if using only the base file. Check the address first. Keep any earlier certificate for comparison.
 
 ```sh
 set -eu
@@ -14,14 +37,17 @@ umask 077
 ip=192.168.1.42
 mkdir -p "$HOME/.local/share/flask-and-lamp"
 ca="$HOME/.local/share/flask-and-lamp/classroom.crt"
+candidate=$(mktemp "$ca.XXXXXXXX")
+trap 'rm -- "$candidate"' EXIT
 docker compose config -q
 docker compose up -d --no-deps --force-recreate --wait --wait-timeout 180 portal
-docker compose exec -T portal cat /data/caddy/pki/authorities/local/root.crt > "$ca"
-openssl x509 -in "$ca" -noout -fingerprint -sha256
-PORTAL_SCHEME=https PORTAL_IP="$ip" CURL_CA_BUNDLE="$ca" sh tests/smoke.sh
+docker compose exec -T portal cat /data/caddy/pki/authorities/local/root.crt > "$candidate"
+openssl x509 -in "$candidate" -noout -fingerprint -sha256
+PORTAL_SCHEME=https PORTAL_IP="$ip" CURL_CA_BUNDLE="$candidate" sh tests/smoke.sh
+if test -e "$ca"; then cmp "$candidate" "$ca"; else ln "$candidate" "$ca"; fi
 ```
 
-For rootless Podman, use `podman-compose -f compose.yaml -f compose.https.yaml` for each Compose command, keeping additional overrides in order. On a fresh disposable stack, start both services with `up -d --wait --wait-timeout 180`. Keep using the same files on future starts and restores.
+A failed comparison requires investigation before changing any trusted certificate.
 
 ## Open the classroom
 
@@ -33,9 +59,13 @@ Bookmark `https://192.168.1.42:8080/` with the actual address. Plain HTTP reques
 
 [Caddy local HTTPS](https://caddyserver.com/docs/automatic-https#local-https) renews server certificates using the private authority in the `classroom_tls` volume. The configuration [skips automatic trust installation](https://caddyserver.com/docs/caddyfile/options#skip-install-trust). Protect a backup of the **entire** volume alongside the classroom database backup. Keep it off public repositories, shared drives and client devices. Preserve both volumes when recreating containers. Never use `down -v` on a household installation.
 
-For recovery, restore the matching volumes and Compose settings before starting the services. Test with the previously exported public certificate. A changed issuer warrants investigation. If you must roll back, isolate the classroom from the LAN first, restore the previous Compose settings and Caddyfile and recreate the portal. The original HTTP setup exposes sign-ins in transit.
+For recovery, restore the matching volumes and Compose settings before starting the services. Test with the previously exported public certificate. A changed issuer warrants investigation. If an override is missing, restart with the original HTTPS files. If the root changed unexpectedly, stop and recover the matching certificate volume from trusted storage. Never delete the marker or reset trust to bypass the check.
+
+For rootless Podman, stop the whole project before exporting either volume. Alongside the [classroom backup](recovery.md), export `flask-and-lamp_classroom_tls` with `podman volume export` to private encrypted storage. This archive contains signing keys. Keep it separate from the public certificate. Restore with `podman volume import` into a newly created empty volume named for the recovery project, before starting its portal. Verify the restored service with the saved public root and check a known classroom result. Keep the original offline during a restore. The database archive alone cannot recover trust.
 
 ## Rehearse with fictional accounts
+
+Run `python3 tests/https_guard.py` after pulling the pinned Caddy image with Podman. This uses an isolated container and a temporary renewal window. It verifies that a renewed certificate and restored server still work with the original root. Production renewal settings are unchanged.
 
 Use a new disposable project on an unused loopback address, never a household stack. Provision the starter classroom, enable the override and check both origins as above. For a fresh quiz and learner, run the following on Linux with Playwright Chromium and NSS certutil installed. This submits the quiz, checks the coach report and signs out. It creates its own temporary browser trust database.
 
