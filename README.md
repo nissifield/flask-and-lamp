@@ -4,11 +4,48 @@
 
 **Curious minds. Thoughtful learning. Together at home.**
 
-Flask and Lamp helps families and educators learn together with printable projects and a home-hosted classroom. Explore reading, mathematics, science and stories through hands-on activities and digital lessons.
+Flask and Lamp helps parents plan, teach and follow their children's learning at home. It brings printable projects and a home-hosted classroom together, with hands-on activities, digital lessons and progress reports.
 
-The project is inspired by Christian faith and takes its name from Jesus' parable in Matthew 25:1–13. Its starter classroom includes a Bible-based unit; families can also choose from a wider range of learning activities and resources.
+Our ambition is to build an excellent homeschooling platform for any family, with Christian families especially in mind. The project is inspired by Christian faith and takes its name from Jesus' parable in Matthew 25:1–13. Its starter classroom and four term projects include Bible study; families can also choose other activities and import additional resources.
 
-**Early preview:** This project supports family learning; it is not a complete homeschooling curriculum. Start with fictional accounts. The portal and parent guide are in English; the classroom has a language selector.
+**Early preview:** This project supports family learning; it is not a complete homeschooling curriculum. The classroom currently requires Linux and container tools; try it with fictional accounts first. The portal and parent guide are in English; the classroom has a language selector.
+
+## How it helps you homeschool
+
+- **Plan what to teach:** Start with the [40-week map](materials/planning/teaching-year-a4.pdf), choose a project, and use the separate adult guides for preparation and teaching ideas. The map identifies areas that need additional teaching.
+- **Teach together, on paper or screen:** Print activities for ages 7–10, try the [mixed-age bridge activity](docs/mixed-age.md), or use the home classroom for lessons and quizzes. Printable work does not automatically appear in digital reports.
+- **See where a child needs help:** In the Kolibri classroom, assign lessons and quizzes, check completion and results, and choose what to revisit together.
+- **Keep learning without internet:** Download and print the activities, or use imported classroom resources on your home network while the server and local network are running. Initial downloads need internet.
+- **Make the setup your own:** Host learning resources and progress on your own computer, import additional resources and choose what to share with learners. Optional device controls require separate setup.
+
+### From everyday learning to a home education review pack
+
+**The goal:** Give parents one place to plan, teach and record learning, then generate a **Home Education Review Pack** from the work they choose. Instead of gathering records from scattered folders at review time, families could build a picture of progress as they learn.
+
+For example, an Australian family might want to include:
+
+- An annual learning plan, teaching schedule, learning area coverage and resources used.
+- Dated activities, selected completed worksheets and assessment results.
+- Parent observations and photographs of practical activities.
+- Examples showing progress over time and future learning objectives.
+
+**Available now:** The [Australian home education kit](docs/australian-home-education.md) includes a Victorian plan editor and a separate evidence organiser. Parents can record dated examples, observations, resources and next steps, attach selected images during a session, and print a chosen evidence review. The plan and evidence tools work offline.
+
+**Still to build:** A single action that assembles the complete pack across these tools, the classroom and other records. Parents currently bring material together manually; images must be reattached after reopening a saved evidence file. Review the result and check current requirements with your state or territory authority. The tools do not certify compliance or submit reports.
+
+The **[development preview](https://github.com/nissifield/flask-and-lamp/tree/development/family-roadmap)** also explores a digital weekly planner: select a shared project, adapt activities for each child, and print learner pages and a separate teaching guide. It is not part of the main-branch setup below.
+
+### See the classroom
+
+These are real screens from a test classroom with fictional accounts. Select an image to view it full size.
+
+| A child finds their lessons | A parent chooses lessons |
+| --- | --- |
+| [![Learner home showing reading, maths, science and Bible lessons](portal/preview/learner.png)](portal/preview/learner.png) | [![Parent view showing lesson visibility and completion](portal/preview/assign.png)](portal/preview/assign.png) |
+| **Practise together:** A learner can open an activity and work through it with a parent. | **Review progress:** A parent can see quiz completion and results to decide what to revisit. |
+| [![Maths activity about sharing orange slices equally](portal/preview/page2.png)](portal/preview/page2.png) | [![Parent quiz report showing a fictional learner's result](portal/preview/report.png)](portal/preview/report.png) |
+
+[See the classroom overview](portal/preview/home.png) · [Explore the learning materials](materials/README.md)
 
 ## Can a paper bridge hold six pencils?
 
@@ -24,7 +61,7 @@ Follow two fictional learners through a real screen recording of the [developmen
 
 **[Start with a ten-minute picnic lesson](materials/practice/picnic-for-everyone.pdf)**. A pencil and twelve marks are enough. Share twelve orange slices among three people, then welcome a fourth guest. No account or installation is needed.
 
-**[Browse 51 printable PDFs](materials/README.md)** including four projects for ages 7–10. Plan with the [40-week map](materials/planning/teaching-year-a4.pdf) or choose one project. The four projects offer 200 daily activities with separate adult guides. The map also identifies subjects that need more teaching.
+**[Browse the printable PDFs](materials/README.md)**, including four projects for ages 7–10. Together they offer 200 daily activities with separate adult guides. Each project combines Bible study, English, maths and science.
 
 | Ten-week project | What you’ll do together |
 | --- | --- |
@@ -39,36 +76,9 @@ Follow two fictional learners through a real screen recording of the [developmen
 
 Parents and educators can [download the offline rehearsal kit](materials/pilot/bridge-kit.zip) to try a four-day week with fictional learners. An optional offline scorecard keeps active time, waiting and requests for help separate. To try the guided Linux setup and private planner, use the [development instructions](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/first-run.md).
 
-Practise sharing with counters at the kitchen table, build a paper bridge or return to Kolibri for a quiz. Once you’ve imported the materials, the classroom works over your home network even when the internet is down.
-
-**[Development preview](https://github.com/nissifield/flask-and-lamp/tree/development/family-roadmap) · Plan once, teach on paper or on screen.** The development branch adds a weekly planner for parents and educators. Choose a shared project, adapt it for each child, print take-home activities with a separate teaching guide, then use the work children bring back to plan what to practise next. The aim is to make a whole week away from a screen possible without asking families to enter the same work twice.
-
 Follow the [printable packs](https://github.com/nissifield/flask-and-lamp/issues/34), [weekly planner](https://github.com/nissifield/flask-and-lamp/issues/35) and [optional local planning templates](https://github.com/nissifield/flask-and-lamp/issues/49), including work for [Singapore](https://github.com/nissifield/flask-and-lamp/issues/50) and [the Philippines](https://github.com/nissifield/flask-and-lamp/issues/51).
 
 **For curriculum publishers and tutors · In development.** Try the [two-unit publishing exercise](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/provider-pilot.md). Preview a correction to one assessment, reprint its matching edition and leave a family's saved work intact. Parents can prepare one question and selected evidence for a tutor without sharing their login. No message is sent automatically.
-
-## A classroom that works for your family
-
-- **Learning in one place:** Combine printable activities and a starter unit with Kolibri lessons, quizzes and parent reports.
-- **Available on your home network:** Host the classroom on one Linux computer; other household devices can access it in a browser. Imported resources remain available without internet while the server and local network are running.
-- **Fewer interruptions:** With the separately configured OpenWrt controls, a child can keep using the local classroom during a home internet pause and ask a parent for extra time.
-- **Family control:** Keep classroom resources and progress on your own server, choose learning materials and manage access locally.
-
-The classroom and optional controls are an **early preview**. Setup currently requires Linux and container tools; router controls and Android apps need additional configuration. See [Family technology](#family-technology) for their limits.
-
-## Learn together
-
-The starter unit connects the Good Samaritan with reading, equal sharing and plant growth. Families can also explore the printable projects above and import other resources. Using [Kolibri](https://learningequality.org/kolibri/about-kolibri/), parents can assign lessons and quizzes and review progress. The public practice activities do not require sign-in or save progress.
-
-Once imported, resources are available without internet while the server and local network are running. Internet is needed for the initial download.
-
-### A look inside
-
-Screenshots use fictional accounts.
-
-| Child: starter lesson | Parent: learning report |
-| --- | --- |
-| ![A Good Samaritan lesson in the learner's classroom](portal/preview/page0.png) | ![A parent view of lesson progress](portal/preview/report.png) |
 
 ## Get started
 
