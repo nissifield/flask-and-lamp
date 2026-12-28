@@ -26,6 +26,10 @@ Download the [family year map](year-map.html) and open it in a browser. The file
 
 For a loose sheet, match the code on the selected learner activity to the code on its teaching notes and the year map. The project codes are WB, HL, CF1 and MM1. On a custom selection, 2/5 means the second activity of five, even when two activities share one sheet. Reordering leaves the activity code in place. Print the adult pack separately and check its contents before sharing. The public practice page includes teaching notes and answers.
 
+**Saving on Android.** Open the activity in a standalone browser if the embedded viewer cannot print. Choose **Learner pack**, check the selection, then use **Print or save PDF**. In the Android print dialog choose **Save as PDF** and expand the options. Set **Paper size** again. The phone can default to Letter even if the page says A4. Check portrait orientation and every page before saving.
+
+Open the saved PDF offline and search for the activity code, such as **WB-3-3**. Check the first and last lines. Some browsers add the classroom address and date near the paper edge. These may be clipped or reveal a private address. If present, use a browser that can turn off print headers and footers to make a clean copy before sharing. Keep the original PDF private. Check one printed copy before making a class set.
+
 The map covers all 200 activities in the four projects. Choose dates and breaks that fit the family. The stages **N** (introduce), **P** (practise) and **R** (review) describe how the activity is used in this sequence. Learners may need fresh modelling at any stage. Keep the Friday response or a short description of an oral answer.
 
 Sheet 10 traces repeated skills across terms and walks through two partway starts. Sheet 11 lists eight subject areas, separate teaching needs and reviewer questions. Copy sheet 12 for private midpoint, term and year reviews. Confirm local arrangements separately under #49–#52. The projects leave room for regular literacy, numeracy, practical work and family priorities.

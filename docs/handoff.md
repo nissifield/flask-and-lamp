@@ -1,5 +1,15 @@
 # Flask and Lamp pilot handoff
 
+## Android browser printing · 28 December 2026
+
+On a disposable Android 15 emulator, Firefox 133.0.3 loaded Willow Bend week three from a loopback server. The emulator had no internet connection. After disconnecting the server, we used the page’s print button and the system PDF service. Monday, Tuesday, Wednesday and Friday made a four-page A4 learner pack. Wednesday alone made a one-page Letter replacement. This result covers the tested browser version only. Chrome 124 crashed before loading the lesson scripts on the same image. The separate physical Pixel check used an offline reader.
+
+Firefox converted bold system labels to outlines. A font comparison reproduced the loss of searchable text. Selected handouts now use a serif face for those print labels in Firefox. The [browser regression](../tests/term_four.py) checks the print style and, with Chromium and Poppler, extracted content. For the Android retest, a temporary page script selected the same activities through the existing controls. We disconnected before saving each file. Text extraction recovered the codes in order, instructions, answer-space headings and return checklist. The two Wednesday tasks matched and teaching keys were absent.
+
+Android defaulted to Letter even when the page requested A4. Firefox inserted a URL, date and page numbers near the edge. Both exports failed the 14-point clearance check for these browser additions. Follow the [paper instructions](curriculum.md#choose-a-week-on-paper) before sharing. Physical printer margins, spoken reading order and the Chrome failure remain open under #40.
+
+The three desktop engines passed the offline exercises for marking, assessment, keyboard navigation, day sheets, regional drafts, reports, teaching weeks, term four and evidence transfer. A fresh isolated classroom also passed the interrupted import and duplicate setup checks. A 50% quiz result survived recreation and an adult could record the score once. The second matching observation was blocked.
+
 ## Prepare, teach and review a mixed paper week · 28 December 2026
 
 - Use the [resource register](assessment.md#check-a-mixed-resource-pack-before-leaving) for a mix of original practice, manually confirmed attachments, alternatives and deferred work. Check the installed edition and rights before attaching anything. The pack does not retrieve the books. [Starter tests](../tests/assessment.py) exercise offline printing and incomplete matches.

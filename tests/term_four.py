@@ -67,6 +67,13 @@ def check_take_home(page, base, engine):
     excluded = ("at least six", "Worked example", "Flat trials total", "All three favour", "Weekly review")
     for text in expected:
         expect(learner).to_contain_text(text)
+    # Firefox on Android outlines bold system text, preventing search and copy.
+    if engine == "firefox":
+        page.emulate_media(media="print")
+        for selector in (".task > strong", ".take-home b", ".task > h3"):
+            family = learner.locator(selector).evaluate("el => getComputedStyle(el).fontFamily")
+            assert family.split(",")[-1].strip() == "serif", family
+        page.emulate_media(media="screen")
     expect(learner.locator(".take-home li")).to_have_count(2)
     expect(learner.locator(".lines")).to_have_count(1)
     page.select_option("#scope", "custom")
@@ -99,6 +106,7 @@ def check_take_home(page, base, engine):
                     assert all(text in body for text in expected), body
                     assert "WB-3-4" in body and "WB-10-2" in body, body
                     assert all(text not in body for text in excluded)
+                    assert body.count("Return your work") == 2
                     assert body.count("Question for my teacher") == 2
     page.select_option("#pack", "parent")
     check_references()

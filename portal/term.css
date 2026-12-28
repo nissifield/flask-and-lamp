@@ -107,6 +107,10 @@ summary { font-size:1.4rem }
  .selected-pages #handouts { display:block }
  #handouts article + article { break-before:page }
  #handouts article { border-top:2px solid; padding-top:4mm }
+ /* Android Firefox can outline bold system text, losing searchable labels in PDFs. */
+ @supports (-moz-appearance:none) {
+  #handouts strong, #handouts b, #handouts h3 { font-family:Georgia,serif }
+ }
  #handouts article > strong { letter-spacing:normal }
  #handouts article h2 { font-size:21pt }
  #handouts article .lines { height:48mm }
