@@ -4,6 +4,8 @@ The pilot app opens the private family planner on an adult’s Android phone ove
 
 ## Install the pilot
 
+For an existing installation, [compare the signed update with the installed APK](android-upgrade.md) before changing anything on the phone.
+
 Use Android 9 or newer with a current Android System WebView and a screen lock. The APK is locally signed and has no automatic updates. Use a build from your trusted server. From the laptop, replace the account and folder with yours.
 
 ```sh

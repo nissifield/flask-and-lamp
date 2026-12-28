@@ -53,7 +53,7 @@ For a dual build, enable both gateway connections and [both classroom origins](c
 child/build.sh 192.168.4.30 /private/lan.crt /private/classroom.crt 100.64.1.2 /private/tail.crt
 ```
 
-Install the signed update over the existing app to preserve the child pairing. The classroom checks the home address first and can open over Tailscale even if the phone gateway is unavailable. When switching networks during a lesson, reopen the classroom and sign in again. The app keeps each origin’s sign-in separate.
+[Check the signed update against the installed APK](android-upgrade.md) before installing it over the existing app to preserve the child pairing. The classroom checks the home address first and can open over Tailscale even if the phone gateway is unavailable. When switching networks during a lesson, reopen the classroom and sign in again. The app keeps each origin’s sign-in separate.
 
 Use JDK 17 and Android SDK 35 as in the [Android build instructions](android.md#build-and-test). Obtain the gateway’s public LAN certificate and classroom public CA from the trusted server over authenticated SSH. Verify the fingerprints. Supply the server’s private address and the two public files, replacing the examples below.
 
