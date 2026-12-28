@@ -1,4 +1,4 @@
-"""Encrypt one private planner snapshot or recover it outside the live planner."""
+"""Check or encrypt a private planner snapshot, or recover it outside the live planner."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -65,6 +65,8 @@ def restore(archive, checksum, directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
+    check = commands.add_parser("check", help="check a saved planner without writing a copy")
+    check.add_argument("--plan", type=Path, default=DATA / "plan.json")
     save = commands.add_parser("backup")
     save.add_argument("directory", type=Path, help="existing private directory outside Git")
     save.add_argument("fingerprint", help="full verified recovery key fingerprint")
@@ -75,11 +77,17 @@ def main():
     load.add_argument("directory", type=Path, help="empty private recovery directory outside Git")
     args = parser.parse_args()
     try:
-        if args.action == "backup":
+        if args.action == "check":
+            checked(private_copy(args.plan))
+            print("Saved planner passed the snapshot checks.")
+        elif args.action == "backup":
             backup(args.plan, args.directory, args.fingerprint)
         else:
             restore(args.archive, args.checksum, args.directory)
-    except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, subprocess.SubprocessError):
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, OverflowError,
+            subprocess.SubprocessError):
+        if args.action == "check":
+            parser.exit(1, "Stopped. Check the saved planner, its private permissions and format.\n")
         parser.exit(1, "Stopped. Check the key, checksum, private files, planner format and destination.\n")
 
 
