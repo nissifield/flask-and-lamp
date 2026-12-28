@@ -226,7 +226,7 @@ networks:
         if ENGINE == "podman":
             import yaml  # Installed by podman-compose.
             config = yaml.safe_load(subprocess.check_output([*provider, "config"], env=env, cwd=work))
-            assert config["volumes"] == {"classroom": None}
+            assert config["volumes"] == {"classroom": None, "classroom_tls": None}
             assert sorted(config["services"]["portal"]["ports"]) == [
                 f"{HOST}:8080:8080", f"{HOST}:8081:8081"]
         else:

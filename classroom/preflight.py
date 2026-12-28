@@ -7,6 +7,8 @@ import shutil
 import socket
 import subprocess
 
+import certificate
+
 
 def free(port):
     with socket.socket() as probe:
@@ -26,7 +28,7 @@ def custom_config():
     overrides = (".env", "compose.override.yaml", "compose.override.yml", "docker-compose.override.yml")
     return (any(os.path.lexists(folder / name) for name in overrides)
             or any(os.getenv(k) for k in ("COMPOSE_PROJECT_NAME", "COMPOSE_FILE", "PORTAL_IP",
-                                          "PORTAL_SCHEME", "CONTAINER_HOST", "CONTAINER_CONNECTION",
+                                          "PORTAL_SCHEME", "CLASSROOM_HOST", "CONTAINER_HOST", "CONTAINER_CONNECTION",
                                           "DOCKER_HOST", "PODMAN_CONNECTIONS_CONF"))
             or any(k.startswith("PODMAN_COMPOSE_") and k not in (
                 "PODMAN_COMPOSE_WARNING_LOGS", "PODMAN_COMPOSE_PROVIDER") for k in os.environ)
@@ -60,6 +62,8 @@ def main(argv=None, *, returning=False):
             check(free(port), f"Loopback port {port} unavailable. Check for an existing server.")
         check(not os.path.lexists(account_file()),
               "Existing account file. Check the original installation before continuing.")
+        check(not os.path.lexists(certificate.default_output()),
+              "Existing classroom certificate. Check the original installation before continuing.")
     if custom_config():
         print("Custom configuration detected. Check the project, volume and network addresses manually.")
         return 1
@@ -87,6 +91,9 @@ def main(argv=None, *, returning=False):
             if returning:
                 check(existing.returncode == 0, "Cannot find the original classroom volume. Keep existing files.")
             else:
+                tls = subprocess.run(["podman", "volume", "exists", "flask-and-lamp_classroom_tls"],
+                                     timeout=20, capture_output=True)
+                check(tls.returncode == 1, "Existing or unreadable classroom TLS volume. Check before setup.")
                 check(existing.returncode == 1, "Existing or unreadable classroom volume. Check before setup.")
         except (OSError, ValueError, subprocess.SubprocessError):
             problems.append("Container storage or Compose could not be checked.")

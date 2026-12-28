@@ -1,5 +1,15 @@
 # Flask and Lamp pilot handoff
 
+## HTTPS setup and certificate recovery · 29 December 2026
+
+Use [the guided setup](first-run.md) for a new loopback classroom and [the LAN instructions](classroom-https.md) to change the binding. Keep the original project name and back up both volumes. An older LAN installation must include the HTTPS override when the portal is recreated. Existing running services do not change until upgraded.
+
+- An isolated Podman installation started with both HTTPS ports. After a restart the guide verified the same public root and recognised the existing accounts. Chromium opened an embedded activity, a book and a quiz, then a separate coach session verified the result. Both sessions signed out.
+- A temporary Android client on a physical Pixel 6 Pro trusted only the disposable classroom root. It reached both ports over USB forwarding. Caddy renewed the server certificates with an accelerated renewal window in the test configuration. The client accepted the new certificate on both ports. With the database restored under a different root the client rejected both connections. Restoring the matching database and certificate volumes restored access. The temporary client and port mappings were removed. System trust was unchanged.
+- [Guard checks](../tests/https_guard.py) cover LAN HTTP refusal, missing overrides, renewal and restoration. [Name checks](../tests/classroom_names.py) used local resolution and a temporary certificate chain. Both named sites, IP and localhost worked in separate Podman trials.
+
+Check real household Wi-Fi, family browser trust setup, Docker Compose and renewal of externally supplied certificates independently. No public certificate was ordered or DNS changed. Use the [name guide](classroom-names.md) before adopting a domain.
+
 ## Partial days, independent practice and private evidence · 29 December 2026
 
 The [family planner](parent-planner.md#plan-a-family-week) can reserve half a teaching day and record how much help an individual learner needs. Keep fixed times, capacity and independent alternatives under adult review. In the [weekly review](parent-planner.md#choose-what-to-practise-next-week), only confirmed practice becomes a new goal. Check any Kolibri observation against the original report. Existing plans load. Update other planner copies before moving plans that use the new fields.

@@ -32,23 +32,23 @@ Preview the [Bible lesson](../portal/preview/page0.png), [learner dashboard](../
 
 ## Start on one computer
 
-Use [Podman](https://podman.io/docs/installation) as your regular Linux user with [podman-compose](https://pypi.org/project/podman-compose/) 1.6.0 and Python 3. Leave ports 8080 and 8081 free. On Fedora, install Podman with `sudo dnf install podman pipx` and the Compose provider with `pipx install podman-compose==1.6.0`. Make sure `~/.local/bin` is on your PATH. Run the commands below on the server. Other devices need only a browser.
+Use [Podman](https://podman.io/docs/installation) as your regular Linux user with [podman-compose](https://pypi.org/project/podman-compose/) 1.6.0, curl and Python 3.10 or later. Leave ports 8080 and 8081 free. On Fedora, install Podman with `sudo dnf install podman pipx` and the Compose provider with `pipx install podman-compose==1.6.0`. Make sure `~/.local/bin` is on your PATH. Run the commands below on the server. Other devices need only a browser.
 
 ```sh
 git clone https://github.com/nissifield/flask-and-lamp.git
 cd flask-and-lamp
-podman-compose up -d --wait --wait-timeout 180
+python3 classroom/start.py
 ```
 
 You can also [download the ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/heads/main.zip), extract it and run the last command inside the extracted folder.
 
 ### Install the starter classroom
 
-Open the [guided tour](http://127.0.0.1:8080/preview/) to see the learner, parent and administrator screens before signing in. The tour uses screenshots from a disposable classroom. Select **Open classroom** to use your own installation.
+Open the [guided tour](https://localhost:8080/preview/) to see the learner, parent and administrator screens before signing in. The tour uses screenshots from a disposable classroom. Select **Open classroom** to use your own installation.
 
-For a new, unconfigured server, run `python3 classroom/install.py` from this folder once the services are healthy. This imports a local unit and downloads three English picture books from the Book Dash channel. It needs internet during setup. It refuses an existing facility or account file. Keep the server on loopback until setup ends.
+For a new, unconfigured server, choose **2** and confirm setup once. Follow [the certificate verification instructions](first-run.md#trust-this-classroom) before opening any classroom link. The guide runs the starter installer for you. This imports a local unit and downloads three English picture books from the Book Dash channel. It needs internet during setup. It refuses an existing facility or account file. Keep the server on loopback until setup ends.
 
-Open [the portal](http://127.0.0.1:8080/) and select **Open classroom**. The installer saves three randomly generated passwords in `~/.local/share/flask-and-lamp/accounts.json` on the server, readable only by its owner. Store them privately. The file contains the initial values and does not track password changes.
+Open [the portal](https://localhost:8080/) and select **Open classroom**. The installer saves three randomly generated passwords in `~/.local/share/flask-and-lamp/accounts.json` on the server, readable only by its owner. Store them privately. The file contains the initial values and does not track password changes.
 
 | Username | First task |
 | --- | --- |
@@ -60,15 +60,15 @@ The four lessons cover Bible study with an optional prayer, reading comprehensio
 
 ### Set up a blank classroom manually instead
 
-1. Open [Flask and lamp](http://127.0.0.1:8080/) on that computer. Select **Parent guide** for the walkthrough. Keep this address bookmarked.
+1. Open [Flask and lamp](https://localhost:8080/) on that computer. Select **Parent guide** for the walkthrough. Keep this address bookmarked.
 2. The first visitor to finish classroom setup becomes administrator. Select **Group learning** for managed accounts. Disable guest access and self-registration and require learner passwords. These are choices in the wizard.
 3. Import one small resource and create a class. Preview materials before assigning them. The three home activities work separately and never save progress.
 
-Run `podman-compose stop` to pause and `podman-compose up -d --wait --wait-timeout 180` to resume. For troubleshooting use `podman-compose ps` and `podman-compose logs --tail 50`. Keep logs private. Run `sh tests/smoke.sh` with curl on the host to check a default install.
+From the same project directory use `podman-compose -f compose.yaml -f compose.https.yaml stop` to pause and `podman-compose -f compose.yaml -f compose.https.yaml start` to resume. Run `python3 classroom/start.py` and choose **3** to check the running default classroom. Keep diagnostics and logins private.
 
 ## Family hub
 
-Open the [Family hub](http://127.0.0.1:8080/family/) from the home page. Sign in to the classroom to use its reports and settings. The public rule builder works locally in a browser. It can prepare a disabled OpenWrt internet schedule for a group of devices, an AdGuard Home block list for one client or a Firefox website policy. Review each file before installing it. The hub has no control over the router or devices.
+Open the [Family hub](https://localhost:8080/family/) from the home page. Sign in to the classroom to use its reports and settings. The public rule builder works locally in a browser. It can prepare a disabled OpenWrt internet schedule for a group of devices, an AdGuard Home block list for one client or a Firefox website policy. Review each file before installing it. The hub has no control over the router or devices.
 
 [Home Wi-Fi and Tailscale](../docs/android.md#enable-both-connections) can share one phone pairing. Use home Wi-Fi without a VPN, or connect through Tailscale away from home. The [HTTPS classroom](../docs/classroom-https.md) also supports an optional private Tailscale connection.
 
@@ -84,15 +84,13 @@ Run the [disposable family test](../docs/handoff.md#reproduce-the-family-pilot) 
 
 For home devices, follow [Encrypted classroom on the home LAN](../docs/classroom-https.md) to protect sign-in and embedded activities on both ports. A dedicated browser profile can trust the classroom certificate without changing system trust.
 
-For a disposable HTTP preview on a **trusted private network**, use fictional accounts. Put the host computer’s private IPv4 address in a file named `.env` beside `compose.yaml`, for example `PORTAL_IP=192.168.1.42`. Run `podman-compose up -d --force-recreate --wait --wait-timeout 180`. Open `http://192.168.1.42:8080/` with your actual address on the host and other devices. Allow only trusted devices to reach both ports. Port 8081 serves embedded activities. Remove the setting and repeat the command to return to host-only mode.
-
-The default preview uses HTTP. Traffic, including sign-in, is unencrypted. Use test data. Avoid public Wi-Fi, port forwarding and internet exposure. See [Podman port publishing](https://docs.podman.io/en/latest/markdown/podman-run.1.html). Keep the classroom private to your home network and optional tailnet.
+The [HTTPS guide](classroom-https.md#switch-an-existing-classroom) explains how to set the private LAN address and verify both ports. The base file alone permits only a local HTTP preview with fictional data. Keep all services off public Wi-Fi and the public internet. Never forward these ports from your router.
 
 The assigned-only setting controls classroom browsing. On the local network, someone with an exact resource link can still retrieve an activity or quiz file without signing in. Use the quiz for practice and keep confidential materials out of the library.
 
 Start with one class per household and [class coaches](https://kolibri.readthedocs.io/en/latest/manage/user_roles.html) assigned only to their own class. All coaches of a shared class can see its learners’ progress. Administrators have broad access. Use separate installations for households that need independent data boundaries. Sign out before handing a device to someone else.
 
-With sign-in required, learners may still browse the shared library. For assigned materials only, an administrator can choose the [assigned-only option in Device → Settings](https://kolibri.readthedocs.io/en/latest/manage/device.html). It applies to the entire server. Coaches must also turn on [lesson visibility](https://kolibri.readthedocs.io/en/latest/coach/lessons.html). Walk through the [parent guide](http://127.0.0.1:8080/guide.html) on the host to check both settings.
+With sign-in required, learners may still browse the shared library. For assigned materials only, an administrator can choose the [assigned-only option in Device → Settings](https://kolibri.readthedocs.io/en/latest/manage/device.html). It applies to the entire server. Coaches must also turn on [lesson visibility](https://kolibri.readthedocs.io/en/latest/coach/lessons.html). Walk through the [parent guide](https://localhost:8080/guide.html) on the host to check both settings.
 
 ## Data and maintenance
 

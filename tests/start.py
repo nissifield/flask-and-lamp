@@ -1,5 +1,6 @@
 """Guide a first visit, interruption and return with fictional tools in a temp home."""
 from contextlib import redirect_stderr, redirect_stdout
+import hashlib
 from io import StringIO
 import os
 from pathlib import Path
@@ -11,11 +12,21 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'classroom'))
+import certificate
 import install
 import start
 
 
 class Guide(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Disposable public CA fixtures. No private keys are retained.
+        cls.roots = [subprocess.check_output([
+            "openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
+            "-keyout", os.devnull, "-nodes", "-subj", "/CN=Test classroom",
+            "-addext", "basicConstraints=critical,CA:TRUE"
+        ], text=True, stderr=subprocess.DEVNULL) for _ in range(2)]
+
     def setUp(self):
         home = tempfile.TemporaryDirectory()
         self.addCleanup(home.cleanup)
@@ -23,6 +34,11 @@ class Guide(unittest.TestCase):
         self.volume = 1  # podman volume exists returns 1 for absent, 0 for present
         self.service = ''
         self.state = 'LAMP_EMPTY'
+        self.ca = self.roots[0]
+        self.https = True
+        self.verified = []
+        self.portal = "flask-and-lamp_portal_1"
+        self.extra_volume = 1
         self.address = '127.0.0.1'
         self.interrupt = None
         self.actions = []
@@ -38,6 +54,7 @@ class Guide(unittest.TestCase):
             mock.start()
             self.addCleanup(mock.stop)
         self.file = start.preflight.account_file()
+        self.cert = certificate.default_output()
 
     def inspect(self, args, **kwargs):
         if args == ('podman-compose', '--version'):
@@ -47,11 +64,17 @@ class Guide(unittest.TestCase):
 
     def fake(self, command, **kwargs):
         if command[:3] == ['podman', 'volume', 'exists']:
-            return SimpleNamespace(returncode=self.volume)
+            return SimpleNamespace(returncode=self.extra_volume if command[-1].endswith("_tls") else self.volume)
         self.assertEqual(kwargs['stderr'], subprocess.DEVNULL)
         value = ''
         if command[:2] == ('podman', 'ps'):
-            value = self.service
+            value = self.portal if "label=com.docker.compose.service=portal" in command else self.service
+        elif command[:3] == ("podman", "exec", self.portal):
+            if command[3:5] == ("sh", "-c"):
+                value = "disable_redirects" if self.https else ""
+            else:
+                self.assertEqual(command[3:], ("cat", certificate.PUBLIC_CA))
+                value = self.ca
         elif command[:2] == ('podman', 'port'):
             value = self.address + ':' + command[-1].split('/')[0]
         elif command == (*start.COMPOSE, 'up', '-d', '--wait', '--wait-timeout', '180'):
@@ -59,14 +82,26 @@ class Guide(unittest.TestCase):
             self.volume = 0
             self.service = 'flask-and-lamp_kolibri_1'
         elif command == ('sh', 'tests/smoke.sh'):
+            env = kwargs["env"] or {}
+            if self.https:
+                self.assertEqual(env["PORTAL_SCHEME"], "https")
+                self.assertIn(env["PORTAL_IP"], ("localhost", self.address))
+                self.assertEqual(Path(env["CURL_CA_BUNDLE"]).read_text(), self.ca)
+            else:
+                self.assertNotIn("PORTAL_SCHEME", env)
+            self.verified.append(env.get("PORTAL_SCHEME", "http"))
+            if self.interrupt == 'conflict':
+                self.cert.write_text(self.roots[1])
             if self.interrupt == 'smoke':
                 raise subprocess.CalledProcessError(1, command, stderr='secret-fixture')
-        elif command == (*start.COMPOSE, 'exec', '-T', 'kolibri', 'kolibri', 'manage', 'shell'):
+        elif command == (*(start.COMPOSE if self.https else start.PREVIEW), 'exec', '-T', 'kolibri', 'kolibri', 'manage', 'shell'):
             self.assertEqual(kwargs['input'], start.STATUS)
             value = 'secret-fixture\n' + self.state
         elif command == (sys.executable, 'classroom/install.py'):
             self.assertEqual(kwargs['stdout'], subprocess.DEVNULL)
             self.actions.append('install')
+            self.assertEqual(kwargs["env"]["COMPOSE_FILE"], "compose.yaml:compose.https.yaml"
+                             if self.https else "compose.yaml")
             if self.interrupt == 'before':
                 raise subprocess.TimeoutExpired(command, 1, output='secret-fixture')
             self.file.parent.mkdir(parents=True, exist_ok=True)
@@ -99,7 +134,15 @@ class Guide(unittest.TestCase):
     def test_new_and_return(self):
         self.visit(['2', ''])
         self.assertFalse(self.actions)
-        self.assertIn('Coach', self.visit(['2', 'START']))
+        log = self.visit(['2', 'START'])
+        self.assertIn("Coach", log)
+        self.assertIn("https://localhost:8080/", log)
+        digest = hashlib.sha256(certificate.public_root(self.ca)).digest().hex(":").upper()
+        self.assertIn("SHA-256 fingerprint: " + digest, log)
+        self.assertEqual(self.cert.read_text(), self.ca)
+        self.assertFalse(self.cert.stat().st_mode & 0o077)
+        self.assertEqual(self.verified, ["https", "https"])
+        self.assertIn("compose.https.yaml", start.COMPOSE)
         self.assertEqual(self.actions, ['start', 'install'])
         original = self.file.read_bytes()
         self.visit(['2'], 1)
@@ -107,6 +150,78 @@ class Guide(unittest.TestCase):
         self.assertIn('Sample Learner', self.visit(['3']))
         self.assertFalse(self.actions)
         self.assertEqual(self.file.read_bytes(), original)
+
+    def test_preserve_existing_certificate_and_tls_volume(self):
+        self.extra_volume = 0
+        self.assertIn("TLS volume", self.visit(["2"], 1))
+        self.extra_volume = 1
+        self.cert.parent.mkdir(parents=True)
+        self.cert.symlink_to("missing")
+        self.assertIn("Existing classroom certificate", self.visit(["2"], 1))
+        self.assertFalse(self.actions)
+
+    def test_verify_before_publishing(self):
+        self.interrupt = "smoke"
+        self.visit(["2", "START"], 1)
+        self.assertFalse(self.cert.exists())
+        self.assertEqual(self.verified, ["https"])
+        self.assertEqual(self.actions, ["start"])
+        self.interrupt = None
+        for self.ca in ("bad", "".join(self.roots), self.roots[0] + "secret-fixture"):
+            self.visit(["3"], 1)
+            self.assertFalse(self.cert.exists())
+        self.assertEqual(self.verified, ["https"])
+
+    def test_concurrent_certificate_export(self):
+        self.interrupt = "conflict"
+        self.assertIn("HTTPS verification failed", self.visit(["2", "START"], 1))
+        self.assertEqual(self.cert.read_text(), self.roots[1])
+        self.assertEqual(self.actions, ["start"])
+
+    def test_no_downgrade_or_silent_replacement(self):
+        self.visit(["2", "START"])
+        self.ca = self.roots[1]
+        self.visit(["3"], 1)
+        self.assertEqual(self.cert.read_text(), self.roots[0])
+        self.https = False
+        self.visit(["3"], 1)
+        self.assertEqual(self.verified, ["https", "https"])
+        self.assertFalse(self.actions)
+
+    def test_saved_public_root_needs_a_trusted_file(self):
+        self.visit(["2", "START"])
+        self.cert.chmod(0o666)
+        self.visit(["3"], 1)
+        held = self.cert.rename(self.cert.with_suffix(".saved"))
+        held.chmod(0o600)
+        self.cert.symlink_to(held)
+        self.visit(["3"], 1)
+        self.assertTrue(self.cert.is_symlink())
+        self.assertEqual(held.read_text(), self.ca)
+        self.assertEqual(self.verified, ["https", "https"])
+
+    def test_existing_loopback_preview(self):
+        self.volume = 0
+        self.service = "flask-and-lamp_kolibri_1"
+        self.https = False
+        output = self.visit(["3", "RETRY"])
+        self.assertIn("Existing local HTTP preview", output)
+        self.assertEqual(self.actions, ["install"])
+        self.assertFalse(self.cert.exists())
+        self.assertEqual(self.verified, ["http"] * 3)
+        self.assertIn("http://127.0.0.1:8080/", self.visit(["3"]))
+        self.assertFalse(self.actions)
+
+    def test_lan_export_matches_portal(self):
+        self.address = "192.168.1.42"
+        with patch.object(sys, "argv", ["certificate.py", "--host", self.address]), redirect_stdout(StringIO()):
+            certificate.main()
+            certificate.main()
+            self.assertEqual(self.cert.read_text(), self.ca)
+            self.portal = "unrelated_portal_1"
+            with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
+                certificate.main()
+        self.assertEqual(self.verified, ["https", "https"])
 
     def test_existing_or_unknown_storage(self):
         for self.volume in (0, 125):

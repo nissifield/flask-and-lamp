@@ -123,23 +123,25 @@ Explain any errors, remaining steps and important limitations.
 
 An assistant needs access to your computer to perform setup; otherwise, it can guide you through the steps. Review commands and permission requests before approving them.
 
-### Set up manually
+### Set up with the HTTPS guide
 
 For a first installation, follow the [setup and recovery walkthrough](docs/first-run.md).
 
-On a Linux computer, install [Podman](https://podman.io/docs/installation), Python 3 and [podman-compose](https://pypi.org/project/podman-compose/) 1.6.0. Leave ports 8080 and 8081 free. Run as your regular user:
+On a Linux computer, install [Podman](https://podman.io/docs/installation), Python 3.10 or later, curl and [podman-compose](https://pypi.org/project/podman-compose/) 1.6.0. Leave ports 8080 and 8081 free. Run as your regular user:
 
 ```sh
 git clone --branch development/family-roadmap https://github.com/nissifield/flask-and-lamp.git
 cd flask-and-lamp
-podman-compose up -d --wait --wait-timeout 180
+python3 classroom/start.py
 ```
 
 On Fedora, install Podman and pipx with `sudo dnf install podman pipx`, then install the Compose provider with `pipx install podman-compose==1.6.0`. Ensure `~/.local/bin` is on your PATH.
 
-When the services are healthy, run `python3 classroom/install.py` to install the starter classroom on a **new, unconfigured server**. Keep it on loopback during setup. The installer downloads three English picture books and refuses an existing facility or account file.
+For a **new classroom**, choose **2**. The guide starts HTTPS on this computer, checks both ports, installs the starter lessons and downloads three picture books. For an existing default classroom, choose **3**. Keep the original project and storage.
 
-Open [the portal](http://127.0.0.1:8080/) and select **Open classroom**. The initial learner, parent and admin passwords are stored in `~/.local/share/flask-and-lamp/accounts.json` on the server; keep them private. This file does not track later password changes. The [guided tour](http://127.0.0.1:8080/preview/) shows fictional accounts.
+**Before signing in**, [verify the public certificate in a dedicated browser profile](docs/first-run.md#trust-this-classroom). Stop on any certificate warning. Then open [the portal](https://localhost:8080/) and select **Open classroom**. Keep the initial passwords in `~/.local/share/flask-and-lamp/accounts.json` private. This file does not track later changes. The [guided tour](https://localhost:8080/preview/) uses fictional accounts.
+
+For a second device, follow the [home network HTTPS guide](docs/classroom-https.md). Both the classroom and embedded activities require HTTPS on the LAN. You can also [set a local name or use a certificate for a domain you own](docs/classroom-names.md).
 
 - **Learner:** Open **Family** and start **The Good Samaritan**.
 - **Parent:** Open **Coach → Lessons** or **Coach → Quizzes** for reports.
@@ -153,7 +155,7 @@ The classroom works without the phone apps or router controls. The options below
 
 | Tool | What families can do |
 | --- | --- |
-| [Family hub](http://127.0.0.1:8080/family/) | On the classroom computer, open Kolibri reports and draft device rules. A parent reviews and applies controls separately. |
+| [Family hub](https://localhost:8080/family/) | On the classroom computer, open Kolibri reports and draft device rules. A parent reviews and applies controls separately. |
 | [Parent planner](docs/parent-planner.md#manage-several-devices) | Manage several devices, set weekday or weekend routines, schedule bedtime and school hours, or pause and resume home internet access. |
 | [Android parent app](docs/android.md#unlock-options) | Unlock with the phone lock, an app PIN or supported biometrics. Turn on [private alerts](docs/android.md#request-notifications), then unlock to approve 30 extra minutes or decline a request. |
 | [My Lamp for Android](docs/my-lamp.md#what-a-child-sees) | Check remaining time, see when a pause ends, ask for extra time and open the local classroom during an internet pause. |
@@ -164,7 +166,7 @@ The classroom works without the phone apps or router controls. The options below
 
 ## Privacy and care
 
-- The default preview uses **unencrypted HTTP**. Use fictional data, keep it on a trusted private network, and avoid port forwarding. For other household devices, follow the [HTTPS setup guide](docs/classroom-https.md).
+- Keep the classroom private. The base Compose file alone allows an unencrypted loopback preview for fictional data. After enabling HTTPS, keep the HTTPS override and [back up both volumes](docs/classroom-https.md#recovery). Never forward these ports to the internet.
 - Exact local resource links may still provide access without sign-in. Keep confidential material out of the library. Coaches can see their class learners' progress; administrators have wider access. Use separate installations for independent household data.
 - **Do not remove the `classroom` volume.** Before updating, stop the stack and back up the entire volume, including hidden files. Follow the [backup and recovery guide](docs/recovery.md). Docker and Podman use separate storage; follow the migration guide before switching.
 - Update notices are disabled; check upstream releases manually. Original project files still need an open-source licence.

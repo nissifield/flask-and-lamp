@@ -1,19 +1,19 @@
 """Guide a family through the default local classroom without handling passwords."""
 import os
-from pathlib import Path
 import shutil
 import stat
 import subprocess
 import sys
 
+import certificate
+from certificate import PROJECT, run
 import preflight
 
 
-ROOT = Path(__file__).resolve().parents[1]
-PROJECT = "flask-and-lamp"
-COMPOSE = ("podman-compose", "-f", "compose.yaml", "-p", PROJECT)
+PREVIEW = ("podman-compose", "-f", "compose.yaml", "-p", PROJECT)
+COMPOSE = ("podman-compose", "-f", "compose.yaml", "-f", "compose.https.yaml", "-p", PROJECT)
 ACCOUNT = "~/.local/share/flask-and-lamp/accounts.json"
-RECOVERY = ("Keep the classroom and login file together. Follow Return or recover in "
+RECOVERY = ("Keep the classroom, certificates and login file together. Follow Return or recover in "
             "docs/first-run.md with the original owner.")
 # Inspect booleans only. Neither account names nor credentials leave the classroom.
 STATUS = """
@@ -22,14 +22,6 @@ from kolibri.core.device.utils import device_provisioned
 flags = (device_provisioned(), Facility.objects.exists(), FacilityUser.objects.exists())
 print('LAMP_READY' if all(flags) else 'LAMP_PARTIAL' if any(flags) else 'LAMP_EMPTY')
 """
-
-
-def run(*command, data="", timeout=30, capture=False):
-    # Keep all child diagnostics private, including installer tracebacks and logs.
-    result = subprocess.run(command, cwd=ROOT, input=data, check=True, timeout=timeout,
-                            text=True, stdout=subprocess.PIPE if capture else subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL)
-    return result.stdout.strip() if capture else None
 
 
 def stop(message):
@@ -48,18 +40,25 @@ def login_file():
     return True
 
 
-def check_classroom():
+def check_classroom(secure):
     # Never direct a parent to an unrelated service on these ports.
     users = run("podman", "ps", "-a", "--filter", "volume=" + PROJECT + "_classroom",
                 "--format", "{{.Names}}", capture=True)
     if users != PROJECT + "_kolibri_1":
         raise ValueError("Unconfirmed classroom volume")
-    for port in (8080, 8081):
-        binding = run("podman", "port", PROJECT + "_portal_1", f"{port}/tcp", capture=True)
-        if binding != f"127.0.0.1:{port}":
-            raise ValueError("Unexpected address")
-    run("sh", "tests/smoke.sh", timeout=90)
-    reply = run(*COMPOSE, "exec", "-T", "kolibri", "kolibri", "manage", "shell",
+    name = certificate.portal(PROJECT, "127.0.0.1")
+    if secure:
+        try:
+            certificate.verify(name, "localhost", certificate.default_output())
+        except (OSError, ValueError, subprocess.SubprocessError):
+            print("HTTPS verification failed. Check both ports and the saved root. Keep existing trust settings.")
+            raise
+    else:
+        if os.path.lexists(certificate.default_output()) or not certificate.legacy_preview(name):
+            raise ValueError("Unexpected classroom mode")
+        run("sh", "tests/smoke.sh", timeout=90)
+    compose = COMPOSE if secure else PREVIEW
+    reply = run(*compose, "exec", "-T", "kolibri", "kolibri", "manage", "shell",
                 data=STATUS, capture=True, timeout=90)
     results = [line for line in reply.splitlines() if line.startswith("LAMP_")]
     if len(results) != 1 or results[0] not in ("LAMP_READY", "LAMP_EMPTY"):
@@ -67,14 +66,20 @@ def check_classroom():
     return results[0]
 
 
-def first_report():
-    print("Open http://127.0.0.1:8080/ on this computer and choose Open classroom.")
+def first_report(secure):
+    if secure:
+        print("In a dedicated browser profile, verify and trust only the public certificate shown above.")
+        print("Follow Trust this classroom in docs/first-run.md. Stop if the fingerprint differs.")
+        print("Open https://localhost:8080/ on this computer and choose Open classroom.")
+    else:
+        print("Existing local HTTP preview only. Keep this on the same computer with fictional accounts.")
+        print("Open http://127.0.0.1:8080/ on this computer and choose Open classroom.")
     print("Use your existing passwords. The starter’s initial logins are in", ACCOUNT)
     print("Open this file privately. Never paste it into chat or a support ticket.")
     print("1. As learner, open The Good Samaritan. Finish the activity, try the quiz and sign out.")
     print("2. As parent, open Coach → Quizzes. Find Sample Learner’s result and sign out.")
     print("3. Try the downloaded lesson offline while the classroom is running.")
-    print("Sign out before pausing with podman-compose stop. See docs/first-run.md to return.")
+    print("Sign out before pausing. See Return or recover in docs/first-run.md.")
     return 0
 
 
@@ -83,8 +88,11 @@ def guide(returning):
         return stop("Ask a helper for Python 3.10 or later, curl and a Linux shell. See docs/first-run.md.")
     if preflight.main([], returning=returning):
         return stop(RECOVERY if returning else "Use option 3 for an existing classroom. Otherwise see docs/first-run.md.")
+    secure = True
     if not returning:
         print("This creates a classroom on this computer only. Internet is needed for the software and three books.")
+        print("It enables HTTPS on ports 8080 and 8081 and exports a public certificate.")
+        print("You decide whether to trust it in a dedicated browser profile.")
         print("It creates sample accounts and stores their initial passwords privately in", ACCOUNT)
         print("Allow space for downloads and backups. Keep this terminal open until setup finishes.")
         if input("Type START to continue, or press Enter to cancel. ").strip() != "START":
@@ -105,10 +113,11 @@ def guide(returning):
                        "--format", "{{.Names}}", capture=True)
         if not services:
             return stop("The default classroom is not running. See Return or recover in docs/first-run.md.")
-    state = check_classroom()
+        secure = not certificate.legacy_preview(certificate.portal(PROJECT, "127.0.0.1"))
+    state = check_classroom(secure)
     if state == "LAMP_READY":
         if returning and login_file():
-            return first_report()
+            return first_report(secure)
         return stop("A classroom already exists. " + RECOVERY)
     if login_file():
         return stop("A login file exists but setup is incomplete. " + RECOVERY)
@@ -119,19 +128,21 @@ def guide(returning):
         if input("Type RETRY to finish, or press Enter to leave it untouched. ").strip() != "RETRY":
             print("No changes made.")
             return 0
-        if preflight.custom_config() or check_classroom() != "LAMP_EMPTY" or login_file():
+        if preflight.custom_config() or check_classroom(secure) != "LAMP_EMPTY" or login_file():
             return stop(RECOVERY)
     print("Preparing lessons and initial accounts. Keep this terminal open.", flush=True)
-    run(sys.executable, "classroom/install.py", timeout=1800)
-    if not login_file() or check_classroom() != "LAMP_READY":
+    environment = dict(os.environ, COMPOSE_PROJECT_NAME=PROJECT, COMPOSE_PATH_SEPARATOR=":",
+                       COMPOSE_FILE="compose.yaml:compose.https.yaml" if secure else "compose.yaml")
+    run(sys.executable, "classroom/install.py", timeout=1800, env=environment)
+    if not login_file() or check_classroom(secure) != "LAMP_READY":
         return stop(RECOVERY)
-    return first_report()
+    return first_report(secure)
 
 
 def main():
     print("Flask and Lamp")
     print("1  Try a ten-minute paper lesson offline")
-    print("2  Set up a new local classroom")
+    print("2  Set up a new local HTTPS classroom")
     print("3  Return to a classroom or check an interrupted setup")
     print("4  Learn about optional phone and router controls")
     try:

@@ -141,7 +141,7 @@ def exercise(page, home):
         expect(page.locator("#coach-check > summary")).to_be_focused()
         coach = page.locator("#coach-local a")
         expect(coach).to_be_visible()
-        expect(coach).to_have_attribute("href", "http://127.0.0.1:8080/en/coach/")
+        expect(coach).to_have_attribute("href", "https://localhost:8080/en/coach/")
         expect(coach).to_have_attribute("rel", "noopener noreferrer")
         expect(coach).to_have_attribute("target", "_blank")
         expect(page.locator("#work-kolibri")).to_contain_text("No score recorded")

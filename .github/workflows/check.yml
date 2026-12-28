@@ -69,6 +69,8 @@ jobs:
           podman info --format '{{.Host.Security.Rootless}}' | grep -x true
       - run: podman-compose up -d --wait --wait-timeout 180
       - run: sh tests/smoke.sh
+      - run: python3 tests/https_guard.py
+      - run: python3 tests/classroom_names.py --podman
       - run: python3 tests/assessment.py
       - run: python3 tests/review_inventory.py
       - run: python3 tests/provider.py
@@ -125,6 +127,8 @@ jobs:
           podman-compose -p lamp-rehearsal -f compose.yaml -f compose.https.yaml up -d --force-recreate --wait --wait-timeout 180
           podman-compose -p lamp-rehearsal -f compose.yaml -f compose.https.yaml exec -T portal cat /data/caddy/pki/authorities/local/root.crt > "$RUNNER_TEMP/classroom.crt"
           PORTAL_SCHEME=https CURL_CA_BUNDLE="$RUNNER_TEMP/classroom.crt" sh tests/smoke.sh
+          python3 classroom/certificate.py --project lamp-rehearsal --output "$RUNNER_TEMP/verified.crt"
+          cmp "$RUNNER_TEMP/classroom.crt" "$RUNNER_TEMP/verified.crt"
       - if: failure()
         run: |
           podman ps -a

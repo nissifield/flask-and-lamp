@@ -21,6 +21,7 @@ services:
     # Caddy 2.11.9-alpine
     image: docker.io/library/caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     restart: unless-stopped
+    command: ["sh", "/etc/caddy/portal.sh"]
     depends_on:
       kolibri:
         condition: service_healthy
@@ -30,6 +31,9 @@ services:
     environment:
       PORTAL_IP: "${PORTAL_IP:-127.0.0.1}"
     volumes:
+      # The same project must remember HTTPS even if an override is omitted.
+      - classroom_tls:/data
+      - ./classroom/portal.sh:/etc/caddy/portal.sh:ro,z
       - ./Caddyfile:/etc/caddy/Caddyfile:ro,z
       - ./portal:/srv:ro,z
     healthcheck:
@@ -39,3 +43,4 @@ services:
       timeout: 5s
 volumes:
   classroom:
+  classroom_tls:
