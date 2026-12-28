@@ -1,9 +1,11 @@
-# Implementation and remaining reviews on 28 December 2026
+# Implementation and remaining reviews on 29 December 2026
 
 This is a development snapshot. The [open issue list](https://github.com/nissifield/flask-and-lamp/issues?q=is%3Aissue+is%3Aopen) remains the work queue. The branch is ahead of the public software release. Checks with fictional learners cannot establish readiness for a household or school.
 
 ## Latest engineering checks
 
+- #74, #77 and #78 add an optional encrypted backup of one learner’s entries and pictures. The selected A4 portfolio omits private notes. Check recovery on target devices and arrange an independent privacy review before a wider trial.
+- #37, #38 and #40 add practice examples to individual and custom sheets for all 200 activities and put the keys on the adult sheets. Physical printer and independent learner checks remain open.
 - #37, #39 and #58 add a self-contained paper bridge fallback, clarify what a coach report contains and link the blank parent conversation from the co-op guide. The public PDFs and printed teacher keys require separate handling.
 - #44, #46 and #49 cover a short day printout, a two-day swap with undo, selected evidence indexes and editable regional drafts. See [the handoff](handoff.md) for tests and limits. A custom report label does not filter the records.
 
@@ -53,8 +55,8 @@ The approval holds below take precedence over the work order. Follow [#59](https
 | #34, #35, #53 | Four keyboard-accessible entry points, practice without login, private planner and report guidance | Observe a new parent and educator choosing a route. |
 | #36, #37, #38 | Custom pack, day replacement, separate learner and adult editions and blank feedback slips. The Pixel rendered 64 Clockwork Fair pages and 100 additional pages including Mountain Mail, the year map and pilot materials. | Check physical collation, folded or double-sided sheets, printer margins and embedded browser printing. |
 | #39, #40, #41 | Matching starter items and private edition guide, book substitutes and A4 and Letter exports | The manual register also accepts other references and flags deferred items. Confirm each attachment and its rights. Test accessible printed output. |
-| #42, #45, #46, #47 | Sequential review with 40 matched guides, manual returns, an unreturned state, printable selected portfolios and feedback slips, draft and reviewed handover, return date, reviewer note and revision | Verify with an independent reviewer using a school’s actual process. Sharing remains deliberate and offline. |
-| #43, #44 | Four indexed terms, a supply checklist with alternatives, four-day example, sibling isolation, selected-day preview, fixed events, optional work, resume and undo | Shared supply checks compare matching labels. Verify timing, quantity and partial-day constraints with an adult. |
+| #42, #45, #46, #47 | Seven-day review with optional new practice goals, sequential review with 40 matched guides, manual returns, an unreturned state, printable selected portfolios and feedback slips, draft and reviewed handover, return date, reviewer note and revision | Verify with an independent reviewer using a school’s actual process. Sharing remains deliberate and offline. |
+| #43, #44 | Four indexed terms, a supply checklist with alternatives, four-day example, morning or afternoon availability, individual support choices, sibling isolation, selected-day preview, fixed events, optional work, resume and undo | Shared supply checks compare matching labels. Verify timing, quantity and partial-day constraints with an adult. |
 | #48 | Repeatable script and [offline comparison timer](pilot-scorecard.html). Automated interruption, reprint, handover and next-week scenarios | Obtain consent before collecting anonymous timing and usability observations. No efficiency claim yet. |
 | #49, #50, #51, #52 | Eleven optional editable formats, Singapore reminders, Philippine task and portfolio views. [Source notes](planning.md) include access limits. | Local review of dates and requirements. Validate language with families and advisers. |
 | #54 | [Two-unit provider sample](provider-pilot.md), correction and undo, consent-based import, separate marking guide, manual tutor enquiry | Publisher verification, print rights, safeguarding and actual provider interviews. No bookings or payments. |

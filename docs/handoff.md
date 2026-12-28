@@ -1,5 +1,15 @@
 # Flask and Lamp pilot handoff
 
+## Partial days, independent practice and private evidence · 29 December 2026
+
+The [family planner](parent-planner.md#plan-a-family-week) can reserve half a teaching day and record how much help an individual learner needs. Keep fixed times, capacity and independent alternatives under adult review. In the [weekly review](parent-planner.md#choose-what-to-practise-next-week), only confirmed practice becomes a new goal. Check any Kolibri observation against the original report. Existing plans load. Update other planner copies before moving plans that use the new fields.
+
+The [Australian organiser](australian-home-education.md#keep-the-records-useful) can save an encrypted file for one learner with optional resized pictures. Store originals separately. Plain JSON still contains private text. Test reopening a copy before leaving the page. The A4 portfolio uses a fresh selection. The public kit includes the corrected Willow Bend question. The new practice examples and separate keys are in the development hub’s individual and custom sheets.
+
+- Chromium, Firefox and WebKit passed weekly planning, day transfer, marking, selected evidence and project print tests with fictional records. Backup checks covered the wrong passphrase, damaged files, cancelled operations, picture descriptions and exclusion from print. The two-year planner backup also passed.
+- Desktop Chromium and Firefox each produced 48 PDFs across four projects, two paper sizes and six layouts. All 2,200 pages per browser passed size, order, content and margin checks. The 51 published PDFs passed clearance checks across 336 pages. Check actual paper, browser headers, duplex ordering and large print with readers.
+- A disposable local classroom retained a zero score through restart. The unsigned parent package passed its asset checks. A signed upgrade, phone storage and recovery, independent privacy review and family and educator trials remain open.
+
 ## Verify the selected paper size · 29 December 2026
 
 Firefox 162.0.2 on Linux produced A4 files for both paper choices in the four project packs. The page counts matched, so a count check missed the problem. The print styles now set the default page size from the selection as well as requesting a named page. This also applies to the optional planning sheet. The [size checks](../tests/paper_size.py) verify the selection in all three engines and measure the PDF page boxes in Chromium.
