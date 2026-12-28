@@ -1,0 +1,35 @@
+name: Report a bug
+description: Tell us what went wrong in a family or classroom task.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Use invented examples only. Leave out names, learner work, passwords, network details, logs and screenshots.
+        If someone could access private information, [report it privately](https://github.com/nissifield/flask-and-lamp/security/policy).
+  - type: input
+    id: area
+    attributes:
+      label: Where did it happen?
+      placeholder: "For example, My Lamp on Android or the weekly planner in Firefox"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What were you trying to do?
+      description: List the steps someone else can try with fictional data.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened instead?
+      description: Mention any workaround or accessibility barrier you noticed.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Which version did you use, if known?
+      placeholder: "For example, main, development/family-roadmap or an app version"

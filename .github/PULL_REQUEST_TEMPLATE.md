@@ -1,0 +1,18 @@
+<!-- This PR is public. Use fictional data only. Keep learner work, credentials, network details, screenshots and logs out of the PR and its commits. For security or privacy concerns see https://github.com/nissifield/flask-and-lamp/security/policy. -->
+
+## What changes for a learner, parent or educator?
+
+<!-- Describe the problem and the change. Link a related issue if one exists. -->
+
+## How did you check it?
+
+<!-- Give steps or commands, what happened and anything untested. For printable changes, say whether you used print preview or a printer. -->
+
+## Sources and permissions
+
+<!-- If applicable, list the creator, source, terms, changes and attribution. Mention any permissions still awaiting confirmation. -->
+
+## Before requesting review
+
+- [ ] I checked the target branch and reviewed the full diff for private data.
+- [ ] I have permission to contribute the changes and listed any third-party sources, terms and attribution above.
