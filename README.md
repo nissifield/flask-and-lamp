@@ -20,6 +20,8 @@ A family can read the Good Samaritan story together, practise sharing with count
 
 Follow the [printable packs](https://github.com/nissifield/flask-and-lamp/issues/34), [weekly planner](https://github.com/nissifield/flask-and-lamp/issues/35) and [optional local planning templates](https://github.com/nissifield/flask-and-lamp/issues/49), including work for [Singapore](https://github.com/nissifield/flask-and-lamp/issues/50) and [the Philippines](https://github.com/nissifield/flask-and-lamp/issues/51).
 
+**For curriculum publishers and tutors · In development.** A family should be able to open your lesson on screen, print it for the kitchen table and ask for help with a specific question. Our [provider pilot](https://github.com/nissifield/flask-and-lamp/issues/54) explores how to distribute a single edition with learning activities, assessment prompts and a separate marking guide while families keep control of their records.
+
 ## A classroom that works for your family
 
 - **Learning in one place:** Combine a Bible-centred starter unit with Kolibri lessons, quizzes and parent reports.
