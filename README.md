@@ -12,6 +12,14 @@ Inspired by Jesus' parable of the ten virgins in Matthew 25:1–13, the name ref
 
 [Watch the family demo](docs/demo/flask-and-lamp.mp4) · [Transcript and captions](docs/demo/README.md) · [Preview the classroom](portal/preview/home.png)
 
+## One lesson, two ways to learn
+
+A family can read the Good Samaritan story together, practise sharing with counters at the kitchen table and return to Kolibri for a quiz. Once you’ve imported the materials, the classroom works over your home network even when the internet is down.
+
+**In development · Plan once, teach on paper or on screen.** We’re building a weekly routine for parents and educators. Choose a shared project, adapt it for each child, print take-home activities with a separate teaching guide, then use the work children bring back to plan what to practise next. The aim is to make a whole week away from a screen possible without asking families to enter the same work twice.
+
+Follow the [printable packs](https://github.com/nissifield/flask-and-lamp/issues/34), [weekly planner](https://github.com/nissifield/flask-and-lamp/issues/35) and [optional local planning templates](https://github.com/nissifield/flask-and-lamp/issues/49), including work for [Singapore](https://github.com/nissifield/flask-and-lamp/issues/50) and [the Philippines](https://github.com/nissifield/flask-and-lamp/issues/51).
+
 ## A classroom that works for your family
 
 - **Learning in one place:** Combine a Bible-centred starter unit with Kolibri lessons, quizzes and parent reports.
