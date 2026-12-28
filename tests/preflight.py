@@ -12,14 +12,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "classroom"))
 import preflight
 
 
-def exercise(home, arch, volume, ports, rootless, result, *targets):
+def exercise(home, arch, volume, ports, rootless, result, *targets, space=10 * 2**30):
     def output(*args, **kwargs):
         return f"{rootless} {home}" if "info" in args[0] else "test-compose"
 
     log = StringIO()
     with (patch.dict(os.environ, {"HOME": home}, clear=True),
           patch("platform.machine", return_value=arch), patch("platform.system", return_value="Linux"),
-          patch("shutil.disk_usage", return_value=SimpleNamespace(free=10 * 2**30)),
+          patch("shutil.disk_usage", return_value=SimpleNamespace(free=space)),
           patch("shutil.which", return_value="example"), patch("preflight.free", return_value=ports),
           patch("os.sysconf", side_effect=[2**19, 4096]),
           patch("subprocess.check_output", side_effect=output),
@@ -32,7 +32,11 @@ def exercise(home, arch, volume, ports, rootless, result, *targets):
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as home:
         for arch in ("aarch64", "x86_64"):
-            exercise(home, arch, 1, True, "true", 0, "--memory-mib", "2048", "--storage-gib", "10")
+            report = exercise(home, arch, 1, True, "true", 0, "--memory-mib", "2048", "--storage-gib", "10")
+            assert "podman-compose 1.6.0" in report
+        with patch("sys.version_info", (3, 9)):
+            assert "Python 3.10" in exercise(home, "x86_64", 1, True, "true", 1)
+        assert "Make room" in exercise(home, "x86_64", 1, True, "true", 1, space=1024)
         issues = exercise(home, "armv7l", 0, False, "false", 1,
                           "--memory-mib", "2049", "--storage-gib", "11")
         for error in ("ARM64", "8080", "8081", "rootless", "Existing", "memory is below", "storage is below"):

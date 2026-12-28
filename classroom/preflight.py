@@ -6,6 +6,7 @@ import platform
 import shutil
 import socket
 import subprocess
+import sys
 
 import certificate
 
@@ -59,21 +60,33 @@ def main(argv=None, *, returning=False):
             check(memory >= limits.memory_mib * 2**20, "Installed memory is below your selected target.")
     if not returning:
         for port in (8080, 8081):
-            check(free(port), f"Loopback port {port} unavailable. Check for an existing server.")
+            check(free(port), f"Loopback port {port} unavailable. Check for an existing server before setup.")
         check(not os.path.lexists(account_file()),
-              "Existing account file. Check the original installation before continuing.")
+              "Existing account file. Use option 3 with the original installation and owner.")
         check(not os.path.lexists(certificate.default_output()),
-              "Existing classroom certificate. Check the original installation before continuing.")
+              "Existing classroom certificate. Keep it and check the original installation with option 3.")
     if custom_config():
         print("Custom configuration detected. Check the project, volume and network addresses manually.")
         return 1
-    for tool in ("podman", "podman-compose"):
-        check(shutil.which(tool), "Missing " + tool)
-    if shutil.which("podman") and shutil.which("podman-compose"):
+    check(sys.version_info >= (3, 10), "Run the guide with Python 3.10 or later.")
+    tools = {
+        "curl": "Install curl to check the classroom connection.",
+        "sh": "Ask a helper to check your Linux shell.",
+        "podman": "Install Podman and use your regular Linux account.",
+        "podman-compose": "Check podman-compose 1.6.0 is installed and on your PATH.",
+    }
+    missing = [tool for tool in tools if not shutil.which(tool)]
+    for tool in missing:
+        problems.append(f"Missing {tool}. {tools[tool]}")
+    if missing or sys.version_info < (3, 10):
+        problems.append("See docs/ubuntu-setup.md for Ubuntu or README.md for other Linux hosts.")
+    if "podman" not in missing and "podman-compose" not in missing:
         try:
             def output(*args):
                 return subprocess.check_output(args, text=True, timeout=20, stderr=subprocess.DEVNULL).strip()
-            output("podman-compose", "--version")
+            version = output("podman-compose", "--version")
+            if "podman-compose version 1.6.0" not in version.splitlines():
+                print("This guide was tested with podman-compose 1.6.0. Check compatibility before setup.")
             info = output("podman", "info", "--format", "{{.Host.Security.Rootless}} {{.Store.VolumePath}}")
             rootless, folder = info.split(" ", 1)
             check(rootless == "true", "Use a rootless Podman account.")
@@ -84,6 +97,8 @@ def main(argv=None, *, returning=False):
                 path = path.parent
             free_bytes = shutil.disk_usage(path).free
             print(f"Free volume storage {free_bytes / 2**30:.1f} GiB")
+            if not returning and limits.storage_gib is None:
+                check(free_bytes >= 2**30, "Less than 1 GiB free. Make room for the images, lessons and a backup.")
             if limits.storage_gib:
                 check(free_bytes >= limits.storage_gib * 2**30, "Available storage is below your selected target.")
             existing = subprocess.run(["podman", "volume", "exists", "flask-and-lamp_classroom"],
@@ -93,8 +108,8 @@ def main(argv=None, *, returning=False):
             else:
                 tls = subprocess.run(["podman", "volume", "exists", "flask-and-lamp_classroom_tls"],
                                      timeout=20, capture_output=True)
-                check(tls.returncode == 1, "Existing or unreadable classroom TLS volume. Check before setup.")
-                check(existing.returncode == 1, "Existing or unreadable classroom volume. Check before setup.")
+                check(tls.returncode == 1, "Existing or unreadable classroom TLS volume. Keep it for recovery.")
+                check(existing.returncode == 1, "Existing or unreadable classroom volume. Ask the owner to check option 3.")
         except (OSError, ValueError, subprocess.SubprocessError):
             problems.append("Container storage or Compose could not be checked.")
     for reason in problems:
