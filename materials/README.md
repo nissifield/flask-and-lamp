@@ -4,6 +4,8 @@
 
 Try [A picnic for everyone](practice/picnic-for-everyone.pdf) with twelve marks and a pencil. For the adult, twelve shared equally among three gives four each. With four people, everyone gets three. Open a PDF and use **Download raw file** to save it before you go offline. The PDFs work without a server or classroom account. Keep completed sheets private. Printing a practice assessment does not send a score to Kolibri.
 
+**Credits and reuse** · Open [CREDITS.html](../CREDITS.html) from the top level of either extracted offline kit. Keep this printable sheet with the edition you use. Check [permissions and sources](../docs/permissions.md) before copying or adapting a resource.
+
 ## Plan a teaching year
 
 Download the twelve-page map in [A4](planning/teaching-year-a4.pdf) or [US Letter](planning/teaching-year-letter.pdf). Start with one five-week block. Each entry describes preparation, prior knowledge and evidence of learning. The final pages include suggestions for starting partway through, supplementary teaching needs and a review sheet. This is a flexible sequence with coverage gaps. It has not been independently certified against a local curriculum.

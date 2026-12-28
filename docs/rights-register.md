@@ -2,6 +2,8 @@
 
 For [#116](https://github.com/nissifield/flask-and-lamp/issues/116) and [#29](https://github.com/nissifield/flask-and-lamp/issues/29). This is a review aid for a specific checkout. **All routes below are pending**. No owner licence decision or independent distribution review is recorded here.
 
+See the [owner decision record](permissions.md#owner-decision-record) and [package evidence](package-evidence.md). Each offline kit now includes the printable [source sheet](../CREDITS.html).
+
 ## Finding the source and credits
 
 A family can match a printed page to a project, week, activity and edition in [Materials](../materials/README.md). Check [corrections](review.md#teaching-resource-review-and-corrections) and any credits on the item. For downloaded books use the credits inside that edition and compare the [creator list](family-appliance.md#book-dash-credits). A household's purchased or borrowed resources remain separate.
@@ -11,6 +13,8 @@ Use the [repository](https://github.com/nissifield/flask-and-lamp) at the **exac
 ## Review inputs
 
 Run `python3 tests/rights_register.py --json` from a clean candidate checkout with Git and Poppler tools installed. This joins the reviewed commit, exact classroom digests, Android versions, archive members, PDF hashes, embedded font names, tracked images and media, book references and four teaching samples. The [existing package checks](review.md#check-the-unsigned-parent-package) also need to run against the actual unsigned build. Keep the output privately alongside the reviewed artefacts. Rerun for each candidate or changed dependency.
+
+The report reads this register and the materials from the same commit. To check `register_sha256`, replace `REVISION` with the report’s `revision` and run `git show REVISION:docs/rights-register.md | sha256sum` on Linux. In a disposable checkout, change a credit locally without committing and repeat the check. The reported digest and `review` rows should stay identical until the reviewed revision changes.
 
 The register below supplies the review questions for those files. The source and licence links are leads for comparison with the exact edition. A current upstream page cannot identify an old embedded font, installed book, transitive dependency or actual bundled licence. A reviewer must inspect those separately. No source, book, feed or container is fetched by this check.
 
