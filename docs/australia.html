@@ -77,7 +77,7 @@ h2,h3{break-after:avoid}#paper p{break-inside:avoid;margin:.5em 0}h2{font-size:1
 </details>
 <details>
 <summary>Compare this map with dated samples</summary>
-<p>Save one learner’s working file in <a href="evidence-review.html" target="_blank" rel="noopener">Learning in practice</a>. Enter the matching label above. This tab uses dates, learning areas and paper references to count samples. One sample can appear in several areas. No counts go on printed sheets or change your choices.</p>
+<p>Save one learner’s working file in <a href="evidence-review.html" target="_blank" rel="noopener">Learning in practice</a>. Enter the matching label above. This tab uses dates, learning areas and paper references to count samples. Private drafts are skipped. One sample can appear in several areas. No counts go on printed sheets or change your choices.</p>
 <label>Choose a private evidence file<input type="file" id="compare" accept=".json,application/json"></label>
 <div id="range" hidden>
 <div class="line"><label>From, inclusive<input type="date" id="from"></label><label>To, inclusive<input type="date" id="to"></label>
@@ -268,11 +268,17 @@ const evidenceAreas=areas.map(([name])=>({
 function extractSamples(data){
   shape(data,['schema','label','context','samples']);
   const fields=['date','kind','title','activity','resources','observation','reference','judgement','next','note'];
-  const v2=data.schema==='flask-lamp-evidence-2';
+  const v3=data.schema==='flask-lamp-evidence-3';
+  const v2=v3||data.schema==='flask-lamp-evidence-2';
   check((v2||data.schema==='flask-lamp-evidence-1') && typeof data.context==='string' &&
     Array.isArray(data.samples) && data.samples.length<=200);
   return data.samples.map(sample=>{
-    shape(sample,v2?[...fields,'areas','criteria']:[...fields,'areas']);
+    shape(sample,v3?[...fields,'areas','criteria','link','draft','sharedId']:
+      v2?[...fields,'areas','criteria']:[...fields,'areas']);
+    if(v3){
+      check(typeof sample.draft==='boolean');
+      if(sample.draft)return null;
+    }
     check(fields.every(key=>typeof sample[key]==='string'));
     const {date,areas,reference}=sample;
     check(/^\d{4}-\d\d-\d\d$/.test(date) && !date.startsWith('0000') &&
@@ -289,7 +295,7 @@ function extractSamples(data){
       }
     }
     return {date,areas,reference:reference.trim()};
-  });
+  }).filter(Boolean);
 }
 function recount(){
   const start=$('from'),end=$('to');

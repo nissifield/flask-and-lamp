@@ -284,6 +284,8 @@ def check(page, path, engine):
     page.fill("#through", "2028-03-09")
     expect(choices.first).not_to_be_checked()
     choices.first.check()
+    expect(page.locator("#preview")).not_to_contain_text("10 cm")
+    page.check("#cards .observation-choice input")
     page.check("#intro")
     print_copy(page, engine, ["confirm the privacy check"], ["Paper bridge", "Finch", "Envelope 3"])
     page.check("#ack")
@@ -354,6 +356,8 @@ def check(page, path, engine):
     page.press("#add", "Enter")
     choices.first.check()
     expect(page.locator("#preview img")).to_have_count(0)
+    expect(page.locator("#preview")).not_to_contain_text("18 mm")
+    page.check("#cards .observation-choice input")
     page.check("#ack")
     print_copy(page, engine, ["Rain gauge", "18 mm"], ["Hidden drawer", "Folder seven", "Finch",
                "Private alias", "Repeat in winter", "Independent", "Illustration", "never-share-name"])

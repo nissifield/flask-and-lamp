@@ -72,6 +72,7 @@ def rehearse(page, folder, engine):
     page.select_option("#criteria select", index=2)
     page.click("#add")
     page.locator("#cards article").filter(has_text="stayed still").locator("label").first.click()
+    page.locator("#cards .observation-choice input:visible").check()
     page.locator("#cards .rubric-choice input:visible").check()
     page.check("#ack")
     print_copy(page, engine, ["Same span", "Independent", "The supports stayed still"],
