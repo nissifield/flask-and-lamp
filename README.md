@@ -33,7 +33,7 @@ Follow two fictional learners through a real screen recording of the [developmen
 | [The Clockwork Fair](materials/terms/clockwork-fair-learner-a4.pdf) | Build paper models and investigate a missing key. |
 | [Mountain Mail](materials/terms/mountain-mail-learner-a4.pdf) | Follow map clues, measure rainfall and deliver a letter. |
 
-**[Home education in Australia](docs/australian-home-education.md)** · Try a Victorian learning plan, teach a creek investigation at three levels and print selected evidence for one learner. The [offline folder](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/materials/pilot/australia.zip) includes local planning prompts for every state and territory. Families choose what to share and check requirements with their authority.
+**[Home education in Australia](docs/australian-home-education.md)** · Try a Victorian learning plan, teach a creek investigation at three levels and print selected evidence for one learner. The [offline folder](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/materials/pilot/australia.zip) includes local planning prompts for every state and territory. Parents can protect a learner’s records and optional pictures with a passphrase, then print only the samples they choose. Keep the unencrypted planning files private and check requirements with your authority.
 
 **One table, three learning goals.** Build a [paper bridge with siblings](docs/mixed-age.md). One learner counts pencils, another measures the span and a third checks whether the results support a claim. Pick the task by readiness. Download [learner pages](materials/mixed-age/bridge-learners-a4.pdf) and a [separate adult guide](materials/mixed-age/bridge-adults-a4.pdf), also available in US Letter.
 

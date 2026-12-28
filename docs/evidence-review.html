@@ -79,7 +79,7 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
  body{padding:.7rem}header,.areas,.grid{grid-template-columns:1fr}header svg{display:none}
  .row button{flex:auto}.top b{font-size:1.08rem}h2{font-size:1.65rem}
 }
-@page{margin:16mm}
+@page{size:A4;margin:16mm}
 @media print{
  html,body,section,#preview{color:black;background:white;max-width:none;padding:0;margin:0;border:0;font:11.5pt/1.35 Arial,sans-serif}
  .screen,body:not(.approved) #preview{display:none!important}
@@ -125,6 +125,25 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 <div class="row" style="margin-top:.8rem">
 <button id="new">Add learner</button><button id="example">Try a fictional example</button>
 <button class="warn" id="clear">Reset all learners</button></div>
+<details id="backup"><summary>Protect or reopen a backup with pictures</summary>
+<p>Back up this learner’s saved entries, including private notes and work outside the date range. Print choices stay out. Use a long, unique passphrase and keep it separately. A lost passphrase cannot be reset.</p>
+<p id="noCrypto" class="notice" hidden>This browser cannot protect backups here. Open the downloaded page in a browser with local Web Crypto support. No backup was made.</p>
+<fieldset id="backupControls" class="stack" disabled>
+<legend>One learner · encrypted file</legend>
+<label>Passphrase · 14 or more characters<input id="secret" type="password" maxlength="256" autocomplete="off" spellcheck="false"></label>
+<div>
+<label>Repeat for a new backup<input id="repeatSecret" type="password" maxlength="256" autocomplete="off" spellcheck="false"></label>
+<label class="check"><input type="checkbox" id="withPictures">Include this learner’s attached pictures and descriptions</label>
+<p class="muted" id="backupScope"></p>
+<button class="primary" id="protect">Save encrypted backup</button>
+</div>
+<div>
+<label>Existing encrypted backup · use the first passphrase box<input type="file" id="protectedFile" accept=".lamp,application/octet-stream"></label>
+<button id="recover">Open as a separate learner</button>
+</div>
+</fieldset>
+<p class="muted">Up to 12 resized pictures and 16 MiB total. Keep originals separately. Reopen a test copy before clearing this tab. Anyone using the open tab can see your entries. Never send a backup as a portfolio.</p>
+</details>
 <details id="files"><summary>Save or reopen a private working file</summary>
 <p>This unencrypted JSON file includes this learner’s notes, judgements, rubrics, feedback and references. It omits pictures and print choices. Keep it in protected storage. Do not send it as a portfolio. Reopen it here and reattach any images you need. Each collection holds up to 200 samples. Earlier version 1 files open without criteria. Save a new version 2 copy to keep rubrics.</p>
 <div class="row"><button id="save">Save current learner</button></div>
@@ -168,7 +187,7 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 <details id="support"><summary>Paper, file or photo</summary>
 <label>Private reference<span>Use a short label. Avoid names, web addresses and full file paths.</span>
 <input id="reference" maxlength="120" placeholder="Blue folder · sheet 7"></label>
-<label>Optional local picture<span>Choose a cropped JPEG or PNG of the work, up to 4 MiB. Remove faces, names and locations first. Pictures stay in this tab and are excluded from working files.</span>
+<label>Optional local picture<span>Choose a cropped JPEG or PNG of the work, up to 4 MiB. Remove faces, names and locations first. Plain JSON excludes pictures. To keep a resized copy, choose pictures when saving an encrypted backup.</span>
 <input type="file" accept="image/png,image/jpeg" id="photo"></label>
 <div id="imagebox" hidden>
 <img id="thumb" alt="Selected work sample for private review">
@@ -229,7 +248,7 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 <div class="screen" id="privacy">
 <label class="check"><input type="checkbox" id="ack">I checked this copy for the correct learner, dates, words and images. I have removed identifying details that do not belong.</label>
 <div class="row"><button id="print" class="primary" disabled>Print or save PDF</button><button id="unselect">Clear print choices</button></div>
-<p class="muted">Check the printer, turn off browser headers and footers to omit local file paths, then inspect the PDF. Keep originals and share copies only. No files are sent by this page.</p>
+<p class="muted">Select A4 in the print dialog, turn off browser headers and footers to omit local file paths, then inspect the PDF. Keep originals and share copies only. No files are sent by this page.</p>
 </div>
 </section>
 <p id="cover">Select samples and confirm the privacy check in the portfolio before printing.</p>
@@ -390,6 +409,7 @@ function addCriterion(values = {}) {
   }
   row.append(button('Remove criterion','',()=>{
     const next = row.nextElementSibling;
+    cancelPending();
     row.remove();
     renumber();
     dirty = true;
@@ -401,6 +421,7 @@ function addCriterion(values = {}) {
   return criterion;
 }
 by('criterionAdd').onclick = () => {
+  cancelPending();
   dirty = true;
   invalidate();
   addCriterion().focus();
@@ -485,6 +506,7 @@ by('dayUse').onclick=()=>{
 };
 window.addEventListener('pagehide',forgetDay);
 function clearForm() {
+  clearAccess();
   forgetDay();
   by("day").open=false;
   generation++;
@@ -501,6 +523,7 @@ function clearForm() {
   imageState();
 }
 function render() {
+  backupScope();
   const cards = by('cards');
   cards.replaceChildren();
   by('rangeError').hidden = validRange();
@@ -586,6 +609,7 @@ function render() {
       status('Earlier work kept. Add a new date, activity and observation. Previous judgements and feedback were left behind.');
     }),button('Remove',label,()=>{
       if (!confirm('Remove this sample from this tab? Saved files will stay unchanged.')) return;
+      cancelPending();
       if (editing === s) clearForm();
       child.samples.splice(child.samples.indexOf(s),1);
       render();
@@ -630,6 +654,7 @@ by('who').onchange = () => {
   switchTo(children[Number(by('who').value)]);
   status('Switched learner. Print choices cleared.');
 };
+by('nickname').oninput = cancelPending;
 by('nickname').onchange = () => {
   forgetDay();
   child.label = uniqueLabel(by('nickname').value.trim() || child.label,child);
@@ -643,7 +668,7 @@ by('new').onclick = () => {
   by('nickname').select();
   status('New workspace. Use initials or another short label.');
 };
-by('context').oninput = () => {child.context = by('context').value; preview();};
+by('context').oninput = () => {cancelPending(); child.context = by('context').value; preview();};
 by('clear').onclick = () => {
   if (!confirm('Clear every learner, picture, unfinished sample and print choice in this tab? Saved files will remain.')) return;
   children.length = 0;
@@ -656,6 +681,7 @@ function error(message) {
   by('error').hidden = false;
 }
 by('sample').oninput = () => {
+  cancelPending();
   dirty = true;
   by('error').hidden = true;
   invalidate();
@@ -671,7 +697,8 @@ by('sample').onsubmit = e => {
     return;
   }
   if (!entry.title || !entry.activity || !entry.observation) return error('Please enter a title, activity and observation.');
-  if (picture && !by('caption').value.trim()) return error('Add a short picture description or remove the picture.');
+  if (picture && !validCaption(by('caption').value.trim()))
+    return error('Add a short picture description without control characters or remove the picture.');
   entry.criteria = [];
   const names = new Set();
   for (const row of by('criteria').children) {
@@ -704,6 +731,7 @@ by('cancel').onclick = () => {
   by('date').focus();
 };
 by('detach').onclick = () => {
+  cancelPending();
   imageState();
   dirty = true;
   invalidate();
@@ -716,6 +744,21 @@ by('photo').onchange = async () => {
   dirty = loading = true;
   by('add').disabled = true;
   imageState();
+  try {
+    const src = await resizePicture(file);
+    if (token !== generation) return;
+    imageState(src);
+    by('caption').focus();
+  } catch {
+    if (token === generation) error('Choose a valid JPEG or PNG up to 4 MiB and 16 megapixels. No picture was added.');
+  } finally {
+    if (token === generation) {
+      loading = false;
+      by('add').disabled = false;
+    }
+  }
+};
+async function resizePicture(file) {
   let url;
   try {
     if (file.size > 4 * 1024 * 1024) throw Error();
@@ -728,7 +771,6 @@ by('photo').onchange = async () => {
     url = URL.createObjectURL(file);
     image.src = url;
     await image.decode();
-    if (token !== generation) return;
     if (!image.naturalWidth || image.naturalWidth * image.naturalHeight > 16000000) throw Error();
     const canvas = node('canvas');
     const scale = Math.min(1,1200 / Math.max(image.naturalWidth,image.naturalHeight));
@@ -738,18 +780,11 @@ by('photo').onchange = async () => {
     ctx.fillStyle = '#fff';
     ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(image,0,0,canvas.width,canvas.height);
-    imageState(canvas.toDataURL('image/jpeg',.87));
-    by('caption').focus();
-  } catch {
-    if (token === generation) error('Choose a valid JPEG or PNG up to 4 MiB and 16 megapixels. No picture was added.');
+    return canvas.toDataURL('image/jpeg',.87);
   } finally {
     if (url) URL.revokeObjectURL(url);
-    if (token === generation) {
-      loading = false;
-      by('add').disabled = false;
-    }
   }
-};
+}
 const schema = 'flask-lamp-evidence-2';
 const maxFileBytes = 4*1024*1024;
 function asRecord(s) {
@@ -760,27 +795,156 @@ by('save').onclick = () => {
     status('Finish adding or clear the unfinished sample before saving your file.');
     return;
   }
+  try {
+    const file = new Blob([JSON.stringify(workingCopy())],{type:'application/json'});
+    downloadFile(file,'private-learning-records.json');
+    status('Private file prepared. Check your downloads and keep this copy secure. Images stay out.');
+  } catch {
+    status('Could not prepare a file that will reopen. Check the 4 MiB limit and pasted text for special control characters.');
+  }
+};
+function workingCopy() {
   const data = {schema,label:child.label,context:child.context,samples:child.samples.map(asRecord)};
   const text = JSON.stringify(data);
-  const file = new Blob([text],{type:'application/json'});
-  if (file.size > maxFileBytes) {
-    status('This copy exceeds 4 MiB. Shorten your notes and try saving again.');
-    return;
-  }
-  try {
-    readCopy(text);
-  } catch {
-    status('Could not prepare a file that will reopen. Check pasted text for special control characters.');
-    return;
-  }
+  if (utf8.encode(text).length > maxFileBytes) throw Error();
+  readCopy(text);
+  return data;
+}
+function downloadFile(file,name) {
   const url = URL.createObjectURL(file);
   const link = node('a');
   link.href = url;
-  link.download = 'private-learning-records.json';
+  link.download = name;
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),10000);
-  status('Private file prepared. Check your downloads and keep this copy secure. Images stay out.');
-};
+}
+// Versioned binary envelope. The browser supplies all key derivation and authenticated encryption.
+const subtle = window.crypto?.subtle;
+const utf8 = new TextEncoder();
+const marker = utf8.encode('FLAMP-EVIDENCE-1\n');
+const limit = 16 * 1024 * 1024;
+let operation = 0, revision = 0;
+function cancelPending() {
+  revision++;
+  if (subtle && by('backupControls').disabled) clearAccess();
+}
+function clearAccess() {
+  if (operation && subtle && by('backupControls').disabled) status('Backup cancelled. No file opened or saved.');
+  operation++;
+  by('secret').value = by('repeatSecret').value = by('protectedFile').value = '';
+  by('withPictures').checked = false;
+  by('backupControls').disabled = !subtle;
+}
+function backupScope() {
+  const count = child.samples.filter(s=>s.picture).length;
+  const samples = child.samples.length;
+  by('backupScope').textContent = samples + (samples === 1 ? ' saved sample · ' : ' saved samples · ') + count +
+    (count === 1 ? ' picture attached.' : ' pictures attached.') + ' Use a private reference for video and large files.';
+}
+by('noCrypto').hidden = !!subtle;
+window.addEventListener('pagehide', clearAccess);
+by('backup').ontoggle = () => { if (!by('backup').open) clearAccess(); };
+async function derive(secret, salt, purpose) {
+  const input = await subtle.importKey('raw',utf8.encode(secret),'PBKDF2',false,['deriveKey']);
+  return subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt},input,
+    {name:'AES-GCM',length:256},false,[purpose]);
+}
+function validCaption(text) {
+  return typeof text === 'string' && text.trim() && text.length <= 180 &&
+    !/[\u0000-\u0008\u000a-\u001f]/.test(text);
+}
+const jpegPrefix = 'data:image/jpeg;base64,';
+function packRecords(include) {
+  const records = workingCopy();
+  const pictures = [];
+  if (include) child.samples.forEach((s,index)=>{
+    if (!s.picture) return;
+    if (!validCaption(s.caption) || !s.picture.startsWith(jpegPrefix + '/9j/')) throw Error();
+    pictures.push({index,caption:s.caption,picture:s.picture});
+  });
+  if (pictures.length > 12) throw Error();
+  const bytes = utf8.encode(JSON.stringify({records,pictures}));
+  if (bytes.length + marker.length + 44 > limit) throw Error();
+  return bytes;
+}
+async function protect(secret, bytes) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await derive(secret,salt,'encrypt');
+  const sealed = await subtle.encrypt({name:'AES-GCM',iv,additionalData:marker},key,bytes);
+  return new Blob([marker,salt,iv,sealed],{type:'application/octet-stream'});
+}
+async function recover(secret, file, token) {
+  if (file.size > limit || file.size <= marker.length + 44) throw Error();
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (token !== operation || !marker.every((v,i)=>bytes[i]===v)) throw Error();
+  const payload = bytes.subarray(marker.length);
+  const key = await derive(secret,payload.slice(0,16),'decrypt');
+  const plain = await subtle.decrypt({name:'AES-GCM',iv:payload.slice(16,28),additionalData:marker},
+    key,payload.subarray(28));
+  const data = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(plain));
+  if (!data || Object.keys(data).length!==2 || !Array.isArray(data.pictures) || data.pictures.length>12)
+    throw Error();
+  const text = JSON.stringify(data.records);
+  if (utf8.encode(text).length > maxFileBytes) throw Error();
+  const person = readCopy(text);
+  // Revalidate every attachment before registering anything. Never render a supplied URL.
+  for (const item of data.pictures) {
+    if (token !== operation || !item || Object.keys(item).length!==3 ||
+      !Number.isInteger(item.index) || !person.samples[item.index] || person.samples[item.index].picture ||
+      !validCaption(item.caption) || typeof item.picture!=='string' ||
+      item.picture.length > 6*1024*1024 || !item.picture.startsWith(jpegPrefix + '/9j/')) throw Error();
+    const image = Uint8Array.from(atob(item.picture.slice(jpegPrefix.length)),c=>c.charCodeAt(0));
+    const sample = person.samples[item.index];
+    sample.picture = await resizePicture(new Blob([image],{type:'image/jpeg'}));
+    sample.caption = item.caption;
+  }
+  return person;
+}
+async function backupAction(opening) {
+  if (!subtle || by('backupControls').disabled) return;
+  if (dirty || loading) return status('Finish adding or clear the unfinished sample before using a backup.');
+  const file = by('protectedFile').files[0];
+  if (opening && !file) return status('Choose an encrypted backup to reopen.');
+  const secret = by('secret').value;
+  if (secret.trim().length < 14 || (!opening && secret !== by('repeatSecret').value)) {
+    status('Use at least 14 characters. For a new backup both passphrases must match.');
+    by('secret').focus();
+    return;
+  }
+  const include = by('withPictures').checked;
+  clearAccess();
+  const token = operation;
+  by('backupControls').disabled = true;
+  status(opening ? 'Checking the backup…' : 'Preparing a private backup…');
+  try {
+    if (opening) {
+      const person = await recover(secret,file,token);
+      if (token !== operation) return;
+      if (dirty || loading) return clearAccess();
+      register(person);
+      status('Backup opened as a separate learner. Check the records and pictures. No print choices were restored.');
+      by('who').focus();
+    } else {
+      const blob = await protect(secret,packRecords(include));
+      if (token !== operation) return;
+      downloadFile(blob,'private-learning-backup.lamp');
+      status('Encrypted backup prepared ' + (include ? 'with attached pictures.' : 'without pictures.') +
+        ' Check your downloads and reopen a copy before closing.');
+    }
+  } catch {
+    if (token === operation) status(opening ?
+      'Could not open this backup. Check the file and passphrase. No records changed.' :
+      'Could not save this backup. Check the records, the 12-picture limit and the 16 MiB total limit.');
+  } finally {
+    if (token === operation) {
+      by('backupControls').disabled = false;
+      by(opening ? 'protectedFile' : 'secret').focus();
+    }
+  }
+}
+by('protect').onclick = () => backupAction(false);
+by('recover').onclick = () => backupAction(true);
 function readCopy(text) {
   const valid = yes => { if (!yes) throw Error(); };
   const string = (s,max) => typeof s === 'string' && s.length <= max && !/[\u0000-\u0008\u000b-\u001f]/.test(s);
@@ -822,11 +986,11 @@ by('load').onchange = async () => {
   const file = by('load').files[0];
   by('load').value = '';
   if (!file || !allowDiscard()) return;
-  const token = generation;
+  const token = generation, edits = revision;
   try {
     if (file.size > maxFileBytes) throw Error();
     const data = readCopy(await file.text());
-    if (token !== generation) return;
+    if (token !== generation || revision !== edits) return;
     register(data);
     status('Opened as a separate learner. Pictures and print choices are not in the file.');
   } catch {

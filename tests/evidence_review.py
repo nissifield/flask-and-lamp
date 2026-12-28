@@ -18,7 +18,8 @@ def print_copy(page, engine, include, exclude):
     assert all(value in visible for value in include), visible
     assert all(value not in visible for value in exclude), visible
     if engine == "chromium":
-        content = page.pdf(format="A4", print_background=False, tagged=True)
+        content = page.pdf(prefer_css_page_size=True, print_background=False, tagged=True)
+        assert re.search(rb"/MediaBox\s*\[\s*0\s+0\s+59[45](?:\.\d+)?\s+84[12](?:\.\d+)?\s*\]", content)
         assert len(re.findall(rb"/Type\s*/Page\b", content)) == 1
         if shutil.which("pdftotext"):
             text = subprocess.check_output(["pdftotext", "-", "-"], input=content).decode()
@@ -75,6 +76,159 @@ def check_copies(page, record):
     expect(page.locator("#who option")).to_have_count(before + 2)
     expect(page.locator("#preview article")).to_have_count(0)
     assert download(page) == record
+
+
+def protected_copies(page, engine, record):
+    secret = "fictional blue paper lantern"
+    page.press("#backup summary", "Enter")
+    expect(page.locator("#backupControls")).to_be_enabled()
+    expect(page.locator("#backupScope")).to_contain_text("1 picture attached")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.fill("#secret", secret)
+    page.fill("#repeatSecret", "another fictional phrase")
+    page.press("#protect", "Enter")
+    expect(page.locator("#status")).to_contain_text("must match")
+
+    def save(pictures):
+        page.fill("#secret", secret)
+        page.fill("#repeatSecret", secret)
+        page.set_checked("#withPictures", pictures)
+        with page.expect_download() as event:
+            page.press("#protect", "Enter")
+        expect(page.locator("#secret")).to_have_value("")
+        expect(page.locator("#repeatSecret")).to_have_value("")
+        assert event.value.suggested_filename == "private-learning-backup.lamp"
+        data = event.value.path().read_bytes()
+        assert data.startswith(b"FLAMP-EVIDENCE-1\n")
+        assert all(text not in data for text in [b"Finch", b"Hidden drawer", b"Private alias",
+                                                 b"Illustration", b"data:image", secret.encode()])
+        return data
+
+    def restore(data, phrase=secret):
+        page.set_input_files("#protectedFile", {"name": "private.lamp", "buffer": data,
+                                               "mimeType": "application/octet-stream"})
+        page.fill("#secret", phrase)
+        page.press("#recover", "Enter")
+        expect(page.locator("#secret")).to_have_value("")
+        expect(page.locator("#protectedFile")).to_have_value("")
+
+    text = save(False)
+    photo = save(True)
+    assert len(photo) > len(text) and text != save(False)
+    page.fill("#secret", secret)
+    page.press("#backup summary", "Enter")
+    expect(page.locator("#secret")).to_have_value("")
+    page.press("#backup summary", "Enter")
+    count = page.locator("#who option").count()
+    for data, phrase in [(photo, "wrong fictional phrase"), (photo[:-1], secret),
+                         (photo[:-1] + bytes([photo[-1] ^ 1]), secret), (b"{}", secret)]:
+        restore(data, phrase)
+        expect(page.locator("#status")).to_contain_text("No records changed")
+        expect(page.locator("#who option")).to_have_count(count)
+        expect(page.locator("#cards img")).to_have_count(1)
+    # Leave the original open while restoring. No sibling, print settings or old approval may follow.
+    page.check("#ack")
+    restore(text)
+    expect(page.locator("#status")).to_contain_text("Backup opened")
+    expect(page.locator("#cards img")).to_have_count(0)
+    expect(page.locator("#preview article")).to_have_count(0)
+    expect(page.locator("#print")).to_be_disabled()
+    expect(page.locator("#who option")).to_have_count(count + 1)
+    assert download(page)["samples"] == record["samples"]
+    page.press("#backup summary", "Enter")
+    restore(photo)
+    expect(page.locator("#status")).to_contain_text("Backup opened")
+    expect(page.locator("#who option")).to_have_count(count + 2)
+    expect(page.locator("#cards img")).to_have_attribute("alt", "Illustration for a sample")
+    expect(page.locator("#cards")).not_to_contain_text("Paper bridge")
+    assert download(page)["samples"] == record["samples"]
+    page.locator("#cards article > label:first-child input").check()
+    expect(page.locator("#preview img")).to_have_count(0)
+    page.check("#cards .photo input")
+    page.check("#ack")
+    print_copy(page, engine, ["Illustration for a sample"], [secret, "Hidden drawer", "Finch", "Private alias"])
+    page.press("#cards button:first-child", "Enter")
+    page.fill("#caption", "Fictional\tcaption")
+    page.press("#add", "Enter")
+    page.press("#backup summary", "Enter")
+    with_tab = save(True)
+    restore(with_tab)
+    expect(page.locator("#status")).to_contain_text("Backup opened")
+    expect(page.locator("#cards img")).to_have_attribute("alt", "Fictional\tcaption")
+    page.press("#cards button:first-child", "Enter")
+    page.press("#detach", "Enter")
+    page.press("#add", "Enter")
+    expect(page.locator("#cards img")).to_have_count(0)
+    page.press("#backup summary", "Enter")
+    removed = save(True)
+    restore(removed)
+    expect(page.locator("#status")).to_contain_text("Backup opened")
+    expect(page.locator("#cards img")).to_have_count(0)
+    # Simulate late completion of a restore after switching to a sibling.
+    page.press("#backup summary", "Enter")
+    page.evaluate("""() => {
+      const read = File.prototype.arrayBuffer;
+      File.prototype.arrayBuffer = function () {
+        return new Promise(resolve => { window.resumeRead = () => resolve(read.call(this)); });
+      };
+      const start = backupAction;
+      backupAction = (...args) => window.job = start(...args);
+      window.restoreReader = () => {File.prototype.arrayBuffer = read; backupAction = start};
+    }""")
+    restore(photo)
+    page.select_option("#who", "1")
+    page.evaluate("resumeRead(); restoreReader(); window.job")
+    expect(page.locator("#who option")).to_have_count(count + 4)
+    expect(page.locator("#cards img")).to_have_count(0)
+    expect(page.locator("#cards")).not_to_contain_text("Rain gauge")
+    # A draft created during an async open must survive and cancel the open.
+    page.press("#backup summary", "Enter")
+    page.evaluate("""() => {
+      const read = recover;
+      recover = async (...args) => {
+        await new Promise(resolve => { window.finishOpen = resolve });
+        return read(...args);
+      };
+      window.restoreFunction = () => { recover = read };
+      const start = backupAction;
+      backupAction = (...args) => window.job = start(...args);
+    }""")
+    restore(photo)
+    page.press("#rubric > summary", "Enter")
+    page.press("#criterionAdd", "Enter")
+    page.evaluate("finishOpen(); window.job")
+    expect(page.locator("#criteria fieldset")).to_have_count(1)
+    expect(page.locator("#status")).to_contain_text("Backup cancelled")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.press("#cancel", "Enter")
+    restore(photo)
+    page.press("#backup summary", "Enter")
+    page.evaluate("finishOpen(); window.job")
+    expect(page.locator("#status")).to_contain_text("Backup cancelled")
+    page.evaluate("restoreFunction()")
+    expect(page.locator("#who option")).to_have_count(count + 4)
+
+    # Remove a sample before the delayed writer can finish. No stale download.
+    page.select_option("#who", str(count + 3))
+    page.press("#backup summary", "Enter")
+    page.fill("#secret", secret)
+    page.fill("#repeatSecret", secret)
+    page.evaluate("""() => {
+      const write = protect, download = downloadFile;
+      protect = () => new Promise(resolve => { window.finishSave = resolve });
+      downloadFile = () => { window.downloaded = true };
+      window.restoreFunctions = () => { protect = write; downloadFile = download; };
+    }""")
+    page.press("#protect", "Enter")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.get_by_role("button", name=re.compile("^Remove · ")).press("Enter")
+    page.evaluate("finishSave(); window.job")
+    assert page.evaluate("!window.downloaded")
+    page.evaluate("restoreFunctions()")
+    expect(page.locator("#cards article")).to_have_count(0)
+    page.select_option("#who", str(count - 1))
+    expect(page.locator("#cards img")).to_have_count(1)
+    page.locator("#cards article > label:first-child input").check()
 
 
 def check(page, path, engine):
@@ -208,6 +362,7 @@ def check(page, path, engine):
     assert not any(word in data for word in ("caption", "picked", "picture", "data:image", "never-share-name"))
     assert record["schema"] == "flask-lamp-evidence-2" and "includeCriteria" not in data
     assert record["samples"][0]["criteria"][0]["feedback"] == private[2]
+    protected_copies(page, engine, record)
     include.check()
     page.check("#ack")
     page.select_option("#who", "1")
