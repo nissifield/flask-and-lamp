@@ -72,6 +72,14 @@ Screenshots use fictional accounts.
 
 ## Get started
 
+### Teach a lesson or open the guided setup
+
+From a downloaded copy of this development branch, open [Start here](docs/start-here.html) in your browser. The ten-minute lesson works offline. The [teaching year map](docs/year-map.html) and [adult rehearsal](docs/bridge-pilot.html) can also be opened from the folder.
+
+For a default local Linux classroom, first check the [requirements and safe return instructions](docs/first-run.md). From this branch’s project folder run `python3 classroom/start.py`. Choose a new classroom or check an existing setup. The guided path keeps optional device controls separate.
+
+The [private planner](docs/parent-planner.md#review-learning-with-one-learner) supports four ten-week projects, breaks and up to 46 milestones per profile. An adult can compare an observed Kolibri result against a paper record before saving. See the [support table](docs/pilot-support.md) and [pilot review worksheet](docs/pilot-review.md) before testing.
+
 ### Set up with an AI assistant
 
 If you use Codex or another AI assistant with access to your Linux computer, copy this prompt into it:
@@ -98,7 +106,7 @@ For a first installation, follow the [setup and recovery walkthrough](docs/first
 On a Linux computer, install [Podman](https://podman.io/docs/installation), Python 3 and [podman-compose](https://pypi.org/project/podman-compose/) 1.6.0. Leave ports 8080 and 8081 free. Run as your regular user:
 
 ```sh
-git clone https://github.com/nissifield/flask-and-lamp.git
+git clone --branch development/family-roadmap https://github.com/nissifield/flask-and-lamp.git
 cd flask-and-lamp
 podman-compose up -d --wait --wait-timeout 180
 ```

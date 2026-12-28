@@ -2,6 +2,12 @@
 
 Use a fresh copy for each candidate under [#67](https://github.com/nissifield/flask-and-lamp/issues/67). **No decision is recorded here.** Keep completed worksheets and supporting evidence private. Share only a reviewed, sanitised outcome. A passing test does not authorise recruitment, distribution or use of household devices.
 
+## Internal reference build
+
+For reproducibility, [14dfd46](https://github.com/nissifield/flask-and-lamp/tree/14dfd46b0e657533be948d848240daf874036acd) joins the [development implementation](https://github.com/nissifield/flask-and-lamp/commit/ffa83c9409a25a5529b594f8120b7799b7a0310e) and [public materials](https://github.com/nissifield/flask-and-lamp/commit/f944faf18cc75389fdf19fdb7af8cae9f654ac82). This reference uses the pinned classroom and app versions listed below. Only disposable certificates and unsigned app builds were checked. To verify the 12 new PDF files and offline archive, run `sha256sum -c docs/pilot-materials.sha256` from the project root. The two MM1 workbooks have 21 pages each and both adult guides have 11. The two year maps have 12 pages each. The two facilitator copies have four pages each, with single sheets for the participants, replacement and picnic.
+
+Use the following fields for the actual independent review. Leave unverified decisions blank.
+
 ## Identify exactly what was reviewed
 
 | Record | Candidate details |

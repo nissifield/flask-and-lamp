@@ -1,5 +1,23 @@
 # Flask and Lamp pilot handoff
 
+## Mountain Mail and first-use rehearsal · 28 December 2026
+
+The [work order and outstanding checks](issue-review.md) cover #59–#70. Candidate `14dfd46` combines the development source `ffa83c9` with the public material set `f944faf`. It is an internal rehearsal candidate. The [review worksheet](pilot-review.md) and [support table](pilot-support.md) distinguish current evidence from pending independent checks.
+
+### Start and upgrade
+
+- Try [a picnic for everyone](start-here.html) without an account. For a new or returning default Linux classroom follow [first run](first-run.md). The offline kit in [materials](../materials/README.md) includes a lost worksheet and separate participant and facilitator copies.
+- Update the portal, Caddy routes, planner validator, JavaScript and Android planner together. Back up the classroom and the private plan separately before upgrading. A previous planner may refuse plans with supply states or more than 36 goals. Restore the matching backup if reverting.
+- Use `python3 classroom/week_templates.py` after editing lessons and `--refresh` to rebuild the index. Run the [map checks](../tests/year_map.py) and the [four-term plan test](../tests/year_plan.py) before distributing a new edition. The 40-week map identifies supplementary teaching needs.
+
+### Internal checks with fictional data
+
+- Guided setup fixtures included blank, stopped, ambiguous and interrupted states. The return path on an isolated rootless Podman project used a temporary project name and account directory, completed an empty starter, reopened it and refused duplicate setup.
+- The independent disposable stack in `tests/pilot.py` repeated import after interruption. The offline learner opened a book and submitted the starter quiz. Two simulated clients checked local classroom access during a pause. After recreation the coach confirmed the score. The private comparison required explicit confirmation and blocked the duplicate. The planner never fetches a learner’s marks.
+- Two synthetic teaching-week walkthroughs used Sam and Robin. They exposed missing links, a missing work date and ambiguous shared-device instructions. Rechecking covered the fixed appointment, material substitute, Wednesday change, replacement sheet, reviewed revision, unreturned work versus zero, scoped tutor copy and carry-forward. These were browser rehearsals. No family timing data was collected.
+- A complete 36-milestone profile retained earlier reviews and evidence after a failed save, retry, two-week holiday and restart. A second learner started out of order and had 40 separate milestones. Full-year teaching, real calendar changes and subsequent academic years still need observation.
+- A disposable reader without network permission rendered all 100 pages of the 12 new PDFs on a Pixel 6 Pro and was removed. A4 and Letter exports and the browser print selection are digital checks. A physical printer and live screen reader remain untested.
+
 ## The Clockwork Fair and family review · 28 December 2026
 
 Families can now plan [three ten-week projects](curriculum.md), prepare supplies and choose a fallback in the [weekly planner](weekly-pilot.md). A single offline index supplies each week’s activities and review objectives. The private learner view can hold all 30 milestones plus six individual goals. Work totals separate missing submissions, attempts without a mark and scores of zero. Check Kolibri reports by hand. Print only the selected portfolio or feedback slips.
