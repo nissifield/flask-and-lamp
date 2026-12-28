@@ -68,12 +68,14 @@ def main(argv=None, *, returning=False):
         print("Custom configuration detected. Check the project, volume and network addresses manually.")
         return 1
     for tool in ("podman", "podman-compose"):
-        check(shutil.which(tool), "Missing " + tool)
+        check(shutil.which(tool), "Missing " + tool + ". Follow installation in README.md, then retry.")
     if shutil.which("podman") and shutil.which("podman-compose"):
         try:
             def output(*args):
                 return subprocess.check_output(args, text=True, timeout=20, stderr=subprocess.DEVNULL).strip()
-            output("podman-compose", "--version")
+            version = output("podman-compose", "--version")
+            if "podman-compose version 1.6.0" not in version.splitlines():
+                print("This guide was tested with podman-compose 1.6.0. Check compatibility before setup.")
             info = output("podman", "info", "--format", "{{.Host.Security.Rootless}} {{.Store.VolumePath}}")
             rootless, folder = info.split(" ", 1)
             check(rootless == "true", "Use a rootless Podman account.")
@@ -84,6 +86,8 @@ def main(argv=None, *, returning=False):
                 path = path.parent
             free_bytes = shutil.disk_usage(path).free
             print(f"Free volume storage {free_bytes / 2**30:.1f} GiB")
+            if not returning and limits.storage_gib is None:
+                check(free_bytes >= 2**30, "Less than 1 GiB free. Make room for the images, lessons and a backup.")
             if limits.storage_gib:
                 check(free_bytes >= limits.storage_gib * 2**30, "Available storage is below your selected target.")
             existing = subprocess.run(["podman", "volume", "exists", "flask-and-lamp_classroom"],

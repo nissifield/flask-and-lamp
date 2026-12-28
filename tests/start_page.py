@@ -16,7 +16,7 @@ def check(page):
     expect(page.locator('input, form, script, iframe, link')).to_have_count(0)
     for width in (320, 390, 1280):
         page.set_viewport_size({'width': width, 'height': 800})
-        for zoom in ('100%', '200%'):
+        for zoom in ('100%', '200%', '400%'):
             page.evaluate('z => document.documentElement.style.zoom = z', zoom)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width, zoom)
     page.evaluate("document.documentElement.style.zoom = '100%'")
@@ -42,9 +42,47 @@ def check(page):
             assert (PAGE.parent / link).is_file()
 
 
+def picnic(browser):
+    page = browser.new_page(offline=True, viewport={"width": 320, "height": 740})
+    page.set_default_timeout(5000)
+    page.goto(PAGE.as_uri())
+    page.locator('a[href="#record"]').press("Enter")
+    with page.expect_popup() as opened:
+        page.locator('#record a[target]').press("Enter")
+    entry = opened.value
+    entry.set_default_timeout(5000)
+    entry.fill("#nickname", "Picnic practice")
+    entry.fill("#date", "2027-03-19")
+    entry.fill("#title", "Sharing a picnic")
+    entry.get_by_label("Mathematics", exact=True).check()
+    entry.fill("#activity", "Shared twelve counters between three plates.")
+    entry.fill("#observation", "Counted four on each plate and checked the total.")
+    entry.press("#add", "Enter")
+    entry.locator("#cards article input").first.check()
+    entry.locator("#cards .observation-choice input").check()
+    expect(entry.locator("#preview")).to_contain_text("Counted four")
+    expect(entry.locator("#preview")).not_to_contain_text("Picnic practice")
+    entry.press("#backup summary", "Enter")
+    phrase = "fictional picnic check only"
+    entry.fill("#secret", phrase)
+    entry.fill("#repeatSecret", phrase)
+    with entry.expect_download() as event:
+        entry.press("#protect", "Enter")
+    restored = browser.new_page(offline=True)
+    restored.goto((PAGE.parent / "evidence-review.html").as_uri())
+    restored.press("#backup summary", "Enter")
+    restored.set_input_files("#protectedFile", event.value.path())
+    restored.fill("#secret", phrase)
+    restored.press("#recover", "Enter")
+    expect(restored.locator("#cards")).to_contain_text("Counted four")
+    expect(restored.locator("#preview")).not_to_contain_text("Counted four")
+    expect(restored.locator("#print")).to_be_disabled()
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw[os.getenv('LAMP_BROWSER', 'chromium')].launch()
         check(browser.new_page(offline=True))
+        picnic(browser)
         browser.close()
     print('Offline starter page, keyboard, zoom and private print checks passed')

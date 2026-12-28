@@ -4,7 +4,15 @@
 
 From the extracted project folder, double-click [start-here.html](start-here.html) inside **docs**. Open it in a browser. Try **A picnic for everyone** with twelve marks, counters or a pencil. Print or save the page as a PDF for a learner. The adult notes stay off the worksheet even when open. This path needs no terminal, internet or account and saves no progress.
 
+## Decide where work belongs
+
+After the picnic, follow **Record the lesson and review it** on the [offline start page](start-here.html#record). The observation stays in that tab until you save a file. Reopen a test copy before closing the original. A printed sheet stays on paper. The classroom holds submitted digital lessons. The [private planner](parent-planner.md) has its own sign-in and storage. None requires a cloud account, subscription, AI assistant or household device controls.
+
 ## Choose a classroom path
+
+For the first trial use a regular 64-bit Linux computer. The [equipment table](pilot-support.md) distinguishes tested builds from provisional devices. Ubuntu 24.04 x86-64 is the initial rehearsal target. Use the capacity check below with your own allowance. The new-install guide stops below 1 GiB free on the volume drive. This catches an almost full disk. It does not establish that a larger drive can hold your library, updates and backups. Keep another protected copy off the host.
+
+Use **this computer only** first. For another device use the [home network guide](classroom-https.md), keep the same home address or local name, compare the public certificate fingerprint at the host and check both ports. Keep private keys on the host and in protected backups. Stop on any mismatch. Review renewal and removal before trusting a shared device.
 
 For progress reports, use a regular Linux account with Python 3.10 or later, rootless Podman, podman-compose 1.6.0, a shell and curl. See [installation](../README.md) or ask someone you trust to prepare those tools. From the extracted folder containing `classroom` and `docs`, open a terminal and run one command.
 
@@ -18,6 +26,7 @@ python3 classroom/start.py
 | 2 · New | Check the computer first. This starts an HTTPS classroom on this computer only. Only type `START` if this is a new classroom and there is room for the downloads and a backup. |
 | 3 · Return | Check the running default classroom before opening it. An interrupted download may qualify for an explicit retry. |
 | 4 · Devices | Find the optional setup guide. Device controls stay unchanged. |
+| 5 · Check | Review local services, storage and separate backups. Follow [recovery](recovery.md) for items that need your attention. |
 
 Press Enter at a choice or confirmation to cancel. Run only one setup at a time. Use this guide with the default local project only. For a custom server, use the original setup instructions and owner account.
 

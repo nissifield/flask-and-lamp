@@ -131,6 +131,12 @@ class Guide(unittest.TestCase):
             self.visit([''])
         self.assertEqual(os.listdir(self.home), [])
 
+    def test_status_only(self):
+        with patch("start.family_status.main", return_value=0) as report:
+            self.visit(["5"])
+            report.assert_called_once_with([])
+        self.assertFalse(self.actions)
+
     def test_new_and_return(self):
         self.visit(['2', ''])
         self.assertFalse(self.actions)

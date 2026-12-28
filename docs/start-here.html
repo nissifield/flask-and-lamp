@@ -27,6 +27,13 @@ summary { cursor: pointer; font-weight: bold; padding: .5em }
 code { background: #e0eee5; padding: .1em }
 li + li { margin-top: .5em }
 footer { margin: 2em 0 }
+@media screen and (max-width: 25rem) {
+  body, nav a, article, aside, summary { padding: .25rem }
+  .dots { grid-template-columns: repeat(3, 1fr); gap: .15rem }
+  ol { padding-left: 1.3rem }
+  nav { grid-template-columns: minmax(0,1fr) }
+  h1, h2 { font-size: 1.4rem }
+}
 @media print {
   @page { margin: 18mm }
   body { max-width: none; padding: 0; color: black; background: white; font: 13pt/1.35 sans-serif }
@@ -43,6 +50,8 @@ footer { margin: 2em 0 }
   <p>Choose what you need today. This page works from your downloaded folder, even without internet. It saves no answers.</p>
   <nav aria-label="Where to start">
     <a href="#activity">Try a lesson on paper</a>
+    <a href="#record">Record the lesson and review it</a>
+    <a href="#week">Plan a week or find a printable activity</a>
     <a href="#new">Set up a new classroom</a>
     <a href="#return">Return or finish an interrupted setup</a>
   </nav>
@@ -53,7 +62,7 @@ footer { margin: 2em 0 }
   <b>Flask and Lamp · Maths and kindness · 10 minutes</b>
   <h2 id="lesson">A picnic for everyone</h2>
   <p>You have twelve orange slices to share at a picnic. Everyone should get the same number. Each circle below stands for one slice.</p>
-  <div class="dots" role="img" aria-label="Twelve circles in two rows of six">
+  <div class="dots" role="img" aria-label="Twelve circles for sharing">
     <span></span><span></span><span></span><span></span><span></span><span></span>
     <span></span><span></span><span></span><span></span><span></span><span></span>
   </div>
@@ -75,6 +84,25 @@ footer { margin: 2em 0 }
     <p>Invite a connection to Jesus’ teaching about caring for a neighbour in Luke 10. Keep the learner’s drawing if you want to compare it next week.</p>
   </details>
 </aside>
+<section id="record" aria-labelledby="record-title">
+  <h2 id="record-title">Keep a record of today’s lesson</h2>
+  <p><b>On paper</b> · Date the drawing. Add what the learner explained and one thing to try next. Keep it in their folder.</p>
+  <p><b>Try a practice record</b> · Open the <a href="evidence-review.html" target="_blank" rel="noopener">offline organiser in a new tab</a>. Start with an empty tab for this exercise. Nothing goes into a real classroom or private planner.</p>
+  <ol>
+    <li>Set the private label to <b>Picnic practice</b>. Use today’s date, the title <b>Sharing a picnic</b> and Mathematics.</li>
+    <li>For the activity, write “Shared twelve counters between three plates.” For the observation, try “Counted four on each plate and checked the total.” Choose <b>Add sample</b>.</li>
+    <li><b>Only in this tab</b> · Select the sample, opt in to its observation and read the preview. Check the words and dates before confirming. A printed copy or PDF is readable by anyone who has it. It cannot reopen your working record.</li>
+    <li><b>Keep it</b> · Open <b>Protect or reopen a backup with pictures</b>. Save an encrypted backup and keep the passphrase separately. Look for the .lamp file in your chosen folder or Downloads. If the download fails or you cannot find it, keep the tab open and retry.</li>
+    <li><b>Check your copy</b> · In another empty organiser tab, choose the backup file, enter the passphrase and open it as a separate learner. Check the observation before closing the first tab. Keep practice files separate from family records.</li>
+  </ol>
+  <p>On a shared computer, close the tabs and remove unwanted practice downloads and print jobs. For real work, describe what you actually saw. You can keep a private note out of the printed copy.</p>
+  <a href="#top">Back to choices</a>
+</section>
+<section id="week" aria-labelledby="week-title">
+  <h2 id="week-title">Plan the next lesson</h2>
+  <p>Print a <a href="../materials/planning/family-week.pdf">blank week</a> or <a href="teaching-links.html">find an activity and its printable pages</a>. These files work without a connection. Have a go with six plates tomorrow, or move the idea to another day.</p>
+  <p>For a saved week, open your <a href="parent-planner.md">private parent planner</a> when its service is running. Check the saved week there after signing in again. For assigned digital lessons, <a href="#return">open your running classroom</a>. Quiz results stay in the classroom. Recording a lesson here will not update those services.</p>
+</section>
 <section id="new" aria-labelledby="new-title">
   <h2 id="new-title">Set up a new classroom</h2>
   <p>Choose this when you want saved work and parent reports. If anyone has already started a classroom on this computer, <a href="#return">check it first</a>.</p>

@@ -74,7 +74,8 @@ def backup(volume, directory, fingerprint, *, create=True):
     stopped(volume)
     directory = private(directory, create=create)
     stamp = datetime.now(timezone.utc).strftime(STAMP)
-    target = directory / f"classroom-{stamp}.tar.gpg"
+    prefix = "tls" if volume.endswith("_classroom_tls") else "classroom"
+    target = directory / f"{prefix}-{stamp}.tar.gpg"
     with tempfile.NamedTemporaryFile(dir=directory) as encrypted:
         with subprocess.Popen(["podman", "volume", "export", volume], stdout=subprocess.PIPE) as source:
             try:
@@ -126,7 +127,7 @@ def matches(path, checksum):
     return info
 
 
-def status(volume, directory, age):
+def checked_receipt(volume, directory, age):
     pending, last = state_files(volume)
     if os.path.lexists(pending):
         raise ValueError("Latest backup failed, is running or was interrupted. Check the service.")
@@ -141,7 +142,11 @@ def status(volume, directory, age):
     if not 1 <= age <= 36500 or stamp > now or now - stamp > timedelta(days=age):
         raise ValueError("Scheduled backup overdue or clock incorrect.")
     matches(private(directory) / name, checksum)
-    print("Scheduled archive matches the recent local receipt.", checksum, name)
+    return checksum, name
+
+
+def status(volume, directory, age):
+    print("Scheduled archive matches the recent local receipt.", *checked_receipt(volume, directory, age))
 
 
 def check_database(stream):
@@ -160,7 +165,7 @@ def check_database(stream):
 
 
 @contextmanager
-def verified(archive, checksum):
+def verified(archive, checksum, *, tls_root=None):
     if not re.fullmatch(r"[a-fA-F0-9]{64}", checksum):
         raise ValueError("Use the independently recorded SHA-256 value.")
     # Respect a designated protected workspace. Never silently fall back if it goes away.
@@ -170,7 +175,9 @@ def verified(archive, checksum):
             raise ValueError("Archive differs from the independently recorded checksum.")
         subprocess.run([*GPG, "--decrypt"], stdin=encrypted, stdout=clear, check=True)
         clear.seek(0)
-        required = {"db.sqlite3", ".node_id"}
+        authority = "caddy/pki/authorities/local/root"
+        required = ({"db.sqlite3", ".node_id"} if tls_root is None else
+                    {".https-required", authority + ".crt", authority + ".key"})
         seen = set()
         with tarfile.open(fileobj=clear, mode="r:") as files:
             for entry in files:
@@ -180,12 +187,15 @@ def verified(archive, checksum):
                 if path in seen:
                     raise ValueError("Duplicate archive path. Review the backup privately.")
                 seen.add(path)
-                if entry.isfile() and entry.size > 0:
-                    if str(path) == "db.sqlite3":
+                if entry.isfile() and (entry.size > 0 or str(path) == ".https-required"):
+                    if tls_root is None and str(path) == "db.sqlite3":
                         check_database(files.extractfile(entry))
+                    if tls_root is not None and str(path) == authority + ".crt":
+                        if entry.size > 65536 or files.extractfile(entry).read().strip() != tls_root.strip():
+                            raise ValueError("Unexpected certificate authority.")
                     required.discard(str(path))
         if required:
-            raise ValueError("Missing classroom database or device identity.")
+            raise ValueError("Missing classroom records or required certificate material.")
         clear.seek(0)
         yield clear
 

@@ -8,6 +8,7 @@ import sys
 import certificate
 from certificate import PROJECT, run
 import preflight
+import family_status
 
 
 PREVIEW = ("podman-compose", "-f", "compose.yaml", "-p", PROJECT)
@@ -145,8 +146,9 @@ def main():
     print("2  Set up a new local HTTPS classroom")
     print("3  Return to a classroom or check an interrupted setup")
     print("4  Learn about optional phone and router controls")
+    print("5  Check classroom, storage and backups without making changes")
     try:
-        choice = input("Choose 1–4, or press Enter to stop. ").strip()
+        choice = input("Choose 1–5, or press Enter to stop. ").strip()
         if choice == "1":
             print("Open docs/start-here.html in your browser. Choose Try a lesson on paper.")
             print("Use twelve marks to share a picnic between three people, then four.")
@@ -154,8 +156,10 @@ def main():
             return guide(returning=choice == "3")
         elif choice == "4":
             print("Lessons work without device controls. Read Optional household controls in docs/first-run.md.")
+        elif choice == "5":
+            return family_status.main([])
         elif choice:
-            return stop("Choose a number from 1 to 4 next time. No changes made.")
+            return stop("Choose a number from 1 to 5 next time. No changes made.")
         return 0
     except (EOFError, KeyboardInterrupt):
         return stop("Stopped. If setup started, use option 3 before retrying.")

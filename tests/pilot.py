@@ -194,8 +194,27 @@ def review_quiz(score=100):
     print("Coach observation confirmed once in an isolated planner and duplicate blocked", flush=True)
 
 
-def pilot(work, score=100):
+def restore_classroom(work, source, target):
+    """Use the same encrypted path as a family, with temporary test keys only."""
+    from backup import CLI, keys, run, use_keyring
+    from unittest.mock import patch
+
+    with patch.dict(os.environ):
+        try:
+            key = keys(work)
+            folder = work / "archive"
+            digest, name = run(*CLI, "backup", source, folder, key).decode().split()
+            use_keyring(work, "custodian")
+            run(*CLI, "restore", target, folder / name, digest)
+        finally:
+            for home in ("sender", "unrelated", "custodian"):
+                subprocess.run(["gpgconf", "--homedir", str(work / home), "--kill", "gpg-agent"])
+
+
+def pilot(work, score=100, *, recover=False):
     project = "lamp-pilot-" + secrets.token_hex(6)
+    source_project = project
+    imported = None
     # Isolate Compose from household .env files and SELinux relabelling of the source tree.
     for folder in ("portal", "classroom"):
         shutil.copytree(ROOT / folder, work / folder)
@@ -252,19 +271,34 @@ networks:
         run(sys.executable, ROOT / "tests/family.py")
         browser_test(accounts, score=score)
         print(f"Offline learner opened book, scored {score}% and signed out", flush=True)
-        # podman-compose ps cannot select a single service. Both providers set these labels.
-        portal, = subprocess.check_output(
-            [ENGINE, "ps", "-q", "--filter", "label=com.docker.compose.project=" + project,
-             "--filter", "label=com.docker.compose.service=portal"], env=env, text=True).split()
-        with ExitStack() as cleanup:
-            rehearsal(cleanup, work / "test-owner", classroom=portal)
+        if not recover:  # Demonstrate recovery without the optional router or apps.
+            # podman-compose ps cannot select a single service. Both providers set these labels.
+            portal, = subprocess.check_output(
+                [ENGINE, "ps", "-q", "--filter", "label=com.docker.compose.project=" + project,
+                 "--filter", "label=com.docker.compose.service=portal"], env=env, text=True).split()
+            with ExitStack() as cleanup:
+                rehearsal(cleanup, work / "test-owner", classroom=portal)
         compose("down")
+        if recover:
+            # Switch to a clean Compose project. Keep the original offline until verification ends.
+            project = "lamp-restore-" + secrets.token_hex(6)
+            env["COMPOSE_PROJECT_NAME"] = project
+            provider[-1] = project
+            (work / "compose.yaml").write_text((work / "compose.yaml").read_text().replace(
+                "name: " + source_project, "name: " + project, 1))
+            restore_classroom(work, source_project + "_classroom", project + "_classroom")
+            imported = project + "_classroom"
         up()
         browser_test(accounts, coach=True, score=score)
         review_quiz(score)
         print("Coach verified the saved learner report after recreation and signed out", flush=True)
     finally:
         compose("down", "--volumes")
+        # Compose can leave a pre-existing imported volume behind.
+        if imported and subprocess.run(["podman", "volume", "exists", imported]).returncode == 0:
+            run("podman", "volume", "rm", imported)
+        if project != source_project:
+            run("podman", "volume", "rm", source_project + "_classroom", source_project + "_classroom_tls")
 
 
 if __name__ == "__main__":
@@ -275,7 +309,11 @@ if __name__ == "__main__":
     parser.add_argument("--accounts", type=Path, help="Disposable starter credentials")
     parser.add_argument("--score", type=int, choices=(0, 50, 100), default=None,
                         help="Target score for the fresh disposable classroom only")
+    parser.add_argument("--recover", action="store_true",
+                        help="Restore the encrypted classroom into a new Podman project before the coach check")
     args = parser.parse_args()
+    if args.recover and (args.https_browser or ENGINE != "podman"):
+        parser.error("--recover requires a fresh Podman classroom")
     if args.score is not None and args.https_browser:
         parser.error("--score requires a fresh classroom")
     https = (args.https_browser, args.ca, args.accounts)
@@ -285,4 +323,4 @@ if __name__ == "__main__":
         if args.https_browser:
             https_test(Path(directory), args.https_browser, args.ca, args.accounts)
         else:
-            pilot(Path(directory), 100 if args.score is None else args.score)
+            pilot(Path(directory), 100 if args.score is None else args.score, recover=args.recover)
