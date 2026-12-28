@@ -158,3 +158,7 @@ The classroom works without the phone apps or router controls. The options below
 - Update notices are disabled; check upstream releases manually. Original project files still need an open-source licence.
 
 [Detailed setup and privacy](docs/setup-reference.md) · [Family pilot](docs/family-appliance.md) · [Development handoff](docs/handoff.md) · [Platform comparison](docs/research.md)
+
+## Contribute
+
+Parents, educators and developers are welcome. [Try a five-minute review or propose a change](CONTRIBUTING.md). You can help without installing the classroom. Use fictional examples in public and [report security or privacy issues privately](SECURITY.md).
