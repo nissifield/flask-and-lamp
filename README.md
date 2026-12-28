@@ -6,9 +6,9 @@
 
 Flask and Lamp helps families and educators learn together with printable projects and a home-hosted classroom. Explore reading, mathematics, science and stories through hands-on activities and digital lessons.
 
-The project is inspired by Christian faith and takes its name from Jesus' parable in Matthew 25:1–13. Its starter classroom includes a Bible-based unit; families can also choose from a wider range of learning activities and resources.
+The project is inspired by Christian faith and takes its name from Jesus' parable in Matthew 25:1–13. The starter classroom includes a Bible-based unit alongside other learning activities and resources.
 
-**Early preview:** This project supports family learning; it is not a complete homeschooling curriculum. Start with fictional accounts. The portal and parent guide are in English; the classroom has a language selector.
+**Early preview** · These projects cover part of a home education program. Start with fictional accounts. The portal and parent guide are in English. The classroom has a language selector.
 
 ## Can a paper bridge hold six pencils?
 
@@ -33,7 +33,7 @@ Follow two fictional learners through a real screen recording of the [developmen
 | [The Clockwork Fair](materials/terms/clockwork-fair-learner-a4.pdf) | Build paper models and investigate a missing key. |
 | [Mountain Mail](materials/terms/mountain-mail-learner-a4.pdf) | Follow map clues, measure rainfall and deliver a letter. |
 
-**[Home education in Australia](docs/australian-home-education.md)** · Try a Victorian learning plan, teach a creek investigation at three levels and print selected evidence for one learner. The [offline folder](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/materials/pilot/australia.zip) includes local planning prompts for every state and territory. Parents can protect a learner’s records and optional pictures with a passphrase, then print only the samples they choose. Keep the unencrypted planning files private and check requirements with your authority.
+**[Home education in Australia](docs/australian-home-education.md)** · Try a Victorian learning plan, teach a creek investigation at three levels and print selected evidence for one learner. The [offline folder](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/materials/pilot/australia.zip) includes local planning prompts for every state and territory. Parents can protect a learner’s records and optional pictures with a passphrase, then print only the samples they choose. Use [the recovery guide](docs/australian-home-education.md#keep-the-records-useful) to test a backup. Keep plain JSON files private and check requirements with your authority.
 
 **One table, three learning goals.** Build a [paper bridge with siblings](docs/mixed-age.md). One learner counts pencils, another measures the span and a third checks whether the results support a claim. Pick the task by readiness. Download [learner pages](materials/mixed-age/bridge-learners-a4.pdf) and a [separate adult guide](materials/mixed-age/bridge-adults-a4.pdf), also available in US Letter.
 
@@ -41,7 +41,15 @@ Parents and educators can [download the offline rehearsal kit](materials/pilot/b
 
 Practise sharing with counters at the kitchen table, build a paper bridge or return to Kolibri for a quiz. Once you’ve imported the materials, the classroom works over your home network even when the internet is down.
 
-**[Development preview](https://github.com/nissifield/flask-and-lamp/tree/development/family-roadmap) · Plan once, teach on paper or on screen.** The development branch adds a weekly planner for parents and educators. Choose a shared project, adapt it for each child, print take-home activities with a separate teaching guide, then use the work children bring back to plan what to practise next. The aim is to make a whole week away from a screen possible without asking families to enter the same work twice.
+## Plan a week around your family
+
+The [development preview](https://github.com/nissifield/flask-and-lamp/tree/development/family-roadmap) adds a private planner and custom handouts. Try a week with fictional learners before using your own records.
+
+1. **[Plan around commitments](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#plan-a-family-week).** If Tuesday morning is for co-op, reserve the afternoon for flexible work. Plan one investigation for everyone, then choose who needs a demonstration, a prompt or time to try alone.
+2. **[Send work home](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/curriculum.md#choose-a-week-on-paper).** Pick from 200 activities. Individual and custom sheets include a practice example and a place to finish. Print the matching teaching guide separately. Reprint a missing sheet using its activity code.
+3. **[Decide what to practise](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#choose-what-to-practise-next-week).** Review paper work alongside observations from Kolibri. An adult chooses what to revisit. Confirm a practice goal, then add it to a future week. Earlier attempts and feedback stay intact.
+
+**Pilot status** · A [three-learner rehearsal](https://github.com/nissifield/flask-and-lamp/issues/74) passed in Chromium, Firefox and WebKit. Physical printing, independent family trials and signed Android upgrades still need testing. See [what has been tested](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/pilot-support.md) and the [pilot checklist](https://github.com/nissifield/flask-and-lamp/issues/59).
 
 Follow the [printable packs](https://github.com/nissifield/flask-and-lamp/issues/34), [weekly planner](https://github.com/nissifield/flask-and-lamp/issues/35) and [optional local planning templates](https://github.com/nissifield/flask-and-lamp/issues/49), including work for [Singapore](https://github.com/nissifield/flask-and-lamp/issues/50) and [the Philippines](https://github.com/nissifield/flask-and-lamp/issues/51).
 
