@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from held_route import expect_held_route
 from playwright.sync_api import expect, sync_playwright
 
 PARENT = Path(__file__).resolve().parents[1] / "parent"
@@ -54,9 +55,9 @@ def check(page):
     expect(approve).to_be_focused()
     stale = deepcopy(all_devices)
     page.route("**/pairings", lambda route: old_poll.append(route), times=1)
-    with page.expect_request("**/pairings"):
+    with expect_held_route(page, "**/pairings", old_poll):
         page.evaluate("window.latePoll = refreshControls(); true")
-    with page.expect_request("**/time/approve"):
+    with expect_held_route(page, "**/time/approve", pending):
         approve.press("Enter")
     expect(result).to_be_focused()
     expect(decline).to_be_disabled()
@@ -71,7 +72,7 @@ def check(page):
     expect(approve).to_have_count(0)
     expect(decline).to_be_enabled()
     expect(page.locator("#live-device")).to_contain_text("Sam")
-    with page.expect_request("**/time/decline"):
+    with expect_held_route(page, "**/time/decline", pending):
         decline.press("Enter")
     assert pending[0].request.post_data_json == dict(id="1"*32, mac=first["device"]["mac"], tag=first["tag"])
     request = first.pop("time_request")
@@ -87,12 +88,12 @@ def check(page):
     expect(decline).to_have_count(0)
     first["time_request"] = dict(request, id="3"*32)
     page.evaluate("refreshControls()")
-    with page.expect_request("**/time/decline"):
+    with expect_held_route(page, "**/time/decline", pending):
         decline.click()
     pending.pop().fulfill(status=400, json={"error": "This request expired or was already answered."})
     expect(result).to_contain_text("already answered")
     expect(decline).to_be_enabled()
-    with page.expect_request("**/time/decline"):
+    with expect_held_route(page, "**/time/decline", pending):
         decline.click()
     page.locator("#logout").click()
     expect(page.get_by_role("heading", name="Planner locked")).to_be_focused()

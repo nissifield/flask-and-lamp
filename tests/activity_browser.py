@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from held_route import expect_held_route
 from playwright.sync_api import expect, sync_playwright
 
 PARENT = Path(__file__).resolve().parents[1] / "parent"
@@ -121,7 +122,7 @@ def check(page):
     assert len(confirmations) == 1 and "Sam" in confirmations[0] and not saves
     draft = dict(daily=105, bedtime=None, school=dict(days="weekdays", start="08:15", end="14:45"),
                  blocked_apps=[reader])
-    with page.expect_request("**/weekly/family"):
+    with expect_held_route(page, "**/weekly/family", saves):
         save.press("Enter")
     assert saves[0].request.post_data_json == dict(mac=first["device"]["mac"], tag=first["tag"],
                                                    previous=rules, rules=draft)
@@ -163,7 +164,7 @@ def check(page):
     # Clearing all app blocks after consent is lost must still be possible.
     reader_box.uncheck()
     daily.fill("0")
-    with page.expect_request("**/weekly/family"):
+    with expect_held_route(page, "**/weekly/family", saves):
         save.click()
     clear = dict(draft, blocked_apps=[], daily=0)
     assert saves[0].request.post_data_json["rules"] == clear
@@ -184,14 +185,14 @@ def check(page):
     expect(daily).to_have_value("0")
     expect(page.locator("#app-choices")).to_be_empty()
     daily.fill("90")
-    with page.expect_request("**/weekly/family"):
+    with expect_held_route(page, "**/weekly/family", saves):
         save.click()
     assert saves[0].request.post_data_json["previous"] is None
     assert saves[0].request.post_data_json["tag"] == second["tag"]
     saves.pop().fulfill(status=400, json={"error": "Settings changed. Refresh before saving."})
     expect(result).to_contain_text("Settings changed")
     expect(daily).to_have_value("90")
-    with page.expect_request("**/weekly/family"):
+    with expect_held_route(page, "**/weekly/family", saves):
         save.click()
     page.locator("#logout").click()
     expect(page.get_by_role("heading", name="Planner locked")).to_be_focused()

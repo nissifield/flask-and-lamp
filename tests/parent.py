@@ -9,6 +9,7 @@ import time
 from urllib.error import HTTPError
 from urllib.request import urlopen, Request
 
+from held_route import expect_held_route
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -275,7 +276,7 @@ def check(browser, directory):
         pending = []
         page.route("**/save", lambda route: pending.append(route))
         page.fill("#person", "Late profile")
-        with page.expect_request("**/save"):
+        with expect_held_route(page, "**/save", pending):
             page.press("#person", "Enter")
         page.press("#logout", "Enter")
         expect(page.get_by_role("heading", name="Planner locked")).to_be_focused()
