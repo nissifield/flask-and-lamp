@@ -24,7 +24,7 @@ Follow two fictional learners through a real screen recording of the [developmen
 
 **[Start with a ten-minute picnic lesson](materials/practice/picnic-for-everyone.pdf)**. A pencil and twelve marks are enough. Share twelve orange slices among three people, then welcome a fourth guest. No account or installation is needed.
 
-**[Browse 47 printable PDFs](materials/README.md)** for ages 7–10. Plan with the [40-week map](materials/planning/teaching-year-a4.pdf) or choose one project. The four projects offer 200 daily activities with separate adult guides. The map also identifies subjects that need more teaching.
+**[Browse 51 printable PDFs](materials/README.md)** including four projects for ages 7–10. Plan with the [40-week map](materials/planning/teaching-year-a4.pdf) or choose one project. The four projects offer 200 daily activities with separate adult guides. The map also identifies subjects that need more teaching.
 
 | Ten-week project | What you’ll do together |
 | --- | --- |
@@ -33,7 +33,9 @@ Follow two fictional learners through a real screen recording of the [developmen
 | [The Clockwork Fair](materials/terms/clockwork-fair-learner-a4.pdf) | Build paper models and investigate a missing key. |
 | [Mountain Mail](materials/terms/mountain-mail-learner-a4.pdf) | Follow map clues, measure rainfall and deliver a letter. |
 
-Parents and educators can [download the offline rehearsal kit](materials/pilot/bridge-kit.zip) to try a four-day week with fictional learners. To try the guided Linux setup and private planner, use the [development instructions](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/first-run.md).
+**One table, three learning goals.** Build a [paper bridge with siblings](docs/mixed-age.md). One learner counts pencils, another measures the span and a third checks whether the results support a claim. Pick the task by readiness. Download [learner pages](materials/mixed-age/bridge-learners-a4.pdf) and a [separate adult guide](materials/mixed-age/bridge-adults-a4.pdf), also available in US Letter.
+
+Parents and educators can [download the offline rehearsal kit](materials/pilot/bridge-kit.zip) to try a four-day week with fictional learners. An optional offline scorecard keeps active time, waiting and requests for help separate. To try the guided Linux setup and private planner, use the [development instructions](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/first-run.md).
 
 A family can read the Good Samaritan story together, practise sharing with counters at the kitchen table and return to Kolibri for a quiz. Once you’ve imported the materials, the classroom works over your home network even when the internet is down.
 
@@ -41,7 +43,7 @@ A family can read the Good Samaritan story together, practise sharing with count
 
 Follow the [printable packs](https://github.com/nissifield/flask-and-lamp/issues/34), [weekly planner](https://github.com/nissifield/flask-and-lamp/issues/35) and [optional local planning templates](https://github.com/nissifield/flask-and-lamp/issues/49), including work for [Singapore](https://github.com/nissifield/flask-and-lamp/issues/50) and [the Philippines](https://github.com/nissifield/flask-and-lamp/issues/51).
 
-**For curriculum publishers and tutors · In development.** A family should be able to open your lesson on screen, print it for the kitchen table and ask for help with a specific question. Our [provider pilot](https://github.com/nissifield/flask-and-lamp/issues/54) explores how to distribute a single edition with learning activities, assessment prompts and a separate marking guide while families keep control of their records.
+**For curriculum publishers and tutors · In development.** Try the [two-unit publishing exercise](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/provider-pilot.md). Preview a correction to one assessment, reprint its matching edition and leave a family's saved work intact. Parents can prepare one question and selected evidence for a tutor without sharing their login. No message is sent automatically.
 
 ## A classroom that works for your family
 
