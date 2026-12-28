@@ -140,3 +140,29 @@ body.print-week :is(header,dialog,footer,#workspace > :not(#teach-week),#teach-w
 @media print {
   .private-declaration,.private-note,#handover,#work-preview { display:none !important }
 }
+
+#progress-review { color:#813810; font-weight:650 }
+#work-overview { background:#f3f6ef; padding:.9rem; border-radius:.8rem; margin-bottom:1rem }
+#work-overview h3,#work-next-review h4 { border:0; margin:0; padding:0 }
+#work-overview button { margin:.3rem .25rem .3rem 0 }
+#work-overview .pair { gap:0 .8rem }
+#work-overview label { margin:.35rem 0 0 }
+#work-overview input,#work-overview select { margin:.2rem 0 .35rem }
+#work-week,#work-all { padding-inline:.5rem }
+#work-totals { display:grid; gap:.4rem; grid-template-columns:repeat(3,minmax(0,1fr)); margin:.6rem 0 }
+#work-totals div { background:white; padding:.45rem .6rem; border-radius:.5rem; display:flex; align-items:center; justify-content:space-between; gap:.35rem }
+#work-totals dt { font-size:.9rem }
+#work-totals dd { font-size:1.3rem; font-weight:650; margin:0 }
+#work-next-review { border-left:4px solid #518167; padding:.45rem .8rem; background:white }
+#work-next-review p { margin:.15rem 0 }
+@media (max-width:36rem) {
+  #work-totals { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #work-totals div { flex-direction:column; align-items:start; gap:0 }
+}
+@media (max-width:17rem) {
+  #work-totals { grid-template-columns:1fr }
+}
+#work-list article:focus { outline:3px solid #9d4f0d; outline-offset:3px }
+@media print {
+  #work-overview,#progress-review { display:none !important }
+}

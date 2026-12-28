@@ -82,6 +82,15 @@ def plan_checks():
         dict(name="Games", kind="block", sites=["games.example", "GAMES.example."]),
         dict(name="Exceptions", kind="allow", sites=["read.games.example"])]))
 
+    goals = [dict(task="Read", target="2028-02-29", stage="Planned") for _ in range(36)]
+    validate(dict(people=[dict(p, goals=goals)], lists=plan["lists"]))
+    try:
+        validate(dict(people=[dict(p, goals=goals + goals[:1])], lists=plan["lists"]))
+    except ValueError as error:
+        assert "36 milestones" in str(error)
+    else:
+        raise AssertionError("Too many milestones accepted")
+
     for due, task, stage in [("2027-02-29", "Read", "Planned"), ("2027-01-01", "", "Complete"),
                                 ("2027-01-01", "Read", "Unknown")]:
         try:
@@ -608,6 +617,20 @@ def check(browser, directory):
         page.fill("#first-review", "2028-04-01")
         expect(page.locator("#add-term button")).to_be_disabled()
         expect(page.locator("#term-status")).to_contain_text("already")
+        for term, due, count, objective in [
+                ("Harbour Lights", "2028-05-05", 21, "Separate a count from a guess"),
+                ("The Clockwork Fair", "2028-07-14", 31, "Separate a promise from a clue")]:
+            page.fill("#first-review", due)
+            page.select_option("#review-term", term)
+            expect(page.locator("#term-preview li").first).to_contain_text(objective)
+            page.press("#add-term button", "Enter")
+            expect(page.locator("#progress-note")).to_contain_text(f"1 of {count} complete")
+            expect(page.locator(f"#goal-target-{count-10}")).to_have_value(due)
+            page.press("#term-plan summary", "Enter")
+            page.select_option("#review-term", term)
+            expect(page.locator("#add-term button")).to_be_disabled()
+            expect(page.locator("#term-status")).to_contain_text("already has " + term)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.select_option("#work-recipient", "Educator handover")
         page.fill("#handover-role", "School coordinator")
         page.fill("#handover-questions", "Private question")
@@ -671,6 +694,9 @@ def check(browser, directory):
         expect(page.locator("#verdict")).to_contain_text("Blocked by Recreation")
         expect(page.locator("#goal-task-0")).to_have_value("Sketch three seedlings")
         expect(page.locator("#goal-stage-0")).to_have_value("Complete")
+        expect(page.locator("#goal-task-30")).to_have_value(
+            "The Clockwork Fair · Week 10 · Solve the key mystery and defend a toy demonstration with evidence.")
+        expect(page.locator("#goal-target-30")).to_have_value("2028-09-15")
         expect(page.locator("#goal-task-10")).to_have_value(
             "Willow Bend · Week 10 · Present evidence, respond to questions and revise a design.")
         expect(page.locator("#work-list article")).to_have_count(3)
@@ -701,11 +727,126 @@ def check(browser, directory):
         server.wait()
 
 
+def overview(browser, home):
+    """Read the same work across periods and siblings without changing a record."""
+    def evidence(ref, date, status, kind="Paper", score=None, step="", followup=""):
+        return dict(ref=ref, date="2027-03-" + date, status=status, kind=kind, score=score,
+                    note="Private filing note", feedback="Check your diagram", role="Learner",
+                    next=step, followup=followup)
+
+    goal = dict(task="Build a bridge", stage="Practising", target="2027-03-10", records=[
+        evidence("Missing sheet", "09", "Unreturned"),
+        evidence("New sheet", "10", "Assigned"),
+        evidence("Spoken explanation", "11", "Attempted", "Oral"),
+        evidence("Practice run", "12", "Needs revision", "Practical", 0, "Measure again", "2027-03-14"),
+        evidence("Quiz edition", "13", "Reviewed", "Kolibri", 70, "Try another example", "2027-03-16"),
+        evidence("Reply", "14", "Reviewed", "Reviewer comment"),
+    ])
+    other = dict(task="Share results", stage="Planned", target="2027-03-15", records=[
+        evidence("First draft", "07", "Attempted", step="Prepare slides")])
+    old = dict(task="Sketch a tower", stage="Complete", target="2027-03-01", records=[
+        evidence("Old task", "01", "Reviewed", "Kolibri", 90, "Already done", "2027-03-02")])
+    sibling = dict(goal, target="2027-03-20", records=[
+        evidence("Second learner only", "11", "Attempted", step="Try a model")])
+    group = [dict(name=name, devices=[], lists=[], pauses=[], goals=goals)
+             for name, goals in [("Jay", [goal, other, old]), ("Kim", [sibling])]]
+    path = Path(home) / ".local/share/flask-and-lamp/parent/plan.json"
+    path.parent.mkdir(parents=True, mode=0o700)
+    path.write_text(json.dumps(validate(dict(people=group, lists=[]))))
+    path.chmod(0o600)
+    before = path.read_bytes()
+    page = browser.new_page(viewport={"width": 320, "height": 720}, timezone_id="UTC")
+    page.clock.set_fixed_time("2027-03-15T12:00:00Z")
+    page.set_default_timeout(4000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    server, link = start()
+    try:
+        page.goto(link)
+        expect(page.locator("#heading")).to_have_text("Jay")
+        page.press("#learning > summary", "Enter")
+        expect(page.locator("#progress-review")).to_contain_text("1 overdue review · 1 review due today")
+        page.press("#progress-review button", "Enter")
+        expect(page.locator("#goal-stage-0")).to_be_focused()
+        page.press("#portfolio > summary", "Enter")
+        expect(page.locator("#work-count")).to_have_text("8 records shown")
+        page.press("#work-week", "Enter")
+        expect(page.locator("#work-from")).to_have_value("2027-03-09")
+        expect(page.locator("#work-through")).to_have_value("2027-03-15")
+        expect(page.locator("#work-count")).to_have_text("6 records shown")
+        assert page.locator("#work-totals dd").all_text_contents() == ["1"] * 6
+        expect(page.locator("#work-totals dt").last).to_have_text("Reviewer comments")
+        expect(page.locator("#work-overview-title")).to_contain_text("Jay")
+        page.press("#work-entry-jump", "Enter")
+        expect(page.locator("#work-ref")).to_be_focused()
+        expect(page.locator("#work-marks-summary")).to_contain_text(
+            "1 without a mark · 1 scored zero · 1 scored above zero")
+        expect(page.locator("#work-kolibri")).to_contain_text("2027-03-13")
+        reminder = page.locator("#work-next-review")
+        expect(reminder).to_contain_text("Follow-up date passed · 2027-03-14")
+        expect(reminder).to_contain_text("Learner · Measure again · Practice run")
+        expect(page.locator("#work-overview")).not_to_contain_text("Private filing note")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.press("#work-next-review button", "Enter")
+        expect(page.locator("#work-row-0-3")).to_be_focused()
+        page.check("#work-row-0-3 input")
+        page.evaluate("() => { window.print = () => { window.printed = document.body.innerText; }; }")
+        for audience, label in (("Family portfolio", "Print selected portfolio"),
+                                ("Learner feedback", "Print feedback slip")):
+            page.select_option("#work-recipient", audience)
+            expect(page.locator("#work-print")).to_have_text(label)
+            page.click("#work-print")
+            printed = page.evaluate("window.printed").strip()
+            assert printed == page.locator("#work-preview").text_content()
+            assert "Check your diagram" in printed and "Measure again" in printed
+            for omitted in ("Jay", "Kim", "Private filing note", "Second learner", "Practice run",
+                            "scored zero", "0%", "Missing sheet", "Progress by work date"):
+                assert omitted not in printed
+        page.emulate_media(media="print")
+        expect(page.locator("#work-overview")).to_be_hidden()
+        expect(page.locator("#progress-review")).to_be_hidden()
+        page.emulate_media(media="screen")
+        page.select_option("#work-filter", "Unreturned")
+        expect(page.locator("#work-export")).to_be_disabled()
+        expect(page.locator("#work-print")).to_be_disabled()
+        expect(page.locator("#work-count")).to_have_text("1 record shown")
+        expect(page.locator("#work-marks-summary")).to_contain_text("No attempted work")
+        expect(page.locator("#work-kolibri")).to_contain_text("No matching Kolibri")
+        page.fill("#work-from", "2027-03-17")
+        expect(page.locator("#work-count")).to_contain_text("Choose an end date")
+        expect(page.locator("#work-results")).to_be_hidden()
+        expect(reminder).to_have_text("")
+        page.click("#work-all")
+        page.select_option("#work-milestone", "1")
+        expect(reminder).to_contain_text("Prepare slides")
+        page.press("#work-jump", "Enter")
+        expect(page.locator("#work-history-title")).to_be_focused()
+        page.select_option("#work-milestone", "2")
+        expect(reminder).not_to_contain_text("Already done")
+        page.locator("#people button").last.click()
+        expect(page.locator("#heading")).to_have_text("Kim")
+        expect(page.locator("#progress-review")).to_be_hidden()
+        expect(page.locator("#work-count")).to_have_text("1 record shown")
+        expect(reminder).to_contain_text("Try a model")
+        assert "Measure again" not in page.content() and "Quiz edition" not in page.content()
+        page.press("#logout", "Enter")
+        expect(page.locator("#locked")).to_be_visible()
+        assert "Try a model" not in page.content()
+        assert path.read_bytes() == before
+        assert not errors, errors
+    finally:
+        server.terminate()
+        server.wait()
+        page.close()
+
+
 if __name__ == "__main__":
     plan_checks()
     with sync_playwright() as pw, tempfile.TemporaryDirectory() as directory:
         browser = pw[os.getenv("LAMP_BROWSER", "chromium")].launch()
         os.environ["HOME"] = directory
         check(browser, directory)
+        with tempfile.TemporaryDirectory() as isolated, patch.dict(os.environ, HOME=isolated):
+            overview(browser, isolated)
         browser.close()
     print("Private planner checks passed")

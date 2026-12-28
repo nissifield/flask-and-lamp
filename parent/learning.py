@@ -2,6 +2,10 @@
 from datetime import date, timedelta
 
 
+# Keep these codes and comma-separated item positions aligned with learning.js.
+PREPARATION = ("gather", "ready", "share", "paper", "oral", "sample", "later")
+
+
 def validate_week(week, people):
     def check(ok):
         if not ok:
@@ -22,13 +26,18 @@ def validate_week(week, people):
     check(isinstance(week["tasks"], list) and len(week["tasks"]) <= 60)
     names = {p["name"] for p in people}
     for task in week["tasks"]:
-        check(isinstance(task, dict) and set(task) == {
+        check(isinstance(task, dict) and set(task) - {"supplies"} == {
             "name", "task", "material", "day", "mode", "optional", "done", "minutes"})
         text(task["name"], 48)
         check(not task["name"] or task["name"] in names)
         text(task["task"], 120)
         check(bool(task["task"].strip()))
         text(task["material"], 160)
+        if "supplies" in task:
+            items = [item for item in task["material"].split(",") if item.strip()]
+            states = task["supplies"]
+            check(isinstance(states, list) and 0 < len(states) == len(items))
+            check(all(state in PREPARATION for state in states))
         check(type(task["day"]) is int and task["day"] in days)
         check(task["mode"] in ("Together", "Independent", "Adult help", "Fixed", "Outing"))
         check(type(task["optional"]) is bool and type(task["done"]) is bool)

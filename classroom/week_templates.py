@@ -7,7 +7,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 PLANNER = ROOT / "parent/learning.js"
-TERMS = ("term.html", "term-two.html")
+TERMS = ("term.html", "term-two.html", "term-three.html")
 
 
 def single(pattern, source):
@@ -16,7 +16,7 @@ def single(pattern, source):
 
 
 def extract(page):
-    """Read the constrained, versioned markup used by both local terms."""
+    """Read the constrained, versioned markup used by the local terms."""
     source = page.read_text(encoding="utf-8")
     title = single(r"<h1>([^<]+)</h1>", source)
     weeks = re.findall(r'<section id="week-([0-9]+)"[^>]*>(.*?)</section>', source, re.S)
@@ -27,11 +27,13 @@ def extract(page):
         name = single(r'<h2 id="title-' + number + r'">([^<]+)</h2>', section)
         materials = single(r'<p><b>Gather</b> · ([^<]+)</p>', section)
         days = [unescape(v) for v in re.findall(r'<div class="day">.*?<h3>([^<]+)</h3>', section, re.S)]
+        objective = single(r'<div class="topline"><strong>[^<]+</strong><span>([^<]+)</span>', section)
         label = f"{title} {number}"
-        if (len(days) != 5 or len(materials) > 160 or
+        if (len(f"{title} · Week {number} · {objective}") > 120 or
+                len(days) != 5 or len(materials) > 160 or
                 any(len(f"{label} · {day}") > 120 for day in days)):
             raise ValueError("Check the number or lengths of weekly activities in " + label)
-        rows.append([label, name, materials, days])
+        rows.append([label, name, materials, days, title, objective])
     return rows
 
 

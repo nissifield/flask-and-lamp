@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en" data-term="clockwork" data-edition="CF1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Clockwork Fair · A ten-week family term</title>
+<link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/term.css">
+<link rel="icon" href="/lamp.svg">
+<script src="/term.js" defer></script>
+</head>
+<body class="learner">
+<header><a class="brand" href="/"><img width="40" height="40" src="/lamp.svg" alt="">Flask and Lamp</a>
+<a href="/guide.html">Parent guide</a></header>
+<main>
+<div class="introduction">
+<strong>Family learning · Ages 7–10 · Term three</strong>
+<h1>The Clockwork Fair</h1>
+<p>The travelling toy fair has come to town in a trunk. The tiny theatre is silent and its winding key is missing. Can you help Noor and her brother Ben find it before the curtain rises?</p>
+<svg class="river" viewBox="0 0 800 129" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<path fill="#9bc6b6" d="M0 105Q109 56 204 99T456 93T800 98V129H0Z"/>
+<path stroke="#315647" fill="none" stroke-width="2" d="M0 5Q165 109 347 22M482 18Q630 112 800 10M411 35V3"/>
+<path fill="#b85232" d="M411 4L449 12L411 19ZM45 30L70 40L50 57ZM184 58L209 57L199 80ZM580 60L606 64L588 83ZM724 48L748 38L747 66Z"/>
+<path fill="#e7a348" d="M110 52L138 56L119 76ZM258 52L282 47L276 73ZM520 39L547 50L527 66ZM654 64L681 60L671 86Z"/>
+<path fill="#fff2d6" d="M290 69L411 25L532 69V112H290Z"/>
+<path fill="#b85232" d="M291 69L411 25L342 69V112H291ZM531 69L411 25L480 69V112H531ZM386 69L411 25L436 69Z"/>
+<path fill="#254c42" d="M374 112V94A37 24 0 0 1 448 94V112ZM276 67H546V72H276Z"/>
+<path fill="#efbd71" d="M400 92A11 11 0 1 0 422 92A11 11 0 1 0 400 92M337 68A5 5 0 1 0 347 68A5 5 0 1 0 337 68M475 68A5 5 0 1 0 485 68A5 5 0 1 0 475 68"/>
+<path stroke="#295847" fill="none" stroke-width="3" stroke-linecap="round" d="M411 85V92L416 94"/>
+<path fill="#254c42" d="M0 116Q200 98 400 112T800 113V129H0Z"/>
+<g transform="translate(690 92) rotate(-14)" stroke="#835224" stroke-width="6" fill="none">
+<circle r="13"/><path d="M13 0H72V13M57 0V9"/>
+</g>
+<g fill="none" stroke="#835224" stroke-width="6">
+<circle cx="74" cy="106" r="12"/><circle cx="144" cy="106" r="12"/>
+</g>
+<path fill="#d68b3f" d="M44 77H176L162 101H56Z"/>
+</svg>
+</div>
+<div class="start">
+<h2>Make a fair in a folder</h2>
+<p>Keep a ticket from each Friday. Try out a stall in week five. Use your tickets or the clues supplied in week ten to put on a show. All toys, letters and test results are imaginary.</p>
+<p>Allow 20–35 minutes daily. Use a pencil and paper. Draw, dictate, sign, speak or write. Mark a fold with a line or describe it to a partner. Each investigation has a paper option.</p>
+<p>Monday offers a Bible retelling or a discussion. Read more in a family Bible if you wish. Ask an adult to help you set up. Try each task, explain one decision and return a question with your work.</p>
+<p class="online">Anyone can read the notes and answers for this public practice. These pages save no names, marks or grades. For offline use, print learner and adult copies separately.</p>
+<p class="forprint" id="edition">Keep adult notes separate and completed work private. Match the CF1 edition, week and day on both copies.</p>
+</div>
+<div class="print-options online" id="print-options" hidden>
+<h2>Print for home or class</h2>
+<p>Start with learner copies. Teaching notes include answers to public practice tasks. Print them separately for adults.</p>
+<div class="print-grid">
+<label>Print edition
+<select id="pack">
+<option value="learner">Learner pack</option>
+<option value="parent">Teaching notes</option>
+<option value="family">Full family pack</option>
+<option value="feedback">Blank feedback slips</option>
+</select></label>
+<label>Include
+<select id="scope">
+<option value="all">Whole term</option>
+<option value="week">One week</option>
+<option value="day">One activity</option>
+<option value="custom">Custom activities</option>
+</select></label>
+<label id="week-label" hidden>Week
+<select id="week-choice"></select></label>
+<label id="day-label" hidden>Activity
+<select id="day-choice"></select></label>
+</div>
+<div id="custom" hidden>
+<button type="button" id="add-day">Add this activity</button>
+<ol id="selection" aria-label="Activities in print order"></ol>
+</div>
+<fieldset>
+<legend>Page options</legend>
+<label>Paper <select id="paper"><option value="a4">A4</option><option value="letter">US Letter</option></select></label>
+<label><input type="checkbox" id="low-ink"> Low ink</label>
+<label><input type="checkbox" id="large"> Large text</label>
+<label><input type="checkbox" id="compact"> Use a notebook instead of answer sheets</label>
+</fieldset>
+<p role="status" id="print-status"></p>
+<button class="button" id="print-pack" type="button">Print or save PDF</button>
+<p>Preview the pages and set copies in the print dialog. Match the paper size there too. If your app cannot print, open this page in a browser. Printing saves no scores.</p>
+</div>
+<nav class="online" aria-label="Choose a week" id="weeks"><h2>Choose a week</h2><ol class="weeks">
+<li><a href="#week-1">The trunk of wonders</a></li>
+<li><a href="#week-2">The painted roundabout</a></li>
+<li><a href="#week-3">The runaway wagon</a></li>
+<li><a href="#week-4">The fox with two wheels</a></li>
+<li><a href="#week-5">A rehearsal behind the curtain</a></li>
+<li><a href="#week-6">The folded butterfly</a></li>
+<li><a href="#week-7">The balancing bear</a></li>
+<li><a href="#week-8">The wheel of surprises</a></li>
+<li><a href="#week-9">The silent performance</a></li>
+<li><a href="#week-10">The smallest performer</a></li>
+</ol></nav>
+<div class="parent-intro">
+<h2>For the parent</h2>
+<p>Try one step together, then ask each learner to explain a fresh example. An adult can read, scribe or move a model. Younger children can point or act. Older children can test the stretch problem. Assess reasons in Bible discussions and welcome questions.</p>
+<p>At weeks five and ten, note the date, evidence and next step privately. Mark a missing sample “Unseen”, a prompted solution “With help”, a new solution explained alone “Independent” and a persistent mix-up “Revisit”.</p>
+</div>
+<section id="week-1" aria-labelledby="title-1">
+<div class="lesson">
+<div class="topline"><strong>Week 01 / 10 · CF1</strong><span>Separate a promise from a clue and check an inventory.</span></div>
+<h2 id="title-1">The trunk of wonders</h2>
+<p><b>Gather</b> · Paper, pencil and a folded page for a ticket.</p>
+<div class="day"><strong>Monday</strong><div><h3>Look for what is lost</h3>
+<p class="story">In Luke 15:8–10 Jesus tells of a woman searching carefully for one lost coin. She invites others to celebrate when she finds it.</p>
+<p>Why might Jesus include the celebration? Or plan a careful search for a missing toy. Explain where you would begin.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Read a maker’s note</h3>
+<p class="story">Inside the trunk, Noor found a silent theatre. “I hid the winding key where my smallest performer waits,” wrote Aunt Ada. A wooden fox was as tall as Ben’s hand. A tin mouse fitted in his palm.</p>
+<p>1. Pick a likely performer and cite a clue. 2. Write one question that could change your mind.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Count the missing tickets</h3>
+<p>The list promises 120 tickets. Ben counts 86. 1. Count on to 90, then 100, then 120. 2. How many are missing? Check by adding back.</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Study a mystery mark</h3>
+<p>A tray has a dark circle beside the mouse. Noor thinks it is a footprint. A round button fits the circle too. 1. Draw both possible causes. 2. Suggest a mark that would help tell them apart.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Issue a detective ticket</h3>
+<p>A drawer list promises 105 stars. Noor finds 78. A note says “The mouse took some!” 1. Check the shortage. 2. Write a ticket with the count and a question about the mouse. Keep it.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 01 · CF1</strong>
+<h2>The trunk of wonders</h2>
+<p><b>Monday</b> · What matters to the person searching?</p><div class="lines"></div>
+<p><b>Tuesday</b> · Give a clue and a question.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Show the jumps to 120.</p><div class="lines"></div>
+<p><b>Thursday</b> · What else should a detective look for?</p><div class="lines"></div>
+<p><b>Friday</b> · Save a fact and a question.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 1 · CF1</summary>
+<div class="guidebody">
+<h3>The trunk of wonders</h3><p>Separate a promise from a clue and check an inventory.</p>
+<p><b>Model together</b> · Sketch three toy boxes and cover one. Say what is visible, what you remember and what you still need to check. Ask a child to play the doubting detective.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · Jesus links the woman’s joy with joy over someone turning back to God. A search plan might begin where the toy was last used.</li>
+<li><b>Tuesday</b> · The mouse seems smaller. Ask whether another performer is even smaller or whether the mouse appears on stage. Keep the choice tentative.</li>
+<li><b>Wednesday</b> · The jumps are 4, 10 and 20. Together they make 34. Check that 86 plus 34 gives 120.</li>
+<li><b>Thursday</b> · A print with toes would favour a foot. Two matching holes might suggest a button. A round outline alone leaves both explanations open.</li>
+<li><b>Friday</b> · There are 27 fewer stars than listed. From 78 add 22 to reach 100, then five. “Who saw the mouse?” keeps the claim open.</li>
+</ol>
+<p><b>Extra support</b> · Begin with ten tickets and hide three under a sheet. An adult can read the note twice and name each possible performer.</p>
+<p><b>Stretch</b> · Of the missing 27 stars, nine turn up. How many are still missing? Show two checks.</p>
+<p><b>Worked example</b> · 27 less 9 leaves 18. Add nine to the 78 found, then add 18 to reach 105. Or check that 18 and nine make 27.</p>
+<h3>Review and record</h3><p>Listen for a careful inference, a count across 100 and an addition check. If a promised number becomes an observed one, make two labelled piles and compare them.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 1" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-2">Week 2 →</a></nav></section>
+<section id="week-2" aria-labelledby="title-2">
+<div class="lesson">
+<div class="topline"><strong>Week 02 / 10 · CF1</strong><span>Describe a turn from a fixed starting point.</span></div>
+<h2 id="title-2">The painted roundabout</h2>
+<p><b>Gather</b> · Paper, pencil and a folded paper pointer or a finger.</p>
+<div class="day"><strong>Monday</strong><div><h3>Take turns</h3>
+<p class="story">Genesis 13:5–12 tells how the herders of Abram and Lot quarrelled over space. Abram offered Lot first choice of land so their households could separate peacefully.</p>
+<p>What did Abram offer to give up? Or describe a fair way to choose who tries a new toy first.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Spot the speaker</h3>
+<p class="story">“The fox is on my left,” said Ben. “On my right!” said Noor. They faced each other across the roundabout. The fox had not moved an inch.</p>
+<p>1. How could both be right? 2. Replace left and right with one direction that both could follow. A tent stands beside the fox.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Turn a pointer</h3>
+<p>Label a wheel top, right, bottom and left in clockwise order. 1. Start at the top. Make three clockwise quarter turns. 2. Find a shorter way to reach the same place.</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Check a sticking point</h3>
+<p>On a toy wheel a rider catches at the top. Ben swaps the fox and mouse. Each catches at the top when it passes. 1. Which matters more, place or rider? 2. Plan another check.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Send a turning ticket</h3>
+<p>A pointer starts at the bottom. Each click turns it a quarter turn clockwise. 1. Find its stop after five clicks. 2. Give a shorter instruction. Keep both on a ticket.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 02 · CF1</strong>
+<h2>The painted roundabout</h2>
+<p><b>Monday</b> · How could people share a choice?</p><div class="lines"></div>
+<p><b>Tuesday</b> · Rewrite the clue for both children.</p><div class="lines"></div>
+<p><b>Wednesday</b> · List the stops and the shortcut.</p><div class="lines"></div>
+<p><b>Thursday</b> · What changed in the test?</p><div class="lines"></div>
+<p><b>Friday</b> · Save the starting point and both routes.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 2 · CF1</summary>
+<div class="guidebody">
+<h3>The painted roundabout</h3><p>Describe a turn from a fixed starting point.</p>
+<p><b>Model together</b> · Point to the top of a page. Move to the right edge. Name one clockwise quarter turn. Move back to the top and repeat in the opposite direction.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · Abram let Lot choose first. Taking turns or drawing lots could help two children use a toy. Ask why the arrangement seems fair.</li>
+<li><b>Tuesday</b> · Opposite viewpoints reverse left and right. “Look beside the tent” gives both children the same landmark.</li>
+<li><b>Wednesday</b> · The stops are right, bottom, left. A single anticlockwise quarter turn from the top reaches left.</li>
+<li><b>Thursday</b> · Different riders stick at the same place. Inspect the top or try an empty seat there. The result points to position but leaves the exact cause open.</li>
+<li><b>Friday</b> · From bottom go left, top, right, bottom, left. One clockwise click from the bottom is enough. Four clicks return to the start.</li>
+</ol>
+<p><b>Extra support</b> · Keep the page still and move a finger. Use spoken labels in a loop if pointing is difficult.</p>
+<p><b>Stretch</b> · Starting at the right, where will the pointer land after 23 clockwise clicks?</p>
+<p><b>Worked example</b> · Twenty clicks make five complete turns. Three more go to bottom, left and top. A single anticlockwise click reaches the same point.</p>
+<h3>Review and record</h3><p>Check the starting point, direction, number of turns and final location. If left and right swap, fix the page in place and trace one turn together.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 2" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-3">Week 3 →</a></nav></section>
+<section id="week-3" aria-labelledby="title-3">
+<div class="lesson">
+<div class="topline"><strong>Week 03 / 10 · CF1</strong><span>Compare distances using a common start and finish rule.</span></div>
+<h2 id="title-3">The runaway wagon</h2>
+<p><b>Gather</b> · Paper and pencil. A ruler is optional.</p>
+<div class="day"><strong>Monday</strong><div><h3>Make room for a pause</h3>
+<p class="story">Mark 6:30–32 describes the apostles returning to tell Jesus what they had done. People kept coming. Jesus invited the apostles to come away and rest.</p>
+<p>Which detail shows why a pause mattered? Or plan a rest for two busy fair workers and explain your choice.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Choose verbs for speed</h3>
+<p class="story">The wagon crept out of the trunk. It rattled past the fox, flew down the painted hill and nudged the tent. A tiny envelope slid out.</p>
+<p>1. Choose words that make the speed change. 2. Rewrite the trip so the wagon moves slowly all the way.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Measure the run</h3>
+<p>On a long ruler, a front wheel starts at 18 cm and stops at 64 cm. A second run goes from 5 cm to 53 cm. 1. Find both distances. 2. Which run went farther and by how much?</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Compare two tracks</h3>
+<p>The same wagon rolled from the same ramp onto two tracks. It travelled 42, 40 and 41 cm on card and 21, 25 and 24 cm on cloth. 1. Compare the shortest runs. 2. Suggest why the surfaces mattered.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Make a stopping ticket</h3>
+<p>A wagon must stop between 20 and 30 cm from the start. Track A gave 19, 25, 31 cm. B gave 22, 26, 28 cm. 1. Pick a track. 2. Record a reason and a further test.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 03 · CF1</strong>
+<h2>The runaway wagon</h2>
+<p><b>Monday</b> · Give a reason for pausing.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Show a slow version of the trip.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Show start, stop and distance.</p><div class="lines"></div>
+<p><b>Thursday</b> · What could have slowed the wagon?</p><div class="lines"></div>
+<p><b>Friday</b> · Save your recommendation with evidence.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 3 · CF1</summary>
+<div class="guidebody">
+<h3>The runaway wagon</h3><p>Compare distances using a common start and finish rule.</p>
+<p><b>Model together</b> · Mark a line at three units and a second at eight. Count the gaps to show five units travelled. Move both marks two places and compare again.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · The crowd left little time even to eat. A pause between shows could give workers time to eat or regroup.</li>
+<li><b>Tuesday</b> · “Crept” sounds slow while “flew” suggests speed. “It rolled gently past the fox and inched down the hill” keeps a slower pace.</li>
+<li><b>Wednesday</b> · From 18 to 64 is 46 cm. From 5 to 53 is 48 cm. The second run went two centimetres farther despite its smaller end number.</li>
+<li><b>Thursday</b> · The shortest runs were 40 cm on card and 21 cm on cloth. Cloth might resist rolling more. Repeat with the same release point and no extra push.</li>
+<li><b>Friday</b> · All three B runs land inside the target. Only one A run does. Repeat B with the same wagon and start to see if the pattern continues.</li>
+</ol>
+<p><b>Extra support</b> · Draw a ten-space track. Place a mark at two and another at eight. Count spaces aloud, then repeat with the same gap elsewhere.</p>
+<p><b>Stretch</b> · Compare the spread of each set of stopping results. Subtract the shortest run from the longest.</p>
+<p><b>Worked example</b> · Track A spans 31 less 19, or 12 cm. Track B spans 28 less 22, or 6 cm. A’s spread is twice B’s in these trials.</p>
+<h3>Review and record</h3><p>Check precise words, a distance found by subtraction and a choice using every trial. If the larger end reading wins automatically, mark the two starts on a strip.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 3" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-4">Week 4 →</a></nav></section>
+<section id="week-4" aria-labelledby="title-4">
+<div class="lesson">
+<div class="topline"><strong>Week 04 / 10 · CF1</strong><span>Predict linked movements and test a repeating rule.</span></div>
+<h2 id="title-4">The fox with two wheels</h2>
+<p><b>Gather</b> · Paper and pencil. Use marks for wheel teeth.</p>
+<div class="day"><strong>Monday</strong><div><h3>Help across a gap</h3>
+<p class="story">In Mark 2:1–5 a crowd blocks the way to Jesus. Four people carrying a man lower him through an opening in the roof. Jesus notices their faith.</p>
+<p>How did the group respond to a barrier? Or suggest two ways to let someone enjoy a show from their seat.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Read a moving picture</h3>
+<p class="story">In the wagon’s envelope Ben found a drawing. A wheel with teeth touched another. Beside it Ada had sketched the fox. “When one bites, the other dances.”</p>
+<p>1. What might “bites” mean in this drawing? 2. Explain it to someone who thinks the fox bites people.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Count passing teeth</h3>
+<p>A small wheel has six teeth. Each turn moves six teeth past a mark. The large wheel needs 12 teeth to pass for one turn. 1. How many teeth pass in four small turns? 2. How many large turns follow?</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Trace the middle wheel</h3>
+<p>Three toothed wheels touch in a row. Each neighbour turns the opposite way. The left one turns clockwise. 1. Predict both other directions. 2. Remove the middle wheel, leaving a gap. What changes?</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Write a wheel ticket</h3>
+<p>A wheel with eight teeth drives a touching wheel with 16 teeth. Each tooth pushes one tooth along. 1. Turn the small wheel clockwise six times. 2. Record how far and which way the large wheel turns.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 04 · CF1</strong>
+<h2>The fox with two wheels</h2>
+<p><b>Monday</b> · Name a barrier and a response.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Translate the maker’s clue.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Show small turns, teeth and large turns.</p><div class="lines"></div>
+<p><b>Thursday</b> · Tell how the motion travels.</p><div class="lines"></div>
+<p><b>Friday</b> · Save the count and direction.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 4 · CF1</summary>
+<div class="guidebody">
+<h3>The fox with two wheels</h3><p>Predict linked movements and test a repeating rule.</p>
+<p><b>Model together</b> · Draw two wheels touching side by side. Trace down the touching edges together. Notice that the first wheel turns clockwise and the other turns anticlockwise.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · The group found another way to bring their friend near. A performer could bring a model closer or describe the action. Ask what the visitor prefers.</li>
+<li><b>Tuesday</b> · The teeth of one wheel fit between teeth on the other and push it round. “Bites” describes the wheels working together.</li>
+<li><b>Wednesday</b> · Four groups of six make 24 teeth. Two groups of twelve make 24, so the large wheel completes two turns.</li>
+<li><b>Thursday</b> · The middle turns anticlockwise and the last turns clockwise. Across an empty gap the first wheel cannot drive the last through its teeth.</li>
+<li><b>Friday</b> · Six groups of eight give 48 teeth. Three groups of 16 fit. The large wheel turns three times anticlockwise because the wheels touch directly.</li>
+</ol>
+<p><b>Extra support</b> · Make pairs of groups using four marks for a small turn and eight for a large one. Say “opposite” each time the movement crosses a join.</p>
+<p><b>Stretch</b> · What happens after five small turns on the eight-tooth and sixteen-tooth pair?</p>
+<p><b>Worked example</b> · Five eights give 40. Two full groups of 16 use 32 teeth. Eight more give half a turn, for two and a half turns in total.</p>
+<h3>Review and record</h3><p>Look for the meaning of the metaphor, equal tooth counts and a change of direction at each join. If both wheels get six turns, circle the groups of 16 together.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 4" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-5">Week 5 →</a></nav></section>
+<section id="week-5" aria-labelledby="title-5">
+<div class="lesson">
+<div class="topline"><strong>Week 05 / 10 · CF1</strong><span>Teach a visitor how a toy moves and check their prediction.</span></div>
+<h2 id="title-5">A rehearsal behind the curtain</h2>
+<p><b>Gather</b> · Paper and pencil. Earlier tickets are optional.</p>
+<div class="day"><strong>Monday</strong><div><h3>Test a first idea</h3>
+<p class="story">In Acts 17:10–12 the people of Berea listen eagerly to Paul and examine the Scriptures to check what they hear.</p>
+<p>How did listening and checking work together? Or tell a friend how to check a claim about a toy.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Edit the stage directions</h3>
+<p class="story">“Turn it again and watch him go,” read the rehearsal card. The mouse sat beside a wheel. A fox sat beside another. Noor felt two pairs of eyes watching her.</p>
+<p>1. Find two confusing words. 2. Rewrite the line so a visitor turns the fox’s wheel halfway clockwise. Say what to watch.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Catch a counting error</h3>
+<p>A pointer moves a quarter turn clockwise per click. Starting at the top it clicks eleven times. Ben predicts the right. 1. Remove complete turns. 2. Check his prediction by listing the remaining stops.</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Test a confident claim</h3>
+<p>“The new wagon always goes farther,” says Ben. From the same start, the old one rolled 30, 32, 31 cm. The new one rolled 35, 28, 36 cm. 1. Test “always”. 2. Plan the next trial.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Open a practice stall</h3>
+<p>A dancing fox has two touching wheels with 5 and 10 teeth. Each tooth pushes one along. 1. Predict the large wheel’s turns after four small turns. 2. Teach a visitor or toy. Save a ticket showing one change to your explanation.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 05 · CF1</strong>
+<h2>A rehearsal behind the curtain</h2>
+<p><b>Monday</b> · What would you check first?</p><div class="lines"></div>
+<p><b>Tuesday</b> · Give a precise rehearsal instruction.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Explain the stops after eleven clicks.</p><div class="lines"></div>
+<p><b>Thursday</b> · Which number challenges the claim?</p><div class="lines"></div>
+<p><b>Friday</b> · Save your prediction and revision.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 5 · CF1</summary>
+<div class="guidebody">
+<h3>A rehearsal behind the curtain</h3><p>Teach a visitor how a toy moves and check their prediction.</p>
+<p><b>Model together</b> · Describe a toy in three beats. “Start here. Make one move. Tell me where you finish.” Invite someone to try it with a different start and give you feedback.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · They took the message seriously enough to compare it with Scripture. A visitor might repeat a demonstration and compare the result with the claim.</li>
+<li><b>Tuesday</b> · “It” and “him” have several possible meanings. “Turn the wheel beside the fox half a turn clockwise. Watch the fox’s tail.” Other clear endings work.</li>
+<li><b>Wednesday</b> · Eight clicks give two full turns. The last three go right, bottom, left. Ben’s prediction needs one or five or nine clicks from the top.</li>
+<li><b>Thursday</b> · The 28 cm run falls below all three old results. Run both wagons again from the same mark on the same surface with no push.</li>
+<li><b>Friday</b> · Four groups of five give 20 teeth, or two large turns. A revision might replace “turn it” with “turn the five-tooth wheel four times”.</li>
+</ol>
+<p><b>Extra support</b> · Role-play with a partner. Point to one group of five dots, then two groups together. Let the learner choose how to present.</p>
+<p><b>Stretch</b> · A visitor wants three and a half large turns. How many small turns are needed?</p>
+<p><b>Worked example</b> · Three large turns use 30 teeth. A half turn adds five. Seven groups of five give 35 teeth. Check with pairs of small turns.</p>
+<h3>Review and record</h3><p>Midpoint review. Save a clear instruction, a checked prediction, a result that challenged a claim and one revision. If a prompt helped, record it and try a fresh case next week.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 5" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-6">Week 6 →</a></nav></section>
+<section id="week-6" aria-labelledby="title-6">
+<div class="lesson">
+<div class="topline"><strong>Week 06 / 10 · CF1</strong><span>Reflect a design across a line and check matching pairs.</span></div>
+<h2 id="title-6">The folded butterfly</h2>
+<p><b>Gather</b> · Paper, pencil and an optional square grid.</p>
+<div class="day"><strong>Monday</strong><div><h3>Notice a small detail</h3>
+<p class="story">Matthew 6:28–30 describes Jesus asking listeners to notice how the wild flowers grow. He uses their beauty to speak about God’s care.</p>
+<p>How can a small detail carry a big idea? Or describe a pattern that might comfort someone waiting for a show.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Describe a pair</h3>
+<p class="story">When the practice audience left, a paper butterfly lay on the stage. One wing carried three silver moons. The other held two moons and a neat little hole. The crease ran straight down its back.</p>
+<p>1. What might the hole mean? 2. Give two possible endings to the story. Keep the same opening.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Match the spots</h3>
+<p>Picture a vertical fold. A dot sits three squares left of it. A second dot sits one square left on a lower row. 1. Describe both mirror points. 2. Find the gap between the two top dots.</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Try a folding test</h3>
+<p>Mark two dots the same distance from a vertical fold. Place one a row higher. 1. Predict whether they meet when folded. 2. Try it or use Noor’s result. “The dots stayed one row apart.” Explain the mismatch.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Repair a wing ticket</h3>
+<p>On a wing the top spot is two spaces left of the fold. Its partner is three spaces right. The lower pair are each four spaces from the fold on one row. 1. Change one spot to restore symmetry. 2. Save a check.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 06 · CF1</strong>
+<h2>The folded butterfly</h2>
+<p><b>Monday</b> · Choose a detail and explain its effect.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Give two explanations for one detail.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Show distances from the fold.</p><div class="lines"></div>
+<p><b>Thursday</b> · Which two things must match?</p><div class="lines"></div>
+<p><b>Friday</b> · Save the repaired design in words or marks.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 6 · CF1</summary>
+<div class="guidebody">
+<h3>The folded butterfly</h3><p>Reflect a design across a line and check matching pairs.</p>
+<p><b>Model together</b> · Draw a vertical crease down the page. Mark a dot two spaces to the left. Trace across on the same row and count two spaces right. Ask where the marks would meet on folding.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · The flowers help listeners imagine care in everyday things. A repeated shape could feel familiar or restful. Accept other interpretations linked to the prompt.</li>
+<li><b>Tuesday</b> · A moon might have fallen away. Or Ada might have cut a window to show a clue beneath. The story leaves room for either.</li>
+<li><b>Wednesday</b> · Put the top partner three squares right and the lower partner one square right, each in the same row as its original. The top gap is six squares.</li>
+<li><b>Thursday</b> · The distances from the fold match, but the rows differ. Folding across a vertical line keeps each dot on its original row.</li>
+<li><b>Friday</b> · Move the top right spot one space towards the fold, or move the top left spot one space away. Check the top row and both distances. Leave the lower pair.</li>
+</ol>
+<p><b>Extra support</b> · Use a page with a strong crease. A partner can tap the positions while the learner says row and distance. A spoken list works too.</p>
+<p><b>Stretch</b> · A vertical fold passes through a spot. Four more spots sit off the fold on the left. How many spots will the finished mirror pattern have?</p>
+<p><b>Worked example</b> · The centre spot matches itself. Four left spots each need a right partner, giving eight plus one, or nine spots.</p>
+<h3>Review and record</h3><p>Check whether the learner distinguishes inference from fact and checks both row and distance. If dots drift up or down, trace one horizontal row at a time.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 6" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-7">Week 7 →</a></nav></section>
+<section id="week-7" aria-labelledby="title-7">
+<div class="lesson">
+<div class="topline"><strong>Week 07 / 10 · CF1</strong><span>Find an unknown weight using equal groups on a level balance.</span></div>
+<h2 id="title-7">The balancing bear</h2>
+<p><b>Gather</b> · Paper, pencil and equal-sized marks for weights.</p>
+<div class="day"><strong>Monday</strong><div><h3>Use fair measures</h3>
+<p class="story">Proverbs 11:1 contrasts dishonest scales with accurate weights and describes God’s delight in honest dealing.</p>
+<p>Who could be hurt by a false reading? Or give two fair rules for a toy weighing contest.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Hear both sides</h3>
+<p class="story">Through the butterfly’s window Noor saw a wooden bear holding a balance. “He has stolen a weight,” cried Ben. “Or the empty pans are uneven,” said Noor. The bear grinned in silence.</p>
+<p>1. Which child makes an accusation? 2. Add two lines of dialogue that move the investigation forward.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Weigh a mystery parcel</h3>
+<p>A level balance has one parcel and three equal blocks on the left, eleven matching blocks on the right. 1. Take three blocks off each side. 2. How heavy is the parcel in blocks? Check your answer.</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Check an empty balance</h3>
+<p>An empty pan hangs lower on the left. The pans keep the same positions when Noor adds an equal block to each side. 1. Is this a good starting point for weighing? 2. Suggest another check.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Make a balance ticket</h3>
+<p>A level balance holds two identical bears and four blocks against eighteen matching blocks. 1. Find the weight of one bear in blocks. 2. Keep a ticket showing how to rebuild both equal sides.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 07 · CF1</strong>
+<h2>The balancing bear</h2>
+<p><b>Monday</b> · Explain how to keep a contest fair.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Write one question and a reply.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Show the balance before and after.</p><div class="lines"></div>
+<p><b>Thursday</b> · What should happen before weighing?</p><div class="lines"></div>
+<p><b>Friday</b> · Save one bear’s weight and a check.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 7 · CF1</summary>
+<div class="guidebody">
+<h3>The balancing bear</h3><p>Find an unknown weight using equal groups on a level balance.</p>
+<p><b>Model together</b> · Draw two equal sides. Put two marks on both. Add one more mark to each side. Cross out the same number on both sides and discuss why the total weights still match.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · A customer might receive too little. Start with a level balance and use the same units for everyone. Ask how a visitor could check the rules.</li>
+<li><b>Tuesday</b> · Ben accuses the bear. “Can we empty both pans?” asked Noor. “Yes, then we can see where they settle,” Ben replied.</li>
+<li><b>Wednesday</b> · Removing three from each side leaves the parcel against eight blocks. Check that eight and three make eleven.</li>
+<li><b>Thursday</b> · The empty balance should first settle level. Check whether a pan is caught or an extra token is stuck underneath. Repeat with empty pans after any change.</li>
+<li><b>Friday</b> · Remove four blocks from both sides to leave two bears against 14 blocks. Each weighs seven. Check that seven plus seven plus four makes eighteen.</li>
+</ol>
+<p><b>Extra support</b> · Draw paired marks and cross out one on each side at a time. Act out sharing the remaining marks between two bears.</p>
+<p><b>Stretch</b> · Three identical bears and two blocks balance 23 matching blocks. Do these bears fit the earlier seven-block result?</p>
+<p><b>Worked example</b> · Remove two to leave 21. Three groups of seven fit 21, so each bear could still weigh seven blocks. Check by adding two back.</p>
+<h3>Review and record</h3><p>Look for a fair starting condition, equal changes to both sides and a substitution check. If a single bear gets all 14 blocks, draw a space for each bear.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 7" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-8">Week 8 →</a></nav></section>
+<section id="week-8" aria-labelledby="title-8">
+<div class="lesson">
+<div class="topline"><strong>Week 08 / 10 · CF1</strong><span>Compare possible outcomes with the results of a small trial.</span></div>
+<h2 id="title-8">The wheel of surprises</h2>
+<p><b>Gather</b> · Paper and pencil. A page folded into eight parts is optional.</p>
+<div class="day"><strong>Monday</strong><div><h3>Choose fairly</h3>
+<p class="story">Acts 1:23–26 describes two candidates for a place among the apostles. The group prayed and cast lots. Matthias was chosen.</p>
+<p>Which part of the story shows what mattered to the group? Or suggest a fair way to give two performers the same chance to open a show.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Challenge a promise</h3>
+<p class="story">Under the bear’s paw was a wheel. “Win a star every time!” shouted a poster. Half the wheel showed moons. A tiny note under the paint said “Every player gets a turn.”</p>
+<p>1. Which promise conflicts with the wheel? 2. Write a six-word poster that is exciting and honest.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Count possible stops</h3>
+<p>A spinner has eight equally likely spaces. Three show stars, four show moons and one shows a key. 1. Give each chance as a fraction. 2. How many spaces would give a star or a key?</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Read a surprising trial</h3>
+<p>A wheel is half sun and half moon. Ten spins gave seven suns and three moons. 1. Compare the result with five of each. 2. Does one trial prove the wheel is unfair? Plan a check.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Offer a fair ticket</h3>
+<p>Draw or describe eight equal spinner spaces for two teams. 1. Give each team the same chance. 2. A team wins the first three spins. Save an explanation of what could happen on a fresh spin.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 08 · CF1</strong>
+<h2>The wheel of surprises</h2>
+<p><b>Monday</b> · How could each person have a chance?</p><div class="lines"></div>
+<p><b>Tuesday</b> · Count the words in your poster.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Give three chances and a combined chance.</p><div class="lines"></div>
+<p><b>Thursday</b> · What evidence would you seek next?</p><div class="lines"></div>
+<p><b>Friday</b> · Save the design and a prediction.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 8 · CF1</summary>
+<div class="guidebody">
+<h3>The wheel of surprises</h3><p>Compare possible outcomes with the results of a small trial.</p>
+<p><b>Model together</b> · Write four equally likely choices on paper. Label three moon and one star. Ask which is more likely, then point to the star and ask whether it could still happen first.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · The prayer shows their desire for guidance. For a game, two identical folded slips with different names can give an equal chance if mixed and drawn unseen.</li>
+<li><b>Tuesday</b> · The wheel can stop on a moon, so a star is uncertain. “Take a turn, try for stars!” gives six words. The promise of a turn can still hold.</li>
+<li><b>Wednesday</b> · Stars take 3/8, moons 4/8 and keys 1/8. Stars and keys together take 4/8, or half the spaces.</li>
+<li><b>Thursday</b> · There were two more suns than five. An equal chance can still produce an uneven run. Check the wheel and record many more spins under similar conditions.</li>
+<li><b>Friday</b> · Give four spaces to each team. Either can win next if each space stays equally likely and each spin starts afresh. A run of wins creates no debt.</li>
+</ol>
+<p><b>Extra support</b> · Use two pairs of labelled marks. Point to all the ways one team can win. Read the symbols aloud for a shared tally.</p>
+<p><b>Stretch</b> · One team wants a star or a moon. The other wants a key. Can three symbols fill eight equal spaces while keeping both teams equally likely?</p>
+<p><b>Worked example</b> · Use four key spaces. Split the other four into three stars and one moon, or two of each. Both teams then have four ways to win.</p>
+<h3>Review and record</h3><p>Listen for equally likely spaces, the difference between chance and observations, and a possible outcome after a streak. If the next win seems certain, list all possible stops again.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 8" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-9">Week 9 →</a></nav></section>
+<section id="week-9" aria-labelledby="title-9">
+<div class="lesson">
+<div class="topline"><strong>Week 09 / 10 · CF1</strong><span>Design a show that a visitor can follow in more than one way.</span></div>
+<h2 id="title-9">The silent performance</h2>
+<p><b>Gather</b> · Paper, pencil and a page to use as a cue card.</p>
+<div class="day"><strong>Monday</strong><div><h3>Invite a child</h3>
+<p class="story">Mark 10:13–16 tells how people brought children to Jesus. The disciples tried to stop them. Jesus welcomed the children and blessed them.</p>
+<p>How did Jesus respond to the barrier? Or name one change that would help a first-time visitor take part in a show.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Turn sound into action</h3>
+<p class="story">The spinner stopped at a picture of a key. A flap opened. “When the drum booms, the mouse bows. When it taps twice, the fox waves.” Noor wanted a show that also worked in silence.</p>
+<p>1. Write two visible cues. 2. Give a spoken alternative for someone who cannot see the cue card.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Fit in a pause</h3>
+<p>A performance starts at 10:48. The first act takes nine minutes. A break takes six. The last act takes twelve. 1. Mark each ending on a time line. 2. Will the show finish before 11:20?</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Compare cue cards</h3>
+<p>In eight tries, visitors followed a small card correctly five times. With a large card they succeeded seven times in eight. The large card was also nearer. 1. Explain the difficulty in comparing size. 2. Repair the test.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Make a rehearsal ticket</h3>
+<p>Plan a 20-minute show with two acts and a four-minute pause. 1. Start at 2:52 and label the times. 2. Save one visible and one spoken cue for the final bow. Ask a visitor to check.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 09 · CF1</strong>
+<h2>The silent performance</h2>
+<p><b>Monday</b> · Name an action that opens a way in.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Write a pair of matching cue systems.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Show the change of hour.</p><div class="lines"></div>
+<p><b>Thursday</b> · Name the two changes and choose one.</p><div class="lines"></div>
+<p><b>Friday</b> · Save the running order and two cues.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 9 · CF1</summary>
+<div class="guidebody">
+<h3>The silent performance</h3><p>Design a show that a visitor can follow in more than one way.</p>
+<p><b>Model together</b> · Make two cues for the same action. Raise one finger and say “Start”. Repeat silently, then with the gesture hidden. Ask a visitor which cue they would choose.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · Jesus asked for the children to be allowed through and welcomed them. A newcomer might choose a seat, ask about the cues or see a preview.</li>
+<li><b>Tuesday</b> · One raised hand for a bow and two for a wave could work. “Mouse, bow” and “Fox, wave” are clear spoken equivalents.</li>
+<li><b>Wednesday</b> · The first act ends at 10:57. The break ends at 11:03 and the last act ends at 11:15. Five minutes remain before 11:20.</li>
+<li><b>Thursday</b> · Size and distance changed together. Keep distance, task and time alike while varying size. Swap the order for a second round to check for practice effects.</li>
+<li><b>Friday</b> · Two eight-minute acts work. End the first at 3:00, start again at 3:04 and finish at 3:12. A lowered hand and “Bow now” can signal the same action.</li>
+</ol>
+<p><b>Extra support</b> · Trace a line divided into five-minute blocks. Let a partner write the times. Act out the cues seated, point, speak or sign.</p>
+<p><b>Stretch</b> · The first act now needs ten minutes. Keep the four-minute break and 3:12 finish. When does the second act begin and how long can it last?</p>
+<p><b>Worked example</b> · From 2:52 count ten minutes to 3:02. Add four to reach 3:06. The remaining six minutes complete the show by 3:12.</p>
+<h3>Review and record</h3><p>Look for two matching cues, a correct hour change and one controlled comparison. If minutes reach sixty, split the interval at the next hour and restart at zero.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 9" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-10">Week 10 →</a></nav></section>
+<section id="week-10" aria-labelledby="title-10">
+<div class="lesson">
+<div class="topline"><strong>Week 10 / 10 · CF1</strong><span>Solve the key mystery and defend a toy demonstration with evidence.</span></div>
+<h2 id="title-10">The smallest performer</h2>
+<p><b>Gather</b> · Paper and pencil. Bring earlier tickets if available.</p>
+<div class="day"><strong>Monday</strong><div><h3>Thank the team</h3>
+<p class="story">Philippians 1:3–5 describes Paul thanking God as he remembers the people who shared in his work for the good news.</p>
+<p>Why remember helpers at the end of a project? Or name one small contribution to a show and explain what it made possible.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Find the key</h3>
+<p class="story">“My smallest performer guards the key,” Ada wrote. The mouse stood 4 cm tall, the fox 9 cm and the bear 11 cm. At the bow a 2 cm paper butterfly rose from the mouse’s pocket. A brass loop flashed beneath one wing.</p>
+<p>1. Revise Ben’s guess of the mouse. 2. Give two clues. Add a line for the moment Noor finds the key.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Wake the theatre</h3>
+<p>The key turns a wheel with six teeth. Each tooth pushes one tooth on a wheel with eighteen teeth. One large turn raises the curtain once. 1. How many key turns raise it four times? 2. Check by counting teeth.</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Give the mouse a landing</h3>
+<p>The mouse must stop between 12 and 18 cm. Surface A gave 13, 17, 16 cm. Surface B gave 11, 15, 19 cm. 1. Select a surface. 2. Explain how to test it again and one thing you cannot promise.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Raise the curtain</h3>
+<p>Show a favourite ticket or try this toy. The butterfly bows every three clicks. A visitor says ten clicks make four bows. 1. Test a prediction. 2. Present your check and one revision. Save a question for your next fair.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 10 · CF1</strong>
+<h2>The smallest performer</h2>
+<p><b>Monday</b> · Write or dictate a specific thank-you.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Where would you look and why?</p><div class="lines"></div>
+<p><b>Wednesday</b> · Show two ways to check the turns.</p><div class="lines"></div>
+<p><b>Thursday</b> · Use every result in your choice.</p><div class="lines"></div>
+<p><b>Friday</b> · Keep a prediction, evidence and a revision.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 10 · CF1</summary>
+<div class="guidebody">
+<h3>The smallest performer</h3><p>Solve the key mystery and defend a toy demonstration with evidence.</p>
+<p><b>Model together</b> · Make a three-part explanation. “I think it belongs here. This clue fits. Here is how I checked.” Ask a visitor to change one detail and see whether the answer changes.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · Paul remembers the partnership with joy. “Thank you for checking the timing. You found space for a pause” explains a particular contribution.</li>
+<li><b>Tuesday</b> · The butterfly performs and is shorter than the mouse. The brass loop suggests looking beneath its wing. “The tiny key turned and the whole stage woke up” is one possible ending.</li>
+<li><b>Wednesday</b> · Three small turns make one large turn. Four groups of three make twelve key turns. Check that twelve sixes and four eighteens both make 72.</li>
+<li><b>Thursday</b> · All A trials land inside. Two B trials fall outside. Repeat from the same mark with the same mouse. Three good trials cannot guarantee the next landing.</li>
+<li><b>Friday</b> · With clicks counted from zero, bows occur at 3, 6 and 9. The fourth needs 12. For another toy, look for a specific test and a change explained to the audience.</li>
+</ol>
+<p><b>Extra support</b> · Use drawings, spoken clues or three groups of marks. An adult can move the model. Give each sibling a chance to explain a separate decision.</p>
+<p><b>Stretch</b> · The butterfly bows every three clicks and the mouse waves every four. After the start, when do they first perform together? When is the next time?</p>
+<p><b>Worked example</b> · Bows occur at 3, 6, 9 and 12. Waves occur at 4, 8 and 12. The first match is 12, and the pattern repeats at 24.</p>
+<h3>Review and record</h3><p>Final review. Compare week five with a revised clue, a checked calculation, a claim supported by trials and an explanation for a visitor. Pick one new example to revisit in a week.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 10" class="weeklinks"><a href="#weeks">All weeks</a><a href="/guide.html">Review progress →</a></nav></section>
+</main>
+<div id="handouts"></div>
+<template id="slip">
+<div class="slip">
+<strong>The Clockwork Fair · CF1 · Feedback</strong>
+<p>Name _________________________ &nbsp; Date _____________</p>
+<p>Week _____ &nbsp; Activity __________________________________</p>
+<h3>What you showed</h3><div class="lines"></div>
+<h3>What to practise next</h3><div class="lines"></div>
+<p>Review on ________________________</p>
+</div>
+</template><footer><a href="/">Back to the classroom</a></footer>
+</body></html>

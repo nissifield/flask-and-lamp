@@ -35,7 +35,7 @@ Use **Explore the term** on the running portal. Under **Print edition** choose l
 | 9 | Matthew 5:14–16 | Use imagery, repeating patterns and shadow data | Creative and evidence-based captions |
 | 10 | 1 Corinthians 12:12–27 | Present an exhibition and answer a challenge | Three exhibits, a revision and a next goal |
 
-Use [Plan Willow Bend](parent-planner.md#review-learning-with-one-learner) to schedule private weekly reviews. Public lessons do not submit a result. At weeks five and ten, look at individual samples and record the evidence a learner used. A missing attempt gives no information about mastery. Ask another adult to review the plan and sample work before treating the sequence as settled.
+Use [Plan a term](parent-planner.md#review-learning-with-one-learner) to schedule private weekly reviews. Public lessons do not submit a result. At weeks five and ten, look at individual samples and record the evidence a learner used. A missing attempt gives no information about mastery. Ask another adult to review the plan and sample work before treating the sequence as settled.
 
 ## Term two for ages 7–10
 
@@ -81,17 +81,61 @@ Open **Harbour Lights** on the classroom. Under **Include** select a week, activ
 
 The Harbour Lights stories, measurements, illustration, questions, examples and brief Bible retellings were created for this project. Bible references identify the passages for optional reading in a family’s own copy. The harbour data are fictional. No external textbook, Bible translation or personal records are bundled. Independent educator, accessibility, rights and local curriculum review remain open.
 
+## Term three for ages 7–10
+
+[The Clockwork Fair](../portal/term-three.html) follows Noor and Ben as they search for a missing winding key. Make a tiny fair with pencil and paper, keep one Friday ticket each week and put on a show for a sibling, toy or imagined visitor. Everything can be completed seated with a partner reading or writing. A toy, spinner, balance and working mechanism are all optional. The stories give the positions, amounts and observations needed to reason about them.
+
+A learner ready to begin can give a reason from a short story, count equal groups and compare two lengths. Try reading the maker’s note in week one, drawing three groups of four and measuring the gap from mark two to mark seven. If the learner needs help with groups, revisit Willow Bend week two. For distance and comparisons, use Harbour Lights weeks two and six. Keep the family’s regular phonics, reading, writing and number practice alongside the project.
+
+### Run a week together
+
+Plan five sessions of 20–35 minutes. On Monday, choose a Bible retelling or the everyday discussion. Tuesday develops reading and writing. Wednesday models a maths problem. Thursday checks a claim or design. Friday applies the idea to a ticket for the fair. Invite everyone to a shared reading, give each learner a separate attempt, then swap the roles of performer and visitor. If time is short, keep the demonstration and Friday task, then return to one missing skill the next week.
+
+| Week | Optional Bible passage | Learning objective | Friday ticket |
+| --- | --- | --- | --- |
+| 1 | Luke 15:8–10 | Distinguish inference from evidence and find a missing quantity across 100 | A checked inventory and a question |
+| 2 | Genesis 13:5–12 | Identify a viewpoint and describe quarter turns relative to a fixed page | Two equivalent routes for a pointer |
+| 3 | Mark 6:30–32 | Choose precise verbs, subtract starting readings and compare repeated trials | A track recommendation with a further test |
+| 4 | Mark 2:1–5 | Explain a metaphor and model the direction and turns of linked wheels | A tooth count and predicted movement |
+| 5 | Acts 17:10–12 | Teach a toy, test a prediction and revise a vague instruction | A practice stall and midpoint review |
+| 6 | Matthew 6:28–30 | Imagine alternative endings and reflect positions across a fold | A repaired wing and a symmetry check |
+| 7 | Proverbs 11:1 | Write dialogue and preserve equality while reasoning about unknown weights | A balance drawing with a substitution check |
+| 8 | Acts 1:23–26 | Distinguish chance from a promise and compare a model with trial results | An equally divided spinner and a prediction |
+| 9 | Mark 10:13–16 | Adapt a script for access, calculate elapsed time and isolate one test condition | Two matching cues and a running order |
+| 10 | Philippians 1:3–5 | Revise an inference, check a calculation and defend a model using evidence | A solution, final demonstration and next question |
+
+For example, in week six one child might trace a crease and direct an adult to place a dot. A sibling might explain why a spot on the crease counts only once. Read positions as row, side and distance. In week nine offer spoken and visible cues together, or agree on a tactile cue with the learner. A child who prefers to work quietly can give the visitor a sequence of written or drawn cards. Accept a personal question in a Bible discussion and assess the reasoning behind it.
+
+### Review the rehearsal and final show
+
+At weeks five and ten, choose a sample from each row. Use the same **Unseen**, **With help**, **Independent** and **Revisit** descriptions as in term two. Record the method of access separately from any help solving the problem. A learner giving correct instructions to a scribe can demonstrate independent reasoning.
+
+| Skill | Midpoint evidence | End-of-term evidence | If the idea needs another try |
+| --- | --- | --- | --- |
+| Scripture or service | Connect a passage or need to a practical check | Explain how a helper or adapted cue benefits another person | Ask who could use the change |
+| English | Replace a vague instruction with a named object and action | Revise a suspect after a new clue and explain why | Read both clues aloud and ask which still fits |
+| Mathematics | Use equal tooth counts to predict turns | Work backwards from a desired movement, then check forwards | Replace wheels with rows of marks |
+| Investigation | Identify a trial that challenges an absolute claim | Compare every result against a target and propose a repeat | Sort the readings into inside and outside groups |
+
+A private note might read “Week ten. Changed the guess after comparing all four heights. Independently checked the number of turns. Needed a reminder to include the shortest run. Try another set of three distances next Thursday.” Keep each learner’s sample and feedback together. The printed activities are public practice. They do not create Kolibri results, attendance or grades.
+
+### Match the paper copies
+
+Open **The Clockwork Fair** and print the **Learner pack** first. Save a separate **Teaching notes** PDF for the adult. For a lost activity, select the same week and day under **One activity**. Match the edition, week and weekday before using an answer. For example, **CF1-4-3** means edition CF1, week four, Wednesday. The weekly copies use **CF1** with the week and weekday in words. Keep the original pair of PDFs for later reprints. Give each learner a blank feedback slip and add one specific next step by hand.
+
+All fifty CF1 tasks have a paper version. The supplied short retellings and fictional trial records stand in for optional longer readings and physical investigations. The stories, illustrations, activities and worked explanations were created for this project. No external Bible edition, textbook, recording or personal data is needed. If revising a question or answer for distribution, change the edition on both sets of pages and check the reprints together. Independent rights, educator, accessibility and family review remain open.
+
 ## Coverage still needed for #33
 
 | Strand | Available example | Next missing evidence |
 | --- | --- | --- |
 | Bible and discipleship | Gospel stories, Old Testament readings, letters and service activities | Multi-year sequence, genre and contextual review |
 | English | Comprehension, inference, dialogue, editing and presentation | Systematic phonics, grammar, writing and literature |
-| Mathematics | Sharing, fractions, measurement, budgets and graphs | Number progression, geometry, data, algebra and assessment |
-| Science | Plant growth, paper bridges, wind flag trials, shore measurements and vibration | Earth, physical and chemical science with safe practical work |
+| Mathematics | Sharing, fractions, graphs, turns, symmetry, balance and chance | Number progression, geometry, data, algebra and assessment |
+| Science | Plant growth, bridges, wind, vibration, motion and repeated trials | Earth, physical and chemical science with safe practical work |
 | Humanities | Maps, fictional local history, budgets and group decisions | History, civics, economics and geography sequences |
-| Arts | Story drawings, repeating designs and a patchwork sail | Technique, music, performance and critique |
-| Technology | Paper structures, tested signs and delivery rules with edge cases | Computing, materials and iterative design |
+| Arts | Story drawings, folded patterns, dialogue and stage directions | Technique, music, performance and critique |
+| Technology | Paper structures, delivery rules, linked wheels and performance cues | Computing, materials and iterative design |
 | Health and wellbeing | Listening, inclusion and care for others | Age-appropriate health, movement, safety and relationships |
 
 For each year, map prerequisites, term outcomes and weekly time before writing daily guides. Each unit needs source and rights records, accessible materials, alternatives, worked examples, assessment and review dates. A qualified educator and participating families should check the proposed sequence against their intended jurisdiction. Keep gaps visible until a full year has been taught and independently reviewed.

@@ -116,7 +116,9 @@ function handout(id, adult) {
   const {section, item, title, number, i} = days.get(id);
   const page = document.createElement('article');
   page.className = adult ? 'teaching' : 'task';
-  const heading = term + ' · Week ' + number + (adult ? ' · Teaching notes' : ' · 20–35 min');
+  const reference = document.documentElement.dataset.edition;
+  const code = reference ? ' · ' + reference + '-' + id : '';
+  const heading = term + code + ' · Week ' + number + (adult ? ' · Teaching notes' : ' · 20–35 min');
   page.append(element('strong', heading), element('h2', title),
     element('p', section.querySelector('.topline span').textContent));
   if (adult) {

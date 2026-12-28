@@ -265,9 +265,9 @@ Check that the listeners have stopped before removing their firewall allowances.
 
 A profile can hold a learning plan without a paired device. Use a separate profile for each learner. Everyone who can unlock the parent planner can read all profiles. Avoid sensitive notes and identifying details.
 
-Open **Learning plan and progress**, choose a specific task and a date to revisit it. Add up to 24 milestones. Save one revision at a time. The next review uses the earliest unfinished date. Pick **Complete** only after looking at the work together. The report includes saved milestones for the selected profile, without addresses or filtering rules. It is a plain text file. Protect it and delete obsolete copies separately. Removing a milestone or profile also removes its goals from the current plan.
+Open **Learning plan and progress**, choose a specific task and a date to revisit it. Add up to 36 milestones. Save one revision at a time. The next review uses the earliest unfinished date. Pick **Complete** only after looking at the work together. The report includes saved milestones for the selected profile, without addresses or filtering rules. It is a plain text file. Protect it and delete obsolete copies separately. Removing a milestone or profile also removes its goals from the current plan.
 
-For the ten-week project, open **Plan Willow Bend** under **Learning plan and progress**. Choose the date of the first review, usually the Friday of week one. Check the ten weekly dates and selected learner, then choose **Add ten milestones**. Edit dates individually for holidays. This needs ten available spaces. The planner checks for existing milestones by their “Willow Bend · Week” prefix. Keep that prefix when editing to prevent duplicate imports. Add an individual milestone manually to replace a deleted week.
+Open **Plan a term** under **Learning plan and progress**. Choose Willow Bend, Harbour Lights or The Clockwork Fair. Each learner has space for all three terms and six extra milestones. Choose the date of the first review, usually the Friday of week one. Check the ten weekly dates and selected learner, then choose **Add ten milestones**. Edit dates individually for holidays. This needs ten available spaces. The planner checks for existing milestones by the project name and “· Week” prefix. Keep that prefix when editing to prevent duplicate imports. Add an individual milestone manually to replace a deleted week.
 
 These manual entries live in the private planner's `plan.json`. Include it in a separate protected planner backup. Restoring the classroom volume alone will not restore them. Check the class coach's lesson and quiz records separately. Signing out of the planner does not sign out of Kolibri.
 
@@ -282,6 +282,18 @@ Open a learner's **Learning plan and progress → Review work and prepare a hand
 Use the planner-only note for a filing reminder. Add learner feedback, a next step, who will help and a follow-up date. **Edit record** corrects an entry. Give another attempt a new reference to preserve the original. **Reuse feedback** starts a new record for the same milestone. **Plan next step** fills the milestone form for you to check and save. Each milestone supports up to 24 records. Removing the milestone removes all its records. Keep a protected backup before deleting work.
 
 Filter by milestone, date or status, then select individual records. Choose a family portfolio, learner feedback or educator handover, and mark the copy's review stage. The preview omits the profile name, device details and planner-only notes. Task text, references and scores are optional. Read the preview for personal details in free text before choosing **Save selected text**. This saves a separate file named `family-portfolio.txt`. Arrange delivery with the recipient yourself. Nothing is submitted to a school or written to Kolibri. The full progress report is a different file that includes the profile name.
+
+### Check progress together
+
+Under **Learning plan and progress**, **Open earliest review** goes to the first unfinished milestone due today or overdue. The reminder uses this device’s local date and includes the learner’s whole plan. Completing a milestone removes its reminder while preserving its work history.
+
+After recording work, open **Review work and prepare a handover → Progress by work date**. Check the learner’s name. **Past 7 days** includes today and the six preceding days. Both ends of a custom date range count. Narrow by milestone or status, or use **Clear filters** to return to the full history. The totals and list use the same work dates. Changing a filter clears the selection for export.
+
+Each attempt or revision counts separately. A reviewer comment has its own count. Assigned and unreturned work stay out of the mark breakdown. For example, an unreturned sheet, an ungraded demonstration and a quiz scored zero produce one unreturned item, one attempt without a mark and one zero. No average or grade is calculated.
+
+For unfinished milestones the overview shows the earliest matching follow-up date, or the most recent recorded next step when none has a date. **Find this record** takes you to the source. A past date is a prompt to check together whether the step happened. For digital work, compare the learner, assignment, edition and dates with the Kolibri coach report before entering or correcting a result. The [assessment guide](assessment.md) links to the quiz report instructions. The most recent matching Kolibri date here comes from manual entries. A gap in this list cannot establish whether a learner attempted the work.
+
+**Review matching records** takes you to the selection list. Choose **Learner feedback** for a printable feedback slip, or **Family portfolio** for a selected set of samples. Check the exact preview before printing in a browser or saving text. The overview, reminder counts, planner-only notes and declarations stay private. Changing the recipient resets the optional task and score choices. Filtering, printing and saving copies leave the original work unchanged.
 
 ### Prepare an educator handover without sharing a login
 

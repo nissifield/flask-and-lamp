@@ -53,6 +53,9 @@ def private(page):
         page.select_option('#teach-template', '19')
         page.click('#week-settings button:not(#teach-apply)')
         expect(page.locator('#teach-preview')).to_contain_text('Harbour Lights 10')
+        page.select_option('#teach-template', '29')
+        page.click('#week-settings button:not(#teach-apply)')
+        expect(page.locator('#teach-preview')).to_contain_text('The Clockwork Fair 10')
         expect(page.locator('#teach-preview p')).to_have_count(6)
         page.select_option('#teach-template', '2')
         page.click('#week-settings button:not(#teach-apply)')
@@ -63,6 +66,35 @@ def private(page):
         expect(output.locator('article')).to_have_count(5)
         expect(output.locator('h4')).to_have_count(4)
         expect(output).to_contain_text('2028-02-29')
+        page.locator('#teach-prep > summary').press('Enter')
+        supplies = page.locator('#teach-items select')
+        stock = page.locator('#teach-stock')
+        # Five shared activities use a single set of three materials.
+        expect(supplies).to_have_count(3)
+        expect(stock).to_contain_text('0 of 3 ready')
+        paper = page.get_by_label('Shared · Two identical paper sheets')
+        books = page.get_by_label('Shared · two books of equal height')
+        paper.select_option('ready')
+        expect(stock).to_contain_text('1 of 3 ready')
+        expect(paper).to_be_focused()
+        books.select_option('share')
+        expect(stock).to_contain_text('1 missing')
+        expect(output).to_contain_text('borrow or take turns')
+        page.press('#teach-undo', 'Enter')
+        expect(stock).to_contain_text('0 missing')
+        expect(paper).to_have_value('ready')
+        # Changing one day leaves the other days as originally planned.
+        page.select_option('#teach-view', '1')
+        books.select_option('sample')
+        expect(output).to_contain_text('use a worked example')
+        page.select_option('#teach-view', '0')
+        expect(books).to_have_value('gather')
+        page.select_option('#teach-view', 'week')
+        expect(books).to_have_value('mixed')
+        expect(output).to_contain_text('2028-02-29 · Willow Bend 3')
+        books.select_option('share')
+        expect(output).to_contain_text('borrow or take turns')
+        expect(output).not_to_contain_text('use a worked example')
         page.click('#teach-add > summary')
 
         def add(who, title, mode, optional=False):
@@ -74,9 +106,29 @@ def private(page):
             page.click('#teach-task button')
             expect(output).to_contain_text(title)
 
+        page.select_option('#teach-who', 'Robin')
+        page.fill('#teach-material', 'Private draft kit')
+        page.select_option('#teach-who', '')
+        expect(page.locator('#teach-material')).to_have_value('')
         add('Robin', 'Botany', 'Adult help')
+        page.get_by_label('Robin · Botany kit').select_option('oral')
+        expect(output).to_contain_text('explain aloud')
+        page.select_option('#teach-person', '')
+        expect(supplies).to_have_count(3)
+        expect(output).not_to_contain_text('explain aloud')
+        with page.expect_download() as group:
+            page.click('#teach-save')
+        shared = group.value.path().read_text()
+        assert 'borrow or take turns' in shared
+        assert all(word not in shared for word in ('Robin', 'Botany', 'explain aloud'))
+        page.select_option('#teach-person', 'Robin')
+        expect(page.get_by_label('Robin · Botany kit')).to_have_value('oral')
         add('Sam', 'Choir', 'Fixed')
         add('Sam', 'Clay', 'Adult help', True)
+        page.get_by_label('Sam · Clay kit').select_option('paper')
+        expect(output).to_contain_text('use paper instead')
+        expect(page.locator('#teach-items')).not_to_contain_text('Botany')
+        expect(supplies).to_have_count(5)
         expect(page.locator('#teach-conflict')).to_contain_text('2028-02-28')
         expect(output).not_to_contain_text('Botany')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -89,12 +141,15 @@ def private(page):
         assert result.value.suggested_filename == 'family-week.txt'
         report = result.value.path().read_text()
         assert 'Choir kit' in report and 'Willow Bend 3' in report
-        assert all(word not in report for word in ('Robin', 'Botany', 'Clay'))
+        assert 'borrow or take turns' in report and '[x] Shared' in report
+        excluded = ('Robin', 'Botany', 'Clay', 'use paper instead', 'explain aloud', 'use a worked example')
+        assert all(word not in report for word in excluded)
         page.evaluate('window.print = () => { window.printed = document.body.innerText; }')
         page.press('#teach-print', 'Enter')
         printed = page.evaluate('window.printed')
         assert 'Choir' in printed and 'Willow Bend 3' in printed, printed
-        assert all(word not in printed for word in ('Robin', 'Botany', 'Clay', 'Sign out', 'Finish')), printed
+        assert 'borrow or take turns' in printed
+        assert all(word not in printed for word in excluded + ('Sign out', 'Finish')), printed
         page.uncheck('#teach-short')
         clay = output.locator('article').filter(has_text='Clay')
         clay.locator('select').select_option('1')
@@ -145,6 +200,9 @@ def private(page):
         page.select_option('#teach-person', 'Sam')
         expect(choir).to_have_count(0)
         expect(clay).to_be_visible()
+        expect(stock).to_contain_text('0 of 4 ready · 0 missing')
+        expect(output).not_to_contain_text('use paper instead')
+        expect(output).not_to_contain_text('borrow or take turns')
         page.click('#logout')
         expect(page.locator('#locked')).to_be_visible()
         assert 'Choir' not in page.content() and 'Botany' not in page.content()
@@ -160,6 +218,20 @@ if __name__ == '__main__':
         except ValueError:
             continue
         raise AssertionError(day)
+    # Existing weeks remain valid. Item positions cannot supply arbitrary notes or invalid states.
+    task = dict(name='', task='Experiment', material='Paper, pencil', day=0, mode='Together',
+                optional=False, done=False, minutes=10)
+    week = dict(start='2028-01-01', days=[0], review=0, tasks=[task])
+    validate_week(week, [])
+    task['supplies'] = ['ready', 'paper']
+    validate_week(week, [])
+    for invalid in (None, [], 'ready', ['ready'], ['ready', True], ['ready', 'private text']):
+        task['supplies'] = invalid
+        try:
+            validate_week(week, [])
+        except ValueError:
+            continue
+        raise AssertionError(invalid)
     with sync_playwright() as pw, tempfile.TemporaryDirectory() as home:
         base = 'http://' + os.getenv('PORTAL_IP', '127.0.0.1') + ':8080'
         browser = pw[os.getenv('LAMP_BROWSER', 'chromium')].launch()

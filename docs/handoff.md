@@ -1,5 +1,15 @@
 # Flask and Lamp pilot handoff
 
+## The Clockwork Fair and family review · 28 December 2026
+
+Families can now plan [three ten-week projects](curriculum.md), prepare supplies and choose a fallback in the [weekly planner](weekly-pilot.md). A single offline index supplies each week’s activities and review objectives. The private learner view can hold all 30 milestones plus six individual goals. Work totals separate missing submissions, attempts without a mark and scores of zero. Check Kolibri reports by hand. Print only the selected portfolio or feedback slips.
+
+Deploy the Caddy route and portal together. Refresh the index with `python3 classroom/week_templates.py --refresh` after editing weekly objectives, activity titles or supplies. Back up the private plan and update the validator, planner and Android assets together. Older validators can reject supply choices or more than 24 milestones. Keep the credentials and the plan outside the classroom volume.
+
+- The disposable classroom smoke test, simulated router and phone recovery, synthetic filter, archive, setup and preflight checks passed. The planner test saved three sets of weekly dates alongside existing work and reopened the profile. Equipment changes support undo. See the [issue review](issue-review.md) for outstanding trials.
+- A4 and US Letter workbooks each produced 21 pages. Each separate adult guide had 11 pages and ten worked examples. The 50 individual learner tasks matched their guides. A disposable reader without network permission rendered all 64 pages on a USB Pixel 6 Pro, decoded eight frames of the narrated walkthrough and detected the audio track. The reader was removed. Physical printing and independent classroom review are still outstanding.
+- Both Android clients built with temporary routes and certificates. The generic parent package matched its assets and the private package failed the public package check as intended. No production pairing or change to a family router was needed.
+
 ## Harbour Lights and private review · 28 December 2026
 
 See the [open issue review](issue-review.md) for outstanding work, including the hold on #57. This development copy adds [Harbour Lights](curriculum.md), a second ten-week term for ages 7–10. Both printable terms feed the private planner. Run `python3 classroom/week_templates.py --refresh` after changing a lesson title, week or materials, and rebuild the parent app. Deploy the updated Caddy route and portal together.

@@ -49,7 +49,8 @@
 <label>For whom?<select id="teach-who"></select></label>
 <label>Use a saved goal<select id="teach-goal"></select></label>
 <label>Activity or objective<input id="teach-name" maxlength="120" required></label>
-<label>Materials or resource reference<input id="teach-material" maxlength="160"></label>
+<label>Materials or resource reference<input id="teach-material" maxlength="160" aria-describedby="teach-tip"></label>
+<p id="teach-tip">Use commas to separate supplies. Include quantities if useful. Keep shared descriptions suitable for everyone.</p>
 <div class="line">
 <label>Day<select id="teach-day"></select></label>
 <label>Activity type<select id="teach-mode"><option>Together</option><option>Independent</option><option>Adult help</option><option>Outing</option><option>Fixed</option></select></label>
@@ -75,6 +76,13 @@
 <div id="teach-changes" role="status"></div>
 <button id="teach-move-day" type="button" disabled>Move these activities</button>
 </details>
+<details id="teach-prep">
+<summary>Gather materials and choose alternatives</summary>
+<p>Choose what is ready or what to do if an item is missing. Each choice saves for matching items on the days and activities shown. Shared items change for everyone. Nothing moves automatically.</p>
+<p>Check quantities and take turns with shared equipment. Ask before substituting anything for a fixed appointment.</p>
+<div id="teach-items"></div>
+</details>
+<p id="teach-stock" role="status"></p>
 <p>Check the selected sheet before sharing it. Only the activities shown below are included.</p>
 <button id="teach-save" type="button">Save sheet as text</button>
 <button id="teach-print" type="button">Print this sheet</button>
@@ -201,9 +209,11 @@
 <details id="learning"><summary>Learning plan and progress</summary>
 <p>Anyone with planner access can read these milestones. Save each change before editing another milestone. Choose one profile per learner. Record classroom work by hand after reviewing it together.</p>
 <details id="term-plan">
-<summary>Plan Willow Bend</summary>
+<summary>Plan a term</summary>
 <p>Choose the first review date. Each week gets one editable milestone. Allow for school holidays by changing individual dates after saving.</p>
 <form id="add-term" autocomplete="off">
+<label for="review-term">Ten-week project</label>
+<select id="review-term"></select>
 <label for="first-review">Week one review date</label>
 <input id="first-review" required type="date" min="0001-01-01" max="9999-10-29">
 <p role="status" id="term-status"></p>
@@ -219,8 +229,32 @@
 <button class="primary">Add milestone</button>
 </form>
 <p id="progress-note" role="status"></p>
+<p id="progress-review" hidden></p>
 <details id="portfolio" hidden>
 <summary>Review work and prepare a handover</summary>
+<div id="work-overview" hidden role="region" aria-labelledby="work-overview-title">
+<div class="spread"><h3 id="work-overview-title">Progress by work date</h3>
+<button type="button" id="work-entry-jump">Go to work entry</button></div>
+<p>Revisions count separately. Filtering clears your selection below.</p>
+<button type="button" id="work-week">Past 7 days</button>
+<button type="button" id="work-all">Clear filters</button>
+<div class="pair">
+<label>From<input id="work-from" type="date" max="9999-12-31"></label>
+<label>Through<input id="work-through" type="date" max="9999-12-31"></label>
+</div>
+<div class="pair">
+<label>Milestone<select id="work-milestone"></select></label>
+<label>Show records<select id="work-filter"><option value="">All statuses</option><option>Assigned</option><option>Unreturned</option><option>Attempted</option><option>Needs revision</option><option>Reviewed</option></select></label>
+</div>
+<p id="work-count" role="status"></p>
+<div id="work-results">
+<dl id="work-totals"></dl>
+<p id="work-marks-summary"></p>
+<div id="work-next-review"></div>
+<p id="work-kolibri"></p>
+<button type="button" id="work-jump">Review matching records</button>
+</div>
+</div>
 <p>Record paper, spoken or practical work. For digital work, check the learner’s Kolibri coach report first. These are manual records and do not change Kolibri results or complete the milestone.</p>
 <form id="work-entry" autocomplete="off">
 <h3 id="work-heading">Record work</h3>
@@ -268,17 +302,10 @@
 </form>
 <p id="work-message" role="status" tabindex="-1"></p>
 <div id="work-history" hidden>
-<h3>Review saved work</h3>
-<div class="pair">
-<label>From<input id="work-from" type="date" max="9999-12-31"></label>
-<label>Through<input id="work-through" type="date" max="9999-12-31"></label>
-</div>
-<label>Filter by milestone<select id="work-milestone"></select></label>
-<label>Show records<select id="work-filter"><option value="">All statuses</option><option>Assigned</option><option>Unreturned</option><option>Attempted</option><option>Needs revision</option><option>Reviewed</option></select></label>
-<p id="work-count" role="status"></p>
+<h3 id="work-history-title" tabindex="-1">Review saved work</h3>
 <div id="work-list"></div>
 <h3>Prepare a private copy</h3>
-<p>Select individual records above. The profile name and planner-only notes are omitted. Check all free text before sharing. Changing a filter or saving the plan clears the selection.</p>
+<p>Select individual records above. The profile name and planner-only notes are omitted. Check all free text before sharing. Changing a filter or saving the plan clears the selection. The overview stays private.</p>
 <label>Prepare for<select id="work-recipient"><option>Family portfolio</option><option>Learner feedback</option><option>Educator handover</option></select></label>
 <fieldset id="handover" hidden>
 <legend>Educator handover · optional details</legend>

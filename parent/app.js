@@ -421,18 +421,9 @@ function resetCoverage() {
 }
 resetCoverage();
 
-const termGoals = [
-  'Draw a map that someone else can use.',
-  'Use clues and equal groups to plan a welcome.',
-  'Compare two designs using a fair test.',
-  'Use a table to explain changes over time.',
-  'Explain equal fractions and review the first four weeks.',
-  'Plan within a budget and check change.',
-  'Compare sources and build a timeline.',
-  'Use a survey to make a decision that includes others.',
-  'Describe a repeating pattern and test a shadow prediction.',
-  'Present evidence, respond to questions and revise a design.'
-];
+for (const name of learningWeek.goalsByTerm.keys()) {
+  el('review-term').add(new Option(name, name));
+}
 
 function resetTerm() {
   el('add-term').reset();
@@ -442,15 +433,18 @@ function resetTerm() {
 function previewTerm() {
   const person = plan.people[selected];
   const saved = person?.goals || [];
+  const title = el('review-term').value;
+  const termGoals = learningWeek.goalsByTerm.get(title);
+  const prefix = title + ' · Week ';
   const date = el('first-review');
   const preview = el('term-preview');
   const status = el('term-status');
   const add = el('add-term').querySelector('button');
   preview.replaceChildren();
   add.disabled = true;
-  if (saved.some(g => /^Willow Bend · Week [0-9]+ · /.test(g.task))) {
-    status.textContent = 'This profile already has Willow Bend milestones. Review the existing dates below.';
-  } else if (saved.length + termGoals.length > 24) {
+  if (saved.some(g => g.task.startsWith(prefix))) {
+    status.textContent = 'This profile already has ' + title + ' milestones. Review the existing dates below.';
+  } else if (saved.length + termGoals.length > 36) {
     status.textContent = 'Ten free milestone spaces are needed. You can still add individual weeks below.';
   } else if (!date.value || !date.validity.valid || !person) {
     status.textContent = 'Select a valid first review date to preview all ten weeks.';
@@ -461,13 +455,14 @@ function previewTerm() {
       day.setUTCDate(first.getUTCDate() + 7 * index);
       const target = day.toISOString().slice(0, 10);
       preview.append(node('li', target + ' · ' + goal));
-      return {task: 'Willow Bend · Week ' + (index + 1) + ' · ' + goal, target, stage: 'Planned'};
+      return {task: prefix + (index + 1) + ' · ' + goal, target, stage: 'Planned'};
     });
     status.textContent = 'Review dates for ' + person.name + '. Existing milestones will stay.';
     add.disabled = false;
     return goals;
   }
 }
+el('review-term').onchange = previewTerm;
 el('first-review').oninput = previewTerm;
 submit('add-term', () => {
   const goals = previewTerm();
@@ -541,6 +536,12 @@ function privateDeclaration(value) {
   return detail;
 }
 
+function workDay(daysAgo = 0) {
+  const date = new Date();
+  date.setDate(date.getDate() - daysAgo);
+  return new Date(date - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
 function workForm(goalIndex = 0, index = -1, record = null) {
   const form = el('work-entry');
   form.reset();
@@ -556,8 +557,7 @@ function workForm(goalIndex = 0, index = -1, record = null) {
       if (field !== 'declaration') el('work-' + field).value = value ?? '';
     }
   } else {
-    const now = new Date();
-    el('work-date').value = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    el('work-date').value = workDay();
   }
   updateScore();
   el('work-message').textContent = '';
@@ -604,7 +604,9 @@ function resetRecipient() {
   const educator = el('work-recipient').value === 'Educator handover';
   el('handover').hidden = !educator;
   for (const field of el('handover').querySelectorAll('input')) field.value = '';
-  el('work-print').hidden = !educator || !!window.LampNative;
+  el('work-print').hidden = !!window.LampNative;
+  el('work-print').textContent = educator ? 'Print selected handover' :
+    el('work-recipient').value === 'Learner feedback' ? 'Print feedback slip' : 'Print selected portfolio';
   el('work-phase').selectedIndex = 0;
   el('work-marks').checked = el('work-tasks').checked = false;
 }
@@ -665,6 +667,66 @@ el('work-print').onclick = () => {
   }
 };
 
+// Count the same records as the visible list. Never infer a mark, completion or
+// outstanding task from missing evidence or an unverified classroom report.
+function reviewOverview(matches) {
+  const totals = el('work-totals'), next = el('work-next-review');
+  totals.replaceChildren();
+  next.replaceChildren();
+  el('work-results').hidden = !matches.length;
+  for (const id of ['work-marks-summary', 'work-kolibri']) el(id).textContent = '';
+  if (!matches.length) return;
+  const work = matches.map(row => row.record).filter(r => r.kind !== 'Reviewer comment');
+  function addCount(label, count) {
+    const item = node('div');
+    item.append(node('dt', label), node('dd', String(count)));
+    totals.append(item);
+  }
+  for (const option of el('work-filter').options) {
+    if (option.value) addCount(option.value, work.filter(r => r.status === option.value).length);
+  }
+  addCount('Reviewer comments', matches.length - work.length);
+  if (work.length) {
+    const attempts = work.filter(r => !['Assigned', 'Unreturned'].includes(r.status));
+    const missing = attempts.filter(r => r.score === null).length;
+    const zero = attempts.filter(r => r.score === 0).length;
+    el('work-marks-summary').textContent = attempts.length ?
+      'Marks across attempts and reviews · ' + missing + ' without a mark · ' + zero + ' scored zero · ' +
+      (attempts.length - missing - zero) + ' scored above zero' : 'No attempted work in this view.';
+  }
+
+  const dated = matches.filter(({goal, record}) => goal.stage !== 'Complete' && record.followup);
+  dated.sort((a, b) => a.record.followup.localeCompare(b.record.followup));
+  const focus = dated[0] || matches.find(({goal, record}) => goal.stage !== 'Complete' && record.next);
+  if (focus) {
+    const {record, i, j} = focus;
+    const today = workDay(), date = record.followup;
+    const when = !date ? 'Next step' : date < today ? 'Follow-up date passed' :
+      date === today ? 'Follow up today' : 'Next follow-up';
+    next.append(node('h4', [when, date].filter(Boolean).join(' · ')),
+      node('p', [record.role, record.next || 'Check in together', record.ref].join(' · ')),
+      button('Find this record', () => el('work-row-' + i + '-' + j).focus()));
+  } else {
+    next.append(node('p', 'No follow-up recorded for an unfinished milestone in this view.'));
+  }
+  const latest = work.find(r => r.kind === 'Kolibri');
+  el('work-kolibri').textContent = (latest ? 'Latest matching Kolibri entry · ' + latest.date + '. ' :
+    'No matching Kolibri entry. ') + 'Check lesson completion and quiz attempts in the learner’s coach report. This list is updated by hand.';
+}
+
+el('work-week').onclick = () => {
+  el('work-from').value = workDay(6);
+  el('work-through').value = workDay();
+  listWork();
+};
+el('work-all').onclick = () => {
+  el('work-from').value = el('work-through').value = '';
+  el('work-milestone').selectedIndex = el('work-filter').selectedIndex = 0;
+  listWork();
+};
+el('work-entry-jump').onclick = () => el('work-ref').focus();
+el('work-jump').onclick = () => el('work-history-title').focus();
+
 function listWork() {
   const goals = plan.people[selected]?.goals || [];
   const from = el('work-from').value, through = el('work-through').value;
@@ -672,14 +734,19 @@ function listWork() {
   const list = el('work-list');
   list.replaceChildren();
   const rows = goals.flatMap((goal, i) => (goal.records || []).map((record, j) => ({goal, i, record, j})));
-  el('work-history').hidden = !rows.length;
+  el('work-overview').hidden = el('work-history').hidden = !rows.length;
+  el('work-overview-title').textContent = 'Progress by work date' + (rows.length ? ' · ' + plan.people[selected].name : '');
   const matches = rows.filter(({record, i}) =>
     (!from || record.date >= from) && (!through || record.date <= through) &&
     (!filter || record.status === filter) && (!milestone || i === Number(milestone)));
   el('work-count').textContent = from && through && from > through ? 'Choose an end date on or after the start.' :
     countLabel(matches.length, 'record') + ' shown';
-  for (const {goal, i, record, j} of matches.sort((a, b) => b.record.date.localeCompare(a.record.date))) {
+  matches.sort((a, b) => b.record.date.localeCompare(a.record.date));
+  reviewOverview(matches);
+  for (const {goal, i, record, j} of matches) {
     const row = node('article');
+    row.id = 'work-row-' + i + '-' + j;
+    row.tabIndex = -1;
     const label = node('label');
     label.className = 'check';
     const check = node('input');
@@ -743,6 +810,16 @@ function showGoals(person) {
     (goals.length - pending.length) + ' of ' + goals.length + ' complete. ' +
     (pending.length ? 'Next review on ' + pending[0].target + ' · ' + pending[0].task : 'Choose the next goal together.');
   el('progress-note').textContent = summary;
+  const today = workDay();
+  const overdue = pending.filter(goal => goal.target < today).length;
+  const due = pending.filter(goal => goal.target === today).length;
+  el('progress-review').hidden = !overdue && !due;
+  el('progress-review').textContent = [overdue && countLabel(overdue, 'overdue review'),
+    due && countLabel(due, 'review') + ' due today'].filter(Boolean).join(' · ');
+  if (overdue || due) {
+    const index = goals.indexOf(pending[0]);
+    el('progress-review').append(' ', button('Open earliest review', () => el('goal-stage-' + index).focus()));
+  }
   el('progress-export').disabled = !goals.length;
   el('progress-export').onclick = () => download('family-progress.txt', [
     'Learning plan · ' + person.name, 'Saved on ' + new Date().toLocaleDateString(), summary, '',
