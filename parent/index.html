@@ -208,6 +208,25 @@
 <div><button id="rename">Rename</button> <button class="quiet" id="remove">Remove</button></div></div>
 <details id="learning"><summary>Learning plan and progress</summary>
 <p>Anyone with planner access can read these milestones. Save each change before editing another milestone. Choose one profile per learner. Record classroom work by hand after reviewing it together.</p>
+<label id="period-choice" hidden>Teaching period<select id="period-view"></select></label>
+<p id="period-current" tabindex="-1" role="status"></p>
+<details id="period-start" hidden>
+<summary>Start a new teaching year</summary>
+<form id="period-form" autocomplete="off">
+<p>Save your edits and back up the private plan first. Update the planner on every device. Earlier versions cannot open a plan with multiple years.</p>
+<div class="pair">
+<label>Current year started<input id="period-first" type="date" required min="0001-01-01" max="9999-12-30"></label>
+<label>New year starts<input id="period-next" type="date" required min="0001-01-02" max="9999-12-31"></label>
+</div>
+<p>Dates label the years. All saved milestones and work stay in the earlier year, even if a review date falls later. Your working week stays unchanged.</p>
+<fieldset id="period-pending"><legend>Unfinished milestones to repeat</legend>
+<p>Choose only the tasks you want to start again. For a whole project, leave its weeks unchecked and plan the term again in the new year.</p>
+<div id="period-options"></div></fieldset>
+<p role="status" id="period-preview"></p>
+<button class="primary" id="period-commit" disabled>Keep this year and start the next</button>
+<button type="button" id="period-cancel">Cancel</button>
+</form>
+</details>
 <details id="term-plan">
 <summary>Plan a term</summary>
 <p>Choose the first review date. Each week gets one editable milestone. Set any holidays before saving. Existing review dates stay as they are.</p>

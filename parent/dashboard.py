@@ -15,7 +15,7 @@ import time
 
 from pairings import Pairings
 from nextdns import Client, Publisher
-from plans import address, read_leases, validate, preview
+from plans import address, read_leases, validate, preview, guard_periods
 from router import fetch_leases
 from trial import Trial
 from storage import DATA, save
@@ -126,6 +126,7 @@ class Handler(BaseHTTPRequestHandler):
                     if srv.trial.device:
                         raise ValueError("Finish the one-device test before editing profiles.")
                     plan = validate(args)
+                    guard_periods(srv.plan, plan)
                     srv.controls.guard_edit(plan)
                     srv.dns.guard_edit(plan)
                     save(DATA / "plan.json", plan)

@@ -67,6 +67,7 @@ el('control-device').onchange = () => {
   }
   activeMac = el('control-device').value;
   el('pair-both').checked = false;
+  earlierPeriod = '';
   selected = plan.people.findIndex(p => p.devices.some(d => d.mac === activeMac));
   el('add-goal').reset();
   el('learning').open = el('portfolio').open = false;
@@ -89,6 +90,7 @@ function lock() {
   providerLibrary.clear();
   learningWeek.clear();
   key = '';
+  earlierPeriod = '';
   plan = leases = null;
   newDevices.clear();
   clearTimeout(poll);
@@ -159,8 +161,12 @@ async function update(change, next = selected, done = () => {}) {
         for (const t of draft.week.tasks) if (t.name === old) t.name = draft.people[selected].name;
       }
     }
+    if (new TextEncoder().encode(JSON.stringify(draft)).length > 1024 * 1024) {
+      throw Error('The household plan exceeds 1 MiB. Nothing was saved. Keep your earlier work and shorten this change.');
+    }
     plan = await api('save', draft);
     if (next !== selected || plan.people.length !== el('people').childElementCount) {
+      earlierPeriod = '';
       activeMac = null;
       el('pair-both').checked = false;
       el('add-device').reset();
@@ -393,7 +399,7 @@ function renderDevices(person) {
   if (!person.devices.length) el('devices').textContent = 'No devices assigned. You can still preview this profile.';
 }
 
-submit('add-goal', () => update((_, p) => {
+submit('add-goal', () => !earlierPeriod && update((_, p) => {
   (p.goals ||= []).push({task: el('task').value, target: el('target').value, stage: 'Planned'});
 }, selected, () => {
   el('add-goal').reset();
@@ -427,6 +433,108 @@ for (const name of learningWeek.goalsByTerm.keys()) {
 }
 
 const milestoneLimit = 46;
+// The dashboard always saves the whole profile. Only the learning panel can
+// switch to an earlier period. Weekly planning continues to use current goals.
+let earlierPeriod = '';
+function learningPeriod(person = plan.people[selected]) {
+  if (!earlierPeriod) return person;
+  return person.history.find(entry => entry.period === earlierPeriod);
+}
+
+function repeats() {
+  return Array.from(el('period-options').querySelectorAll('input:checked'), field => Number(field.value));
+}
+
+function previewPeriod() {
+  const first = el('period-first'), next = el('period-next');
+  const count = repeats().length;
+  const ready = first.value && next.value && first.validity.valid && next.validity.valid && next.value > first.value;
+  el('period-commit').disabled = !ready;
+  el('period-preview').textContent = ready ?
+    plan.people[selected].name + ' · ' + countLabel(count, 'milestone') + ' to review on ' + next.value +
+    '. No marks, notes or attempts will carry over. ' + (milestoneLimit - count) + ' spaces will remain.' :
+    'Choose both start dates. The new year must begin after the current one.';
+}
+
+function showPeriod(person) {
+  const picker = el('period-view');
+  picker.replaceChildren();
+  el('period-choice').hidden = !person?.history;
+  if (person?.history) {
+    picker.add(new Option('Current · ' + person.period, ''));
+    for (const item of [...person.history].reverse()) picker.add(new Option('Earlier · ' + item.period, item.period));
+    picker.value = earlierPeriod;
+  }
+  el('period-current').textContent = earlierPeriod ?
+    'Earlier year starting ' + earlierPeriod + '. Corrections and reports here apply only to this year.' :
+    person?.period ? 'Current year starting ' + person.period + '.' : '';
+  for (const id of ['term-plan', 'add-goal', 'goal-spaces']) el(id).hidden = !!earlierPeriod;
+  el('period-start').open = false;
+  el('period-start').hidden = !!earlierPeriod || !person?.goals?.length;
+  el('period-form').reset();
+  el('period-first').value = person?.period || '';
+  el('period-first').disabled = !!person?.period;
+  const list = el('period-options');
+  list.replaceChildren();
+  if (el('period-start').hidden) return;
+  person.goals.forEach((goal, index) => {
+    if (goal.stage === 'Complete') return;
+    const label = node('label', '');
+    label.className = 'check';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.value = index;
+    label.append(input, node('span', goal.target + ' · ' + goal.task));
+    list.append(label);
+  });
+  el('period-pending').hidden = !list.childElementCount;
+  previewPeriod();
+}
+
+el('period-form').oninput = el('period-form').onchange = previewPeriod;
+el('period-cancel').onclick = () => {
+  showPeriod(plan.people[selected]);
+  el('period-start').querySelector('summary').focus();
+};
+function canChangePeriod() {
+  const goals = learningPeriod().goals;
+  const edited = goals.some((goal, i) => ['task', 'target', 'stage'].some(field =>
+    el('goal-' + field + '-' + i).value !== goal[field]));
+  const draft = edited || el('task').value || el('target').value || el('first-review').value ||
+    el('work-entry').dataset.dirty;
+  return !draft || confirm('Discard unsaved milestones, term dates and work entries to change teaching years?');
+}
+el('period-view').onchange = event => {
+  if (busy || !canChangePeriod()) {
+    event.target.value = earlierPeriod;
+    return;
+  }
+  earlierPeriod = event.target.value;
+  resetTerm();
+  el('add-goal').reset();
+  el('portfolio').open = false;
+  showGoals(plan.people[selected]);
+  event.target.focus();
+};
+submit('period-form', () => {
+  previewPeriod();
+  if (earlierPeriod || el('period-commit').disabled || !canChangePeriod()) return;
+  const first = el('period-first').value, next = el('period-next').value;
+  const chosen = repeats();
+  update((_, person) => {
+    const goals = person.goals;
+    (person.history ||= []).push({period: first, goals});
+    person.period = next;
+    person.goals = chosen.map(i => ({task: goals[i].task, stage: 'Planned', target: next}));
+  }, selected, () => {
+    resetTerm();
+    el('add-goal').reset();
+    el('portfolio').open = false;
+    previewTerm();
+    el('period-current').focus();
+  });
+});
+
 const breaks = [];
 for (let week = 2; week <= 10; week++) {
   const label = node('label', 'Weeks off before week ' + week);
@@ -447,6 +555,7 @@ function resetTerm() {
 }
 
 function previewTerm() {
+  if (earlierPeriod) return;
   const person = plan.people[selected];
   const saved = person?.goals || [];
   const spaces = milestoneLimit - saved.length;
@@ -619,7 +728,7 @@ el('coach-distinct').onchange = () => {
 
 submit('coach-form', () => {
   resetComparison();
-  const person = plan.people[selected], goals = person.goals;
+  const person = plan.people[selected], goals = learningPeriod(person).goals;
   const goal = el('coach-goal').selectedIndex;
   const task = el('coach-task').value.trim();
   if (!task) {
@@ -758,7 +867,7 @@ submit('work-entry', () => {
   for (const field of ['date','kind','ref','status','note','feedback','next','role','followup']) {
     record[field] = el('work-' + field).value.trim();
   }
-  const goals = plan.people[selected].goals;
+  const goals = learningPeriod().goals;
   if (record.kind === 'Kolibri' && (index < 0 || goals[goal].records[index].ref !== record.ref) &&
       workRows(goals).some(row => (row.i !== goal || row.j !== index) && workKey(row.record.ref) === workKey(record.ref))) {
     return warn(Error('Already recorded for this learner. Check the existing reference or use a distinct attempt.'));
@@ -768,7 +877,7 @@ submit('work-entry', () => {
   const score = el('work-score');
   record.score = score.disabled || !score.value ? null : score.valueAsNumber;
   update((_, person) => {
-    const records = person.goals[goal].records ||= [];
+    const records = learningPeriod(person).goals[goal].records ||= [];
     if (index < 0) records.push(record);
     else records[index] = record;
   }, selected, () => {
@@ -801,7 +910,7 @@ function resetRecipient() {
 }
 
 function previewWork() {
-  const goals = plan.people[selected]?.goals || [];
+  const goals = learningPeriod()?.goals || [];
   const lines = [], dates = [];
   for (const check of el('work-list').querySelectorAll('input:checked')) {
     const goal = goals[check.dataset.goal];
@@ -917,7 +1026,7 @@ el('work-entry-jump').onclick = () => el('work-ref').focus();
 el('work-jump').onclick = () => el('work-history-title').focus();
 
 function listWork() {
-  const goals = plan.people[selected]?.goals || [];
+  const goals = learningPeriod()?.goals || [];
   const from = el('work-from').value, through = el('work-through').value;
   const filter = el('work-filter').value, milestone = el('work-milestone').value;
   const list = el('work-list');
@@ -956,7 +1065,7 @@ function listWork() {
       el('work-ref').focus();
     }), button('Remove record', () => {
       if (confirm('Remove this record from the learning plan? Saved copies stay separate.')) {
-        update((_, p) => p.goals[i].records.splice(j, 1), selected, () => {
+        update((_, p) => learningPeriod(p).goals[i].records.splice(j, 1), selected, () => {
           el('work-message').textContent = 'Record removed';
           el('work-message').focus();
         });
@@ -967,7 +1076,7 @@ function listWork() {
       el('work-feedback').value = record.feedback;
       el('work-ref').focus();
     }));
-    if (record.next) row.append(button('Plan next step', () => {
+    if (record.next && !earlierPeriod) row.append(button('Plan next step', () => {
       el('task').value = record.next;
       el('target').value = record.followup;
       el('task').focus();
@@ -994,8 +1103,10 @@ function showPortfolio(goals) {
 }
 
 function showGoals(person) {
+  showPeriod(person);
   previewTerm();
-  const goals = person?.goals || [];
+  const period = learningPeriod(person);
+  const goals = period?.goals || [];
   showPortfolio(goals);
   const pending = goals.filter(g => g.stage !== 'Complete').sort((a, b) => a.target.localeCompare(b.target));
   const summary = !goals.length ? 'No milestones recorded.' :
@@ -1014,7 +1125,8 @@ function showGoals(person) {
   }
   el('progress-export').disabled = !goals.length;
   el('progress-export').onclick = () => download('family-progress.txt', [
-    'Learning plan · ' + person.name, 'Saved on ' + new Date().toLocaleDateString(), summary, '',
+    'Learning plan · ' + person.name, ...(period.period ? ['Teaching year starting ' + period.period] : []),
+    'Saved on ' + new Date().toLocaleDateString(), summary, '',
     ...Array.from(learningWeek.goalsByTerm.keys(), title => {
       const project = goals.filter(g => g.task.startsWith(title + ' · Week '));
       const complete = project.filter(g => g.stage === 'Complete').length;
@@ -1040,14 +1152,14 @@ function showGoals(person) {
       form.append(caption, field);
     }
     form.append(node('button', 'Save milestone'), button('Remove milestone', () => {
-      if (confirm('Remove this milestone and all its saved work records?')) {
-        update((_, p) => p.goals.splice(i, 1), selected, () => el('task').focus());
+      if (confirm('Remove this milestone and all its saved work records from this teaching period?')) {
+        update((_, p) => learningPeriod(p).goals.splice(i, 1), selected, () => el(earlierPeriod ? 'period-view' : 'task').focus());
       }
     }));
     form.onsubmit = event => {
       event.preventDefault();
       update((_, p) => {
-        Object.assign(p.goals[i], {task: task.value, target: target.value, stage: stage.value});
+        Object.assign(learningPeriod(p).goals[i], {task: task.value, target: target.value, stage: stage.value});
       }, selected, () => el(stage.id).focus());
     };
     el('milestones').append(form);
@@ -1068,6 +1180,7 @@ function render() {
       if (busy || siteBusy || weekBusy) return;
       activeMac = p.devices.find(enrolled)?.mac;
       el('pair-both').checked = false;
+      earlierPeriod = '';
       selected = i;
       el('add-device').reset();
       el('assign').open = false;

@@ -126,6 +126,19 @@ def validate_records(records):
                 "Use a whole percentage from 0 to 100 only for attempted work.")
 
 
+def validate_goals(goals):
+    require(type(goals) is list and len(goals) <= 46, "Use up to 46 milestones per teaching period.")
+    for goal in goals:
+        require(type(goal) is dict and set(goal) - {"records"} == {"task", "target", "stage"})
+        task = goal["task"]
+        require(isinstance(task, str) and task.strip() and len(task) <= 120 and task.isprintable(),
+                "Describe a milestone in 1 to 120 characters.")
+        goal["task"] = task.strip()
+        require(goal["stage"] in ("Planned", "Practising", "Complete"))
+        calendar_date(goal["target"])
+        validate_records(goal.get("records", []))
+
+
 def validate(plan):
     require(set(plan) - {"household", "week", "providers"} == {"people", "lists"})
     scope = plan.get("household", [])
@@ -148,18 +161,21 @@ def validate(plan):
         require(1 <= len(item["sites"]) <= 5000, "Use 1 to 5,000 different domains per list.")
     assigned = set()
     for p in people:
-        require(set(p) - {"hagezi", "social", "goals"} == {"name", "devices", "lists", "pauses"})
-        goals = p.get("goals", [])
-        require(type(goals) is list and len(goals) <= 46, "Use up to 46 milestones per profile.")
-        for goal in goals:
-            require(type(goal) is dict and set(goal) - {"records"} == {"task", "target", "stage"})
-            task = goal["task"]
-            require(isinstance(task, str) and task.strip() and len(task) <= 120 and task.isprintable(),
-                    "Describe a milestone in 1 to 120 characters.")
-            goal["task"] = task.strip()
-            require(goal["stage"] in ("Planned", "Practising", "Complete"))
-            calendar_date(goal["target"])
-            validate_records(goal.get("records", []))
+        require(set(p) - {"hagezi", "social", "goals", "history", "period"} == {"name", "devices", "lists", "pauses"})
+        validate_goals(p.get("goals", []))
+        if "history" in p or "period" in p:
+            history = p.get("history")
+            require(type(history) is list and history and "goals" in p,
+                    "Keep the earlier teaching periods with this plan.")
+            previous = ""
+            for earlier in history:
+                require(type(earlier) is dict and set(earlier) == {"period", "goals"})
+                calendar_date(earlier["period"])
+                require(earlier["period"] > previous, "Use distinct teaching periods in date order.")
+                previous = earlier["period"]
+                validate_goals(earlier["goals"])
+            calendar_date(p.get("period"))
+            require(p["period"] > previous, "The new period must start after the previous one.")
         require(all(type(p.get(key, False)) is bool for key in ("hagezi", "social")))
         require(type(p["devices"]) is list and type(p["pauses"]) is list and type(p["lists"]) is list)
         require(len(p["devices"]) <= 32 and len(p["pauses"]) <= 24,
@@ -184,6 +200,27 @@ def validate(plan):
         from learning import validate_week
         validate_week(plan["week"], people)
     return plan
+
+
+def guard_periods(saved, draft):
+    """Reject a stale retry that would drop or replace an existing year."""
+    prior = {p["name"]: p for p in saved["people"]}
+    message = "Teaching years changed. Reopen the planner and check saved work before retrying."
+    for person in draft["people"]:
+        old = prior.get(person["name"])
+        if not old:
+            continue  # Separate profile creation, removal and rename actions.
+        history = person.get("history", [])
+        earlier = old.get("history", [])
+        if old.get("period") == person.get("period"):
+            # Corrections within a period are allowed. Its identity stays fixed.
+            require([h["period"] for h in history] == [h["period"] for h in earlier], message)
+            continue
+        require(len(history) == len(earlier) + 1 and history[:-1] == earlier, message)
+        require(old.get("period", history[-1]["period"]) == history[-1]["period"], message)
+        require(history[-1]["goals"] == old.get("goals", []), message)
+        require(all(g["stage"] == "Planned" and not g.get("records") for g in person["goals"]),
+                "Start the new year with fresh milestones and no saved attempts.")
 
 
 def windows(pause):
