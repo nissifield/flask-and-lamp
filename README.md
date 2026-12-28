@@ -1,12 +1,12 @@
 # Flask and Lamp
 
-![Flask and Lamp: Equipping minds. Nurturing faith. Preparing hearts. ](docs/images/flask-and-lamp-modern-banner.png)
+![An illustrated earthen flask and oil lamp resting on books](docs/images/flask-and-lamp-family-banner.png)
 
-**Equipping minds. Nurturing faith. Preparing hearts.**
+**Curious minds. Thoughtful learning. Together at home.**
 
-Flask and Lamp brings academic homeschooling and Christian discipleship together in a home-hosted classroom. Parents and children can explore Scripture, practise reading and mathematics, and discover the world together.
+Flask and Lamp helps families and educators learn together with printable projects and a home-hosted classroom. Explore reading, mathematics, science and stories through hands-on activities and digital lessons.
 
-Inspired by Jesus' parable of the ten virgins in Matthew 25:1–13, the name reflects a desire to nurture faith, grow in biblical knowledge and prepare with wisdom as we look to Christ.
+The project is inspired by Christian faith and takes its name from Jesus' parable in Matthew 25:1–13. Its starter classroom includes a Bible-based unit; families can also choose from a wider range of learning activities and resources.
 
 **Early preview:** This project supports family learning; it is not a complete homeschooling curriculum. Start with fictional accounts. The portal and parent guide are in English; the classroom has a language selector.
 
@@ -37,7 +37,7 @@ Follow two fictional learners through a real screen recording of the [developmen
 
 Parents and educators can [download the offline rehearsal kit](materials/pilot/bridge-kit.zip) to try a four-day week with fictional learners. An optional offline scorecard keeps active time, waiting and requests for help separate. To try the guided Linux setup and private planner, use the [development instructions](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/first-run.md).
 
-A family can read the Good Samaritan story together, practise sharing with counters at the kitchen table and return to Kolibri for a quiz. Once you’ve imported the materials, the classroom works over your home network even when the internet is down.
+Practise sharing with counters at the kitchen table, build a paper bridge or return to Kolibri for a quiz. Once you’ve imported the materials, the classroom works over your home network even when the internet is down.
 
 **[Development preview](https://github.com/nissifield/flask-and-lamp/tree/development/family-roadmap) · Plan once, teach on paper or on screen.** The development branch adds a weekly planner for parents and educators. Choose a shared project, adapt it for each child, print take-home activities with a separate teaching guide, then use the work children bring back to plan what to practise next. The aim is to make a whole week away from a screen possible without asking families to enter the same work twice.
 
@@ -47,7 +47,7 @@ Follow the [printable packs](https://github.com/nissifield/flask-and-lamp/issues
 
 ## A classroom that works for your family
 
-- **Learning in one place:** Combine a Bible-centred starter unit with Kolibri lessons, quizzes and parent reports.
+- **Learning in one place:** Combine printable activities and a starter unit with Kolibri lessons, quizzes and parent reports.
 - **Available on your home network:** Host the classroom on one Linux computer; other household devices can access it in a browser. Imported resources remain available without internet while the server and local network are running.
 - **Fewer interruptions:** With the separately configured OpenWrt controls, a child can keep using the local classroom during a home internet pause and ask a parent for extra time.
 - **Family control:** Keep classroom resources and progress on your own server, choose learning materials and manage access locally.
@@ -56,7 +56,7 @@ The classroom and optional controls are an **early preview**. Setup currently re
 
 ## Learn together
 
-The starter unit connects the Good Samaritan with reading, equal sharing and plant growth. Using [Kolibri](https://learningequality.org/kolibri/about-kolibri/), parents can assign lessons and quizzes and review progress. The public practice activities do not require sign-in or save progress.
+The starter unit connects the Good Samaritan with reading, equal sharing and plant growth. Families can also explore the printable projects above and import other resources. Using [Kolibri](https://learningequality.org/kolibri/about-kolibri/), parents can assign lessons and quizzes and review progress. The public practice activities do not require sign-in or save progress.
 
 Once imported, resources are available without internet while the server and local network are running. Internet is needed for the initial download.
 
@@ -64,7 +64,7 @@ Once imported, resources are available without internet while the server and loc
 
 Screenshots use fictional accounts.
 
-| Child: Bible lesson | Parent: learning report |
+| Child: starter lesson | Parent: learning report |
 | --- | --- |
 | ![A Good Samaritan lesson in the learner's classroom](portal/preview/page0.png) | ![A parent view of lesson progress](portal/preview/report.png) |
 
