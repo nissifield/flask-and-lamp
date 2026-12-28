@@ -63,6 +63,7 @@ jobs:
       - run: sh tests/smoke.sh
       - run: python3 tests/https_guard.py
       - run: python3 tests/classroom_names.py --podman
+      - run: python3 tests/review_inventory.py
       - run: python3 tests/preflight.py
       - run: python3 tests/start.py
       - run: python3 tests/setup_recovery.py
