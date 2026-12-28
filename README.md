@@ -33,6 +33,8 @@ Follow two fictional learners through a real screen recording of the [developmen
 | [The Clockwork Fair](materials/terms/clockwork-fair-learner-a4.pdf) | Build paper models and investigate a missing key. |
 | [Mountain Mail](materials/terms/mountain-mail-learner-a4.pdf) | Follow map clues, measure rainfall and deliver a letter. |
 
+**[Home education in Australia](docs/australian-home-education.md)** · Try a Victorian learning plan, teach a creek investigation at three levels and print selected evidence for one learner. The [offline folder](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/materials/pilot/australia.zip) includes local planning prompts for every state and territory. Families choose what to share and check requirements with their authority.
+
 **One table, three learning goals.** Build a [paper bridge with siblings](docs/mixed-age.md). One learner counts pencils, another measures the span and a third checks whether the results support a claim. Pick the task by readiness. Download [learner pages](materials/mixed-age/bridge-learners-a4.pdf) and a [separate adult guide](materials/mixed-age/bridge-adults-a4.pdf), also available in US Letter.
 
 Parents and educators can [download the offline rehearsal kit](materials/pilot/bridge-kit.zip) to try a four-day week with fictional learners. An optional offline scorecard keeps active time, waiting and requests for help separate. To try the guided Linux setup and private planner, use the [development instructions](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/first-run.md).

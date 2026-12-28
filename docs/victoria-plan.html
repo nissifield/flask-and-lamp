@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Victoria · My home education plan · Flask and Lamp</title>
+<style>
+* { box-sizing:border-box; min-width:0 }
+[hidden] { display:none!important }
+body { margin:0; background:#fbf9ef; color:#193b34; font:1.05rem/1.5 system-ui,sans-serif; overflow-wrap:anywhere }
+main,header,footer { width:min(92%,64rem); margin:auto }
+header { display:flex; align-items:center; justify-content:space-between; gap:.6em; flex-wrap:wrap; padding:1.3em 0 }
+header b { font:700 1.5rem Georgia,serif }
+small,.eyebrow { display:block; font-weight:700; font-size:.85em; letter-spacing:.035em }
+.eyebrow { text-transform:uppercase }
+h1,h2,h3 { font:700 1.75rem/1.16 Georgia,serif; margin:.35em 0 }
+h1 { font-size:clamp(2.1rem,5vw,3.35rem); letter-spacing:-.035em }
+h3 { font-size:1.27rem }
+p { margin:.55em 0 .85em }
+a { color:#165345; font-weight:650; text-underline-offset:.2em }
+:focus-visible { outline:3px solid #ae4305; outline-offset:4px }
+button,summary { cursor:pointer }
+button,input,textarea,select { font:inherit; color:inherit; border:1px solid #617c6f; border-radius:.54rem; background:white; padding:.63rem .82rem; max-width:100% }
+button { font-weight:650 }
+button:hover { box-shadow:0 0 0 2px #547761 }
+.primary { background:#194d40; color:white; border-color:#194d40 }
+label { font-weight:650; display:block; margin:.8em 0 .25em }
+input,textarea,select { width:100%; display:block; font-weight:400; margin-top:.35em }
+input[type="checkbox"] { display:inline-block; margin:0 .5em 0 0; vertical-align:middle; width:1.3em; height:1.3em; accent-color:#194d40 }
+textarea { resize:vertical; min-height:4.9em }
+.intro { background:#e0eee4; padding:clamp(1rem,4vw,2.5rem); border-radius:1.4em }
+.intro p { max-width:44em }
+.actions { display:flex; flex-wrap:wrap; align-items:center; gap:.7em; margin-top:1em }
+.grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(14em,18em); gap:1.5em; align-items:start; margin-top:1.5em }
+aside { position:sticky; top:.5em; padding:1.25em; background:#f6e6c5; border-radius:1em }
+aside button { width:100%; margin:.2em 0 }
+aside p,footer { font-size:.95rem }
+details,.overview,#preview { background:white; border:1px solid #b4c9bc; padding:1.2em; margin:.65em 0; border-radius:1em }
+summary { font-weight:750 }
+summary span { display:block; font-size:.85em; font-weight:600; color:#814512 }
+summary span.done { color:#195c4c }
+dialog { margin:auto; max-width:min(90%,28em); color:inherit; border:0; border-radius:1em; padding:1.5em }
+dialog::backdrop { background:#071b17a1 }
+footer { padding:1.5em 0 3em }
+#preview { margin-top:2em }
+#preview p { white-space:pre-wrap }
+#preview section { border-top:1px solid #99aca1; padding-top:.65em; margin:1em 0 }
+#preview .line { border-bottom:1px solid #8f9a97; min-height:3.5em }
+#preview .sample { font-weight:bold; color:#753209 }
+#announcement { font-weight:650 }
+@media(max-width:48rem) {
+  .grid { display:flex; flex-direction:column }
+  .grid>* { width:100% }
+  aside { order:-1; position:static }
+  details,.overview,#preview { padding:1em }
+}
+@page { size:A4; margin:16mm 18mm }
+@media print {
+  body { color:black; background:white; font:11.5pt/1.35 system-ui,sans-serif }
+  main { width:auto }
+  header,footer,dialog,.screen,dialog::backdrop { display:none!important }
+  #preview { border:0; padding:0; margin:0 }
+  #preview h2 { font-size:21pt }
+  #preview h3 { font-size:14pt; break-after:avoid }
+  #preview p { margin:.45em 0; orphans:3; widows:3 }
+  #preview section { break-inside:avoid; margin:.8em 0; padding-top:.4em }
+  #preview .line { min-height:13mm }
+  #preview .sample { color:black }
+}
+</style>
+</head>
+<body>
+<header id="top"><b>Flask and Lamp</b><a href="#sources">Official guidance</a></header>
+<main>
+<div class="screen">
+<div class="intro">
+  <span class="eyebrow">Victoria, Australia · One child · Offline</span>
+  <h1>My home education plan</h1>
+  <p>Sketch a year of learning for one child. Start with your own ideas or explore how a garden bird count could connect several subjects. Print a working copy to finish by hand.</p>
+  <div class="actions"><a href="#overview">Write my own plan</a><button type="button" id="sample">Try the bird project</button><button type="button" id="reset">Clear and start again</button></div>
+  <div id="announcement" role="status"></div>
+</div>
+<p><b>Keep a private copy.</b> This file sends and saves nothing. Print or save a PDF before leaving or reloading. Clear the draft before another child uses this device. Browser downloads and print jobs need separate care.</p>
+<noscript>Enable JavaScript to prepare a draft or use the official templates linked below.</noscript>
+<div class="grid">
+<form id="editor" autocomplete="off" spellcheck="false">
+<section class="overview" aria-labelledby="overview">
+<h2 id="overview" tabindex="-1">1. Describe the year</h2>
+<p>Leave identifying details for paper, or add them here on a private device. The VRQA templates include full name and date of birth. Add both to your final copy.</p>
+<label><input type="checkbox" id="identify">Include child details in this draft</label>
+<div id="identity" hidden>
+<label>Child’s full name<input id="child" type="text" maxlength="120"></label>
+<label>Date of birth<input id="birth" type="date" min="1900-01-01"></label>
+<p>Untick to erase both fields and return to handwriting lines.</p>
+</div>
+<label>Planning period · optional<input type="text" id="period" placeholder="For example, the next 12 months"></label>
+<label>Main location and regular visits<textarea id="where" rows="2" placeholder="Where will teaching happen at home and elsewhere?"></textarea></label>
+<label>General schedule<textarea id="when" rows="2" placeholder="Which days or parts of the year? Include regular groups or tutors."></textarea></label>
+<label>How will you record learning outcomes?<textarea id="record" rows="2" placeholder="Which work samples or observations will you keep and how often?"></textarea></label>
+<label>Interests, strengths and support · optional<textarea id="support" rows="2" placeholder="How will you adapt teaching for this child? Leave out medical details."></textarea></label>
+</section>
+<h2>2. Plan across eight areas</h2>
+<p>Open an area to describe what you will teach across the year. A shared project can appear in several areas. Explain the distinct learning in each. Name the actual books, tools, services or web addresses you expect to use.</p>
+<p>Include school-based instruction under partial enrolment. A tutor can teach part of the programme. For an exemption request, give your reasons separately in the official application. Hidden teaching details stay in this tab until you clear it.</p>
+<div id="areas"></div>
+</form>
+<aside aria-labelledby="check-title">
+<h2 id="check-title">Draft check</h2>
+<p id="progress" role="status"></p>
+<button id="next" type="button">Go to first gap</button>
+<p>These checks find missing fields only. A short example cannot establish coverage for the year.</p>
+<button id="view" type="button">Review this copy</button>
+<button type="button" id="print" class="primary">Print or save A4 PDF</button>
+</aside>
+</div>
+<div class="actions"><button type="button" id="review">Preview below</button><a href="#top">Back to choices</a></div>
+</div>
+<article id="preview" aria-labelledby="title" tabindex="-1">
+<small>Victoria · Home education · Private draft</small>
+<h2 id="title">Individual learning plan</h2>
+<div id="copy"></div>
+</article>
+<div class="actions screen"><button type="button" id="print-end" class="primary">Print or save A4 PDF</button><a href="#overview">Return to the plan</a></div>
+</main>
+<footer id="sources">
+<h2>Check the official guidance</h2>
+<p>This independent worksheet does not register a child, assess compliance or grant exemptions. Check current requirements with the Victorian Registration and Qualifications Authority (VRQA). A draft plan describes intended teaching. Keep evidence of completed work separately.</p>
+<p>Sources checked 28 December 2026. These links open official pages in a new tab and need internet.</p>
+<ul>
+<li><a href="https://www2.vrqa.vic.gov.au/register-home-educate" target="_blank" rel="noopener noreferrer">Registration and application</a></li>
+<li><a href="https://www2.vrqa.vic.gov.au/develop-home-education-learning-plan" target="_blank" rel="noopener noreferrer">Planning guidance and exemptions</a></li>
+<li><a href="https://www2.vrqa.vic.gov.au/develop-home-education-learning-plan#learning-plan-templates-and-samples" target="_blank" rel="noopener noreferrer">Templates and sample plans</a></li>
+<li>Official Word templates for <a href="https://www2.vrqa.vic.gov.au/sites/default/files/2024-11/Subject-based-learning-plan-template.docx" target="_blank" rel="noopener noreferrer">subjects</a> or <a href="https://www2.vrqa.vic.gov.au/sites/default/files/2024-11/Activity-based-learning-plan-template.docx" target="_blank" rel="noopener noreferrer">activities</a></li>
+</ul>
+<a href="#top">Back to choices</a>
+</footer>
+<dialog id="confirm" aria-labelledby="question">
+<h2 id="question">Replace this draft?</h2>
+<p>This erases all entries for this child, including hidden details. Print a copy first if you need one.</p>
+<div class="actions"><button type="button" id="cancel" autofocus>Keep editing</button><button type="button" id="replace">Replace draft</button></div>
+</dialog>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const read = id => get(id).value.trim();
+const topics = [
+  ['English', 'Which texts will you read, discuss and write? Describe a skill to practise.'],
+  ['Mathematics', 'How will you teach number, measurement or data? Give a problem to solve.'],
+  ['Sciences', 'How will you explore living things, materials or forces? Describe a prediction and a test.'],
+  ['Humanities and social sciences', 'What places, histories or community decisions will you compare?'],
+  ['The arts', 'Which techniques will you teach? Describe making and responding to art, music or drama.'],
+  ['Languages', 'Name a language and describe how you will practise understanding and communicating.'],
+  ['Health and physical education', 'Describe a movement skill or health topic and how you will develop it.'],
+  ['Information and communication technology and design and technology', 'Which design problem or digital skill will you practise? How will you test and improve the result?']
+];
+const example = {
+  period:'Example year · first project',
+  where:'We will work at home, visit the library fortnightly and return to the same nearby park.',
+  when:'Reading and number work on weekday mornings. Weekly park observations for six weeks, then repeat each season.',
+  record:'Keep a dated bird journal, save one chart each season and write down the child’s explanation of any change.',
+  support:'Begin with drawings and spoken descriptions, then model writing a short caption.',
+  'detail-0':'Read two field guide entries aloud. Compare how each describes beaks and wings. Draft an identification card and revise it after a reader tries to use it.',
+  'resource-0':'The Australian Bird Guide by Peter Menkhorst and colleagues, index cards and a notebook.',
+  'detail-1':'Tally each kind of bird during equal ten-minute intervals. Make a column graph and check the totals against the original counts. Compare seasons.',
+  'resource-1':'Weekly count sheets, square grid paper, a ruler and coloured pencils.',
+  'detail-2':'Predict where birds will gather. Compare sightings near trees and on grass at the same time of day. Discuss weather and repeat observations before drawing a conclusion.',
+  'resource-2':'Two marked observation spots, a watch, a weather chart and our dated sketches.',
+  'detail-4':'Sketch a bird in motion. Use light and dark lines to show the direction of feathers, then compare the effect with a cut-paper silhouette.',
+  'resource-4':'Park sketches, graphite pencils, recycled paper, scissors and a glue stick.'
+};
+function make(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+function input(label, id, control) {
+  const wrap = make('label', label);
+  control.id = id;
+  wrap.append(control);
+  return wrap;
+}
+topics.forEach(([name, hint], i) => {
+  const panel = make('details', '');
+  const summary = make('summary', name);
+  const flag = make('span', '');
+  flag.id = 'flag-' + i;
+  summary.append(flag);
+  const mode = make('select', '');
+  for (const [key, text] of [['plan','Family or tutor'],['school','Partial school enrolment'],
+       ['request','Exemption requested'],['granted','Exemption granted by VRQA']]) mode.add(new Option(text,key));
+  const content = make('div','');
+  content.id = 'content-' + i;
+  const school = make('input','');
+  school.placeholder = 'Activity, timing and whether arranged or sought';
+  const arrangement = input('School arrangements', 'school-' + i, school);
+  arrangement.hidden = true;
+  content.append(arrangement, make('p', hint), input('Teaching and activities across the year', 'detail-' + i,
+    document.createElement('textarea')), input('Specific resources and materials', 'resource-' + i,
+    document.createElement('textarea')));
+  const notice = make('p','Teaching details for this area are omitted from this copy. Confirm any decision directly with VRQA.');
+  notice.id = 'omitted-' + i;
+  notice.hidden = true;
+  panel.append(summary, input('Arrangement for this area', 'mode-' + i, mode), notice, content);
+  get('areas').append(panel);
+});
+let sampled = false;
+let gaps = [];
+let pending;
+function refresh() {
+  const copy = get('copy');
+  copy.replaceChildren();
+  gaps = [];
+  function line(parent, title, value) {
+    const p = make('p', '');
+    p.append(make('b', title), document.createTextNode(value ? ' · ' + value : ''));
+    if (!value) p.className = 'line';
+    parent.append(p);
+  }
+  if (sampled) {
+    const caution = make('p','Based on the garden bird example · Check the full year before use.');
+    caution.className = 'sample';
+    copy.append(caution);
+  }
+  const include = get('identify').checked;
+  const birthday = include ? read('birth').split('-').reverse().join('/') : '';
+  line(copy,'Child’s full name', include ? read('child') : '');
+  line(copy,'Date of birth',birthday);
+  if (read('period')) line(copy,'Period',read('period'));
+  for (const [id,label] of [['where','Where'],['when','When'],['record','Recording outcomes']]) {
+    line(copy,label,read(id));
+    if (!read(id)) gaps.push(id);
+  }
+  if (read('support')) line(copy,'Interests and support',read('support'));
+  let drafts=0;
+  const schoolAreas=[], requested=[], approved=[];
+  const sections = [];
+  topics.forEach(([name],i) => {
+    const mode = read('mode-' + i);
+    const exempt = mode === 'request' || mode === 'granted';
+    get('content-' + i).hidden = exempt;
+    get('omitted-' + i).hidden = !exempt;
+    get('school-' + i).parentElement.hidden = mode !== 'school';
+    const flag = get('flag-' + i);
+    flag.className = '';
+    if (exempt) {
+      flag.textContent = mode === 'request' ? 'Request · decision pending' : 'Grant reported by parent';
+      if (mode === 'request') requested.push(name);
+      else approved.push(name);
+      return;
+    }
+    const section = make('section','');
+    section.append(make('h3',name));
+    const missing=[];
+    if (mode === 'school') {
+      schoolAreas.push(name);
+      line(section,'Partial enrolment',read('school-' + i));
+      if (!read('school-' + i)) missing.push(['school-' + i,'school details']);
+    }
+    for (const [key,label] of [['detail','Teaching and activities'],['resource','Resources']]) {
+      const id = key + '-' + i;
+      line(section,label,read(id));
+      if (!read(id)) missing.push([id,label.toLowerCase()]);
+    }
+    if (missing.length) {
+      flag.textContent = 'Add ' + missing.map(pair => pair[1]).join(' and ');
+      gaps.push(missing[0][0]);
+    } else {
+      flag.textContent = 'Drafted';
+      flag.className = 'done';
+      drafts++;
+    }
+    sections.push(section);
+  });
+  line(copy,'Partial school enrolment',schoolAreas.join(', ') || 'None listed');
+  line(copy,'Exemptions requested',requested.join(', ') || 'None listed');
+  line(copy,'Exemptions reported as granted',approved.join(', ') || 'None listed');
+  const allExempt = !sections.length;
+  if (allExempt) {
+    copy.append(make('p','Review required · An exemption cannot cover every area. Contact VRQA.'));
+    gaps.push('mode-0');
+  }
+  copy.append(...sections);
+  get('next').disabled = !gaps.length;
+  const status = drafts + ' of 8 areas drafted · Requests ' + requested.length + ' · Reported grants ' +
+    approved.length + '. ' + (allExempt ? 'Review the exemptions. At least one area needs instruction.' :
+    gaps.length ? 'Open items in the overview or learning areas · ' + gaps.length : 'Review the content and add any missing child details.');
+  if (get('progress').textContent !== status) get('progress').textContent = status;
+}
+function focusField(id) {
+  const field = get(id);
+  const panel = field.closest('details');
+  if (panel) panel.open = true;
+  field.focus();
+  field.scrollIntoView({block:'center'});
+}
+function clearDraft() {
+  get('editor').reset();
+  document.querySelectorAll('#areas details').forEach(panel => panel.open = false);
+  get('identity').hidden = true;
+  sampled = false;
+  get('announcement').textContent = '';
+  refresh();
+}
+function request(action) {
+  pending = action;
+  get('question').textContent = action === 'sample' ? 'Replace this draft with the example?' : 'Clear this child’s draft?';
+  get('replace').textContent = action === 'sample' ? 'Load example' : 'Clear draft';
+  get('confirm').showModal();
+}
+get('editor').onsubmit = event => event.preventDefault();
+get('editor').oninput = event => {
+  if (event.target === get('identify')) {
+    get('identity').hidden = !event.target.checked;
+    if (!event.target.checked) get('child').value = get('birth').value = '';
+  }
+  refresh();
+};
+get('editor').onchange = refresh;
+for (const id of ['reset','sample']) get(id).onclick = () => request(id);
+get('cancel').onclick = () => get('confirm').close();
+get('replace').onclick = () => {
+  get('confirm').close();
+  clearDraft();
+  if (pending === 'sample') {
+    sampled = true;
+    for (const [id,value] of Object.entries(example)) get(id).value = value;
+    refresh();
+    get('announcement').textContent = 'Bird project loaded. Four areas are open for your own ideas.';
+  } else get('announcement').textContent = 'Cleared. Ready for one new plan.';
+  get('overview').focus();
+};
+get('next').onclick = () => { if (gaps.length) focusField(gaps[0]); };
+for (const id of ['view','review']) get(id).onclick = () => get('preview').focus();
+for (const id of ['print','print-end']) get(id).onclick = () => window.print();
+window.addEventListener('pagehide',clearDraft);
+clearDraft();
+</script>
+</body>
+</html>

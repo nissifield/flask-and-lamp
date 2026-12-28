@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>My teaching folder · Flask and Lamp Australia</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:auto;max-width:68rem;padding:clamp(.75rem,3vw,2rem);color:#193f36;background:#f8f6eb;font:1.05rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+header,section,article{padding:clamp(1rem,2.6vw,1.8rem);border-radius:1rem}
+header{background:#174a40;color:#fffbed}header p{max-width:42rem}
+h1,h2,h3{font:normal 2rem/1.12 Georgia,serif;margin:.4em 0}h1{font-size:clamp(2rem,5vw,3.5rem)}h3{font-size:1.45rem}
+nav,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;margin:1rem 0}
+nav a{display:block;text-decoration:none;background:#ffe1a2;color:#163e34;padding:1rem;border-radius:.85rem}
+nav a strong{display:block;text-decoration:underline;font-size:1.18rem}nav a:nth-child(2){background:#d6e8dc}
+a{color:#174e43;text-underline-offset:.15em}section{margin:1rem 0;background:white;border:1px solid #d1dcce}
+article{background:#f1f6ef;margin:.5rem 0}article p{margin:.4rem 0}
+label{display:block;margin:.7em 0;font-weight:650}
+button,input,textarea,select{display:block;border:1px solid #62776a;border-radius:.5rem;max-width:100%;color:inherit;background:white;font:inherit;padding:.6rem}
+input,textarea,select{width:100%;font-weight:400;margin-top:.25rem}
+select{white-space:normal}textarea{min-height:5.6rem}button{cursor:pointer;margin:.6rem 0;background:#184b40;color:white;font-weight:bold}
+:focus-visible{outline:3px solid #b8491a;outline-offset:3px}
+.banner{background:#fff0c8;border-left:5px solid #ab5a23;padding:.8em}
+.line{display:flex;align-items:center;flex-wrap:wrap;gap:.75em}
+.secondary{background:white;color:#174a40}
+small{font-size:.9rem}#paper{white-space:pre-wrap}
+@page{size:A4;margin:16mm}
+@media print{
+body{padding:0;background:white;color:black;font-size:11pt}
+body>*{display:none!important}
+body.printing #paper{display:block!important}
+body:not(.printing)::before{content:"Private working folder. Use a print button to choose a copy."}
+h2,h3{break-after:avoid}#paper p{break-inside:avoid;margin:.5em 0}h2{font-size:18pt}h3{font-size:14pt}}
+</style></head>
+<body>
+<header><b>FLASK AND LAMP &nbsp; / &nbsp; AUSTRALIA</b><h1>My teaching folder</h1>
+<p>Choose one child and a week, term or year. Begin with the local questions below. Keep a plan, an example of the child’s work and a note about what changed.</p></header>
+<nav aria-label="Offline tools">
+<a href="victoria-plan.html" target="_blank" rel="noopener"><strong>Plan a year in Victoria ↗</strong>Draft each learning area or try the bird project.</a>
+<a href="creek-study.html" target="_blank" rel="noopener"><strong>Teach a creek study ↗</strong>Print tasks at three levels and a separate guide.</a>
+<a href="evidence-review.html" target="_blank" rel="noopener"><strong>Review one child’s work ↗</strong>Compare samples and make a selected portfolio.</a>
+</nav>
+<p>These files work separately. Extract the whole kit first. Use the same short paper reference across tools. No records move between them automatically.</p>
+<div class="banner">Keep names and confidential details off this worksheet. No upload or auto-save. Print each part you want to keep before closing or refreshing. Use fictional work for this preview. Store copies and print jobs privately.</div>
+<div class="line"><a href="#local">Local guidance</a><a href="#areas">Learning areas</a><a href="#books">Resources</a><a href="#tests">Assessment</a><button id="reset" class="secondary">Clear this folder</button></div>
+<noscript>Enable JavaScript for the worksheets or use the printable lesson above.</noscript>
+<main>
+<form id="folder" autocomplete="off" spellcheck="false">
+<section id="local">
+<h2>What does my state or territory ask for?</h2>
+<p>These are working notes for a parent. Check the current official forms and requirements before acting. Only Victoria has a dedicated plan editor here. Official links need internet access.</p>
+<label>Where do you home educate?<select id="region"></select></label>
+<article aria-live="polite"><h3 id="aim"></h3><p id="prompt"></p>
+<a target="_blank" rel="noopener noreferrer" id="official">Open the official guidance</a> · <small>Checked 28 December 2026</small></article>
+<p>Changing the location clears the two local notes below. The other worksheets stay in this tab.</p>
+<label>Application or registration notes<textarea id="application" maxlength="950"></textarea></label>
+<label>Progress or review notes<textarea id="report" maxlength="950"></textarea></label>
+<div class="line"><button type="button" data-print="application">Print application notes</button>
+<button type="button" data-print="report" class="secondary">Print review notes</button></div>
+</section>
+<section id="areas">
+<h2>What needs more teaching?</h2>
+<p>Look back at the <a href="../materials/planning/teaching-year-a4.pdf" target="_blank" rel="noopener">40-week map</a>, especially sheet 11. Choose a status yourself for each area. For ongoing learning, record one dated example and the next step. A completed activity alone cannot show mastery.</p>
+<label>Period or topic<input id="period" maxlength="80" placeholder="Term 1 · Paper bridges"></label>
+<p>These eight planning prompts use Victoria’s categories. Check local terminology elsewhere. A requested exemption stays open until the authority grants it. Bible study and discipleship can accompany the subjects. Plan language learning separately.</p>
+<div id="coverage" class="grid"></div>
+<p class="banner" id="gaps" role="status"></p>
+<button type="button" data-print="map">Print this learning map</button>
+<details><summary>How the bridge week connects to Australian Curriculum v9.0</summary>
+<p>Optional Year 3 examples for Willow Bend week 3. Each is a starting point, with extra instruction suggested. A child may need a different level. Use the <a href="https://www.australiancurriculum.edu.au/help/learning-areas/" target="_blank" rel="noopener">national learning areas</a> and local guidance when adapting this sequence.</p>
+<ul>
+<li><a href="https://www.qcaa.qld.edu.au/downloads/aciqv9/mathematics/assessment/ac9_maths_se_yr3.pdf#page=8" target="_blank" rel="noopener">Mathematics · AC9M3M02</a> · Line up a ruler at zero. Measure two spans in centimetres, compare them and draw the result. Add separate work on mass and capacity.</li>
+<li><a href="https://www.qcaa.qld.edu.au/downloads/aciqv9/science/curriculum/ac9_science_yr3_as_cd_alignment.pdf" target="_blank" rel="noopener">Science · AC9S3I02</a> · Supply a simple table. Change only the fold and ask which conditions stayed the same. Discuss handling the materials safely.</li>
+<li><a href="https://www.qcaa.qld.edu.au/downloads/aciqv9/english/planning/ac9_english_yr3_cap_example.pdf#page=5" target="_blank" rel="noopener">English · AC9E3LY06</a> · Turn a spoken explanation into a short illustrated report. Keep a draft and revise the paragraphs for the next reader.</li>
+</ul></details>
+</section>
+<section id="books">
+<h2>Which resources will we use?</h2>
+<p>Make a register for one topic. Reference a purchased chapter instead of copying it. Keep earlier editions as separate rows. Include a co-op activity, tutor, library loan or a Kolibri resource where useful.</p>
+<div id="resources"></div>
+<div class="line"><button type="button" id="add" class="secondary">Add another resource</button>
+<button type="button" data-print="resources">Print resource register</button></div>
+</section>
+<section id="tests">
+<h2>Optional NAPLAN planning</h2>
+<p>Ask your local authority how participation works for a home educated child. In Victoria, check <a href="https://www2.vrqa.vic.gov.au/register-home-educate" target="_blank" rel="noopener">partial enrolment arrangements</a>. The <a href="https://www.nap.edu.au/naplan" target="_blank" rel="noopener">national program</a> covers Years 3, 5, 7 and 9. This worksheet makes no booking or decision about eligibility.</p>
+<label>Family choice<select id="choice"><option value="">Leave out</option><option>Practice only</option><option>Ask about arrangements</option><option>Arrangements confirmed by parent</option></select></label>
+<div id="optional" hidden>
+<label>Year level<select id="level"><option value="">Check first</option><option>3</option><option>5</option><option>7</option><option>9</option></select></label>
+<div id="confirmed" hidden>
+<label>Confirmed date<input type="date" id="date"></label>
+<label>Venue or private reference<input id="venue" maxlength="80"></label>
+</div>
+<p>Original practice for one day. Read aloud if helpful. “Mika folded a sheet into a bridge. It held four counters. She folded a second sheet twice and it held seven.” How many more counters did the second bridge hold? Write or dictate why another trial would help.</p>
+<label>Support and next practice<textarea id="practice" maxlength="400"></textarea></label>
+<button type="button" data-print="practice">Print practice plan</button>
+</div>
+</section>
+</form>
+</main>
+<div id="paper" hidden></div>
+<script>
+'use strict';
+const regions=[["Victoria","Develop a one-child plan and review snapshot","Check location, routine, resources and evidence across eight learning areas. Separate any request for an exemption from a granted exemption.","https://www2.vrqa.vic.gov.au/develop-home-education-learning-plan"],["New South Wales","Connect the home education program to NSW syllabuses","Which NESA stage and syllabus apply? Record planned content, learning activities, progress and the evidence to discuss at registration or renewal.","https://www.nsw.gov.au/education-and-training/home-schooling/requirements-home-schooling"],["Queensland","Prepare an annual progress report and the next program","Compare earlier and later work. Check the due date and the current approved form for each child. Keep the department’s submission link private.","https://education.qld.gov.au/schools-and-educators/other-education/Pages/reporting.aspx"],["Western Australia","Prepare for a home education moderator meeting","Check local curriculum guidance and registration arrangements. Select a program outline, progress examples and questions for the moderator.","https://www.education.wa.edu.au/register-for-home-education"],["South Australia","Plan for an exemption application and subsequent review","Check enrolment and exemption arrangements. Describe your teaching program, resources and how you will monitor progress.","https://www.education.sa.gov.au/parents-and-families/enrol-school-or-preschool/school-enrolment/home-education"],["Tasmania","Draft a home education program and review learning progress","Check the Office of the Education Registrar’s current application pack. Record the intended learning, activities, resources and progress for this child.","https://oer.tas.gov.au/wp-content/uploads/2025/07/VD4228-Office-of-the-Education-Registrar_NEW-Registration_FINAL.pdf"],["Australian Capital Territory","Prepare a written statement and annual home education report","Separate the planned approach from what the child actually learned. Check reporting dates and arrangements for each registered learner.","https://www.act.gov.au/education-and-training/find-a-school-and-enrol/home-education-home-schooling"],["Northern Territory","Prepare a teaching and learning program for approval","Check curriculum expectations, instructor details and the current application process. Record how you will demonstrate progress.","https://nt.gov.au/learning/primary-and-secondary-students/home-education"]];
+const areas=[
+['English','Willow Bend 3 · Choose precise verbs. Add regular decoding, spelling and longer writing.'],
+['Mathematics','Harbour Lights 4 · Share copies into groups. Revisit number facts and written operations.'],
+['Science','The Clockwork Fair 3 · Compare tracks. Repeat a trial with a fixed starting mark.'],
+['Humanities and Social Sciences','Mountain Mail 6–8 · Explore routes and decisions. Compare a local history with a second source.'],
+['The Arts','Mountain Mail 7 · Design a stamp. Compare two artists’ techniques and revise a sketch.'],
+['Languages','Add a sequence. Learn greetings and a short exchange in a chosen language with a speaker or tutor.'],
+['Health and Physical Education','Willow Bend 8 · Listen to different needs. Add regular movement and physical skills practice.'],
+['Technologies','The Clockwork Fair 4 · Investigate gears. Build and improve a model or a digital simulation.']
+];
+const $=id=>document.getElementById(id);
+const make=(tag,text='')=>{const n=document.createElement(tag);n.textContent=text;return n;};
+function field(parent,title,options){
+  const label=make('label',title);
+  const input=make(options?'select':'input');
+  if(options)for(const option of options)input.add(new Option(option,option));
+  else input.maxLength=180;
+  label.append(input);parent.append(label);return input;
+}
+const prompts=[
+['Where and when will instruction happen? How will you record learning?', 'What was taught regularly? Which examples show what the child learned?'],
+['Stage, syllabus, intended content and materials','Dated examples, progress and changes to the planned program'],
+['Proposed program for the coming year, adapted to this learner','Earlier and later examples, parent annotations and progress during this year'],
+['Program, curriculum references and starting point','Moderator meeting questions and evidence since the last review'],
+['Enrolment and exemption questions, proposed teaching and resources','Progress monitoring, supporting work and questions for the next review'],
+['Home education program, needs, goals and activities','Dated progress, changes and questions about renewal'],
+['Written statement, resources and approach','Annual report notes for this child, examples and next steps'],
+['Teaching program, delivery, instructor and curriculum references','Progress, samples and questions for the next application']
+];
+regions.forEach(([name],i)=>$('region').add(new Option(name,i)));
+function local(){
+  const i=$('region').selectedIndex;
+  const [name,aim,prompt,url]=regions[i];
+  $('aim').textContent=aim;$('prompt').textContent=prompt;$('official').href=url;
+  $('official').textContent=name+' · Official guidance';
+  ['application','report'].forEach((id,k)=>{$(id).value='';$(id).placeholder=prompts[i][k];});
+}
+$('region').onchange=local;
+const stages=['Needs planning','Planned','Taught · sample to add','Evidence recorded','Exemption requested','Exemption granted'];
+const entries=areas.map(([title,hint])=>{
+  const box=make('article');box.append(make('h3',title),make('p',hint));
+  const status=field(box,title+' status',stages), note=field(box,'Activity, evidence reference or next step');
+  $('coverage').append(box);
+  return {title,status,note};
+});
+function gaps(){
+  const missing=entries.filter(e=>e.status.selectedIndex!==5 && (e.status.selectedIndex!==3||!e.note.value.trim()));
+  $('gaps').textContent=missing.length?'Follow up · '+missing.map(e=>e.title).join(', '):'Every area has a note marked as evidence or a granted exemption. Check the actual work and decisions separately.';
+}
+$('coverage').oninput=gaps;$('coverage').onchange=gaps;
+function add(){
+  const box=make('article');
+  field(box,'Title, provider and edition');
+  field(box,'Chapter, lesson or event');
+  field(box,'Use permitted',['Check first','Reference only','Print permitted for this use','Ask the provider']);
+  field(box,'Activity and evidence reference');
+  field(box,'Return date or reminder');
+  const remove=make('button','Remove this entry');remove.type='button';remove.className='secondary';
+  remove.onclick=()=>{if(confirm('Remove this resource from the draft?')){box.remove();$('add').focus();}};
+  box.append(remove);$('resources').append(box);return box;
+}
+$('add').onclick=()=>add().querySelector('input').focus();
+function option(){
+  const choice=$('choice').selectedIndex;
+  $('optional').hidden=!choice;$('confirmed').hidden=choice!==3;
+  if(choice!==3)$('date').value=$('venue').value='';
+  if(!choice){$('practice').value='';$('level').selectedIndex=0;}
+}
+$('choice').onchange=option;
+function reset(){
+  $('folder').reset();$('resources').replaceChildren();add();local();option();gaps();
+}
+$('reset').onclick=()=>{if(confirm('Clear all notes, choices and resources in this folder? Saved files and other tabs stay separate.')){reset();$('region').focus();}};
+const paper=$('paper');
+function row(title,body){
+  const p=make('p');p.append(make('strong',title+' · '),document.createTextNode(body || '_________________________'));paper.append(p);
+}
+function printSheet(kind){
+  const i=$('region').selectedIndex;
+  const name=regions[i][0];
+  const titles={application:'Application notes',report:'Review notes',map:'Learning map',resources:'Resource register',practice:'Practice plan'};
+  paper.replaceChildren(make('h2',titles[kind]),make('p','Flask and Lamp · Family working copy'));
+  if(kind==='map'){
+    row('Period',$('period').value);
+    entries.forEach(e=>row(e.title,e.status.value+' · '+e.note.value));
+    paper.append(make('p',$('gaps').textContent));
+  }else if(kind==='resources'){
+    [...$('resources').children].forEach((box,n)=>{
+      paper.append(make('h3','Resource '+(n+1)));
+      for(const l of box.querySelectorAll('label'))row(l.firstChild.nodeValue,l.lastChild.value);
+    });
+  }else if(kind==='practice'){
+    row('Plan',$('choice').value);row('Year',$('level').value);
+    if(!$('confirmed').hidden){row('Date',$('date').value);row('Venue',$('venue').value);}
+    paper.append(make('p',$('optional').querySelector('p').textContent));row('Support and next practice',$('practice').value);
+  }else{
+    paper.append(make('h3',name),make('p',prompts[i][kind==='report'?1:0]),make('p',$(kind).value || '_________________________'),make('p',regions[i][3]));
+  }
+  document.body.classList.add('printing');
+  try{window.print();}finally{document.body.classList.remove('printing');paper.replaceChildren();}
+}
+for(const button of document.querySelectorAll('[data-print]'))button.onclick=()=>printSheet(button.dataset.print);
+$('folder').onsubmit=e=>e.preventDefault();
+window.addEventListener('pagehide',reset);
+reset();
+</script>
+</body></html>
