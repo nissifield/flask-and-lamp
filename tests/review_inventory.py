@@ -1,11 +1,14 @@
 """Check the committed review inputs. Use --json to write a local inventory to stdout."""
 from hashlib import sha256
+from html.parser import HTMLParser
 from io import BytesIO
 import json
 from pathlib import Path
+import posixpath
 import re
 import subprocess
 import sys
+from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
@@ -37,19 +40,54 @@ KITS = {
 INTRO = "67d495bafff3cb8207ee9117e966fd747a69163384cb13fe8baaa1a4a540fd46"
 
 
+class Page(HTMLParser):
+    def __init__(self, data):
+        super().__init__()
+        self.ids = set()
+        self.links = []
+        self.feed(data.decode("utf-8"))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        for key, value in attrs:
+            if key == "id":
+                self.ids.add(value)
+            elif key in ("href", "src") and value:
+                self.links.append(value)
+
+
+def check_links(pages, names):
+    # Resolve against ZIP paths only. Never open a URL or read a host file.
+    for source, page in pages.items():
+        for link in page.links:
+            url = urlsplit(link)
+            if url.scheme in ("https", "http", "mailto"):
+                continue
+            path = unquote(url.path)
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(source), path)) if path else source
+            if url.scheme or url.netloc or target not in names:
+                raise ValueError(f"Missing offline file from {source}: {link}")
+            if target in pages and url.fragment and unquote(url.fragment) not in pages[target].ids:
+                raise ValueError(f"Missing offline section from {source}: {link}")
+
+
 def contents(payload, names, read):
     with ZipFile(BytesIO(payload)) as archive:
         if archive.namelist() != names:
             raise ValueError("Unexpected archive members or order")
-        result = {}
+        result, pages = {}, {}
         for entry in archive.infolist():
             name = entry.filename
             if entry.file_size > 16 * 1024 * 1024:
                 raise ValueError("Unexpected file size")
             expected = INTRO if name == "START.txt" else sha256(read(name)).hexdigest()
-            if sha256(archive.read(entry)).hexdigest() != expected:
+            data = archive.read(entry)
+            if sha256(data).hexdigest() != expected:
                 raise ValueError(f"Refresh the archived copy of {name}")
             result[name] = expected
+            if name.endswith(".html"):
+                pages[name] = Page(data)
+        check_links(pages, result)
         return result
 
 
@@ -88,6 +126,20 @@ def inventory():
 
 
 def test_archives():
+    pages = {
+        "docs/start.html": Page(b'<a href="../sheet%201.pdf"><a href="lesson.html#draw"><a href="https://example.org">'),
+        "docs/lesson.html": Page(b'<h1 id="draw">Draw</h1><a href="#draw">'),
+    }
+    names = {*pages, "sheet 1.pdf"}
+    check_links(pages, names)
+    for broken in ("missing.pdf", "lesson.html#missing", "../../sheet%201.pdf"):
+        pages["docs/start.html"] = Page(f'<a href="{broken}">'.encode())
+        try:
+            check_links(pages, names)
+        except ValueError as error:
+            assert broken in str(error)
+        else:
+            raise AssertionError("Accepted broken kit link")
     for entries in [[], [("sheet", b"stale")], [("sheet", b"correct"), ("private", b"excluded")]]:
         fixture = BytesIO()
         with ZipFile(fixture, "w") as archive:

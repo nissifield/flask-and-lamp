@@ -14,7 +14,13 @@ Record signing, release artefacts, third-party rights and household compatibilit
 
 For reproducibility, [14dfd46](https://github.com/nissifield/flask-and-lamp/tree/14dfd46b0e657533be948d848240daf874036acd) joins the [development implementation](https://github.com/nissifield/flask-and-lamp/commit/ffa83c9409a25a5529b594f8120b7799b7a0310e) and [public materials](https://github.com/nissifield/flask-and-lamp/commit/f944faf18cc75389fdf19fdb7af8cae9f654ac82). This reference uses the pinned classroom and app versions listed below. Only disposable certificates and unsigned app builds were checked. That revision tracked 12 PDFs and the offline archive. The two MM1 workbooks have 21 pages each and both adult guides have 11. The two year maps have 12 pages each. The two facilitator copies have four pages each, with single sheets for the participants, replacement and picnic.
 
-For the [updated materials](https://github.com/nissifield/flask-and-lamp/tree/3f0a2bdf0541ff0e382e1ff8e372d608146bf011/materials), run `sha256sum -c docs/pilot-materials.sha256` from the project root. This selection covers 18 PDFs and the updated kit. It adds four BR1 PDFs and the two A4 starter sheets with corrected margins. Download the BR1 sheets separately from the [mixed-age guide](mixed-age.md). The kit includes the offline scorecard.
+### Reproduce the earlier 18-PDF rehearsal
+
+For today's review, use the [candidate inventory](#check-the-candidate-files) above. It also checks static local file links and HTML section IDs in both kits. Stop and investigate any mismatch for the same revision.
+
+The historical `docs/pilot-materials.sha256` covers 18 PDFs and a previous bridge kit. That kit includes the offline scorecard and predates the credits sheet. Its checksum differs from the current ZIP. Keep the original checklist unchanged.
+
+To reproduce that rehearsal, download and extract [the matching snapshot](https://github.com/nissifield/flask-and-lamp/archive/fd1899a1bf7617c80fdfc3100dd76c5dd8ac36ac.zip) into a separate empty folder. From the root of that extracted project, run `sha256sum -c docs/pilot-materials.sha256`. Expect 19 successful checks. The four BR1 PDFs are separate from the kit in `materials/mixed-age`.
 
 Use the following fields for the actual independent review. Leave unverified decisions blank.
 
