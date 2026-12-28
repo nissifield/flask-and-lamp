@@ -3,6 +3,7 @@ from io import BytesIO
 import os
 from pathlib import Path
 import secrets
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -24,6 +25,30 @@ def files(volume):
 
 def check(folder):
     os.umask(0o077)
+    commit = run("git", "-C", ROOT, "rev-parse", "HEAD").strip()
+    assert commit in run(*CLI, "check")
+    # An extracted project inside an unrelated checkout must not use its parent's revision.
+    outer = folder / "unrelated-checkout"
+    extracted = outer / "download" / "classroom"
+    extracted.mkdir(parents=True)
+    for module in (ROOT / "classroom").glob("*.py"):
+        shutil.copyfile(module, extracted / module.name)
+    command = (sys.executable, "-B", extracted / "family_restore.py")
+    assert b"original Git checkout" in run(*command, "check", success=False)
+    run("git", "init", "-q", outer)
+    run("git", "-C", outer, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.org",
+        "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null",
+        "commit", "--allow-empty", "-qm", "Unrelated project")
+    assert b"original Git checkout" in run(*command, "check", success=False)
+    assert b"original Git checkout" in run(*command, "save", folder, "A"*40,
+                                           "--required-gib", "1", success=False)
+    no_tools = subprocess.run([*CLI, "check"], env=dict(os.environ, PATH=str(folder)),
+                              capture_output=True)
+    assert no_tools.returncode == 1 and b"Git checkout" in no_tools.stdout
+    (folder / "git").symlink_to(shutil.which("git"))
+    no_gpg = subprocess.run([*CLI, "check"], env=dict(os.environ, PATH=str(folder)),
+                            capture_output=True)
+    assert no_gpg.returncode == 1 and b"Install GnuPG" in no_gpg.stdout
     project = "fictional" + secrets.token_hex(8)
     new = project + "trial"
     volume = project + "_classroom"

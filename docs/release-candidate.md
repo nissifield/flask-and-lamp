@@ -14,7 +14,7 @@
 
 ## Review an exact revision
 
-Use an unused folder and an isolated machine. Copy the full reviewed commit from #32. These steps check the committed files without starting services. Python 3.10+, Git and Poppler tools are required.
+Use an unused folder and an isolated machine. Copy the full reviewed commit from #32. These steps check the committed files without starting services. The checks below use Python 3.10+, Git, GnuPG, OpenSSL and Poppler tools. On Ubuntu, add `poppler-utils` to the [prerequisite packages](ubuntu-setup.md#install-the-missing-tools).
 
 ```sh
 git clone --single-branch --branch release/family-preview-rc1 https://github.com/nissifield/flask-and-lamp.git lamp-rc1
@@ -26,6 +26,7 @@ Stop if the displayed revision differs from the review record. With the matching
 
 ```sh
 git status --short
+python3 -B classroom/family_restore.py check
 python3 -B tests/review_inventory.py
 python3 -B tests/rights_register.py
 python3 -B tests/start.py
