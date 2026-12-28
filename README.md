@@ -10,6 +10,8 @@ The project is inspired by Christian faith and takes its name from Jesus' parabl
 
 **Early preview** · These projects cover part of a home education program. Start with fictional accounts. The portal and parent guide are in English. The classroom has a language selector.
 
+**Choose a starting point** · [Print a lesson](#one-lesson-two-ways-to-learn) · [Plan a week](#plan-a-week-around-your-family) · [Review work](#review-work-and-share-progress) · [Set up the classroom](#get-started) · [Explore Android and family controls](#family-technology)
+
 ## Can a paper bridge hold six pencils?
 
 [![Watch the learning week demo with a paper bridge, books and pencils](docs/demo/learning-week.jpg)](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/learning-week.mp4)
@@ -43,32 +45,42 @@ Practise sharing with counters at the kitchen table, build a paper bridge or ret
 
 ## Plan a week around your family
 
-The [development preview](https://github.com/nissifield/flask-and-lamp/tree/development/family-roadmap) adds a private planner and custom handouts. Try a week with fictional learners before using your own records.
+The [printable books and offline kits](materials/README.md) are on `main`. The weekly learning planner, custom handouts and progress tools below are a **proof of concept** on the [development branch](https://github.com/nissifield/flask-and-lamp/tree/development/family-roadmap). Try the [guided setup](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/first-run.md) with fictional learners.
 
 1. **[Plan around commitments](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#plan-a-family-week).** If Tuesday morning is for co-op, reserve the afternoon for flexible work. Plan one investigation for everyone, then choose who needs a demonstration, a prompt or time to try alone.
-2. **[Send work home](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/curriculum.md#choose-a-week-on-paper).** Pick from 200 activities. Individual and custom sheets include a practice example and a place to finish. Print the matching teaching guide separately. Reprint a missing sheet using its activity code.
-3. **[Decide what to practise](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#choose-what-to-practise-next-week).** Review paper work alongside observations from Kolibri. An adult chooses what to revisit. Confirm a practice goal, then add it to a future week. Earlier attempts and feedback stay intact.
+2. **[Adjust the week](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#plan-a-family-week).** Check shared supplies, flag missing materials and swap two unfinished activities. Print a short day sheet or carry unfinished work into the next week.
+3. **[Send work home](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/curriculum.md#choose-a-week-on-paper).** Pick from 200 activities. Individual and custom sheets include a practice example and a place to finish. Print the matching teaching guide separately. Reprint a missing sheet using its activity code.
+4. **[Give a child a My Lamp checklist](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/my-lamp.md#prepare-a-learning-day).** Select one learner’s tasks and add a reminder. Transfer the unencrypted day file privately to their Android device. The checklist works offline. Ticks clear when the child leaves and never sync back to the planner.
+5. **[Decide what to practise](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#choose-what-to-practise-next-week).** Review paper work alongside observations from Kolibri. An adult chooses what to revisit. Confirm a practice goal, then add it to a future week. Earlier attempts and feedback stay intact.
 
 **Pilot status** · A [three-learner rehearsal](https://github.com/nissifield/flask-and-lamp/issues/74) passed in Chromium, Firefox and WebKit. Physical printing, independent family trials and signed Android upgrades still need testing. See [what has been tested](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/pilot-support.md) and the [pilot checklist](https://github.com/nissifield/flask-and-lamp/issues/59).
 
-Follow the [printable packs](https://github.com/nissifield/flask-and-lamp/issues/34), [weekly planner](https://github.com/nissifield/flask-and-lamp/issues/35) and [optional local planning templates](https://github.com/nissifield/flask-and-lamp/issues/49), including work for [Singapore](https://github.com/nissifield/flask-and-lamp/issues/50) and [the Philippines](https://github.com/nissifield/flask-and-lamp/issues/51).
+## Review work and share progress
 
-**For curriculum publishers and tutors · In development.** Try the [two-unit publishing exercise](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/provider-pilot.md). Preview a correction to one assessment, reprint its matching edition and leave a family's saved work intact. Parents can prepare one question and selected evidence for a tutor without sharing their login. No message is sent automatically.
+These tools are part of the [development planner](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#review-learning-with-one-learner). For example, keep the first bridge sketch on paper, record how the design changed and share selected feedback with a tutor.
 
-## A classroom that works for your family
+| What you want to do | How the planner helps |
+| --- | --- |
+| [Assess paper and digital work](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#review-several-submissions) | Record paper or oral work, compare a result with the Kolibri coach report manually and review several attempts in sequence. A missing submission stays distinct from a zero. |
+| [Give feedback](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#return-paper-review-and-hand-over) | Use a matched teaching guide, tailor a reusable comment and set a follow-up date. Save a revision as another attempt to keep the original. |
+| [Record help with an assignment](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#record-an-optional-declaration-about-assistance) | An adult can privately note AI assistance and up to three references. The planner never opens the links or sends work to an AI service. Adults decide the marks. |
+| [Track progress over time](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#make-a-dated-progress-report) | Prepare weekly, term or yearly reports. [Carry selected goals forward](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#start-the-next-year) while keeping earlier feedback. |
+| [Prepare a portfolio or handover](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#prepare-an-educator-handover-without-sharing-a-login) | Preview selected records for a learner, tutor or school. Planner-only notes stay private. Check your wording, then print or save a copy to share yourself. |
+| [Back up the plan](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#encrypted-planner-snapshot) | Save an encrypted planner snapshot. Back up the [Kolibri classroom](docs/recovery.md) and [offline evidence](docs/australian-home-education.md#keep-the-records-useful) separately. |
 
-- **Learning in one place:** Combine printable activities and a starter unit with Kolibri lessons, quizzes and parent reports.
-- **Available on your home network:** Host the classroom on one Linux computer; other household devices can access it in a browser. Imported resources remain available without internet while the server and local network are running.
-- **Fewer interruptions:** With the separately configured OpenWrt controls, a child can keep using the local classroom during a home internet pause and ask a parent for extra time.
-- **Family control:** Keep classroom resources and progress on your own server, choose learning materials and manage access locally.
+## Work with other families and educators
 
-The classroom and optional controls are an **early preview**. Setup currently requires Linux and container tools; router controls and Android apps need additional configuration. See [Family technology](#family-technology) for their limits.
+- **Family groups** · Use the [co-op guide](materials/families/learning-coop.pdf) to plan shared resources and in-person learning. The [voluntary questionnaire](docs/family-forms.md) helps parents discuss faith, boundaries and learning expectations. Copy selected questions into email, Google Forms or Microsoft Forms, or use paper. The other family needs no Flask and Lamp account.
+- **Local planning** · Print a [Singapore subject plan](materials/planning/singapore.pdf), a [Philippine take-home checklist](materials/planning/philippines-take-home.pdf) or a [portfolio index](materials/planning/philippines-portfolio.pdf). The [development editor](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/planning.md) lets you adapt prompts and reuse a topic. Check local requirements before using these examples.
+- **Publishers and tutors** · In the [development pilot](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/provider-pilot.md), preview a two-unit pack, apply a correction and reprint the matching edition while preserving earlier work. Parents can prepare a tutor enquiry and choose what to share without giving anyone their login.
+
+Follow the work on [printable packs](https://github.com/nissifield/flask-and-lamp/issues/34), [weekly planning](https://github.com/nissifield/flask-and-lamp/issues/35) and [local templates](https://github.com/nissifield/flask-and-lamp/issues/49), including [Singapore](https://github.com/nissifield/flask-and-lamp/issues/50) and [the Philippines](https://github.com/nissifield/flask-and-lamp/issues/51).
 
 ## Learn together
 
 The starter unit connects the Good Samaritan with reading, equal sharing and plant growth. Families can also explore the printable projects above and import other resources. Using [Kolibri](https://learningequality.org/kolibri/about-kolibri/), parents can assign lessons and quizzes and review progress. The public practice activities do not require sign-in or save progress.
 
-Once imported, resources are available without internet while the server and local network are running. Internet is needed for the initial download.
+Host the classroom on a Linux computer and open it from a browser on your home network. You need internet for the initial download. Imported resources and progress stay on your server and remain available while the server and local network are running.
 
 ### A look inside
 
@@ -123,9 +135,18 @@ For manual setup, troubleshooting and other options, see the [detailed setup ref
 
 ## Family technology
 
-The [Family hub](http://127.0.0.1:8080/family/) links to classroom reports and can prepare device rules; its rule builder does not apply them. The separate [parent planner](docs/parent-planner.md) and [Android parent app](docs/android.md) support schedules and controls with the required setup. [My Lamp](docs/my-lamp.md) lets a child open the classroom and request extra time.
+The classroom works without the phone apps or router controls. The options below are available on `main`. The Android apps require a household build and pairing. Internet pauses require a configured OpenWrt router.
 
-OpenWrt pauses cover new IPv4 internet connections through the managed home network. Mobile data, other networks and offline apps are outside this control. Review the linked guides before enabling controls.
+| Tool | What families can do |
+| --- | --- |
+| [Family hub](http://127.0.0.1:8080/family/) | On the classroom computer, open Kolibri reports and draft device rules. A parent reviews and applies controls separately. |
+| [Parent planner](docs/parent-planner.md#manage-several-devices) | Manage several devices, set weekday or weekend routines, schedule bedtime and school hours, or pause and resume home internet access. |
+| [Android parent app](docs/android.md#unlock-options) | Unlock with the phone lock, an app PIN or supported biometrics. Turn on [private alerts](docs/android.md#request-notifications), then unlock to approve 30 extra minutes or decline a request. |
+| [My Lamp for Android](docs/my-lamp.md#what-a-child-sees) | Check remaining time, see when a pause ends, ask for extra time and open the local classroom during an internet pause. |
+| [Optional screen-time sharing](docs/my-lamp.md#share-screen-time) | Sharing starts off. Choose whether to share daily totals and selected app minutes. Raw usage events stay on the phone. A [daily budget](docs/parent-planner.md#daily-budgets-bedtime-and-school-hours) uses these reports. |
+| [Website filters](docs/parent-planner.md#filter-websites-locally) | Use local OpenWrt filtering or review and publish custom lists to an [existing NextDNS profile](docs/parent-planner.md#publish-custom-lists-to-nextdns). |
+
+**Control limits** · OpenWrt pauses affect new IPv4 internet connections through the managed router. Mobile data, other networks and offline apps remain available. App suspension requires a managed Android device or profile. See the [device checks and limitations](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/pilot-support.md) before relying on a control.
 
 ## Privacy and care
 
