@@ -80,6 +80,14 @@
 <div id="teach-changes" role="status"></div>
 <button id="teach-move-day" type="button" disabled>Move these activities</button>
 </details>
+<details id="teach-swap">
+<summary>Swap two activities</summary>
+<p>Choose one learner’s unfinished activities on different teaching days. Shared tasks, fixed events and other learners stay in place. Review both days including optional activities before saving.</p>
+<label>First activity<select id="teach-swap-first"></select></label>
+<label>Exchange with<select id="teach-swap-second"></select></label>
+<div id="teach-swap-preview" role="status"></div>
+<button type="button" id="teach-swap-apply" disabled>Save swap</button>
+</details>
 <details id="teach-prep">
 <summary>Gather materials and choose alternatives</summary>
 <p>Choose what is ready or what to do if an item is missing. Each choice saves for matching items on the days and activities shown. Shared items change for everyone. Nothing moves automatically.</p>
@@ -101,6 +109,14 @@
 <button id="teach-copy-save" type="button" disabled>Save My Lamp day</button>
 <p>Anyone with this file can read it. Transfer it privately. Open it in My Lamp 0.2.3 or later under Today’s learning. Remove the file after use. Ticks on the phone stay separate from this planner.</p>
 </div>
+</details>
+<details id="teach-paper" hidden>
+<summary>Print a short day sheet</summary>
+<p>Choose up to three activities for one page. The copy includes material notes. Check the text for private details before printing. Printing does not change progress.</p>
+<fieldset><legend>Activities to print</legend><div id="teach-paper-pick"></div></fieldset>
+<pre id="teach-paper-preview" role="status"></pre>
+<label class="check"><input id="teach-paper-checked" type="checkbox">I checked the date, activities and materials.</label>
+<button id="teach-paper-print" type="button" disabled>Print short day sheet</button>
 </details>
 <p id="teach-stock" role="status"></p>
 <p>Check the selected sheet before sharing it. Only the activities shown below are included.</p>
@@ -293,15 +309,33 @@
 <p id="report-message" role="status" tabindex="-1"></p>
 <div id="report-review" hidden>
 <fieldset id="report-extras">
-<legend>Choose what else to include</legend>
+<legend>Choose a copy</legend>
+<label>Copy format<select id="report-format">
+<option value="full">Detailed report with profile name and scores</option>
+<option value="summary">Family summary</option>
+<option value="index">Evidence index</option>
+</select></label>
+<p>Changing format clears the label and optional entries. The summary and index omit the profile name and individual scores.</p>
+<label>Subject for this copy (optional)<input id="report-subject" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Mathematics and design"></label>
+<p>A label does not filter the records. Check that it fits your selection.</p>
+<div id="report-samples" hidden>
+<p>Choose only the samples to list. Use their references to find the original or revised work in your folder. Leave names and private details out.</p>
+<div id="report-pick"></div>
+<label>Paper folder reference (optional)<input id="report-folder" maxlength="80" autocomplete="off" spellcheck="false"></label>
+<label>Learner reflection (optional)<input id="report-reflection" maxlength="240" autocomplete="off" spellcheck="false"></label>
+<label>Support received (optional)<input id="report-support" maxlength="160" autocomplete="off" spellcheck="false"></label>
+<label class="check"><input id="report-next" type="checkbox">Include recorded next steps for the selected samples</label>
+</div>
+<div id="report-details">
 <label class="check"><input id="report-feedback" type="checkbox">Include feedback on the dated records</label>
 <div id="report-activities"></div>
 <div id="report-carry"></div>
+</div>
 <p>These choices affect this copy only. Use <b>Start a new teaching year</b> separately to repeat any unfinished milestones.</p>
 </fieldset>
 <h3>Check the exact copy</h3>
 <div id="report-preview" class="report-copy" role="region" aria-label="Dated report preview" tabindex="0"></div>
-<p>Includes the profile name, milestone text, work references and recorded scores. Check every line for personal details. Keep the file or printout private.</p>
+<p>The detailed report includes the profile name, milestone text, work references and recorded scores. Check every line for personal details. Keep the file or printout private.</p>
 <label class="check"><input type="checkbox" id="report-checked">I checked the learner, dates and contents.</label>
 <div class="line">
 <button type="button" id="report-save" class="primary" disabled>Save dated report</button>

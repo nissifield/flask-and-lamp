@@ -320,6 +320,10 @@ Each period has 46 milestone spaces per learner. All years share the 1 MiB house
 
 Try the [four-day walkthrough](weekly-pilot.md). Choose a shared project, add individual practice, check which activities need an adult and print a separate sheet for each learner. The weekly sheet includes names. Use the selective handover below when preparing a copy for another adult.
 
+Choose one learner and open **Swap two activities** to trade unfinished, flexible activities between days. The preview shows the new totals and flags competing requests for adult help without naming another learner. Check fixed appointments and supplies, then save or leave the preview. **Undo last week change** reverses the most recent saved week change.
+
+In a browser choose a single day, then **Print a short day sheet**. Choose up to three activities and check the preview, including material notes. The planner adds no profile name. Check the words you entered and confirm the printer shows one page. Choose fewer tasks if the text is long. Use the full sheet for supply substitutions and the rest of the week.
+
 ### Give one learner a day in My Lamp
 
 In **Plan my week**, choose one day and a learner under **Show** and **Sheet for**. Check the learner’s name even if you recently switched profiles. Open **Prepare a day for My Lamp**. Tick only suitable unfinished activities, including any shared tasks. **Essentials only** hides optional work. Add a short reminder or feedback, then review the actual wording. The app omits profile fields and material lists. Names you type into a title or message are still visible. A change to the weekly sheet clears this draft.
@@ -348,13 +352,21 @@ Open **Learning plan and progress → Review work and prepare a handover → Com
 
 ### Make a dated progress report
 
-Select the learner, open **Learning plan and progress** and check **Teaching period** when the profile has earlier years. Choose **Dated progress report** or use the matching planner shortcut. Save any edits first. For a copy without the profile name, use the [selected work options](#check-progress-together) instead.
+Select the learner, open **Learning plan and progress** and check **Teaching period** when the profile has earlier years. Choose **Dated progress report** or use the matching planner shortcut. Save any edits first. For a copy without the profile name, choose **Family summary**, **Evidence index** or the [selected work options](#check-progress-together).
 
 1. Choose **Week**, **Term** or **Year**. A week covers seven days from your chosen start. The current week initially covers today and the previous six days. A term suggests ten weeks. Adjust the last date for a shorter term or holidays. A year starts at the selected teaching year’s start, or 1 January when none is recorded. An earlier year initially ends the day before the next year starts. Check both dates, including for a non-January start.
 2. Select **Preview dated report**. Both dates count. Review totals use milestone review dates. Evidence uses work dates, so a milestone can appear for context even if its review falls outside the range. A milestone’s stage is its saved status at the time of preparation. The planner cannot reconstruct a past stage. Extending the range never pulls in another teaching year.
 3. Read each milestone’s entries in date order. A revised attempt keeps its own reference and mark. **Unreturned** means a missing return, **Unscored** means work with no recorded mark, and **0%** is a recorded score. Assigned work and reviewer comments are counted separately. A review date without evidence does not establish absence or failure. No grades are calculated.
 4. Choose whether to include feedback. Select individual activities and resources if useful. Only the current working week holds that information, and only activities assigned specifically to this learner are offered. Shared activities, earlier weeks and other learners’ schedules are excluded. To carry forward a next step in the copy, select it explicitly. Check that later work has not already addressed it. A follow-up can be due after the report ends.
 5. Review the exact copy for personal details, including task references and selected resources. Confirm the learner, dates and contents to enable **Print dated report** in a browser or **Save dated report** on desktop and Android. The print layout requests A4. The text file uses the existing `family-progress.txt` filename, so choose another name when keeping multiple copies. Protect printed and downloaded copies separately.
+
+Under **Copy format**, choose the version you want. An optional **Subject for this copy** can use your own wording, such as “Design and measurement”. It labels the report without filtering the saved work. Changing format clears the label, extra text and choices. Check the revised preview again.
+
+- **Detailed report with profile name and scores** is the original default. Use it privately for the full dated record.
+- **Family summary** gives the date range, milestone and work counts and a reflection question. It omits names, sample references, marks, comments and resources.
+- **Evidence index** starts with no samples selected. Choose an original and revision separately to show progress. Each chosen entry lists the work date, milestone, reference, evidence type and status. An unreturned record says **Missing sample**. An ungraded oral explanation can stand on its own. You can add a paper folder reference, the learner’s reflection, support received and the selected samples’ next steps. Keep free text anonymous. The index does not include the profile name, marks, private notes, feedback or attachments. Use the separate educator handover to request comments.
+
+The subject and index details apply only to this copy. They never edit the original evidence. Clear the preview to start again. Correct or delete any downloaded and printed copies separately.
 
 Changing dates, changing learners or teaching years, saving the plan or choosing **Clear report** discards the preview and selections. The report leaves the family week, records and portfolio selections alone. Planner-only notes, declarations and device details are excluded. Creating a report does not move goals into another year. Use [Start the next year](#start-the-next-year) to select milestones for a new teaching period.
 

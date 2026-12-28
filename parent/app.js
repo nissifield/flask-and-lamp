@@ -1123,12 +1123,21 @@ const datedReport = (() => {
     get('checked').checked = false;
     get('save').disabled = get('print').disabled = true;
   }
+  function clearChoices() {
+    for (const field of get('extras').querySelectorAll('input')) {
+      if (field.type === 'checkbox') field.checked = false;
+      else field.value = '';
+    }
+    get('samples').hidden = get('format').value !== 'index';
+    get('details').hidden = get('format').value !== 'full';
+  }
   function clear() {
     uncheck();
     get('review').hidden = true;
-    get('feedback').checked = false;
-    get('extras').onchange = null;
-    for (const id of ['activities', 'carry', 'message', 'preview']) get(id).replaceChildren();
+    get('format').value = 'full';
+    get('extras').onchange = get('extras').oninput = null;
+    for (const id of ['activities', 'carry', 'pick', 'message', 'preview']) get(id).replaceChildren();
+    clearChoices();
   }
   function endDate() {
     clear();
@@ -1227,26 +1236,72 @@ const datedReport = (() => {
     const steps = choices('carry', 'Next steps to carry forward', carry,
       carry.length ? 'Choose steps that still apply. A later attempt may have resolved an earlier one.' :
         'No follow-up saved on these records.');
+    const samples = rows.map(({record, goal}) =>
+      [record.date, goal.task, record.ref, record.kind, record.status,
+        record.status === 'Unreturned' && record.kind !== 'Reviewer comment' && 'Missing sample']
+        .filter(Boolean).join(' · '));
+    let picks;
     get('review').hidden = false;
     function draw() {
       uncheck();
       preview.replaceChildren();
       const chosen = fields => fields.filter(field => field.checked).map(field => field.nextElementSibling.textContent);
       const selectedTasks = chosen(extras), selectedSteps = chosen(steps);
-      if (!due.length && !rows.length && !selectedTasks.length) {
+      const format = get('format').value;
+      if (format === 'full' && !due.length && !rows.length && !selectedTasks.length) {
         message.textContent = 'Select an activity below to preview this report.';
         return;
       }
       const heading = text => preview.append(node('h4', text));
       const line = text => preview.append(node('p', text));
-      heading(kind.value + ' progress report · ' + person.name);
+      const index = format === 'index';
+      if (index) {
+        if (!picks) picks = choices('pick', 'Dated samples', samples, samples.length ?
+          'Original work and revisions can be chosen separately.' : 'No saved samples in this date range.');
+        if (!picks.some(box => box.checked)) {
+          message.textContent = samples.length ? 'Select a sample for the index.' : 'Choose dates with saved work.';
+          return;
+        }
+      }
+      message.textContent = 'Check the preview below before printing or saving.';
+      heading(format === 'full' ? kind.value + ' progress report · ' + person.name :
+        (index ? 'Evidence index' : 'Family summary') + ' · ' + kind.value);
+      const subject = get('subject').value.trim();
+      if (subject) line('Subject · ' + subject);
       line(from + ' through ' + through + ' inclusive · Prepared ' + workDay());
       line(period.period ? 'Teaching year starting ' + period.period : 'Current teaching period');
+      if (index) {
+        for (const [id, title] of [['folder', 'Paper folder'], ['reflection', 'Learner reflection'], ['support', 'Support received']]) {
+          const text = get(id).value.trim();
+          if (text) line(title + ' · ' + text);
+        }
+        heading('Selected samples');
+        let number = 0;
+        picks.forEach((box, i) => {
+          if (!box.checked) return;
+          const item = node('article');
+          item.append(node('p', (++number) + '. ' + samples[i]));
+          const r = rows[i].record;
+          if (get('next').checked && (r.next || r.followup))
+            item.append(node('p', ['Next step', r.role, r.followup, r.next].filter(Boolean).join(' · ')));
+          preview.append(item);
+        });
+        return;
+      }
       heading('At a glance');
       line('Milestones with review dates in range · ' + due.filter(g => g.stage === 'Complete').length +
         ' of ' + due.length + ' currently complete');
       line('Assigned · ' + counts('Assigned') + ' · Unreturned · ' + counts('Unreturned') +
         ' · Reviewer comments · ' + (rows.length - work.length));
+      if (format === 'summary') {
+        line('Attempts · ' + attempts.length + ' · Needs revision · ' + counts('Needs revision') +
+          ' · Reviewed · ' + counts('Reviewed'));
+        if (activities.length) line('Individual activities in the current week within these dates · ' + activities.length);
+        line('Each attempt counts separately. An unreturned sample is missing work.');
+        heading('Discuss together');
+        line('What felt easier this time? Choose one example and agree on the next step.');
+        return;
+      }
       line('Attempts · ' + attempts.length + ' · Unscored · ' + attempts.filter(r => r.score === null).length +
         ' · Scored zero · ' + attempts.filter(r => r.score === 0).length +
         ' · Above zero · ' + attempts.filter(r => r.score > 0).length);
@@ -1278,9 +1333,14 @@ const datedReport = (() => {
       heading('Selected next steps');
       if (selectedSteps.length) selectedSteps.forEach(line);
       else line('No next steps selected for this copy.');
-      message.textContent = 'Check the preview below before printing or saving.';
     }
-    get('extras').onchange = draw;
+    get('extras').oninput = event => {
+      if (event.target.type === 'text') draw();
+    };
+    get('extras').onchange = event => {
+      if (event.target === get('format')) clearChoices();
+      if (event.target.type !== 'text') draw();
+    };
     draw();
     message.focus();
   });

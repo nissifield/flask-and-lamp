@@ -1,8 +1,11 @@
-# Open work reviewed on 28 December 2026
+# Implementation and remaining reviews on 28 December 2026
 
 This is a development snapshot. The [open issue list](https://github.com/nissifield/flask-and-lamp/issues?q=is%3Aissue+is%3Aopen) remains the work queue. The branch is ahead of the public software release. Checks with fictional learners cannot establish readiness for a household or school.
 
 ## Latest engineering checks
+
+- #37, #39 and #58 add a self-contained paper bridge fallback, clarify what a coach report contains and link the blank parent conversation from the co-op guide. The public PDFs and printed teacher keys require separate handling.
+- #44, #46 and #49 cover a short day printout, a two-day swap with undo, selected evidence indexes and editable regional drafts. See [the handoff](handoff.md) for tests and limits. A custom report label does not filter the records.
 
 - #95 supports #15, #26 and #32 with a [read-only Android upgrade comparison](android-upgrade.md). It checks the package, certificate and version before any decision to install. Verify a real signed upgrade, retained settings, recovery and accessibility separately on spare hardware.
 - #96 connects #74, #77 and #79 through a [planner day and evidence rehearsal](../tests/day_evidence.py). Only the date and selected title enter a new draft. The parent checks the learner, records actual observations and controls printing.
@@ -15,7 +18,7 @@ See [#74](https://github.com/nissifield/flask-and-lamp/issues/74) for the Austra
 
 ## Family pilot work order
 
-The approval holds below take precedence over the work order. Follow [#59](https://github.com/nissifield/flask-and-lamp/issues/59) for the sequence. Keep the original requests below open while collecting evidence.
+The approval holds below take precedence over the work order. Follow [#59](https://github.com/nissifield/flask-and-lamp/issues/59) for the sequence. Use the individual tickets for current completion status. This table also retains completed engineering work and its outstanding field checks.
 
 | Issue | Available to rehearse | Next evidence |
 | --- | --- | --- |

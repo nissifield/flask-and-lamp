@@ -325,6 +325,105 @@ const learningWeek = (() => {
     };
     refresh();
   }
+  function prepareSwap(who, view) {
+    const week = plan.week;
+    const choices = week.tasks.map((t,i) => [i,t]).filter(([,t]) =>
+      who && t.name === who && visible(t) && !t.done && t.mode !== 'Fixed');
+    const first = get('swap-first'), second = get('swap-second');
+    function list(field, entries) {
+      options(field, [['','Choose an activity'], ...entries.map(([i,t]) =>
+        [i, dayName(week.start,t.day) + ' · ' + t.task + ' · ' + t.minutes + ' min'])]);
+      field.value = '';
+      field.disabled = !entries.length;
+    }
+    list(first, choices.filter(([,t]) => view === 'week' || t.day === +view));
+    const box = get('swap-preview'), apply = get('swap-apply');
+    let proposed;
+    function previewSwap() {
+      proposed = null;
+      apply.disabled = true;
+      box.replaceChildren();
+      if (!first.value || !second.value) {
+        box.textContent = !who ? 'Choose a learner under Sheet for.' :
+          first.disabled || (first.value && second.disabled) ? 'Choose unfinished individual activities on two different days.' :
+          'Select two activities to preview the new days.';
+        return;
+      }
+      const next = structuredClone(week);
+      const a = next.tasks[+first.value], b = next.tasks[+second.value];
+      [a.day, b.day] = [b.day, a.day];
+      for (const day of [a.day,b.day].sort((x,y) => x-y)) {
+        const tasks = next.tasks.filter(t => t.day === day);
+        const included = tasks.filter(t => !t.name || t.name === who);
+        const minutes = included.reduce((sum,t) => sum+t.minutes,0);
+        box.append(node('b',dayName(week.start,day) + ' · ' + minutes + ' min including shared and optional work'));
+        for (const t of included) box.append(node('p', [t.task,t.mode,t.minutes+' min',t.done?'Done':''].filter(Boolean).join(' · ')));
+        if (tasks.filter(t => t.mode==='Adult help' && !t.done).length > 1)
+          box.append(node('p','Plan separate adult help times.'));
+      }
+      proposed = next;
+      apply.disabled = false;
+    }
+    first.onchange = () => {
+      list(second, first.value ? choices.filter(([,t])=>t.day !== week.tasks[+first.value].day) : []);
+      previewSwap();
+    };
+    second.onchange = previewSwap;
+    first.onchange();
+    apply.onclick = () => {
+      if (!proposed || busy || plan.week !== week) return;
+      save(proposed,'Activities swapped. Check materials for both days.',()=>first.focus());
+    };
+  }
+  function preparePaperDay(view, tasks) {
+    const panel = get('paper'), choices = get('paper-pick'), output = get('paper-preview');
+    const print = get('paper-print'), checked = get('paper-checked');
+    panel.open = false;
+    panel.hidden = !!window.LampNative || view === 'week' || !tasks.length;
+    choices.replaceChildren();
+    output.textContent = '';
+    checked.checked = false;
+    print.disabled = checked.disabled = true;
+    if (panel.hidden) return;
+    const date = iso(plan.week.start,+view);
+    const fields = tasks.map(t => {
+      const label=node('label'), field=node('input');
+      field.type='checkbox';
+      label.className='check';
+      label.append(field, node('span', t.task));
+      choices.append(label);
+      return field;
+    });
+    choices.onchange = () => {
+      checked.checked = false;
+      print.disabled = true;
+      const selected = tasks.filter((_,i)=>fields[i].checked);
+      checked.disabled = !selected.length || selected.length > 3;
+      const lines = ['Learning day · '+date, 'Tick the activities you try. Keep a drawing, sample or spoken explanation.'];
+      for (const t of selected) {
+        lines.push('',(t.done ? '[x] ' : '[ ] ') + t.task, t.mode + ' · ' + t.minutes + ' min' + (t.optional?' · Optional':''));
+        if (t.material) lines.push('Gather · '+t.material);
+      }
+      lines.push('', 'What to bring back or explain  ______________________', '', 'My question  ____________________________________');
+      output.textContent = checked.disabled ? 'Choose one to three activities for this page.' : lines.join('\n');
+    };
+    checked.onchange = () => {print.disabled = checked.disabled || !checked.checked;};
+    print.onclick = () => {
+      if (print.disabled || !checked.checked || panel.hidden) return;
+      const copy = node('pre', output.textContent);
+      copy.id = 'handover-print';
+      document.body.append(copy);
+      document.body.classList.add('print-handover');
+      try { window.print(); }
+      finally {
+        copy.remove();
+        document.body.classList.remove('print-handover');
+        checked.checked = false;
+        print.disabled = true;
+      }
+    };
+    choices.onchange();
+  }
   function draw() {
     const sheet = plan.week;
     if (!sheet) return;
@@ -332,6 +431,8 @@ const learningWeek = (() => {
     const days = sheet.days.filter(d => view === 'week' || +view === d);
     const tasks = sheet.tasks.filter(t => days.includes(t.day) && visible(t));
     prepareDay(who, view, tasks);
+    prepareSwap(who,view);
+    preparePaperDay(view,tasks);
     const targets = sheet.days.filter(d => view !== 'week' && d !== +view);
     options(get('target'), [['','Choose a day'], ...targets.map(d=>[d,dayName(sheet.start,d)])]);
     get('target').value = '';
@@ -491,7 +592,12 @@ const learningWeek = (() => {
     get('stock').textContent = '';
     for (const id of ['who','person']) options(get(id),[['','Shared only'],...names.map(n=>[n,n])]);
     goals();
-    if (!plan.week) return clearDay();
+    if (!plan.week) {
+      preparePaperDay('week',[]);
+      for (const id of ['swap-preview','swap-first','swap-second']) get(id).replaceChildren();
+      get('swap-apply').disabled=true;
+      return clearDay();
+    }
     const days=plan.week.days.map(i=>[i,dayName(plan.week.start,i)]);
     options(get('day'),days,days[0][0]);
     options(get('view'),[['week','Whole week'],...days],'week');

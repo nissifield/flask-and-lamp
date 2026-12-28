@@ -134,6 +134,71 @@ def exercise(page, home):
         assert printed[0][1].split() == text.split()
         expect(page.locator("#report-printout")).to_have_count(0)
         page.emulate_media(media="screen")
+        # Reuse the same saved work for two anonymous, independently reviewed copies.
+        subject = page.locator("#report-subject")
+        style = page.locator("#report-format")
+        style.select_option("summary")
+        expect(checked).not_to_be_checked()
+        expect(page.locator("#report-feedback")).not_to_be_checked()
+        expect(page.locator("#report-details")).to_be_hidden()
+        expect(subject).to_be_empty()
+        subject.fill("Design <study>")
+        expect(preview.locator("study")).to_have_count(0)
+        concise = private_copy()
+        for expected in ("Family summary · Week", "Subject · Design <study>", "Attempts · 3", "Unreturned · 1"):
+            assert expected in concise
+        for omitted in ("Ari", "81%", "First bridge", "Compare the diagrams", "Try a larger span", "Fold a beam"):
+            assert omitted not in concise
+        checked.check()
+        with page.expect_download() as event:
+            save.press("Enter")
+        assert event.value.path().read_text().split() == concise.split()
+        page.press("#report-print", "Enter")
+        assert page.evaluate("window.printed[0][1]").split() == concise.split()
+
+        style.select_option("index")
+        expect(subject).to_have_value("")
+        expect(preview).to_be_empty()
+        expect(save).to_be_disabled()
+        expect(page.locator("#report-pick input:checked")).to_have_count(0)
+        for reference in ("First bridge", "Missing model", "Revised bridge"):
+            page.locator("#report-pick label").filter(has_text=reference).locator("input").press("Space")
+        subject.fill("Engineering")
+        page.fill("#report-folder", "Folio B")
+        page.fill("#report-reflection", "A wider base helped.")
+        page.fill("#report-support", "An adult read the prompt.")
+        assert "Try a larger span" not in private_copy()
+        checked.check()
+        page.check("#report-next")
+        expect(save).to_be_disabled()
+        checked.check()
+        subject.fill("Bridge design")
+        expect(checked).not_to_be_checked()
+        index = private_copy()
+        for expected in ("Evidence index · Week", "Subject · Bridge design", "Paper folder · Folio B",
+                         "A wider base helped.", "An adult read the prompt.", "Unreturned · Missing sample",
+                         "Try a larger span", "Redo the fold"):
+            assert expected in index
+        assert index.index("First bridge") < index.index("Missing model") < index.index("Revised bridge")
+        for omitted in ("Ari", "Engineering", "81%", "0%", "Paper reply", "Oral explanation",
+                        "Not started", "Compare the diagrams", "Recycled card"):
+            assert omitted not in index
+        checked.check()
+        with page.expect_download() as event:
+            save.press("Enter")
+        assert event.value.path().read_text().split() == index.split()
+        page.emulate_media(media="print")
+        page.evaluate("document.getElementById('report-print').click()")
+        assert page.evaluate("window.printed[0][1]").split() == index.split()
+        expect(page.locator("#report-printout")).to_have_count(0)
+        page.emulate_media(media="screen")
+        style.select_option("full")
+        expect(subject).to_have_value("")
+        expect(page.locator("#report-pick input:checked")).to_have_count(0)
+        for field in ("folder", "support", "reflection"):
+            expect(page.locator("#report-" + field)).to_have_value("")
+        expect(preview).not_to_contain_text("Folio B")
+        expect(preview).to_contain_text("81%")
         expect(page.locator("#work-filter")).to_have_value("Unreturned")
         expect(page.locator("#work-list input")).to_be_checked()
         assert page.inner_text("#work-preview") == portfolio
@@ -184,11 +249,21 @@ def exercise(page, home):
         expect(preview).to_contain_text("Late return")
         expect(preview).not_to_contain_text("Revised bridge")
         expect(page.locator("#report-activities input")).to_have_count(0)
+        style.select_option("summary")
+        subject.fill("Previous-year topic")
         checked.check()
         page.select_option("#period-view", "")
+        expect(subject).to_have_value("")
+        expect(style).to_have_value("full")
         expect(preview).to_be_empty()
         expect(checked).not_to_be_checked()
 
+        page.press("#period-report > summary", "Enter")
+        page.select_option("#report-kind", "Year")
+        generate()
+        style.select_option("index")
+        subject.fill("Ari only")
+        page.locator("#report-pick input").first.check()
         page.evaluate("window.LampNative = {save:(name, text) => { window.copy = {name, text}; }}")
         page.locator("#people button").last.press("Enter")
         page.press("#learning > summary", "Enter")
@@ -198,6 +273,9 @@ def exercise(page, home):
         generate()
         expect(page.locator("#report-print")).to_be_hidden()
         expect(preview).to_contain_text("Sibling review")
+        expect(subject).to_have_value("")
+        expect(style).to_have_value("full")
+        expect(page.locator("#report-pick input")).to_have_count(0)
         checked.check()
         save.press("Enter")
         saved = page.evaluate("window.copy")

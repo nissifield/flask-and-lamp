@@ -1,5 +1,11 @@
 # Flask and Lamp pilot handoff
 
+## Teaching week, take-home pages and reusable reports · 28 December 2026
+
+Start with the [private week planner](parent-planner.md#plan-a-family-week). [Swap and short sheet checks](../tests/day_sheet.py) cover two learners, fixed work, competing adult support, optional printing and undo. Typical three-task output fits one A4 page. Check long labels in print preview. The [dated report checks](../tests/period_report.py) now cover a family summary and selected evidence index with an optional subject label. The detailed report still includes the profile name and scores. Check the chosen copy before saving.
+
+The [planning worksheet](planning.md#keep-an-editable-copy-for-later) has a separate private unencrypted working file. It includes all drafts and notes for the learner, even hidden fields. Start a new file for a sibling. [Recovery tests](../tests/planning.py) cover invalid files, cancellation and separate formats. The [take-home check](../tests/term_four.py) exercises the optional paper bridge observations, return checklist and print separation. Ask an independent adult to try an unbriefed paper day only after approval. No real contacts, data, release keys or household changes were involved.
+
 ## One learner from plan to review · 28 December 2026
 
 Follow the [offline family guide](australian-home-education.md) with fictional work. The Australian ZIP has seven standalone pages, eight A4 term PDFs, a co-op guide and the year map. Rebuild it with `python3 tests/australia.py --refresh`. Run [the review inventory](pilot-review.md#check-the-candidate-files) after committing. The public branch carries the materials. The development branch also carries the planner, upgrade checker and automated tests.
