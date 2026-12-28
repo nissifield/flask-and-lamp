@@ -10,6 +10,8 @@ import unicodedata
 
 MAX_BYTES = 128 * 1024
 BUNDLE = {"schema", "id", "version", "publisher", "title", "rights", "lessons", "tutoring"}
+COLLECTION = {"schema", "id", "publisher", "title", "units"}
+PUBLICATION = {"collection", "prerequisites", "changes", "print"}
 LESSON = {"id", "title", "objective", "instructions", "materials", "assessment"}
 ID = re.compile(r"[a-z][a-z0-9-]{0,63}")
 VERSION = re.compile(r"(?:0|[1-9][0-9]{0,5})(?:\.(?:0|[1-9][0-9]{0,5})){2}")
@@ -50,15 +52,50 @@ def encoded(data):
     return (json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
+def version(value):
+    if type(value) is not str or not VERSION.fullmatch(value):
+        raise ValueError("Use a numbered version such as 1.0.0.")
+    return tuple(map(int, value.split(".")))
+
+
+def publication(pack):
+    info = pack["publication"]
+    fields(info, PUBLICATION, "the unit publication")
+    if type(info["collection"]) is not str or not ID.fullmatch(info["collection"]):
+        raise ValueError("Invalid collection ID.")
+    if type(info["print"]) is not bool:
+        raise ValueError("Specify whether printing is permitted.")
+    items(info["prerequisites"], 12, 64, "prerequisites")
+    required = info["prerequisites"]
+    if (len(set(required)) != len(required) or pack["id"] in required
+            or any(not ID.fullmatch(identifier) for identifier in required)):
+        raise ValueError("Use unique prerequisite unit IDs.")
+    changes = info["changes"]
+    if type(changes) is not list or not 1 <= len(changes) <= 30:
+        raise ValueError("Include 1 to 30 edition notes.")
+    previous = ()
+    for change in changes:
+        fields(change, {"version", "note"}, "an edition note")
+        current = version(change["version"])
+        if previous >= current:
+            raise ValueError("Use distinct editions in increasing order.")
+        previous = current
+        text(change["note"], 240, "the edition note")
+    if changes[-1]["version"] != pack["version"]:
+        raise ValueError("End the edition history with the supplied version.")
+
+
 def validate(pack):
     """Return the validated dictionary without modifying it. Errors contain no supplied values."""
-    fields(pack, BUNDLE, "the curriculum")
+    extra = type(pack) is dict and "publication" in pack
+    fields(pack, BUNDLE | {"publication"} if extra else BUNDLE, "the curriculum")
     if type(pack["schema"]) is not int or pack["schema"] != 1:
         raise ValueError("Choose curriculum schema 1.")
     if type(pack["id"]) is not str or not ID.fullmatch(pack["id"]):
         raise ValueError("Invalid curriculum ID.")
-    if type(pack["version"]) is not str or not VERSION.fullmatch(pack["version"]):
-        raise ValueError("Use a numbered version such as 1.0.0.")
+    version(pack["version"])
+    if extra:
+        publication(pack)
     for field, limit in (("publisher", 100), ("title", 160), ("rights", 500)):
         text(pack[field], limit, field)
     items(pack["tutoring"], 12, 400, "optional tutoring")
@@ -103,13 +140,73 @@ def loads(raw):
     return validate(_decode(raw))
 
 
+def load_public(raw):
+    """Keep schema 1 intact. A collection only groups independently versioned packs."""
+    data = _decode(raw)
+    if type(data) is not dict or data.get("schema") != "collection-1":
+        return validate(data)
+    fields(data, COLLECTION, "the collection")
+    if type(data["id"]) is not str or not ID.fullmatch(data["id"]):
+        raise ValueError("Invalid collection ID.")
+    text(data["publisher"], 100, "publisher")
+    text(data["title"], 160, "collection title")
+    if type(data["units"]) is not list or not 1 <= len(data["units"]) <= 12:
+        raise ValueError("Supply 1 to 12 units.")
+    seen = set()
+    for pack in data["units"]:
+        validate(pack)
+        info = pack.get("publication")
+        if not info or info["collection"] != data["id"] or pack["publisher"] != data["publisher"]:
+            raise ValueError("Each unit must match the collection ID and publisher.")
+        if pack["id"] in seen:
+            raise ValueError("Duplicate unit ID. Supply exactly one edition per unit.")
+        if not set(info["prerequisites"]) <= seen:
+            raise ValueError("List each prerequisite unit before the unit that uses it.")
+        seen.add(pack["id"])
+    if len(encoded(data)) > MAX_BYTES:
+        raise ValueError("Split the collection into files of at most 128 KiB.")
+    return data
+
+
+def fingerprint(pack):
+    return hashlib.sha256(encoded(pack)).hexdigest()
+
+
+def check_print(pack):
+    if not pack.get("publication", {}).get("print", True):
+        raise ValueError("This edition is for on-screen review only. Do not print or export it.")
+
+
+def worksheet(pack):
+    """Reprint from the original unit, without replacing the installed edition."""
+    check_print(pack)
+    pages = []
+    code = fingerprint(pack)
+    for lesson in pack["lessons"]:
+        materials = "".join(f'<li>{escape(item)}</li>' for item in lesson["materials"])
+        prompts = "".join(f'<li>{escape(item)}<hr></li>' for item in lesson["assessment"])
+        pages.append(f"""<section>
+<p>{escape(pack["publisher"])} · {escape(pack["title"])} · {pack["id"]} v{pack["version"]} / {lesson["id"]}</p>
+<h1>{escape(lesson["title"])}</h1><p>{escape(lesson["objective"])}</p>
+<ul>{materials}</ul><p>{escape(lesson["instructions"])}</p><ol>{prompts}</ol>
+<p>{escape(pack["rights"])}</p><small>Edition check · {code}</small></section>""")
+    return f"""<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learner worksheets · {escape(pack["title"])}</title>
+<style>body {{width:min(90%,44rem);margin:auto;font:1rem/1.5 system-ui;overflow-wrap:anywhere}}
+section+section {{break-before:page}} li {{break-inside:avoid}} hr {{margin-top:3em}}</style>
+{''.join(pages)}</html>
+"""
+
+
 def template(pack):
     # Tie private answers to this exact set of prompts, even after an accidental in-place edit.
-    return {"edition": hashlib.sha256(encoded(pack)).hexdigest(),
+    return {"edition": fingerprint(pack),
             "answers": {lesson["id"]: [""] * len(lesson["assessment"]) for lesson in pack["lessons"]}}
 
 
 def guide(pack, private):
+    check_print(pack)
     fields(private, {"edition", "answers"}, "the adult guide")
     expected = template(pack)
     if private["edition"] != expected["edition"]:
@@ -121,7 +218,7 @@ def guide(pack, private):
         responses = private["answers"][key]
         if type(responses) is not list or len(responses) != len(lesson["assessment"]):
             raise ValueError("Supply one answer or marking note for every prompt.")
-        pages.append(f'<h2>{escape(lesson["title"])}</h2><p>{escape(lesson["objective"])}</p><ol>')
+        pages.append(f'<h2>{key} · {escape(lesson["title"])}</h2><p>{escape(lesson["objective"])}</p><ol>')
         for prompt, answer in zip(lesson["assessment"], responses):
             text(answer, 1200, "each marking note", private=True)
             pages.append(f"<li>{escape(prompt)}<p>{escape(answer)}</p></li>")
@@ -134,6 +231,7 @@ li {{ break-inside:avoid }} h2 {{ break-after:avoid }}</style>
 <p>Private adult guide · {escape(pack['publisher'])} · {pack['id']} · {pack['version']}</p>
 <h1>{escape(pack['title'])}</h1>
 <p>{escape(pack['rights'])}</p>
+<small>Edition check · {expected["edition"]}</small>
 {''.join(pages)}
 </html>
 """
@@ -147,25 +245,43 @@ def read(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
-    for action in ("inspect", "build", "template", "guide"):
+    for action in ("inspect", "build", "template", "guide", "worksheet"):
         mode = modes.add_parser(action)
         mode.add_argument("source", type=Path)
+        mode.add_argument("--unit", help="Select a unit by ID from a collection")
         if action == "guide":
             mode.add_argument("answers", type=Path)
         if action != "inspect":
             mode.add_argument("destination", type=Path)
     args = parser.parse_args()
     try:
-        pack = loads(read(args.source))
+        pack = load_public(read(args.source))
+        if args.unit:
+            selected = [u for u in pack.get("units", []) if u["id"] == args.unit]
+            if not selected:
+                raise ValueError("Choose a unit ID listed in this collection.")
+            pack = selected[0]
         if args.mode == "inspect":
-            print(pack["publisher"], "·", pack["title"], "·", pack["id"], pack["version"])
-            print(pack["rights"])
-            print(len(pack["lessons"]), "lessons ·", len(pack["tutoring"]), "optional tutoring choices")
-            for lesson in pack["lessons"]:
-                print(lesson["id"], "·", lesson["title"], "·", len(lesson["assessment"]), "prompts")
+            print(pack["publisher"], "·", pack["title"], "·", pack["id"])
+            for unit in pack.get("units", [pack]):
+                print(unit["title"], "·", unit["id"], unit["version"], "·", fingerprint(unit))
+                print(unit["rights"])
+                if "publication" in unit:
+                    info = unit["publication"]
+                    print("Printing allowed" if info["print"] else "Screen review only")
+                    print("Prerequisites", ", ".join(info["prerequisites"]) or "none")
+                    for change in info["changes"]:
+                        print(change["version"], "·", change["note"])
+                print(len(unit["lessons"]), "lessons ·", len(unit["tutoring"]), "optional tutoring choices")
+                for lesson in unit["lessons"]:
+                    print(lesson["id"], "·", lesson["title"], "·", len(lesson["assessment"]), "prompts")
             return
         if args.mode == "build":
             content = encoded(pack)
+        elif "units" in pack:
+            raise ValueError("Select one unit with --unit before preparing sheets or guides.")
+        elif args.mode == "worksheet":
+            content = worksheet(pack).encode()
         else:
             target = args.destination.resolve()
             if (Path(__file__).resolve().parents[1] in target.parents
@@ -176,7 +292,7 @@ def main():
         os.umask(0o077)
         with args.destination.open("xb") as out:
             out.write(content)
-        print("Saved", args.mode, "·", pack["id"], pack["version"])
+        print("Saved", args.mode, "·", pack["id"], pack.get("version", "collection"))
     except FileExistsError:
         parser.exit(1, "Choose a new output path. Existing files are preserved.\n")
     except ValueError as error:

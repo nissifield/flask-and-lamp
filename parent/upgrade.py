@@ -33,7 +33,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", help="an explicit owner-only copy of plan.json")
     parser.add_argument("--previous", action="store_true",
-                        help="stop if the plan uses the new teaching-period fields")
+                        help="stop on teaching periods or collection metadata")
     parser.add_argument("--same-as", metavar="FROZEN", help="also require an exact byte match")
     args = parser.parse_args()
     try:
@@ -51,14 +51,17 @@ def main():
         return 1
 
     periods = any("period" in person or "history" in person for person in plan["people"])
-    if periods and args.previous:
-        print("STOP. Earlier planner readers reject teaching periods. Use a matching snapshot.", file=sys.stderr)
+    collections = any("publication" in unit for unit in plan.get("providers", []))
+    if (periods or collections) and args.previous:
+        print("STOP. An earlier reader can reject this plan. Use a matching snapshot.", file=sys.stderr)
         return 3
     print("Current planner accepts this copy.")
     if periods:
         print("Teaching periods present. Keep all readers on the updated version.")
-    else:
-        print("No teaching-period fields. Check the intended reader separately.")
+    if collections:
+        print("Collection units present. Update all readers before importing.")
+    if not periods and not collections:
+        print("No teaching periods or collection units. Check the intended reader separately.")
     if args.same_as is not None:
         print("The plan files match byte for byte.")
     return 0

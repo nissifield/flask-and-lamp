@@ -142,6 +142,17 @@ def rehearse(work, prior):
     original = frozen / "plan.json"
     inspect_copy(original, "--previous")
     previous_reader(prior, original)
+    collection = json.loads((ROOT / "portal/sample-collection.json").read_text())
+    with_units = work / "library.json"
+    with_units.write_text(json.dumps(dict(before, providers=collection["units"])))
+    inspect_copy(with_units)
+    inspect_copy(with_units, "--previous", expected=3)
+    previous_reader(prior, with_units, rejected=True)
+    # A standalone schema 1 sample still works in the earlier reader.
+    single = json.loads((ROOT / "portal/sample-provider.json").read_text())
+    with_units.write_text(json.dumps(dict(before, providers=[single])))
+    inspect_copy(with_units, "--previous")
+    previous_reader(prior, with_units)
     candidate = deepcopy(before)
     profile = candidate["people"][0]
     profile.update(period="2029-02-01", history=[dict(period="2028-01-01", goals=profile["goals"])], goals=[])

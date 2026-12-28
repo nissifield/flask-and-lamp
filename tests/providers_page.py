@@ -27,6 +27,15 @@ def check(page):
     with page.expect_download() as event:
         page.get_by_role("link", name="Download sample JSON").press("Enter")
     sample = json.loads(event.value.path().read_text())
+    editions = []
+    for heading in ("Download original collection", "Download correction"):
+        with page.expect_download() as event:
+            page.get_by_role("link", name=heading).press("Enter")
+        editions.append(json.loads(event.value.path().read_text())["units"])
+    old, new = editions
+    assert old[0] == new[0] and old[1]["version"] == "1.0.0" and new[1]["version"] == "1.0.1"
+    assert old[1]["lessons"][0]["assessment"] != new[1]["lessons"][0]["assessment"]
+    assert old[1]["lessons"][1] == new[1]["lessons"][1]
     activity = page.locator("article")
     for field in ("publisher", "title", "version"):
         expect(activity).to_contain_text(sample[field])

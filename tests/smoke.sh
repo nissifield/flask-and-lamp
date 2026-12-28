@@ -18,6 +18,10 @@ curl -fsS "$base/preview/" >/dev/null
 curl -fsS "$base/preview/tour.js" >/dev/null
 curl -fsS "$base/preview/score.png" >/dev/null
 curl -fsS "$base/garden.html" | grep -F "Present your plan" >/dev/null
+curl -fsS "$base/providers.html" | grep -F "sample-collection-correction.json" >/dev/null
+for pack in sample-collection sample-collection-correction; do
+  curl -fsS "$base/$pack.json" | grep -F "collection-1" >/dev/null
+done
 curl -fsS "$base/term.html" | grep -F "Welcome to Willow Bend" >/dev/null
 curl -fsS "$base/term-two.html" | grep -F "Harbour Lights" >/dev/null
 curl -fsS "$base/term-three.html" | grep -F "The Clockwork Fair" >/dev/null

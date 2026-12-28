@@ -12,6 +12,8 @@ sys.path.insert(0, str(ROOT / "classroom"))
 import provider
 
 SAMPLE = ROOT / "portal/sample-provider.json"
+COLLECTION = ROOT / "portal/sample-collection.json"
+CORRECTION = ROOT / "portal/sample-collection-correction.json"
 TOOL = ROOT / "classroom/provider.py"
 
 
@@ -62,6 +64,28 @@ class Provider(unittest.TestCase):
         with self.assertRaises(ValueError):
             provider.validate(dict(self.pack, lessons=large))
 
+    def test_collection_contract(self):
+        collection = provider.load_public(COLLECTION.read_bytes())
+        first, second = collection["units"]
+        for invalid in (dict(collection, units=[second, first]), dict(collection, units=[first, first]),
+                        dict(collection, units=[]), dict(collection, publisher="Impostor"),
+                        dict(collection, keys=[]), dict(collection, id="other-collection")):
+            with self.assertRaises(ValueError):
+                provider.load_public(json.dumps(invalid))
+        info = second["publication"]
+        for change in ({"prerequisites": [first["id"]] * 2}, {"print": 1}, {"answers": []},
+                       {"prerequisites": ["missing"]}, {"changes": info["changes"] * 2},
+                       {"changes": [dict(version="1.1.0", note="Wrong edition")]}):
+            unit = dict(second, publication=dict(info, **change))
+            with self.assertRaises(ValueError):
+                provider.load_public(json.dumps(dict(collection, units=[first, unit])))
+        restricted = dict(second, publication=dict(info, print=False))
+        provider.validate(restricted)
+        with self.assertRaisesRegex(ValueError, "on-screen"):
+            provider.worksheet(restricted)
+        with self.assertRaisesRegex(ValueError, "on-screen"):
+            provider.guide(restricted, {})
+
     def test_cli_and_private_guide(self):
         def run(*args, ok=True):
             result = subprocess.run([sys.executable, TOOL, *args], capture_output=True)
@@ -94,6 +118,33 @@ class Provider(unittest.TestCase):
                 provider.guide(edited, answers)
             with self.assertRaises(ValueError):
                 provider.guide(self.pack, dict(answers, answers={}))
+            # Retain both versions separately. Reprint the earlier edition and a matching
+            # adult guide after the correction without moving the library backwards.
+            original = Path(work) / "original.json"
+            notes = Path(work) / "original-notes.json"
+            adult = Path(work) / "original-guide.html"
+            learner = Path(work) / "reprint.html"
+            run("build", COLLECTION, original)
+            issue = provider.load_public(original.read_bytes())["units"][1]
+            identifier = provider.fingerprint(issue)
+            self.assertIn(identifier.encode(), run("inspect", original))
+            self.assertNotIn(identifier.encode(), run("inspect", CORRECTION))
+            unit = ["--unit", "bridge-evidence"]
+            run("template", original, notes, ok=False)
+            run("template", original, notes, *unit)
+            responses = json.loads(notes.read_bytes())
+            for key, prompts in responses["answers"].items():
+                responses["answers"][key] = ["Adult only"] * len(prompts)
+            notes.write_text(json.dumps(responses))
+            run("guide", CORRECTION, notes, adult, *unit, ok=False)
+            run("guide", original, notes, adult, *unit)
+            run("worksheet", original, learner, *unit)
+            for sheet in (adult, learner):
+                self.assertIn(identifier, sheet.read_text())
+                self.assertIn("1.0.0", sheet.read_text())
+            self.assertIn("Adult only", adult.read_text())
+            for excluded in ("Adult only", "bridge-trials", "Ask for one suggestion", "1.0.1"):
+                self.assertNotIn(excluded, learner.read_text())
             # The tool refuses private output anywhere in a checkout.
             (Path(work) / ".git").mkdir()
             run("template", output, Path(work) / "hidden.json", ok=False)

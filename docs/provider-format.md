@@ -20,7 +20,7 @@ Only the **built curriculum JSON** is for distribution. Choose a trusted distrib
 
 ## Schema 1
 
-Each object must contain exactly the fields below. Supply every list even when empty. Use UTF-8 JSON, at most 128 KiB for both the input and its compact edition. All text is printable single-line plain text. Keep each handbook, file attachment, private answer guide and learner record separate.
+A standalone pack uses the fields below. A collection unit adds the publication details described later. Supply every list even when empty. Use UTF-8 JSON, at most 128 KiB for both the input and its compact edition. All text is printable single-line plain text. Keep each handbook, file attachment, private answer guide and learner record separate.
 
 | Curriculum field | Expected content |
 | --- | --- |
@@ -61,3 +61,41 @@ python3 classroom/provider.py guide "$work/paper-bridges.json" "$work/private-an
 Open the resulting HTML on a trusted adult computer. Print it separately and store it with the matching edition. Changed prompts or a mismatched edition will fail validation. This comparison checks that the template matches the content. It does not verify author identity. Never give learners the private template or completed guide.
 
 Run `python3 tests/provider.py` to rehearse validation, revision handling, guide generation and refusal to overwrite an existing file.
+
+## Publish and correct a collection
+
+The [original bridge collection](../portal/sample-collection.json) and [correction](../portal/sample-collection-correction.json) are a fictional pair. Each is one UTF-8 file within the same 128 KiB input and compact size limits. Older standalone schema 1 files still work. Use the [five-minute rehearsal](provider-pilot.md) with invented work only.
+
+| Field | Contract |
+| --- | --- |
+| Collection | Exactly `schema` set to `"collection-1"`, stable `id`, `publisher`, `title` and ordered `units`. Use the same text limits and ID rules as a standalone pack. |
+| Units | 1–12 schema 1 packs with distinct IDs, the same publisher and one extra `publication` object each. Each has its own version, rights, lessons and optional tutoring descriptions. |
+| Publication | Exactly `collection` matching the collection ID, `prerequisites` listing unique earlier unit IDs, `print` as a Boolean and `changes` as an ordered list of 1–30 entries. A prerequisite is advice. The family can already have covered it elsewhere. |
+| Changes | Each entry has exactly `version` and a plain-text `note` of up to 240 characters. Increase version numbers and append a note with each change. Preserve the earlier history. End with the supplied unit version. |
+
+Keep unit and lesson IDs stable. For a correction, edit the affected unit, increment its version and append a clear note. Leave the other units alone. Keep original files and guides under separate filenames. Example commands use the private work folder created above.
+
+```sh
+python3 classroom/provider.py build portal/sample-collection.json "$work/original.json"
+python3 classroom/provider.py build portal/sample-collection-correction.json "$work/corrected.json"
+python3 classroom/provider.py inspect "$work/original.json"
+python3 classroom/provider.py inspect "$work/corrected.json"
+python3 classroom/provider.py template "$work/original.json" "$work/notes-100.json" --unit bridge-evidence
+```
+
+Fill the private notes **by hand** as above. To reprint the earlier edition after a correction, run both commands against the original file. Use a fresh destination for each run. The planner stays on the new version.
+
+```sh
+python3 classroom/provider.py worksheet "$work/original.json" "$work/learner-100.html" --unit bridge-evidence
+python3 classroom/provider.py guide "$work/original.json" "$work/notes-100.json" "$work/adult-100.html" --unit bridge-evidence
+```
+
+Prepare a new template for the corrected file before marking that edition. Do not reuse old notes with a new file. Compare the identifiers, version and edition code on the reprinted worksheets and separate guide. The code is the SHA-256 digest of the compact, sorted-key UTF-8 unit with a trailing line break. An editor can read it using `inspect`. A parent can see it in the collection preview. Ask a known publisher representative for a separate trusted list of codes and permission terms. A matching code identifies content. The name in the file cannot establish authorship.
+
+## Review a family import
+
+In **Provider library** preview the collection, examine each lesson and its history, and select only the units needed. Review any changed fields or removed lessons. All worksheets in a replaced unit gain the new edition label. Identical saved units are skipped when other units are available. Duplicate-only files, older or conflicting editions, changes to past notes and publisher or collection conflicts are rejected. Select **Clear** to cancel before saving. The library holds up to 12 units or packs and 256 KiB in the private planner. The latest library change can be undone in the same signed-in session. The planner leaves prior work, marks and weekly activity references as recorded.
+
+For screen-only editions, set `print` to `false`. The planner hides lesson printing, sheet saving and scheduling, and the publisher tool refuses printable worksheets and guides. These controls cannot prevent copying the original file. Even when printing is enabled, the adult must check permitted recipients, copy counts, reprints and distribution terms.
+
+Where a saved printable lesson offers tutoring, choose the learner and teaching period first. **Ask a tutor about this lesson** prepares a single question in the private handover. No evidence is selected initially. Select the minimum necessary records, check the preview for identifying free text and share only through an independently verified, supervised arrangement. Record any returned paper feedback manually as **Reviewer comment**. Nothing is sent or graded by the planner.

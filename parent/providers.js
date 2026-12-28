@@ -10,6 +10,7 @@ const providerLibrary = (() => {
     get('agree').checked = false;
     get('accept').disabled = get('review').hidden = true;
     get('candidate').replaceChildren();
+    get('selection').textContent = '';
     get('status').textContent = '';
     if (clearInput) get('form').reset();
     return ticket;
@@ -51,20 +52,69 @@ const providerLibrary = (() => {
       output.remove();
     }
   }
+  function tutorQuestion(reference) {
+    const area = node('details', '');
+    const label = node('label', 'One question about this lesson');
+    const question = node('input');
+    question.maxLength = 240;
+    question.autocomplete = 'off';
+    question.spellcheck = false;
+    label.append(question);
+    area.append(node('summary', 'Ask a tutor about this lesson'),
+      node('p', 'Choose the learner profile first. Use a verified adult channel and agree on supervision. Leave names, contacts and personal details out. Nothing is sent.'),
+      label, button('Choose evidence for this question', () => {
+        const text = question.value.trim();
+        if (!text) return question.focus();
+        if (!workRows(learningPeriod()?.goals || []).length)
+          return status('Choose a learner and teaching period with saved work before preparing a tutor copy.');
+        if ((el('work-list').querySelector('input:checked') ||
+             [...el('handover').querySelectorAll('input')].some(field => field.value)) &&
+            !confirm('Clear the current copy details and selection to prepare a new tutor question?')) return;
+        // Reuse the learner's isolated copy preview. Start with all evidence
+        // unselected and no scores, task references or existing copy details.
+        el('learning').open = el('portfolio').open = true;
+        el('work-recipient').value = 'Educator handover';
+        resetRecipient();
+        el('work-all').click();
+        el('handover-role').value = 'Tutor';
+        el('handover-goals').value = reference;
+        el('handover-questions').value = text;
+        question.value = '';
+        previewWork();
+        el('work-message').textContent = 'Tutor question for ' + plan.people[selected].name +
+          '. Select only work this tutor should see. Check the preview. Record a paper reply as a Reviewer comment.';
+        el('work-message').focus();
+      }));
+    return area;
+  }
+
+  function publication(pack, block) {
+    const info = pack.publication;
+    if (!info) return;
+    block.append(node('p', info.collection + ' · ' + (info.print ? 'Check print conditions above' : 'Screen review only') +
+      ' · Prerequisites · ' + (info.prerequisites.join(', ') || 'None')));
+    const log = node('details', '');
+    log.append(node('summary', 'Edition history'));
+    for (const entry of info.changes) log.append(node('p', 'v' + entry.version + ' · ' + entry.note));
+    block.append(log);
+  }
+
   function show(pack, saved) {
     const block = node('details', '');
     block.open = !saved;
     block.append(node('summary', pack.title + ' · v' + pack.version + ' · ' + pack.publisher),
       node('p', pack.id + ' · ' + pack.rights));
+    publication(pack, block);
     for (const lesson of pack.lessons) {
       const detail = node('details', '');
       const text = sheet(pack, lesson);
       detail.append(node('summary', lesson.title), node('pre', text));
-      if (saved) {
+      if (saved && pack.publication?.print !== false) {
         const ref = pack.id + ' v' + pack.version + ' / ' + lesson.id;
         detail.append(button('Plan this lesson', () => learningWeek.offer(lesson.title, ref)),
           button('Save learner sheet', () => download('family-lesson.txt', text)));
         if (!window.LampNative) detail.append(button('Print learner sheet', () => printSheet(text)));
+        if (pack.tutoring.length) detail.append(tutorQuestion(ref));
       }
       block.append(detail);
     }
@@ -84,6 +134,72 @@ const providerLibrary = (() => {
         change(packs().filter(p => p.id !== pack.id), 'Pack removed. Scheduled activities are unchanged.');
     }));
     return block;
+  }
+  function describeChange(pack, old) {
+    if (!old) return 'New unit · v' + pack.version;
+    const changes = [];
+    const earlier = new Map(old.lessons.map(lesson => [lesson.id, lesson]));
+    for (const lesson of pack.lessons) {
+      const prior = earlier.get(lesson.id);
+      earlier.delete(lesson.id);
+      if (!prior) changes.push('New lesson · ' + lesson.title);
+      else {
+        const fields = ['title', 'objective', 'instructions', 'materials', 'assessment']
+          .filter(field => JSON.stringify(lesson[field]) !== JSON.stringify(prior[field]));
+        if (fields.length) changes.push(lesson.title + ' · changed ' + fields.join(', '));
+        if (fields.includes('assessment')) {
+          const count = Math.max(prior.assessment.length, lesson.assessment.length);
+          for (let i = 0; i < count; i++) {
+            if (prior.assessment[i] === lesson.assessment[i]) continue;
+            changes.push('Question ' + (i + 1) + ' before · ' + (prior.assessment[i] || 'None'),
+              'After · ' + (lesson.assessment[i] || 'Removed'));
+          }
+        }
+      }
+    }
+    for (const lesson of earlier.values()) changes.push('Removed lesson · ' + lesson.title);
+    if (pack.rights !== old.rights || pack.publication?.print !== old.publication?.print)
+      changes.push('Printing or rights changed');
+    return 'Replaces v' + old.version + ' with v' + pack.version + '. All worksheets in this unit get the new edition.' +
+      '\n' + (changes.join('\n') || 'Lesson content unchanged.');
+  }
+
+  function chosen() {
+    if (!candidate) return [];
+    if (!candidate.units) return [candidate];
+    const ids = new Set([...get('candidate').querySelectorAll('input:checked')].map(input => input.value));
+    return candidate.units.filter(unit => ids.has(unit.id));
+  }
+  function selection() {
+    const units = chosen();
+    get('accept').disabled = !units.length || !get('agree').checked;
+    get('selection').textContent = units.length ?
+      'Selected · ' + units.map(unit => unit.id + ' v' + unit.version).join(', ') : 'Select at least one new or updated unit.';
+  }
+  function display(candidate) {
+    const panel = get('candidate');
+    const old = unit => packs().find(p => p.id === unit.id);
+    if (candidate.units) {
+      panel.append(node('h3', candidate.title + ' · ' + candidate.publisher));
+      for (const unit of candidate.units) {
+        const field = node('input');
+        field.type = 'checkbox';
+        field.value = unit.id;
+        field.disabled = candidate.unchanged.includes(unit.id);
+        field.onchange = () => { get('agree').checked = false; selection(); };
+        const label = node('label', '');
+        label.className = 'check';
+        label.append(field, node('span', unit.title + ' · v' + unit.version));
+        panel.append(label, node('pre', field.disabled ? 'Already saved · unchanged' : describeChange(unit, old(unit))),
+          node('p', 'Edition code · ' + candidate.checks[unit.id]), show(unit, false));
+      }
+      status('Review the contents and choose units. Identical editions stay in place.');
+    } else {
+      panel.append(show(candidate, false));
+      status(old(candidate) ? describeChange(candidate, old(candidate)) : 'New pack. Review each lesson and permission before saving.');
+    }
+    get('review').hidden = false;
+    selection();
   }
   function render() {
     get('saved').replaceChildren(...packs().map(p => show(p, true)));
@@ -121,19 +237,18 @@ const providerLibrary = (() => {
       const pack = await api('bundle', {text});
       if (!key || id !== ticket) return;
       candidate = pack;
-      const old = packs().find(p => p.id === pack.id);
-      get('candidate').append(show(pack, false));
-      get('review').hidden = false;
-      status(old ? 'Replaces v' + old.version + ' with v' + pack.version + '. Existing weekly references stay unchanged.'
-        : 'New pack. Review each lesson and permission before saving.');
+      display(pack);
     } catch (error) {
       if (key && id === ticket) status(error.message);
     }
   };
-  get('agree').onchange = () => { get('accept').disabled = !candidate || !get('agree').checked; };
+  get('agree').onchange = selection;
   get('accept').onclick = () => {
-    if (candidate && get('agree').checked)
-      change([...packs().filter(p => p.id !== candidate.id), candidate], 'Pack saved in the private planner.');
+    const units = chosen();
+    if (!units.length || !get('agree').checked) return;
+    const library = new Map(packs().map(unit => [unit.id, unit]));
+    for (const unit of units) library.set(unit.id, unit);
+    change([...library.values()], 'Selection saved in the private planner.');
   };
   get('clear').onclick = () => reset(true);
   get('undo').onclick = () => { if (undo) change(undo, 'Previous library restored.', true); };
