@@ -163,6 +163,12 @@ The classroom works without the phone apps or router controls. The options below
 - **Do not remove the `classroom` volume.** Before updating, stop the stack and back up the entire volume, including hidden files. Follow the [backup and recovery guide](docs/recovery.md). Docker and Podman use separate storage; follow the migration guide before switching.
 - Update notices are disabled. Check upstream releases manually.
 
+## Future development · Decentralised Education and Family Sovereignty
+
+**Long-term plans only.** We want families to keep control of their records and teaching choices while learning with churches, educators and homeschooling co-ops, both Christian and non-Christian.
+
+The [roadmap](https://github.com/nissifield/flask-and-lamp/issues/135) starts with portable records in open formats and independent recovery from encrypted backups. Later goals include signed curriculum editions from independent publishers, optional verification of portfolios and review packs, and private group planning. Self-hosted community hubs could exchange only approved resources. Children’s information would stay private by default, and families could keep teaching offline without joining a network.
+
 ## Licences
 
 Original software uses [GNU AGPL version 3 only](LICENSE). Original teaching materials and documentation use [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt). Families may print, adapt and share the covered lessons. Keep credits, identify changes and share adaptations on compatible terms.
