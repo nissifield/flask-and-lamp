@@ -1,6 +1,6 @@
 # Print and teach offline
 
-**Ages 7–10 · 40 weeks · 200 daily activities**
+**Core projects for ages 7–10 · 40 weeks · 200 daily activities**
 
 Try [A picnic for everyone](practice/picnic-for-everyone.pdf) with twelve marks and a pencil. For the adult, twelve shared equally among three gives four each. With four people, everyone gets three. Open a PDF and use **Download raw file** to save it before you go offline. The PDFs work without a server or classroom account. Keep completed sheets private. Printing a practice assessment does not send a score to Kolibri.
 
@@ -19,6 +19,17 @@ Each ten-week project combines Bible study, English, maths and science. Print th
 | **The Clockwork Fair** · Solve a mystery at a travelling toy fair | [A4](terms/clockwork-fair-learner-a4.pdf) · [US Letter](terms/clockwork-fair-learner-letter.pdf) | [A4](terms/clockwork-fair-teaching-guide-a4.pdf) · [US Letter](terms/clockwork-fair-teaching-guide-letter.pdf) |
 | **Mountain Mail** · Find a mountain postal route | [A4](terms/mountain-mail-learner-a4.pdf) · [US Letter](terms/mountain-mail-learner-letter.pdf) | [A4](terms/mountain-mail-teaching-guide-a4.pdf) · [US Letter](terms/mountain-mail-teaching-guide-letter.pdf) |
 
+## One project for siblings
+
+The [BR1 paper bridge example](../docs/mixed-age.md) uses the same story and supplies for three levels of readiness. Choose page 1 for counting, page 2 for measuring or page 3 for checking a claim. An adult can read the same numbers and instructions aloud. The age suggestions from 5 to 12 apply to this sample week. The full four projects cover ages 7–10.
+
+| Edition | Learners, three single-sided pages | Adult guide, two pages |
+| --- | --- | --- |
+| A4 | [Tasks A, B, C](mixed-age/bridge-learners-a4.pdf) | [Preparation and worked examples](mixed-age/bridge-adults-a4.pdf) |
+| US Letter | [Tasks A, B, C](mixed-age/bridge-learners-letter.pdf) | [Preparation and worked examples](mixed-age/bridge-adults-letter.pdf) |
+
+Keep the adult guide separate. For a single reprint, download the [standalone activity](../docs/mixed-age.html), open the file locally and select the task before printing.
+
 ## Try a shorter lesson
 
 - **One session** — [Pack every copy](practice/harbour-lights-week-4-wednesday.pdf) asks how many boxes a boat will need to deliver 29 newspapers. For a practical science activity, try [Paper bridges](practice/paper-bridges.pdf) with two books and six pencils.
@@ -28,6 +39,8 @@ Each ten-week project combines Bible study, English, maths and science. Print th
 ## Rehearse a week with fictional learners
 
 [Download the complete offline kit](pilot/bridge-kit.zip), extract the folder and open `docs/bridge-pilot.html`. The adult facilitator keeps the event cards, private checks and adult notes separate. Try it yourself with fictional profiles. Do not collect information about children.
+
+Use the blank facilitator sheet on paper or open [the optional offline scorecard](../docs/pilot-scorecard.html) in the extracted folder. It keeps a single comparison in memory. Enter whole seconds, count repeated entries and track missed tasks. A blank cell means unobserved. Clear both rounds before sharing a device.
 
 | Print single-sided | A4 | US Letter |
 | --- | --- | --- |

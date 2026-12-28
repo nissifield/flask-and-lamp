@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Compare two teaching weeks · Flask and Lamp</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:#1b4037;background:#f3f3ea;font:1.04rem/1.48 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:52rem;margin:auto;padding:clamp(.7rem,3vw,2rem)}
+header,section{padding:clamp(.85rem,3vw,1.5rem);background:white;border-radius:.85rem;margin-bottom:1rem}
+header{background:#174637;color:white}
+h1,h2{font:normal 2rem/1.12 Georgia,serif;margin:.4rem 0}
+h2{font-size:1.6rem} p{margin:.65rem 0}
+a{color:inherit;text-underline-offset:.2em}
+label,th{font-weight:600;text-align:left}
+select,input,button{display:block;font:inherit;color:inherit;background:white;padding:.55rem;border:1px solid #667d75;border-radius:.5rem;max-width:100%}
+input,select{width:100%}button{cursor:pointer;font-weight:600}
+button:disabled{opacity:.65;cursor:default}
+:focus-visible{outline:solid 3px #ae4e14;outline-offset:3px}
+header a:focus-visible{outline-color:#ffdf87}
+.actions,.pair{display:flex;flex-wrap:wrap;gap:.7rem;margin:.75rem 0}
+.pair label{flex:1 1 14rem}
+#start,#print{background:#174637;color:white}
+#clear{color:#832919}
+table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:.95rem}
+th,td{padding:.4rem;border-bottom:1px solid #b7c7bf}
+th:first-child{width:47%}
+td input{appearance:textfield}td input::-webkit-inner-spin-button{display:none}
+tbody th{font-weight:400}thead,tfoot{background:#e8f0e9}
+#clock{font-size:1.4rem;font-variant-numeric:tabular-nums}
+#message{font-weight:600}#message:empty{margin:0}
+#sheet{display:none}#sheet th:first-child{width:48%}
+@media(max-width:26rem){th,td{padding:.25rem}td input{padding:.5rem .15rem}table{font-size:.88rem}}
+@page{margin:15mm}
+@media print {
+ main{display:none}body{font:11pt/1.28 Arial,sans-serif;color:black;background:white}
+ body::before{content:"Return to the scorecard and use Print comparison after checking the entries."}
+ body.ready::before{content:none}body.ready #sheet{display:block}
+ th,td{padding:1.6mm}h1{font-size:21pt}table{font-size:10.5pt}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<b>Flask and Lamp · Facilitator copy</b>
+<h1>Compare two teaching weeks</h1>
+<p>Use the same fictional <a href="bridge-pilot.html#begin">paper bridge week</a> for both rounds. Try both methods in one role. Reverse the order for the next rehearsal.</p>
+</header>
+<noscript>Use the <a href="bridge-pilot.html#observe">paper comparison sheet</a> without JavaScript.</noscript>
+<form id="session" autocomplete="off">
+<section>
+<h2>Before you start</h2>
+<p>Practise with invented work. Independent sessions require approval and adult consent. Stop on a privacy or access problem. Never enter a name or an account detail. The page keeps entries only while open. Review any printout privately and agree when to destroy it.</p>
+<div class="pair">
+<label>Role<select id="role"><option value="">Choose a role</option><option>Parent with siblings</option><option>Mixed-age educator</option></select></label>
+<label>First round<select id="order"><option value="">Choose a method</option><option>Usual</option><option>Flask and Lamp</option></select></label>
+</div>
+</section>
+<section>
+<h2>Time a task</h2>
+<p>Enter whole seconds below or use this optional timer. Stop before a break. Choose Waiting to time a delay separately. Each stop adds the interval to the selected cell.</p>
+<div class="pair">
+<label>Method<select id="method"><option value="0">Usual</option><option value="1">Flask and Lamp</option></select></label>
+<label>Task<select id="stage"></select></label>
+</div>
+<b id="clock" aria-live="off">0 s</b>
+<div class="actions"><button type="button" id="start">Start timer</button><button type="button" id="stop" disabled>Stop and add</button></div>
+<p id="message" role="status" tabindex="-1"></p>
+</section>
+<section>
+<h2>Compare the rounds</h2>
+<p>Leave unobserved steps blank. Enter zero only if you observed zero. An active total needs all six tasks. Waiting and counts are always separate.</p>
+<table aria-label="Time in seconds and counts by method">
+<thead><tr><th scope="col">Measure</th><th scope="col">Usual</th><th scope="col">Flask and Lamp</th></tr></thead>
+<tbody id="metrics"></tbody>
+<tfoot><tr><th scope="row">Active seconds</th><td id="usual"></td><td id="lamp"></td></tr></tfoot>
+</table>
+<h2>Check for barriers</h2>
+<p>Ask where help was needed and what the adult would skip. Record any specific concern privately, outside this sheet. Honour a withdrawal by clearing the form and destroying saved copies.</p>
+<div class="pair" id="barriers"></div>
+<p>Check the role, order, task times and counts together. A practice run cannot establish a time saving.</p>
+<div class="actions"><button type="button" id="print">Print comparison</button><button id="clear" type="button">Clear both rounds</button></div>
+<p id="notice" role="status" tabindex="-1"></p>
+</section>
+</form>
+</main>
+<div id="sheet"></div>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const session = byId('session'), stage = byId('stage'), method = byId('method');
+const measures = ['Setup and first lesson','Find the parent report','Plan and prepare','Daily admin and reprint',
+  'Review and handover','Prepare next week','Waiting','Repeated entries','Requests for help',
+  'Unused pages','Missing tasks','Duplicate tasks'];
+const methods = ['Usual','Flask and Lamp'];
+function element(tag, text) {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  return item;
+}
+const cells = measures.map((text, i) => {
+  if (i < 7) stage.add(new Option(text, String(i)));
+  const row = byId('metrics').insertRow();
+  const title = text + (i < 7 ? ' · seconds' : ' · count');
+  const heading = element('th', title);
+  heading.scope = 'row';
+  row.append(heading);
+  return methods.map((name, j) => {
+    const field = document.createElement('input');
+    field.setAttribute('aria-label', name + ' · ' + title);
+    field.type = 'number';
+    field.inputMode = 'numeric';
+    field.min = '0';
+    field.step = '1';
+    field.max = '99999';
+    field.id = 'measure-' + i + '-' + j;
+    row.insertCell().append(field);
+    return field;
+  });
+});
+for (const name of methods) {
+  const label = element('label', name + ' · barrier');
+  const select = document.createElement('select');
+  for (const value of ['Unobserved','None seen','Access','Privacy','Access and privacy']) select.add(new Option(value, value));
+  label.append(select);
+  byId('barriers').append(label);
+}
+function totals() {
+  for (const [i, id] of ['usual','lamp'].entries()) {
+    const fields = cells.slice(0,6).map(row => row[i]);
+    const complete = fields.every(field => field.value && field.validity.valid);
+    byId(id).textContent = complete ? fields.reduce((sum, field) => sum + field.valueAsNumber, 0) : 'Incomplete';
+  }
+}
+let timer, startTime;
+const seconds = () => Math.round((performance.now() - startTime) / 1000);
+function running(active) {
+  byId('start').disabled = stage.disabled = method.disabled = byId('print').disabled = active;
+  byId('stop').disabled = !active;
+  if (!active) {
+    clearInterval(timer);
+    timer = null;
+    byId('clock').textContent = '0 s';
+  }
+}
+byId('start').onclick = () => {
+  const field = cells[stage.value][method.value];
+  if (!field.reportValidity()) return;
+  startTime = performance.now();
+  timer = setInterval(() => { byId('clock').textContent = seconds() + ' s'; }, 250);
+  byId('message').textContent = 'Timing ' + field.getAttribute('aria-label');
+  running(true);
+  byId('stop').focus();
+};
+byId('stop').onclick = () => {
+  const field = cells[stage.value][method.value];
+  const interval = seconds();
+  running(false);
+  byId('clock').textContent = interval + ' s';
+  if (!field.validity.valid || Number(field.value) + interval > Number(field.max)) {
+    byId('message').textContent = 'Interval of ' + interval + ' seconds was not added. Check this entry.';
+    field.focus();
+    return;
+  }
+  field.value = Number(field.value) + interval;
+  totals();
+  byId('message').textContent = field.getAttribute('aria-label') + ' · ' + field.value + ' total.';
+  byId('start').focus();
+};
+function clearSheet() {
+  byId('sheet').replaceChildren();
+  document.body.classList.remove('ready');
+}
+byId('print').onclick = () => {
+  if (!session.reportValidity()) return;
+  if (!byId('role').value || !byId('order').value) {
+    byId('notice').textContent = 'Choose the role and first round before printing.';
+    byId(byId('role').value ? 'order' : 'role').focus();
+    return;
+  }
+  const sheet = byId('sheet'), table = document.querySelector('table').cloneNode(true);
+  table.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+  table.querySelectorAll('input').forEach((node, index) => {
+    node.replaceWith(cells[Math.floor(index / 2)][index % 2].value || '—');
+  });
+  sheet.append(element('h1','Paper bridge week · Private comparison'),
+    element('p',byId('role').value + ' · First round · ' + byId('order').value),
+    element('p','A dash means unobserved. Active totals exclude waiting. Keep this sheet private.'), table);
+  document.querySelectorAll('#barriers select').forEach((select,i) => {
+    sheet.append(element('p',methods[i] + ' · Barrier · ' + select.value));
+  });
+  document.body.classList.add('ready');
+  try { window.print(); } finally { clearSheet(); }
+};
+function reset() {
+  running(false);
+  session.reset();
+  clearSheet();
+  totals();
+  byId('message').textContent = byId('notice').textContent = '';
+}
+byId('clear').onclick = () => {
+  if (!confirm('Discard both rounds and stop the timer?')) return;
+  reset();
+  byId('notice').textContent = 'Both rounds cleared.';
+  byId('role').focus();
+};
+session.addEventListener('input', totals);
+session.onsubmit = event => event.preventDefault();
+window.addEventListener('pagehide', reset);
+window.addEventListener('pageshow', e => { if (e.persisted) reset(); });
+reset();
+</script>
+</body>
+</html>

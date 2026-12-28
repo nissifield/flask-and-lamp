@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper bridges · Willow Bend · BR1</title>
+<style>
+* { box-sizing:border-box }
+html { color:#183b35; background:#e7eee7; font:17px/1.45 system-ui,sans-serif; overflow-wrap:anywhere }
+body { margin:0 auto; max-width:50rem; padding:1rem }
+header,section { padding:clamp(1rem,4vw,2.6rem); background:#fffefa; border-radius:1.1rem; margin:0 0 1rem }
+header { background:#153e36; color:white }
+h1,h2,h3 { font-family:Georgia,serif; line-height:1.15; margin:0 0 .4em }
+h1,h2 { font-size:clamp(2rem,5vw,3rem) }
+h3 { font-size:1.35rem; margin-top:1em }
+p,ol,ul { margin:.55em 0 }
+ol,ul { padding-left:1.4em }
+li { margin:.42em 0 }
+label { display:block; font-weight:650; min-width:0 }
+button,select { font:inherit; padding:.58em; background:#fffefa; color:#123f36; border:1px solid #466159; border-radius:.4rem }
+select { display:block; width:100%; margin-top:.3em }
+button { background:#f9c97d; cursor:pointer; font-weight:700; margin-top:.8em }
+button+button { background:#fffefa }
+button:focus-visible,select:focus-visible { outline:3px solid white; outline-offset:3px }
+.options { display:grid; grid-template-columns:2fr 1fr; gap:1rem }
+.kicker { font-size:.87em; font-weight:750; color:#874220; letter-spacing:.035em; margin:0 0 .5em }
+header .kicker { color:#ffdb9a }
+aside { border-left:.3rem solid #346958; background:#eaf3ec; padding:.7em 1em; margin:.8em 0 }
+aside p:first-child { margin-top:0 }
+aside p:last-child { margin-bottom:0 }
+.day { font-weight:750; color:#78411e }
+.writing { border-bottom:1px solid #59746d; min-height:2.4em }
+.sketch { min-height:7.8em; border:1px dashed #5a746e }
+.foot { border-top:2px solid #2b5949; margin-top:1em; padding-top:.55em; font-size:.91em }
+[hidden] { display:none !important }
+@media screen and (max-width:34rem) { .options { grid-template-columns:1fr } body { padding:.55rem } }
+@page { size:A4; margin:15mm }
+@page letter { size:letter }
+@media print {
+ html,body,section { background:white; color:black; padding:0; margin:0; width:auto; max-width:none }
+ body,aside { font:12pt/1.34 Arial,sans-serif }
+ body.letter { page:letter }
+ header { display:none }
+ section { break-after:page }
+ section:last-of-type { break-after:auto }
+ h2 { font-size:26pt }
+ h3 { font-size:15pt; margin:.7em 0 .25em }
+ aside { background:white; border:1px solid; padding:.55em .75em }
+ .day,.kicker { color:black }
+ .adult,.adult aside { font-size:11.25pt }
+ .foot { margin-top:.8em }
+ .writing { height:11mm; min-height:0 }
+ .sketch { min-height:39mm }
+ #B .sketch { min-height:26mm }
+ #B p,.adult p { margin:.4em 0 }
+}
+</style>
+</head>
+<body>
+<header>
+<p class="kicker">Flask and Lamp · Willow Bend · Week 3</p>
+<h1>One bridge, three questions</h1>
+<p>Internal rehearsal for adults using fictional work. Choose one task for each learner by readiness. Each fits one page. The separate adult guide includes the answers. Give learners only their own page.</p>
+<div class="options">
+<label>Print selection
+<select id="pack">
+<option value="all">All three learner pages</option>
+<option value="A">A · Count and compare</option>
+<option value="B">B · Measure and test</option>
+<option value="C">C · Check the claim</option>
+<option value="adult">Adult guide and marking</option>
+</select></label>
+<label>Paper
+<select id="paper"><option value="a4">A4</option><option value="letter">US Letter</option></select>
+</label></div>
+<p role="status" id="status"></p>
+<button type="button" id="print">Print or save PDF</button>
+<button type="button" id="reset">Reset selection</button>
+<p>Use portrait, match the paper in the print dialog and turn off browser headers. For a lost page, choose its letter. Keep this file with the adult. It works offline and saves no entries.</p>
+<noscript>Printing defaults to all three learner pages. Enable JavaScript to change the selection, or use the separate PDFs.</noscript>
+</header>
+<main>
+<section id="A">
+<p class="kicker">Willow Bend · Paper bridges · BR1-A · Learner</p>
+<h2>Count and compare</h2>
+<p>Can you show which bridge held more? Use your voice, hands, marks or a drawing. An adult can read every word.</p>
+<aside><b>Our story</b><p>Kit lays paper across two books. The middle dips. A pencil rolls away. Mara folds a second sheet like a fan. Will the folds help?</p></aside>
+<h3>At the table</h3>
+<p><span class="day">Monday</span> · Show the part that dipped. Use your hands or draw it.</p>
+<p><span class="day">Tuesday</span> · Tell a partner what Kit did first. What did Mara change?</p>
+<p><span class="day">Wednesday</span> · Put a finger on each end of a pretend bridge. Ask a partner to show you the gap.</p>
+<h3>Try a count</h3>
+<p><span class="day">Thursday</span> · Use these results if you have no bridge. Plain paper held two pencils. Folded paper held three. Make a row of marks or counters for each bridge.</p>
+<p><b>Plain</b></p><div class="writing"></div>
+<p><b>Folded</b></p><div class="writing"></div>
+<p><span class="day">Friday</span> · Match the rows in pairs. Which bridge held more? How many more? Tell someone or draw what you found.</p>
+<div class="sketch"></div>
+<p class="foot">Return your rows or explain them. What would you try again? Ask an adult to date your work.</p>
+</section>
+<section id="B">
+<p class="kicker">Willow Bend · Paper bridges · BR1-B · Learner</p>
+<h2>Measure and test</h2>
+<p>Can you measure a gap and make a fair comparison? Use paper and a pencil or explain each step to a partner.</p>
+<aside><b>Our story</b><p>Kit lays paper across two books. The middle dips. A pencil rolls away. Mara folds a second sheet like a fan. Will the folds help?</p></aside>
+<p><span class="day">Monday</span> · Predict what the fold might change. Give a reason.</p>
+<p><span class="day">Tuesday</span> · Give a partner instructions using <i>first</i>, <i>next</i> and <i>finally</i>. Use a precise action word each time.</p>
+<h3>Find the overlap</h3>
+<p><span class="day">Wednesday</span> · A strip is 14 cm long. The gap between the books is 10 cm. The strip rests equally on both books. How much sits on each book? Sketch or describe the three lengths and check the total.</p>
+<div class="sketch"></div>
+<h3>Use the evidence</h3>
+<p><span class="day">Thursday</span> · An adult can run the test or read these example counts. Each count is how many pencils the bridge held. What should stay the same when testing a fold?</p>
+<aside><p><b>Plain</b> · 1, 2, 1</p><p><b>Folded</b> · 4, 3, 4</p></aside>
+<p><span class="day">Friday</span> · Compare the two designs in the second trial. Which held more and by how many? Recommend one design to test again. Give one limit of this evidence.</p>
+<div class="writing"></div><div class="writing"></div>
+<p class="foot">Return your measurement, your comparison and one question. An adult may read, sign or write down your words.</p>
+</section>
+<section id="C">
+<p class="kicker">Willow Bend · Paper bridges · BR1-C · Learner</p>
+<h2>Check the claim</h2>
+<p>Can you tell what the tests support? Ask someone to read every line and number aloud. You may dictate, sign or use marks. Keep all the calculations.</p>
+<aside><b>Our story</b><p>Kit lays paper across two books. The middle dips. A pencil rolls away. Mara folds a second sheet like a fan. Will the folds help?</p></aside>
+<p><span class="day">Monday</span> · Predict which design might hold more. What observation could change your mind?</p>
+<p><span class="day">Tuesday</span> · Read two records. Each trial starts with a fresh sheet. A count is the number of pencils supported together.</p>
+<aside>
+<p><b>Kit’s notebook</b> · The gap was 10 cm every time. Plain paper held 1, 2, 1. Folded paper held 4, 3, 4.</p>
+<p><b>Mara’s card</b> · The gap was 8 cm. Folded paper held six. We ran out of pencils. “My fold is stronger than Kit’s.”</p>
+</aside>
+<p><span class="day">Wednesday</span> · Find the total and the mean for each of Kit’s designs. To find the mean, share the total equally among the three trials. Show any part left over as a fraction. What is the difference between the means?</p>
+<div class="writing"></div><div class="writing"></div>
+<p><span class="day">Thursday</span> · Could Kit’s folded bridge hold its three-trial total at once? Explain what the notebook shows and what remains unknown.</p>
+<p><span class="day">Friday</span> · Does Mara’s note prove her claim? Compare the conditions and the stopping point. Design a fair repeat. Use one number from each record.</p>
+<div class="writing"></div><div class="writing"></div>
+<p class="foot">Return the calculations, your decision and one question. Use another sheet or explain aloud if you need more space.</p>
+</section>
+<section id="run" class="adult" hidden>
+<p class="kicker">Willow Bend · Paper bridges · BR1 · Adult guide 1 of 2</p>
+<h2>One table, three goals</h2>
+<p>Internal exercise with fictional profiles. Use the same story and investigation. Choose by demonstrated readiness. Keep age suggestions on this guide and give each learner a single BR1 sheet.</p>
+<aside><b>Prepare once</b><p>Two identical sheets, two equal-height books, six similar pencils, a ruler and scrap paper. If anything is missing, use the printed numbers. Marks stand in for counters. Keep printed results separate from your own observations.</p></aside>
+<h3>Run the week</h3>
+<p><b>Monday</b> · Read the story on any task page. Optionally retell Matthew 7:24–27. Jesus compares hearing and acting on his words to building on rock. Ask what acting on a good instruction could look like. Or ask what a builder should check. Welcome questions and leave personal belief ungraded.</p>
+<p><b>Tuesday and Wednesday</b> · Invite directions, then mark the gap. Read the records aloud to anyone who requests it. Use counters or spoken descriptions. If Wednesday is lost, move its task before the test or use the printed data later.</p>
+<p><b>Thursday</b> · On a table put the books 10 cm apart. Lay a flat sheet across the gap. Add one pencil at a time at the centre. Record the last count held before the paper touches the table. Stop at six. Repeat with fan folds running across the gap from book to book. Keep the span and loading position fixed.</p>
+<p><b>Friday</b> · Ask each learner separately for a decision and a reason. Keep a dated sample or dictate a note. Review the next step privately. Allow about ten shared minutes daily, plus the individual work below. These are planning estimates.</p>
+<h3>Choose the starting point</h3>
+<p><b>BR1-A · Around 5–7 · 5–10 min</b> · Can match objects one to one. Read and point to the rows. Let the learner count and pair the marks independently. Teach stable counting separately if objects are skipped.</p>
+<p><b>BR1-B · Around 7–10 · 10–15 min</b> · Can subtract small numbers and share a remainder equally. Help position a ruler or draw the gap. Leave the overlap, comparison and test decision to the learner.</p>
+<p><b>BR1-C · Around 10–12 · 15–20 min</b> · Can share totals across three groups and name thirds. Read both sources neutrally or scribe verbatim. Leave the means, critique and repeat design to the learner.</p>
+<p class="foot">Turn to guide 2 for worked responses. For a shared device, close the planner and put adult pages away before handing over a learner sheet.</p>
+</section>
+<section id="mark" class="adult" hidden>
+<p class="kicker">Willow Bend · Paper bridges · BR1 · Adult guide 2 of 2</p>
+<h2>Mark the reasoning</h2>
+<p>Use the examples with the printed trials. Accept different observed counts with a clear method. Keep a first attempt when recording a revision. Note any mathematical prompt separately from reading or writing help.</p>
+<h3>BR1-A · Count and compare</h3>
+<p><b>Check</b> · Two plain marks pair with two of the three folded marks. One folded mark remains. The folded bridge held one more. Look for one mark per pencil and a matching explanation, spoken, signed or drawn.</p>
+<p><b>Feedback</b> · “You matched two pairs and found the extra pencil. Can you show the same idea with three and five marks?” If counts drift, touch each mark once. Move towards B when the learner also shares a small set equally.</p>
+<h3>BR1-B · Measure and test</h3>
+<p><b>Check</b> · Subtract the 10 cm gap from 14 cm. Split the remaining 4 cm equally. Each end rests on 2 cm. Check 2 + 10 + 2 = 14 cm. In trial two, three folded versus two plain gives one more. Keep the gap, paper and pencil position fixed.</p>
+<p><b>Feedback</b> · “Your two ends match. Which trial supports your choice?” A changed gap requires a fair repeat. Three trials leave other designs untested. Move towards C when the learner can compare pairs and represent thirds.</p>
+<h3>BR1-C · Check the claim</h3>
+<p><b>Check</b> · The totals are 4 and 11. Dividing each by three gives means of 1⅓ and 3⅔ pencils. Subtract the means to get 2⅓. An average may be fractional. Kit’s largest single load was four. Eleven combines separate tests.</p>
+<p>Mara’s six is a lower bound. Her 8 cm gap differs from Kit’s 10 cm gap. Test both folds repeatedly at the same gap with matching paper, loading and stopping rules. Record a limit as “at least six”.</p>
+<p><b>Feedback</b> · “You distinguished a mean from a single load. What happens if both trials reach the limit?” Invite a revised conclusion. Next compare ranges and ask which result is most consistent.</p>
+<aside><b>Return privately</b> · Record the date, task code, evidence, feedback and next step for each profile. Leave missing work unmarked. Keep this guide out of learner piles. Sign out and clear disposable downloads and print jobs.</aside>
+</section>
+</main>
+<script>
+const pack = document.querySelector('#pack');
+const paper = document.querySelector('#paper');
+function show() {
+  let count = 0;
+  for (const page of document.querySelectorAll('section')) {
+    const adult = page.classList.contains('adult');
+    const include = adult ? pack.value === 'adult' : pack.value === 'all' || pack.value === page.id;
+    page.hidden = !include;
+    if (include) count++;
+  }
+  document.body.classList.toggle('letter', paper.value === 'letter');
+  document.querySelector('#status').textContent = (pack.value === 'adult' ? 'Adult answers' : 'Learner copy') +
+    ' · ' + count + (count === 1 ? ' page' : ' pages') + ' · ' + paper.selectedOptions[0].text;
+}
+pack.addEventListener('change', show);
+paper.addEventListener('change', show);
+document.querySelector('#print').addEventListener('click', () => window.print());
+document.querySelector('#reset').addEventListener('click', () => {
+  pack.value = 'all';
+  paper.value = 'a4';
+  show();
+  pack.focus();
+});
+show();
+</script>
+</body>
+</html>
