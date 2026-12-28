@@ -1,9 +1,9 @@
 """Check the family controls against a synthetic planner at phone width. No live device required."""
 import os
-import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from held_route import expect_held_route
 from playwright.sync_api import expect, sync_playwright
 
 PARENT = Path(__file__).resolve().parents[1] / "parent"
@@ -70,15 +70,6 @@ def check(page):
     game_box = page.locator(f'#app-choices input[value="{game}"]')
     reader_box = page.locator(f'#app-choices input[value="{reader}"]')
 
-    def submit_and_hold():
-        # Firefox can dispatch the request event before Playwright runs the route handler.
-        assert not saves
-        save.click()
-        deadline = time.monotonic() + 5
-        while not saves and time.monotonic() < deadline:
-            page.wait_for_timeout(10)
-        assert len(saves) == 1, "Expected one intercepted family update"
-
     def poll():
         page.evaluate("refreshControls()")
 
@@ -131,7 +122,7 @@ def check(page):
     assert len(confirmations) == 1 and "Sam" in confirmations[0] and not saves
     draft = dict(daily=105, bedtime=None, school=dict(days="weekdays", start="08:15", end="14:45"),
                  blocked_apps=[reader])
-    with page.expect_request("**/weekly/family"):
+    with expect_held_route(page, "**/weekly/family", saves):
         save.press("Enter")
     assert saves[0].request.post_data_json == dict(mac=first["device"]["mac"], tag=first["tag"],
                                                    previous=rules, rules=draft)
@@ -173,7 +164,8 @@ def check(page):
     # Clearing all app blocks after consent is lost must still be possible.
     reader_box.uncheck()
     daily.fill("0")
-    submit_and_hold()
+    with expect_held_route(page, "**/weekly/family", saves):
+        save.click()
     clear = dict(draft, blocked_apps=[], daily=0)
     assert saves[0].request.post_data_json["rules"] == clear
     first.update(family=clear)
@@ -193,13 +185,15 @@ def check(page):
     expect(daily).to_have_value("0")
     expect(page.locator("#app-choices")).to_be_empty()
     daily.fill("90")
-    submit_and_hold()
+    with expect_held_route(page, "**/weekly/family", saves):
+        save.click()
     assert saves[0].request.post_data_json["previous"] is None
     assert saves[0].request.post_data_json["tag"] == second["tag"]
     saves.pop().fulfill(status=400, json={"error": "Settings changed. Refresh before saving."})
     expect(result).to_contain_text("Settings changed")
     expect(daily).to_have_value("90")
-    submit_and_hold()
+    with expect_held_route(page, "**/weekly/family", saves):
+        save.click()
     page.locator("#logout").click()
     expect(page.get_by_role("heading", name="Planner locked")).to_be_focused()
     saves.pop().fulfill(json=second)
