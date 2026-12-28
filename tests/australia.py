@@ -7,16 +7,11 @@ import tempfile
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 from playwright.sync_api import expect, sync_playwright
+from review_inventory import FILES
 
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "materials/pilot/australia.zip"
-FILES = ["docs/australia.html", "docs/victoria-plan.html", "docs/creek-study.html",
-         "docs/evidence-review.html", "docs/teaching-links.html", "materials/planning/teaching-year-a4.pdf"]
-
-FILES += [f"materials/terms/{project}-{book}-a4.pdf"
-          for project in ("willow-bend", "harbour-lights", "clockwork-fair", "mountain-mail")
-          for book in ("learner", "teaching-guide")]
 
 
 def kit(folder):
@@ -48,11 +43,11 @@ def check(page, folder, engine):
         assert include in text and exclude not in text, (include, exclude)
         expect(page.locator("#paper")).to_be_empty()
 
-    assert page.locator("nav a").count() == 4
+    assert page.locator("nav a").count() == 6
     for link in page.locator("a[href]").all():
         href = link.get_attribute("href")
         if not href.startswith(("#", "https://")):
-            assert (folder / "docs" / href).is_file()
+            assert (folder / "docs" / href.split("#")[0]).is_file()
     expect(page.locator("#region option")).to_have_count(8)
     urls = set()
     for i in range(8):
@@ -60,6 +55,10 @@ def check(page, folder, engine):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         expect(page.locator("#application")).to_have_value("")
         expect(page.locator("#report")).to_have_value("")
+        link = page.locator("#worksheet").get_attribute("href")
+        assert link == ["victoria-plan.html", "state-review.html#nsw", "state-review.html#qld",
+                        "state-review.html#wa", "state-review.html#sa", "state-review.html#tas",
+                        "state-review.html#act", "state-review.html#nt"][i]
         urls.add(page.locator("#official").get_attribute("href"))
         page.fill("#application", "New learner")
         page.fill("#report", "Two attempts")
@@ -91,10 +90,32 @@ def check(page, folder, engine):
     page.click("#add")
     page.locator("#resources article").last.locator("input").first.fill("Edition two")
     sheet("resources", "Book one", "Greetings")
+    page.fill("#topic", "Scale")
+    page.fill("#question", "Which counters?")
+    page.press("#tutor summary", "Enter")
+    page.fill("#rights", "Private edition")
+    page.fill("#advice", "Make columns")
+    page.fill("#own", "Can explain independently")
+    page.fill("#revisit", "Use another graph")
+    page.check("#consent")
+    page.fill("#question", "How do I use counters?")
+    expect(page.locator("#enquire")).to_be_disabled()
+    page.check("#consent")
+    sheet("enquiry", "How do I use counters?", "Make columns")
+    expect(page.locator("#enquire")).to_be_disabled()
+    for private in ["Private edition", "Can explain independently", "Use another graph", "Book one", "Greetings"]:
+        assert private not in page.evaluate("window.output")
+    sheet("follow", "Make columns", "How do I use counters?")
+    page.once("dialog", lambda d: d.accept())
+    page.click("#clearTutor")
+    expect(page.locator("#advice")).to_have_value("")
+    expect(page.locator("#question")).to_have_value("")
     page.select_option("#choice", index=3)
     page.fill("#venue", "Sample venue")
     page.fill("#date", "2028-03-10")
     sheet("practice", "Sample venue", "Book one")
+    page.fill("#date", "2028-03-17")
+    sheet("practice", "2028-03-17", "2028-03-10")
     page.select_option("#choice", index=1)
     sheet("practice", "Practice only", "Sample venue")
     expect(page.locator("#date")).to_have_value("")

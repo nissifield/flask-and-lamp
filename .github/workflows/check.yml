@@ -30,6 +30,7 @@ jobs:
           javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/LearningDay.java tests/LearningDayTest.java
           java -cp "$RUNNER_TEMP" org.flaskandlamp.child.LearningDayTest
           tests/child_device/run.sh --build-only
+          python3 -B tests/android_upgrade.py
           javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/ChildRoutes.java tests/ChildRoutesTest.java
           java -cp "$RUNNER_TEMP" org.flaskandlamp.child.ChildRoutesTest
           javac -d "$RUNNER_TEMP" android/src/org/flaskandlamp/parent/RequestAlerts.java tests/RequestAlertsTest.java
@@ -69,6 +70,7 @@ jobs:
       - run: podman-compose up -d --wait --wait-timeout 180
       - run: sh tests/smoke.sh
       - run: python3 tests/assessment.py
+      - run: python3 tests/review_inventory.py
       - run: python3 tests/provider.py
       - run: python3 tests/backup.py
       - run: python3 tests/plan_backup.py

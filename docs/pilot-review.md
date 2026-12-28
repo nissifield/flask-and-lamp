@@ -2,6 +2,12 @@
 
 Use a fresh copy for each candidate under [#67](https://github.com/nissifield/flask-and-lamp/issues/67). **No decision is recorded here.** Keep completed worksheets and supporting evidence private. Share only a reviewed, sanitised outcome. A passing test does not authorise recruitment, distribution or use of household devices.
 
+## Check the candidate files
+
+In a clean development checkout run `python3 tests/review_inventory.py`. Add `--json` to capture a local inventory for the review. The command reads the Git revision at HEAD, even if your working directory contains drafts. It checks both ZIP file lists, matches each member against its source or the recorded bridge introduction digest, reads both app manifests and checks the classroom image pins. It records hashes for tracked materials PDFs and both kits. Run it on each computer and compare the inventories for the same revision. Any mismatch needs investigation before review.
+
+Record signing, release artefacts, third-party rights and household compatibility separately. Follow the [read-only Android upgrade check](android-upgrade.md) with trusted inputs. Printing, installing a candidate and approaching a family are separate decisions.
+
 ## Internal reference build
 
 For reproducibility, [14dfd46](https://github.com/nissifield/flask-and-lamp/tree/14dfd46b0e657533be948d848240daf874036acd) joins the [development implementation](https://github.com/nissifield/flask-and-lamp/commit/ffa83c9409a25a5529b594f8120b7799b7a0310e) and [public materials](https://github.com/nissifield/flask-and-lamp/commit/f944faf18cc75389fdf19fdb7af8cae9f654ac82). This reference uses the pinned classroom and app versions listed below. Only disposable certificates and unsigned app builds were checked. That revision tracked 12 PDFs and the offline archive. The two MM1 workbooks have 21 pages each and both adult guides have 11. The two year maps have 12 pages each. The two facilitator copies have four pages each, with single sheets for the participants, replacement and picnic.

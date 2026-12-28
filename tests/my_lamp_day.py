@@ -65,7 +65,7 @@ def check(page, home):
             tasks=[dict(title=t, minutes=25) for t in ("Test the bridge", "Draw the span")],
             assessment="Explain on Thursday", feedback="Good work 🌱")
         expect(save).to_be_disabled()
-        page.evaluate("window.LampNative={save:(name,text)=>window.dayFile=[name,text]}")
+        page.evaluate("window.LampNative={close:()=>{},save:(name,text)=>window.dayFile=[name,text]}")
         review.check()
         save.click()
         assert page.evaluate("window.dayFile") == [copy.suggested_filename, document.strip()]
@@ -78,6 +78,7 @@ def check(page, home):
         page.click("#logout")
         expect(page.locator("#workspace")).to_be_hidden()
         assert file.read_bytes() == saved
+        return document
     finally:
         server.terminate()
         server.wait()

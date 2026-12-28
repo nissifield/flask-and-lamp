@@ -2,6 +2,13 @@
 
 This is a development snapshot. The [open issue list](https://github.com/nissifield/flask-and-lamp/issues?q=is%3Aissue+is%3Aopen) remains the work queue. The branch is ahead of the public software release. Checks with fictional learners cannot establish readiness for a household or school.
 
+## Latest engineering checks
+
+- #95 supports #15, #26 and #32 with a [read-only Android upgrade comparison](android-upgrade.md). It checks the package, certificate and version before any decision to install. Verify a real signed upgrade, retained settings, recovery and accessibility separately on spare hardware.
+- #96 connects #74, #77 and #79 through a [planner day and evidence rehearsal](../tests/day_evidence.py). Only the date and selected title enter a new draft. The parent checks the learner, records actual observations and controls printing.
+- #97 supports #29, #32 and #67 with a [reproducible inventory](pilot-review.md#check-the-candidate-files). Compare recorded source revisions and both kits before arranging independent reviews.
+- #84 and #88–94 have [local worksheets](state-review.html). Recheck each authority before use. #85 keeps optional assessment arrangements separate. #86 adds a question-only printout and private tutor follow-up. #87 has [one five-day project](learning-sequence.html) per group. Academic, cultural, theological and jurisdiction reviews remain open.
+
 ## Australian home education
 
 See [#74](https://github.com/nissifield/flask-and-lamp/issues/74) for the Australian open issues and the [family guide](australian-home-education.md) for a worked example. The local planner, evidence organiser, My Lamp transfer and multi-level pilot have internal checks. Independent educators still need to assess coverage and usability. The state prompts are starting points for review with each authority. No learner information goes into issues.
