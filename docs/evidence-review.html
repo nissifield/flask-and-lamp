@@ -48,7 +48,7 @@ fieldset legend{padding:0 .35rem}
 details{margin-top:.7rem}
 .notice{border-left:4px solid var(--teal);background:#e9f3ed;padding:.7rem 1rem}
 #status:not(:empty){padding:.6rem .9rem;background:#fff2cc;border:1px solid #d8ad58;border-radius:.45rem}
-#status{position:sticky;top:.4rem;z-index:1}
+#status{position:sticky;top:.4rem;z-index:1;max-height:45vh;overflow:auto}
 #cards article{border-top:1px solid var(--line);padding:.9rem 0}
 #cards .row{margin-top:.6rem}
 #cards .check{font-weight:700}
@@ -312,7 +312,27 @@ for (const area of areas) by('areas').append(check(area,false,()=>{}));
 const boxes = [...by('areas').querySelectorAll('input')];
 const extras = [...by('extras').querySelectorAll('input')];
 const blank = () => ({label:'Learner ' + (children.length + 1), context:'', samples:[]});
-const status = text => {by('status').textContent = text;};
+// Native focus scrolling can leave the active field beneath the sticky message.
+const banner = by('status');
+function revealFocus() {
+  const target = document.activeElement;
+  if (!banner.textContent || target === banner || !target?.closest('main')) return;
+  const top = target.getBoundingClientRect().top;
+  const edge = banner.getBoundingClientRect().bottom + 8;
+  if (top < edge) window.scrollBy(0, top - edge);
+}
+document.addEventListener('focusin', revealFocus);
+function fitMessage() {
+  // Very short windows can require scrolling a long message with the keyboard.
+  banner.tabIndex = banner.scrollHeight > banner.clientHeight ? 0 : -1;
+  revealFocus();
+}
+window.addEventListener('resize', fitMessage);
+const status = text => {
+  banner.textContent = text;
+  banner.scrollTop = 0;
+  fitMessage();
+};
 const formatDate = value => new Intl.DateTimeFormat('en-AU',{
   day:'numeric',month:'long',year:'numeric',timeZone:'UTC'
 }).format(new Date(value + 'T00:00:00Z'));
