@@ -1061,6 +1061,7 @@ function listWork() {
     }
     if (record.declaration) row.append(privateDeclaration(record.declaration));
     row.append(button('Edit record', () => {
+      if (busy || !canReplaceEntry()) return;
       workForm(i, j, record);
       el('work-ref').focus();
     }), button('Remove record', () => {
@@ -1072,8 +1073,10 @@ function listWork() {
       }
     }));
     if (record.feedback) row.append(button('Reuse feedback', () => {
+      if (busy || !canReplaceEntry()) return;
       workForm(i);
       el('work-feedback').value = record.feedback;
+      el('work-entry').dataset.dirty = 'yes';
       el('work-ref').focus();
     }));
     if (record.next && !earlierPeriod) row.append(button('Plan next step', () => {
@@ -1081,6 +1084,8 @@ function listWork() {
       el('target').value = record.followup;
       el('task').focus();
     }));
+    label.lastChild.id = 'work-label-' + i + '-' + j;
+    for (const action of row.querySelectorAll('button')) action.setAttribute('aria-describedby', label.lastChild.id);
     list.append(row);
   }
   previewWork();
@@ -1102,11 +1107,58 @@ function showPortfolio(goals) {
   listWork();
 }
 
+// Moving focus must not save a draft, switch learners or change the teaching year.
+function shortcuts(person, goals) {
+  const picker = el('jump-to');
+  el('planner-jump').hidden = !person;
+  picker.replaceChildren();
+  el('jump-context').textContent = '';
+  if (!person) return;
+  const period = learningPeriod(person).period;
+  el('jump-context').textContent = 'Jump to · ' + person.name +
+    (period ? ' · ' + (earlierPeriod ? 'Earlier ' : 'Current ') + period : '');
+  function add(title, id) {
+    picker.add(new Option(title, id));
+  }
+  add('Learning plan and progress', 'learning');
+  add('Plan my week', 'week-panel');
+  add('Choose a profile', 'people');
+  add('Provider library', 'provider-library');
+  if (period) add('Change teaching year', 'period-view');
+  if (!earlierPeriod) {
+    add('Plan a term', 'term-plan');
+    if (goals.length < milestoneLimit) add('Add a milestone', 'task');
+    if (goals.length) add('Start a new teaching year', 'period-start');
+  }
+  if (!goals.length) return;
+  add('Record work', 'work-ref');
+  add('Compare with Kolibri', 'coach-check');
+  if (goals.some(g => g.records?.length)) {
+    add('Review saved work', 'work-history-title');
+    add('Prepare a private copy', 'work-recipient');
+  }
+  add('Progress report', 'progress-export');
+  goals.forEach((goal, i) => add('Milestone ' + (i + 1) + ' · ' + goal.task, 'goal-task-' + i));
+}
+
+submit('planner-jump', () => {
+  const target = el(el('jump-to').value);
+  if (!target || busy) return;
+  for (let item = target; item; item = item.parentElement) {
+    if (item.tagName === 'DETAILS') item.open = true;
+  }
+  if (target.id === 'people') target.querySelector('[aria-current]').focus();
+  else if (target.tagName === 'DETAILS') target.querySelector('summary').focus();
+  else target.focus();
+});
+el('jump-back').onclick = () => el('jump-to').focus();
+
 function showGoals(person) {
   showPeriod(person);
   previewTerm();
   const period = learningPeriod(person);
   const goals = period?.goals || [];
+  shortcuts(person, goals);
   showPortfolio(goals);
   const pending = goals.filter(g => g.stage !== 'Complete').sort((a, b) => a.target.localeCompare(b.target));
   const summary = !goals.length ? 'No milestones recorded.' :
@@ -1162,6 +1214,7 @@ function showGoals(person) {
         Object.assign(learningPeriod(p).goals[i], {task: task.value, target: target.value, stage: stage.value});
       }, selected, () => el(stage.id).focus());
     };
+    for (const action of form.querySelectorAll('button')) action.setAttribute('aria-describedby', task.id);
     el('milestones').append(form);
   });
 }

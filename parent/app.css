@@ -177,3 +177,16 @@ body.print-week :is(header,dialog,footer,#workspace > :not(#teach-week),#teach-w
 @media print {
   #coach-check { display:none !important }
 }
+
+#planner-jump { margin-bottom:1.2rem; align-items:baseline }
+#planner-jump select { text-overflow:ellipsis }
+#planner-jump label { flex-basis:15rem }
+#planner-jump button { min-width:4.5rem; align-self:end; margin-bottom:.65rem }
+@media print {
+  /* A browser shortcut must never print every open profile or draft. */
+  body:not(.print-week,.print-handover,.print-lesson) > * { display:none !important }
+  body:not(.print-week,.print-handover,.print-lesson)::before {
+    content:"Private planner. Return to the planner and use a print button for your selected week, learner sheet or handover.";
+    display:block; color:black; padding:1rem
+  }
+}

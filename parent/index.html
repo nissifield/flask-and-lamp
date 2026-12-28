@@ -22,6 +22,10 @@
 <p>Edits save as drafts. Review and confirm each control before it affects a device.</p></div>
 <div><span id="mode-badge" class="badge">Drafts only</span><p id="saved" role="status"></p></div></div>
 <div id="message" role="status" tabindex="-1"></div>
+<form id="planner-jump" aria-label="Planner shortcuts" class="line" hidden autocomplete="off">
+<label class="grow"><span id="jump-context"></span><select id="jump-to"></select></label>
+<button class="primary">Go</button>
+</form>
 <section id="teach-week" hidden>
 <details id="week-panel">
 <summary>Plan my week</summary>
@@ -173,18 +177,21 @@
 </section>
 </aside>
 <div>
-<section id="provider-panel">
+<section id="provider-panel" class="private-note">
 <details id="provider-library"><summary>Provider library</summary>
-<p>Import a lesson pack from a source you trust. Only your private planner receives the file. Anyone who can unlock the planner can use saved packs.</p>
+<p>Preview one lesson pack or a collection. The file goes only to this private planner. Everyone with planner access can use saved units. Keep marking guides separate. Back up the planner and update all devices before saving a collection. Older versions cannot open the updated plan.</p>
 <form id="provider-form" autocomplete="off">
 <label>Choose a JSON file (up to 128 KiB)<input id="provider-file" type="file" accept=".json,application/json,text/plain"></label>
-<label>Or paste the pack here<textarea rows="3" id="provider-text" spellcheck="false" required></textarea></label>
+<label>Or paste the JSON here<textarea rows="3" id="provider-text" spellcheck="false" required></textarea></label>
 <button id="provider-check">Preview pack</button>
 <button type="button" id="provider-clear">Clear</button>
 </form>
 <p id="provider-status" role="status" tabindex="-1"></p>
 <div id="provider-review" hidden>
+<p>Verify the publisher, unit IDs, edition codes and rights using a contact you already trust. The name in a file cannot prove who supplied it. Check every lesson before sharing it.</p>
 <div id="provider-candidate"></div>
+<p id="provider-selection" role="status"></p>
+<p>Keep original files and matching guides for reprints. Changes leave scheduled references, saved work and marks untouched. Undo restores the last library change in this session.</p>
 <label class="check"><input id="provider-agree" type="checkbox">I checked the source, permission and content, including any replacement.</label>
 <button type="button" id="provider-accept" class="primary" disabled>Save pack locally</button>
 </div>
@@ -392,6 +399,7 @@
 <div id="milestones"></div>
 <p>Save a private text copy only on a trusted device. It includes this profile’s name and saved milestones.</p>
 <button type="button" id="progress-export">Save progress report</button>
+<button type="button" id="jump-back">Back to planner shortcuts</button>
 </details>
 <div class="spread device-heading"><h3>Devices</h3>
 <button type="button" id="refresh" aria-controls="lease">Refresh devices</button></div>

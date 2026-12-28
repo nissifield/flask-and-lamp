@@ -4,6 +4,14 @@ Use a fictional profile first. The planner saves profiles, device assignments, i
 
 ![An example tablet with a weekday bedtime and a games list](parent-planner.png)
 
+## Move around a long plan
+
+With a profile selected, press Tab from **Sign out** to **Jump to**. Check the learner and year, select a section or milestone, then Tab to **Go** and press Enter. End selects the last milestone on a desktop keyboard when milestones exist. Moving focus leaves the saved plan alone. Choose **Back to planner shortcuts** after the progress report to return. Cancel an edit or feedback replacement if you want to keep your unsaved work.
+
+Use the planner’s print buttons to prepare the selected week, lesson or handover. Check the recipient and every page in print preview. The browser’s general print command shows a reminder to choose a copy inside the planner. Keep the adult guides and private notes separate.
+
+Before saving a [publisher collection](provider-pilot.md), back up the planner and [update every reader](upgrade.md). Keep the original files and matching private guides for older reprints. Only one edition of each unit stays in the library.
+
 ## Open a private session
 
 If the browser and planner are on the **same computer**, run this from the repository with Python 3.10 or newer. No SSH tunnel is needed.
