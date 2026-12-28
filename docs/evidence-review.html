@@ -139,12 +139,23 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 <section id="entry">
 <p class="kicker">02 · Dated evidence</p>
 <h2 id="editTitle">Add a sample</h2>
+<details id="day">
+<summary>Start with a My Lamp day</summary>
+<p>Choose the planner’s original day file. It has no learner name. Check the task and learner together before starting. Only the planned date and selected title enter the draft. Change the date to when the work happened.</p>
+<label>My Lamp day file<input type="file" id="dayFile" accept=".json,application/json"></label>
+<div id="dayPick" hidden>
+<label>Planned activity<select id="dayTask"></select></label>
+<p id="dayPreview"></p>
+<div class="row"><button id="dayUse">Start draft</button><button id="dayForget">Forget day</button></div>
+</div>
+<p role="status" id="dayMessage"></p>
+</details>
 <form class="stack" autocomplete="off" id="sample">
 <div class="grid">
 <label>When did it happen?<input id="date" type="date" required min="0001-01-01" max="9999-12-31"></label>
 <label>Evidence type<select id="kind"><option>Work sample</option><option>Parent observation</option><option>Discussion</option><option>Practical activity</option><option>Reading record</option><option>App extract</option><option>Project photo</option></select></label>
 </div>
-<label>Activity title<input id="title" required maxlength="100" placeholder="A bridge made of paper"></label>
+<label>Activity title<input id="title" required maxlength="320" placeholder="A bridge made of paper"></label>
 <fieldset><legend>Learning areas · choose at least one</legend>
 <div class="areas" id="areas"></div>
 </fieldset>
@@ -406,7 +417,76 @@ function showCriteria(parent, criteria) {
   }
   parent.append(node('h4','Parent rubric'),list);
 }
+// Accept the planner's own compact export. Re-encoding also catches duplicate keys.
+function parseDay(text) {
+  const data=JSON.parse(text);
+  const valid=ok=>{if(!ok)throw Error();};
+  const safe=(value,limit)=>typeof value==='string' && [...value].length<=limit &&
+    !/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}<>@]|https?:\/\/|www\.|\p{Nd}(?:[ ().-]*\p{Nd}){7}/iu.test(value);
+  valid(JSON.stringify(data)===text.trim() && Object.keys(data).length===5 &&
+    data.schema==='my-lamp-day-1' && typeof data.day==='string' &&
+    /^\d{4}-\d\d-\d\d$/.test(data.day) && !data.day.startsWith('0000') &&
+    new Date(data.day+'T00:00:00Z').toISOString().slice(0,10)===data.day &&
+    safe(data.feedback,400) && safe(data.assessment,400) &&
+    Array.isArray(data.tasks) && data.tasks.length && data.tasks.length<=60);
+  const titles=data.tasks.map(task=>{
+    valid(Object.keys(task).length===2 && safe(task.title,160) && task.title.trim() &&
+      Number.isInteger(task.minutes) && task.minutes>0 && task.minutes<=1440);
+    return task.title.trim();
+  });
+  return {date:data.day,titles};
+}
+let dayToken=0, plannedDate='';
+function forgetDay() {
+  dayToken++;
+  plannedDate=by('dayFile').value=by('dayPreview').textContent=by('dayMessage').textContent='';
+  by('dayTask').replaceChildren();
+  by('dayPick').hidden=true;
+}
+function previewTask() {
+  const task=by('dayTask').value;
+  by('dayUse').disabled=!task;
+  by('dayPreview').textContent=task?child.label+' · '+plannedDate+' · '+task:'';
+}
+by('dayForget').onclick=()=>{forgetDay();by('dayFile').focus();};
+by('dayTask').onchange=previewTask;
+by('dayFile').onchange=async()=>{
+  const file=by('dayFile').files[0];
+  forgetDay();
+  if(!file)return;
+  const token=dayToken;
+  try{
+    if(file.size>96*1024)throw Error();
+    const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if(token!==dayToken)return;
+    const {date,titles}=parseDay(text);
+    plannedDate=date;
+    by('dayTask').add(new Option('Choose one activity',''));
+    for(const title of titles)by('dayTask').add(new Option(title,title));
+    by('dayPick').hidden=false;
+    previewTask();
+    by('dayTask').focus();
+  }catch{
+    if(token===dayToken)by('dayMessage').textContent='Choose an original My Lamp day saved by the planner, up to 96 KiB. Your draft is unchanged.';
+  }
+};
+by('dayUse').onclick=()=>{
+  const title=by('dayTask').value;
+  if(!title || !plannedDate || !confirm('Use “'+title+'” on '+plannedDate+' for '+child.label+'? Check that this is the right learner.') || !allowDiscard())return;
+  const date=plannedDate;
+  clearForm();
+  clearChoices();
+  render();
+  by('date').value=date;
+  by('title').value=title;
+  dirty=true;
+  by('date').focus();
+  status('Check the actual date. Describe the teaching and your observations before saving. No work was marked complete.');
+};
+window.addEventListener('pagehide',forgetDay);
 function clearForm() {
+  forgetDay();
+  by("day").open=false;
   generation++;
   loading = dirty = false;
   editing = null;
@@ -551,6 +631,7 @@ by('who').onchange = () => {
   status('Switched learner. Print choices cleared.');
 };
 by('nickname').onchange = () => {
+  forgetDay();
   child.label = uniqueLabel(by('nickname').value.trim() || child.label,child);
   by('nickname').value = child.label;
   by('who').selectedOptions[0].text = child.label;

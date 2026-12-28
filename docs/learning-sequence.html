@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>The book rescue · Flask and Lamp</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f7f1e2;color:#203b37;margin:auto;width:min(94%,50rem);font:1.08rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header,article{background:white;padding:clamp(.85rem,4vw,2.1rem);border-radius:.9rem;margin:1rem 0}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.15;margin:.42em 0}
+h1{font-size:clamp(2.2rem,6vw,3.6rem)}
+h2{font-size:1.8em}
+p{margin:.65em 0}
+label,summary,.code,#status{font-weight:bold}
+.code{color:#794119;border-bottom:2px solid;padding-bottom:.4em}
+summary,button{cursor:pointer}
+details{margin:1rem 0;padding:.8rem;border:1px solid #8ba798;border-radius:.6rem}
+select,button{display:block;font:inherit;width:100%;padding:.64em;background:white;border:1px solid #526a67;color:inherit;border-radius:.5rem;margin:.4rem 0}
+button{font-weight:650}
+#print{background:#205543;color:white}
+:focus-visible{outline:3px solid #ad450b;outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:.6rem}
+label{min-width:0}
+.read{background:#e9f4ef;padding:.9rem;border-left:4px solid #215d49}
+.guide{background:#fff7db}
+.space{height:9rem;border:1px solid #577171;margin:.65rem 0}
+.check .space{height:3em;border-width:0 0 1px}
+.check h3{font:700 1em system-ui,sans-serif}
+.young{font-size:1.23rem}
+@page{size:A4;margin:16mm}
+@media print{
+ body{width:auto;color:black;background:white;font:12pt/1.32 system-ui,sans-serif}
+ header{display:none}
+ article,.guide{margin:0;padding:0;background:white;break-inside:avoid}
+ article+article{break-before:page}
+ .code{color:black;font-size:11pt}
+ h2{font-size:21pt}
+ h3{font-size:15pt}
+ .read{padding:.5em;border:1pt solid}
+ .young{font-size:14pt}
+ .space{height:52mm}
+ .check .space{height:13mm}
+ .check p{margin:.25em 0}
+ .check h3{margin:.65em 0 .2em}
+}
+</style>
+<header>
+<div class="code">Flask and Lamp · Australian pilot</div>
+<h1>The book rescue</h1>
+<p>A storm has blown the covers off the storybooks at Wattle Creek Hall. Can your family help the fictional book club reopen? Try five days together or take one task home. Every task includes its own clues.</p>
+<details>
+<summary>Choose a starting point for each learner</summary>
+<p><b>A · Foundation–Year 2</b> · About 5–8. Start by pairing two objects with two marks. Read together, practise three sounds, share objects and notice change. Use large drawn marks if handling objects is difficult.</p>
+<p><b>B · Years 3–6</b> · About 8–12. Check that a learner can make equal groups and point to a detail in a short note. Build an invitation, show fractions and challenge an unfair comparison.</p>
+<p><b>C · Years 7–10</b> · About 12–16. Start by calculating three lots of four plus five. Work towards critiquing an argument, comparing cost rules and interpreting variable results.</p>
+<p>These are flexible teaching groups. For example, Pat might dictate the B invitation but use the A sharing lesson before returning to fractions. Ari might read the C letter independently and practise the B comparison before tackling the C trial results.</p>
+<p>For mixed ages, discuss the club together. Let each child try an individual task before sharing. After day 3, revisit an assisted example with new numbers. After day 5 keep a first attempt and revision, then check transfer a week later.</p>
+</details>
+<details>
+<summary>Prepare, review and protect the answer key</summary>
+<p>Gather scrap paper and a pencil. No real book repairs or travel. Choose the adult guide first. Each day includes a model, a worked response and a fresh question for later. Offer one check at a time after practice. Compare reasoning privately and ask what the learner would change.</p>
+<p>The Bible choice uses an original summary of 1 Corinthians 12:12–27. Read the passage in a family Bible if desired. Each day 1 task also works with the club story alone. Assess reasoning and care for others. Never score faith or require personal disclosure.</p>
+<p>All stories and data are invented. This file contains answers. Hand out only the selected learner or assessment printout. Nothing is saved or sent to Kolibri. Any notes belong in a private folder. Families choose what to share.</p>
+<p>One pilot week leaves gaps in systematic reading, number practice, extended research and practical investigations. The design challenge only introduces arts, community decision-making, wellbeing and technology. Plan separate language, movement and subject sequences. Seek learner feedback and independent academic, cultural, accessibility and theological review before expansion. No formal alignment or year-level judgement.</p>
+</details>
+<div class="grid">
+<label>Starting point<select id="band" autocomplete="off">
+<option value="0">A · Foundation–Year 2</option><option value="1">B · Years 3–6</option><option value="2">C · Years 7–10</option><option value="all">All three groups</option>
+</select></label>
+<label>Subject and day<select id="day" autocomplete="off">
+<option value="all">All five days</option><option value="0">1 · Bible or service</option><option value="1">2 · English</option><option value="2">3 · Mathematics</option><option value="3">4 · Science</option><option value="4">5 · Design challenge</option>
+</select></label>
+<label>Print edition<select id="edition" autocomplete="off">
+<option value="practice">Learner practice</option><option value="check">Separate assessment</option><option value="guide">Adult guide and answers</option>
+</select></label>
+</div>
+<p id="status" role="status"></p>
+<div class="grid">
+<button id="print" disabled>Print or save A4 PDF</button>
+<button id="reset">Back to learner practice</button>
+</div>
+<noscript>Open this local file with JavaScript enabled to choose and print the sheets. No internet connection is required.</noscript>
+</header>
+<main></main>
+<script>
+const bands = ["A · Foundation–Year 2", "B · Years 3–6", "C · Years 7–10"];
+const subjects = ["Bible or service", "English", "Mathematics", "Science", "Design challenge"];
+const duration = ["10–15", "20–30", "30–45"];
+// Each day pairs one learner task with a separate fresh check and its marking notes.
+const lessons = [
+[
+{
+ title:"Two helpers",
+ goal:"Tell how two different jobs help a group.",
+ read:"Pip finds the loose pages. Sam puts them in order. Pick the club story or add this Bible picture. Paul tells Christians that a body needs different parts, like a hand and an eye.",
+ task:"Act out each job or draw two pictures. Tell what would happen if nobody found the pages. How does Sam help Pip?",
+ stretch:"Imagine a helper who cannot carry the books. Ask what job they would like.",
+ model:"Put down two loose sheets. Model finding one and ask who could put the story back in order. If using Paul’s picture, talk about belonging to Christ together.",
+ answer:"Pip gathers the pages and Sam orders them. A reader needs the pages there and in the right order. A helper might choose to tell the story aloud.",
+ support:"Point to one drawing at a time. Offer the words “find” and “sort” in any language.",
+ check:"One helper draws a sign. Another tells people where to go. Who might use each kind of help?",
+ key:"Accept a concrete use for both actions, such as spotting a sign from afar and asking for spoken directions close up.",
+ next:"Swap the jobs in a pretend shop. Ask whether either role could be left out."
+},
+{
+ title:"A bag by the door",
+ goal:"Join sounds to read a word and follow a short direction.",
+ read:"A note says “Get a bag.” A bag and a box sit by the door. Choose what to bring for the books.",
+ task:"Listen to an adult say bag slowly. Point to b, a and g as you hear each sound. Slide the sounds together. Draw what you will get and say the note back.",
+ stretch:"Change the first letter to t. Read the new word and draw one for the bag.",
+ model:"Blend the sounds in “mat” first. Say short sounds without adding an extra vowel. Slide a finger under each letter and then the whole word.",
+ answer:"The sounds represented by b, a and g blend to “bag”. The direction asks for a bag. With t the new word is “tag”.",
+ support:"Show one letter at a time. Use visual sound cues or offer two labelled drawings. Record word matching separately from blending.",
+ check:"Swap b in bag for r. Read the new word. How could it help clean a table?",
+ key:"“Rag” can wipe a table. Check the changed first sound and whether the learner joins the sounds without hearing the word first.",
+ next:"Build “ram” by changing the last sound in “rag”. Revisit any uncertain letter before adding another."
+},
+{
+ title:"A book for each seat",
+ goal:"Give two readers equal groups and explain what remains.",
+ read:"Six books wait for two readers. Draw them or make six marks. Here are two seats.    [ A ]    [ B ]",
+ task:"Give one book to A and one to B. Keep taking turns. Count the books at each seat. Are the groups equal? Show how you checked.",
+ stretch:"One more book arrives. Can you share all seven whole books equally? What could you do with a spare?",
+ model:"Share four drawn circles between two rows, alternating rows. Pair the circles across rows to check.",
+ answer:"Six shared equally gives three each because 3 + 3 = 6. Seven gives three each with one left for later. Giving away all seven cannot make two equal whole groups.",
+ support:"Start with two marks in each row and add the final pair together. Use large tactile objects or direct the adult.",
+ check:"Share five books between two readers equally. Show each share and anything left over.",
+ key:"Two each and one left. Check that 2 + 2 + 1 accounts for every book. Accept a picture or a spoken count.",
+ next:"Spread one row farther apart. Ask what changed, then try eight books."
+},
+{
+ title:"What happened to the cover?",
+ goal:"Describe an observed change and separate it from a guess.",
+ read:"Before the storm, the blue cover was smooth and dry. After the storm, it was still blue. It felt damp and its edge curled up. Nobody saw it get wet.",
+ task:"Draw or describe the cover before and after. Name one change and one thing that stayed the same. A friend thinks a cup tipped over. Did anyone see that?",
+ stretch:"How could you show a curled edge with a scrap of paper? Leave real books alone.",
+ model:"Bend a scrap. Say “I see a bend. Maybe a hand made it.” Ask which part an observer could see just by looking.",
+ answer:"Dry became damp and the smooth edge curled. The colour stayed blue. A spill is possible but nobody saw one. Gently roll a scrap edge to model the curl.",
+ support:"Offer “smooth or curled?” for each time. Let the learner direct an adult to show the shapes.",
+ check:"A white page was flat. Now it is white and torn. What changed? Does this tell us who tore it?",
+ key:"The page gained a tear. Its colour stayed the same. The report does not identify a person. Look for a description and a limit.",
+ next:"Compare a folded and an unfolded scrap by touch or description. Ask for a new guess and a clue that would help."
+},
+{
+ title:"The quiet book corner",
+ goal:"Make a sign and change it after a reader tries it.",
+ read:"The club has a busy table and a quiet corner. Kim wants to find the quiet place without asking.",
+ task:"Draw a sign or describe it for someone to draw. Include a picture and show which way to go. Pretend the corner is on the left. Ask a partner where the sign leads.",
+ stretch:"The partner thinks the sign means “Go to sleep.” Change one detail. What could a helper say aloud?",
+ model:"Sketch a cup and an arrow. Ask what each part tells a visitor. Invite the child to invent a different symbol for reading.",
+ answer:"An open book beside a left arrow could lead to reading. Add a reader or the word “quiet” if a sleeping face confused the visitor. Offer spoken directions too.",
+ support:"Use a real closed book as a prop or guide an adult to point in the chosen direction.",
+ check:"The reading place moves to the right. Redesign the sign. How will you check whether someone understands?",
+ key:"The new direction should point right and the reading cue remain. Ask a visitor to show the way without first telling them where it is.",
+ next:"Try the sign from the other end of the room. Keep the first version with the revision."
+}
+],
+[
+{
+ title:"The missing credit",
+ goal:"Use two details to explain a fair way to recognise service.",
+ read:"The notice thanks only the cover artist. Dee quietly checks every page. Mel reads drafts aloud so the team can spot gaps. Optional Bible lens · In his letter Paul compares Christians in Christ’s community to parts of a body. He challenges the idea that a visible part can dismiss another.",
+ task:"Draft a thank-you that names two easily overlooked contributions and explains their effect. Use the club story alone or connect one choice to Paul’s image.",
+ stretch:"One helper would rather stay unnamed. Revise your wording to respect that request.",
+ model:"Give a fictional example of a door holder making space for a trolley. Turn “thanks for helping” into thanks for a specific action and its effect.",
+ answer:"“Thank you to the page checker who caught missing sheets and the readers who helped us hear gaps.” This recognises tasks without naming people. Mutual care can include noticing less visible work.",
+ support:"Make two columns headed “job” and “who benefits”. Let the learner dictate a line for each job.",
+ check:"The club thanks its speakers but forgets the person arranging seats. Write one sentence that explains why that role matters.",
+ key:"A strong sentence names a task and an effect, for example “Thanks to the chair team, visitors could sit together and follow the story.”",
+ next:"Ask how to invite contributions without assuming everyone wants a public role."
+},
+{
+ title:"An invitation with a catch",
+ goal:"Write a clear invitation that respects what the sources actually say.",
+ read:"A poster draft reads “All books ready on Friday!” The repair list says 12 ready and 6 awaiting covers. The hall note says “Friday, 3 to 4 pm. Read on site. No loans yet.”",
+ task:"Underline or repeat the claim that goes too far. Write a two-sentence invitation using a count, the place, time and borrowing rule. Ask a reader what they could do there. Revise one word for clarity.",
+ stretch:"Create a seven-word headline that still tells the truth.",
+ model:"Contrast “Every seat is full” with “Three seats are full”. Ask what evidence you would need before saying “every”.",
+ answer:"“Come to the hall on Friday from 3 to 4 pm to read 12 restored books. Please leave them here because borrowing starts later.” Six unfinished covers rule out “all”. A headline could say “Read twelve restored books here on Friday.”",
+ support:"Underline when, where and what in separate passes. Supply a sentence starter and allow dictation.",
+ check:"A new note says five comics are ready for indoor reading on Monday. Correct “Borrow every comic on Monday!” Explain one edit.",
+ key:"“Read five comics indoors on Monday.” Accept an accurate number and restriction with a reason, such as no permission to take them home.",
+ next:"Rewrite for a younger reader. Ask which phrase the reader found confusing and revise it."
+},
+{
+ title:"The sorting tray",
+ goal:"Use equal groups to find two fractions of a single collection.",
+ read:"There are 24 books. Half need new covers. A quarter of all 24 need only a label. The rest are ready. A book belongs in exactly one group.",
+ task:"Show four equal groups of marks. Mark the cover group and the label group differently. How many are ready? Explain why all the groups together still make 24.",
+ stretch:"If three books move from covers to ready, what fraction of the original collection is now ready? Give another name for that fraction.",
+ model:"With eight marks, circle four equal groups. One group holds two and two groups hold four. Keep the whole visible.",
+ answer:"24 ÷ 4 = 6. Covers take two groups or 12, labels one group or 6, leaving 6 ready. Check 12 + 6 + 6 = 24. Moving three gives 9/24 or 3/8 ready.",
+ support:"Fold paper into four panels and add one mark to each panel in turn. Watch for taking a quarter of the remainder.",
+ check:"Of 20 new books, half need covers and one quarter of all 20 need only a label. How many are ready? Show the check.",
+ key:"10 covers and 5 labels leave 5 ready. Look for the same whole in both calculations and 10 + 5 + 5 = 20.",
+ next:"Use 16 books, a quarter for labels and an eighth for covers. Compare the new fraction ready with the original. Look for 10/16 against 6/24."
+},
+{
+ title:"Which sleeve protects a page?",
+ goal:"Spot a changed condition and plan a fairer comparison.",
+ read:"Jo places dry scraps under equal-sized paper sleeves. A receives ten drops and leaves four wet marks underneath. B receives five drops and leaves one mark. Both are checked after one minute. Fewer marks are better.",
+ task:"Record each sleeve, drop count and result in a table or spoken list. A visitor says “B wins.” Explain the problem and plan a repeat with one deliberate change between the two tests.",
+ stretch:"What if wet marks join together? Suggest another way to judge how wet each scrap became.",
+ model:"Compare two pretend races over unequal distances. Ask what would need to match. Transfer that reasoning to the amount of water.",
+ answer:"A had 10 drops and 4 marks. B had 5 and 1. B faced less water. Change only the sleeve type, use ten equal drops each, identical fresh scraps and equal waiting times. Repeat. Count damp grid squares if marks merge.",
+ support:"Draw two lines of drop symbols, pair them and ask what the unmatched drops mean. A paper plan is sufficient.",
+ check:"Each sleeve now gets ten drops. A is checked after 30 seconds and B after 90. What would you change and why?",
+ key:"Use the same waiting time for both so that time for soaking cannot explain a difference. Look for both the control and the reason.",
+ next:"Use fictional repeats A 4, 3, 4 and B 2, 4, 2 under matched conditions. Is B always better? The second trial ties."
+},
+{
+ title:"One club, two requests",
+ goal:"Test a design against competing needs and explain a compromise.",
+ read:"The hall has six spaces in a row. The door is beside space 1. Three spaces are for a reading circle, two for quiet reading and one for returns. The returns desk must be first. Keep quiet readers away from the door.",
+ task:"Label six boxes or give six spoken instructions. Add a symbol for each use and a key. Explain which group your layout helps and what might still disturb someone.",
+ stretch:"A visitor wants a quiet seat near the door. Suggest a revision or explain which rule needs discussion.",
+ model:"Arrange three pretend spaces for a door, shelf and chair. Ask a partner to follow the key without being told the order.",
+ answer:"One plan uses 1 for returns, 2–4 for the circle and 5–6 for quiet seats. Voices may carry. A visitor could request an earlier quiet session or negotiate a nearer seat. Keep a clear key.",
+ support:"Offer six movable labels or dictate each position to a partner. Use shapes as well as colours.",
+ check:"The club can add one quiet session or a second circle. Give one reason for each and a fair way to ask users what they need.",
+ key:"For example, quiet time may reduce distraction and a second circle may reduce waiting. Look for both perspectives and an accessible consultation such as a spoken or picture vote.",
+ next:"Test the revised plan with a fictional visitor who needs spoken directions. Keep one change and why it helped."
+}
+],
+[
+{
+ title:"Who gets a say?",
+ goal:"Examine an analogy and distinguish the writer’s concern from a modern application.",
+ read:"The club chair argues, “A team is like a machine. Only the driver should decide.” The repairers spotted a fault the chair missed. Optional Bible lens · In 1 Corinthians 12 Paul depicts believers together as Christ’s body. Parts that appear weaker matter, and pain or honour affects the community.",
+ task:"Choose the chair’s analogy or Paul’s image. Explain one insight and one limit of applying it to the club. Draft a decision rule that gives overlooked concerns a hearing. Mark which part is your own proposal.",
+ stretch:"A deadline allows just one final decision-maker. Answer the strongest objection to your rule.",
+ model:"Describe a team as an orchestra. A shared score might suggest coordination. Ask what that image leaves out about choosing the music.",
+ answer:"The machine image highlights coordination but hides the repairers’ judgement. Paul addresses mutual care among Christians. Consultation is one possible application. The passage leaves the voting method open. A chair might hear one objection from each team before deciding and recording reasons.",
+ support:"Make a three-part spoken outline of original concern, comparison and proposed action. Accept a reasoned alternative interpretation.",
+ check:"A coordinator calls helpers “pieces on my chessboard”. Explain one danger in using this image and suggest a safeguard.",
+ key:"The image may reduce people to objects without agency. Invite a response or allow refusal. Look for a link between the image’s limit and the safeguard.",
+ next:"Rewrite the rule from a volunteer’s perspective. Ask whether it still works when two needs conflict."
+},
+{
+ title:"The headline that outran the evidence",
+ goal:"Build a qualified argument using sources with different limitations.",
+ read:"The editor writes “Longer hours brought everyone back.” Gate log · 32 entries in two hours last Friday, 45 in three hours this Friday. Repeat visits count. An unsigned comment says “Staying open later let me come after work.”",
+ task:"Write a short editorial or record it on paper through a scribe. Distinguish entries from people. Use both sources, give a competing explanation and ask for one additional record. Revise the headline.",
+ stretch:"Compare entries per hour. Explain why even that comparison cannot settle the cause.",
+ model:"Contrast event totals with unique people using a single person entering twice. Ask what one positive comment can establish about other visitors.",
+ answer:"“More entries during longer opening.” Totals rose by 13 but repeat trips may explain the increase. One writer reports a benefit. Neither source speaks for everyone. Compare several similar Fridays using anonymous totals for first visits. Rates fell from 16 to 15 entries per hour. Other changes remain possible.",
+ support:"Use one sentence each for the claim, log, comment and uncertainty. Allow a calculator for the extension.",
+ check:"A poster claims “Everyone prefers comics” after six of eight respondents choose them. Write a defensible headline and name one missing fact.",
+ key:"“Six of eight respondents chose comics.” Look for the sample boundary and an unknown such as how respondents were recruited.",
+ next:"Swap editor and critic roles. Revise the strongest unsupported claim and keep both drafts."
+},
+{
+ title:"Two cover contracts",
+ goal:"Compare two linear cost models and identify when a recommendation changes.",
+ read:"Offer A costs 12 tokens to set up plus 2 per cover. Offer B has no setup cost and charges 5 per cover. Only whole covers are sold. The club has 30 tokens.",
+ task:"Write a rule or make a table for each offer. Find the order where costs match. Recommend a supplier for three covers and for eight. How many covers can each offer supply within the budget?",
+ stretch:"A raises its setup charge to 14. Does a whole-number order still give equal costs? Show where your recommendation switches.",
+ model:"Model a different deal of 6 plus 3 per cover. At two covers the setup is paid once, giving 6 + 3 × 2 = 12.",
+ answer:"A = 12 + 2n and B = 5n. Equality requires 3n = 12, so n = 4 at 20 tokens. Three cost 18 or 15, favouring B. Eight cost 28 or 40, favouring A. Maxima are 9 and 6. With setup 14 the crossing is 14/3, so B wins at 4 and A at 5.",
+ support:"Start a table at one order and add the per-cover cost each time. Use a calculator or counters.",
+ check:"A new offer costs 8 plus 3 per cover. Another costs 5 per cover. When do they tie and which wins at six?",
+ key:"8 + 3n = 5n gives four covers at 20. At six the first costs 26 against 30. Require a rule or table and a checked decision.",
+ next:"Introduce an order of unknown size from three to eight. Ask which contract risks the largest overspend."
+},
+{
+ title:"A result that will not sit still",
+ goal:"Compare spread and centre and qualify a claim using a possible source of bias.",
+ read:"After identical simulated rain, testers count wet grid squares beneath fresh sleeves. Lower is better. Sleeve A gives 2, 3, 4, 3. Sleeve B gives 0, 1, 2, 9. One tester scored all A trials first and all B trials later.",
+ task:"Find each mean and range. Plot the eight results on two matching number lines or describe their spread. Recommend a sleeve for a rare book. Explain one reason to repeat the trial with a different order.",
+ stretch:"A colleague wants to discard 9. Calculate the effect on B’s mean. State what evidence would justify investigating that reading.",
+ model:"For 1, 2, 6 the mean is 9 ÷ 3 = 3 and the range is 6 − 1 = 5. Ask what the mean hides.",
+ answer:"Both total 12 over four trials, so both means are 3. A ranges over 2 and B over 9. A had a lower worst result, useful if avoiding major damage matters. Vary the order to reduce fatigue effects. Removing 9 gives 3 ÷ 3 = 1. Check records for a spill or transcription error before changing the analysis.",
+ support:"Build two ordered rows before calculating. Provide a number line from 0 to 9. Accept oral reasoning supported by a calculator.",
+ check:"C gives 2, 2, 2 and D gives 0, 2, 4. Compare means and ranges. Does a tie on the means imply identical performance?",
+ key:"Both means are 2. C has range 0 and D has range 4. Equal means hide different variation. A small trial cannot guarantee future outcomes.",
+ next:"Design six further trials, varying order while keeping paper type, exposure time and scoring rules fixed."
+},
+{
+ title:"The reopening brief",
+ goal:"Defend a design under constraints and revise it after an access test.",
+ read:"The hall offers 60 minutes including two five-minute changeovers. Readers need at least 20 minutes of quiet time, the repair team needs 20 minutes of discussion and newcomers need 10 minutes of orientation. Activities cannot overlap. A newcomer says printed signs alone are hard to follow.",
+ task:"Produce a timed running order and a visual or tactile cue for each transition. Add a spoken alternative. Test your brief with someone taking the newcomer’s role. Explain whose feedback shaped a revision.",
+ stretch:"The hall now opens five minutes late with the same closing time. Is every constraint still possible? Propose a change for the club to consider and defend it.",
+ model:"Show how two ten-minute sessions with a three-minute transition require 23 minutes. Ask a visitor to interpret a cue before explaining it.",
+ answer:"Minutes 0–10 orientation, 10–15 change, 15–35 discussion, 35–40 change, 40–60 quiet. Pair a raised book symbol with a spoken invitation to read. Revise after a misunderstanding. The minimum is 60, so 55 is insufficient. Seek five extra minutes or negotiate a shorter session.",
+ support:"Use twelve five-minute blocks. Offer a spoken schedule, a scribe or a fictional visitor who confuses two symbols.",
+ check:"A 40-minute club needs three 12-minute tasks and two three-minute changes. Can they fit? Name a trade-off and who should be consulted.",
+ key:"36 + 6 = 42, two minutes too long. A valid proposal identifies the impacted group, such as asking task leaders to shorten a demonstration by two minutes.",
+ next:"After a week, present the plan to a new imagined audience. Keep the revision and one unresolved constraint."
+}
+]
+];
+const byId = id => document.getElementById(id);
+const band = byId("band"), day = byId("day"), edition = byId("edition");
+const output = document.querySelector("main");
+function add(parent, tag, text, className = "") {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = text;
+  parent.append(element);
+  return element;
+}
+function heading(page, bandIndex, title, code) {
+  add(page, "div", code + " · " + bands[bandIndex] + " · " + edition.selectedOptions[0].text, "code");
+  add(page, "h2", title);
+}
+function showDay(page, b, d, item) {
+  const label = "BR-" + bands[b][0] + (d+1);
+  const subject = "Day " + (d+1) + " · " + subjects[d];
+  if (edition.value === "check") {
+    if (!page.children.length) {
+      heading(page,b,"A fresh try","Book rescue");
+      add(page,"p","Try each question on your own. Ask for reading help, sign, draw, speak or write. Use extra paper if needed.");
+    }
+    add(page,"h3",label + " · " + subject);
+    add(page,"p",item.check);
+    add(page,"div","","space");
+    return;
+  }
+  heading(page,b,item.title,label);
+  add(page,"h3",subject + " · " + duration[b] + " minutes");
+  add(page,"p","Aim · " + item.goal);
+  if (edition.value === "practice") {
+    add(page,"p",item.read,"read");
+    if (!d) add(page,"p","Optional reading · 1 Corinthians 12:12–27. You can use just the club story.");
+    add(page,"h3","Your turn");
+    add(page,"p",item.task);
+    add(page,"p","Speak, sign, draw or write. A helper can read aloud or write for you.");
+    add(page,"div","","space");
+    add(page,"p","Try more · " + item.stretch);
+    add(page,"p","Bring back your work or show how you made a choice.");
+  } else {
+    add(page,"p","Use the matching practice page, paper and pencil. Model one example, allow most of the session for a first try, then discuss the reasoning.");
+    for (const [title,key] of [["Show first","model"],["Offer support","support"],["Practice answer","answer"],
+                               ["Fresh check","check"],["What counts","key"],["Follow up","next"]]) {
+      add(page,"h3",title);
+      add(page,"p",item[key]);
+    }
+    add(page,"p","Record privately · Date, page code, evidence and next step. Mark unseen, with a content hint, independently explained or revisit. Allow access tools. Judge reasoning and keep belief private.");
+  }
+}
+function render() {
+  output.replaceChildren();
+  lessons.forEach((items,b) => {
+    if (band.value !== "all" && b !== Number(band.value)) return;
+    let page;
+    items.forEach((item,d) => {
+      if (day.value !== "all" && d !== Number(day.value)) return;
+      if (!page || edition.value !== "check") {
+        page = add(output,"article","",edition.value + (!b && edition.value === "practice" ? " young" : ""));
+      }
+      showDay(page,b,d,item);
+    });
+  });
+  const count = output.children.length;
+  byId("status").textContent = edition.selectedOptions[0].text + " · " + count + (count === 1 ? " sheet" : " sheets") +
+    (edition.value === "guide" ? " · Keep the answers separate." : " · Offline practice only. No marks are recorded.");
+}
+for (const select of [band,day,edition]) select.onchange = render;
+function reset() {
+  for (const select of [band,day,edition]) select.selectedIndex = 0;
+  render();
+}
+byId("reset").onclick = () => { reset(); band.focus(); };
+byId("print").onclick = () => window.print();
+reset();
+byId("print").disabled = false;
+window.addEventListener("pageshow", e => {
+  if (e.persisted || edition.value === "guide") reset();
+});
+</script>
+</html>
