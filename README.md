@@ -22,7 +22,18 @@ Follow two fictional learners through a real screen recording of the [developmen
 
 ## One lesson, two ways to learn
 
-**[Browse 35 printable PDFs](materials/README.md)** for ages 7–10. Choose [Willow Bend](materials/terms/willow-bend-learner-a4.pdf), [Harbour Lights](materials/terms/harbour-lights-learner-a4.pdf) or [The Clockwork Fair](materials/terms/clockwork-fair-learner-a4.pdf) for a ten-week project, or try [one paper bridge lesson](materials/practice/paper-bridges.pdf) today. The collection includes separate adult guides, family planning sheets and regional examples. Download them before going offline. No classroom account is needed.
+**[Start with a ten-minute picnic lesson](materials/practice/picnic-for-everyone.pdf)**. A pencil and twelve marks are enough. Share twelve orange slices among three people, then welcome a fourth guest. No account or installation is needed.
+
+**[Browse 47 printable PDFs](materials/README.md)** for ages 7–10. Plan with the [40-week map](materials/planning/teaching-year-a4.pdf) or choose one project. The four projects offer 200 daily activities with separate adult guides. The map also identifies subjects that need more teaching.
+
+| Ten-week project | What you’ll do together |
+| --- | --- |
+| [Willow Bend](materials/terms/willow-bend-learner-a4.pdf) | Compare paper bridges and plan a riverside exhibition. |
+| [Harbour Lights](materials/terms/harbour-lights-learner-a4.pdf) | Research stories and publish a harbour newspaper. |
+| [The Clockwork Fair](materials/terms/clockwork-fair-learner-a4.pdf) | Build paper models and investigate a missing key. |
+| [Mountain Mail](materials/terms/mountain-mail-learner-a4.pdf) | Follow map clues, measure rainfall and deliver a letter. |
+
+Parents and educators can [download the offline rehearsal kit](materials/pilot/bridge-kit.zip) to try a four-day week with fictional learners. To try the guided Linux setup and private planner, use the [development instructions](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/first-run.md).
 
 A family can read the Good Samaritan story together, practise sharing with counters at the kitchen table and return to Kolibri for a quiz. Once you’ve imported the materials, the classroom works over your home network even when the internet is down.
 
