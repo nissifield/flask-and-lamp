@@ -2,6 +2,9 @@
 import json
 import os
 from pathlib import Path
+import re
+import shutil
+import subprocess
 import sys
 import tempfile
 from unittest.mock import patch
@@ -49,6 +52,43 @@ def check_sources(work):
     return folder, code, revision
 
 
+def check_print(page, code, expect):
+    large = page.get_by_role("checkbox", name="Larger type")
+    for bigger in (False, True):
+        large.set_checked(bigger)
+        for pack, count in (("all", 5 if bigger else 3), ("questions", 2 if bigger else 1),
+                            ("alternatives", 2 if bigger else 1)):
+            page.select_option("#pack", pack)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            if pack == "questions":
+                expect(page.locator("section:visible")).to_have_count(1)
+                expect(page.locator("#questions")).to_contain_text("exercise book")
+            if os.environ["LAMP_BROWSER"] != "chromium":
+                continue
+            for size in ("A4", "Letter"):
+                pdf = page.pdf(format=size, print_background=False, tagged=True)
+                assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == count, (pack, bigger, size)
+                if not shutil.which("pdftotext"):
+                    continue
+                text = subprocess.check_output(["pdftotext", "-", "-"], input=pdf).decode()
+                sheets = [" ".join(p.split()) for p in text.split("\f") if p.strip()]
+                assert len(sheets) == count and code in text and "Adult marking guide" not in text
+                for number, sheet in enumerate(sheets, 1):
+                    assert f"{number} / {count}" in sheet
+                if pack == "alternatives":
+                    assert "Observe change" in sheets[-1] and "Keep for later" in sheets[-1]
+                    continue
+                for i, (prompt, choices, _) in enumerate(resources.questions):
+                    matches = [sheet for sheet in sheets if prompt in sheet]
+                    assert len(matches) == 1, prompt
+                    for letter, choice in zip("ABC", choices, strict=True):
+                        assert f"{letter}. {choice}" in matches[0], (i, letter)
+                assert ("My review" in text) == (pack == "all")
+    large.uncheck()
+    page.select_option("#pack", "all")
+    expect(page.locator("#questions")).to_contain_text("answer sheet")
+
+
 def check_browser(folder, code, revision):
     from playwright.sync_api import sync_playwright, expect
     with sync_playwright() as pw:
@@ -64,6 +104,7 @@ def check_browser(folder, code, revision):
             question = page.locator(".questions > li").nth(i)
             expect(question).to_contain_text(prompt)
             expect(question.locator("li")).to_have_text(answers)
+        check_print(page, code, expect)
         page.select_option("#pack", "answers")
         expect(page.locator("section:visible")).to_have_count(1)
         expect(page.locator(".blanks li")).to_have_count(6)

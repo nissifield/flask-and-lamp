@@ -4,6 +4,18 @@ Choose **Print starter review** on the portal. The learner pack includes the two
 
 This is public practice. Returning a sheet does not submit an attempt or grade to Kolibri. Use [Kolibri’s coach reports](https://kolibri.readthedocs.io/en/latest/coach/quizzes.html) for digital results. To review paper work, record the edition, date, support given and a next step in your own private records. Avoid scoring missing work as a zero.
 
+## Save paper or enlarge the review
+
+If the learner has read both stories, choose **Questions only**. Use an exercise book for the edition code, six numbered answers and working. Choose **Larger type** to enlarge the activity on screen and use 16-point body text on paper. Select A4 or US Letter and portrait in the print dialog. Disable browser headers, footers and background graphics. Use black and white. Check the edition and the final question in preview before making copies.
+
+| Selection | Standard pages | Larger pages |
+| --- | ---: | ---: |
+| Readings, review and answer sheet | 3 | 5 |
+| Questions only | 1 | 2 |
+| Offline alternatives as supplied | 1 | 2 |
+
+These counts use Chromium with the supplied text on either size. The page requests 15 mm margins for the activity. Page numbers appear where the browser supports margin boxes. Fonts, printer settings and custom replacements can change the count. If an Android viewer cannot print, open a saved PDF on a computer. Check the page order and avoid shrinking the enlarged text. A Pixel 6 Pro rendered all 28 pages in the twelve sample PDFs with Android’s print renderer. Printer services, hardware margins and paper feed remain untested.
+
 ## Keep a matching key
 
 On the adult’s computer, from the project folder, run this before the first print of each edition.
@@ -12,7 +24,7 @@ On the adult’s computer, from the project folder, run this before the first pr
 python3 classroom/assessment.py
 ```
 
-Open the printed folder path under `~/.local/share/flask-and-lamp/assessments/`. Keep the entire folder private. Share only **learner.html** or its printed sheets. Open **guide.html** separately and enter the edition code from the learner’s sheet to check the match. Each file can be used without the server or internet. For an old reprint, open that edition’s original folder. A later release may have different questions. The code checks editions, not the identity of the person using the file. Keep any answer keys and marked copies away from shared devices.
+Open the printed folder path under `~/.local/share/flask-and-lamp/assessments/`. Keep the entire folder private. Share only **learner.html** or its printed sheets. Open **guide.html** separately and enter the edition code from the learner’s sheet to check the match. Each file can be used without the server or internet. Previously saved folders retain their original controls. Use the current portal for the new print options after checking that the edition matches. For an old reprint, open that edition’s original folder. A later release may have different questions. The code checks editions, not the identity of the person using the file. Keep any answer keys and marked copies away from shared devices.
 
 ## Check the three extra readings
 
@@ -21,3 +33,5 @@ The companion books from Kolibri remain in the classroom. Choose **Offline alter
 ## Maintaining the starter
 
 The learner page uses the same question definitions as the starter Perseus exercise. After changing the readings or questions, run `python3 classroom/assessment.py --refresh`, inspect the changed learner sheet, then run `python3 tests/assessment.py`. Run the same test with `LAMP_BROWSER=chromium` and Playwright installed to check offline operation and edition mismatch. New packs do not update an existing Kolibri installation.
+
+With Poppler and Ghostscript installed, run `python3 tests/print_margins.py` to scan the published PDFs at 300 dpi. It flags blank pages and marks within 14 points of a paper edge. Use `pdftotext` with the Chromium test to check that each question and all its choices appear together. Inspect one physical proof before a print run.

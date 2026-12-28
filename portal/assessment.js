@@ -1,7 +1,22 @@
 'use strict';
 
 const pack = document.getElementById('pack');
+// Enhance the existing pack without changing its question or marking edition.
+pack.add(new Option('Questions only · use an exercise book', 'questions'), pack.options[3]);
+const large = document.createElement('input');
+large.type = 'checkbox';
+const label = document.createElement('label');
+label.append(large, ' Larger type (16 pt on paper)');
+const hint = document.createElement('p');
+hint.textContent = 'Choose A4 or US Letter in print preview. Use portrait, turn off browser headers and footers, and check the page breaks. Black and white is fine.';
+pack.after(label, hint);
+large.onchange = () => document.body.classList.toggle('large', large.checked);
+const directions = document.querySelector('#questions p');
+const originalDirections = directions.textContent;
 function preview() {
+  directions.textContent = pack.value === 'questions' ?
+    'Read both stories first. Allow 15 minutes. In your exercise book, write the edition code, then number your answers 1 to 6. Write one letter per question. Show your maths with drawings or counters. Each question earns one mark.' :
+    originalDirections;
   const choices = {all: ['reading', 'questions', 'answers'], review: ['questions', 'answers']};
   const selected = choices[pack.value] || [pack.value];
   document.querySelectorAll('section').forEach(sheet => { sheet.hidden = !selected.includes(sheet.id); });

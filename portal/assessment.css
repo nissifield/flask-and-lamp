@@ -19,11 +19,28 @@ article p { white-space:pre-wrap }
 .space { min-height:10rem; border:1px solid #758e84; border-radius:.5rem }
 .space.small { min-height:5rem }
 .edition { white-space:nowrap }
+body.large section { font-size:1.34rem }
+@page {
+ margin:15mm;
+ @bottom-center {
+  content:"Starter review  ·  " counter(page) " / " counter(pages);
+  font:10pt sans-serif;
+ }
+}
 @media print {
  .online { display:none }
  body { width:auto; color:black; background:white; font-size:11pt; line-height:1.35 }
  section { break-before:page; border:0; padding:0 }
- h2 { font-size:23pt }
+ h2 { font-size:23pt; break-after:avoid }
+ body.large section { font-size:16pt }
+ .large strong { font-size:13pt; letter-spacing:normal }
+ .large #reading h3:nth-of-type(3), .large .questions > li:nth-child(4),
+ .large #alternatives article:nth-of-type(3) { break-before:page }
+ .large .blanks { grid-template-columns:repeat(2,1fr) }
+ .large #answers .space { break-inside:avoid }
+ .questions > li { padding:.4rem .25rem }
+ #questions > p { break-after:avoid }
+ #reading p { orphans:3; widows:3 }
  h3 { break-after:avoid }
  p { margin:.55rem 0 }
  .questions > li,.blanks li,article { break-inside:avoid }
