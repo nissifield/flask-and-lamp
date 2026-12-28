@@ -125,6 +125,9 @@ const learningWeek = (() => {
     const preparation = supplyGroups(tasks);
     if (preparation.length) box.append(node('div', 'Gather · ' +
       preparation.map(item => (item.name ? item.name + ' · ' : '') + item.label).join(' / ')));
+    for (const day of days) {
+      checkMaterials(box, tasks.filter(t => t.day === day), start, day, {all:true});
+    }
     get('apply').hidden = false;
     get('apply').focus();
   }
@@ -182,6 +185,7 @@ const learningWeek = (() => {
     if (tasks.some(t => t.mode === 'Fixed')) box.append(node('p','A fixed event is already scheduled that day.'));
     if (sheet.tasks.filter(t => (t.day === +target || moved.includes(t)) &&
         t.mode === 'Adult help' && !t.done).length > 1) box.append(node('p','Plan separate adult help times.'));
+    checkMaterials(box, [...sheet.tasks.filter(t => t.day === +target), ...moved], sheet.start, +target);
     get('move-day').disabled = false;
     return moved;
   }
@@ -208,6 +212,45 @@ const learningWeek = (() => {
       });
     }
     return [...groups.values()];
+  }
+  // A repeated label is a reason to check quantities, not proof of a time clash.
+  // Match across profiles for one day, showing only wording already on this sheet.
+  function checkMaterials(box, tasks, start, day, {all=false, jump=false} = {}) {
+    const active = tasks.filter(t => !t.done && (all || !get('short').checked || !t.optional));
+    const needs = new Map();
+    for (const group of supplyGroups(active)) {
+      const states = group.uses.map(use => use.state);
+      if (!states.some(s => ['gather','ready','share','later'].includes(s))) continue;
+      const key = group.label.toLowerCase().replace(/\s+/g,' ').replace(/\.$/,'');
+      if (!needs.has(key)) needs.set(key, {names:new Set(), unchecked:false});
+      const item = needs.get(key);
+      item.names.add(group.name);
+      if (states.includes('gather')) item.unchecked = true;
+      if (all || !group.name || group.name === get('person').value) {
+        item.label = group.label;
+        if (states.includes('later')) item.missing = true;
+      }
+    }
+    const repeated = [], missing = [];
+    for (const item of needs.values()) {
+      if (!item.label) continue;
+      if (item.missing) missing.push(item.label);
+      else if (item.names.size > 1 && item.unchecked) repeated.push(item.label);
+    }
+    if (!repeated.length && !missing.length) return;
+    const date = iso(start,day);
+    const messages = [];
+    if (repeated.length) messages.push('Used on separate sheets · ' + repeated.join(', ') +
+      '. Use Sheet for to check each learner. Mark supplies ready or arrange turns.');
+    if (missing.length) messages.push('Still missing · ' + missing.join(', ') +
+      '. Choose an alternative or check with an adult before starting.');
+    box.append(node('br'), node('b',date + ' · '), messages.join(' '));
+    if (jump) box.append(' ', button('Check materials for ' + date, () => {
+      get('view').value = day;
+      draw();
+      get('prep').open = true;
+      get('prep').querySelector('summary').focus();
+    }));
   }
   function prepareItems(tasks, output) {
     const groups = supplyGroups(tasks);
@@ -360,6 +403,7 @@ const learningWeek = (() => {
         for (const t of included) box.append(node('p', [t.task,t.mode,t.minutes+' min',t.done?'Done':''].filter(Boolean).join(' · ')));
         if (tasks.filter(t => t.mode==='Adult help' && !t.done).length > 1)
           box.append(node('p','Plan separate adult help times.'));
+        checkMaterials(box, tasks, week.start, day);
       }
       proposed = next;
       apply.disabled = false;
@@ -478,6 +522,9 @@ const learningWeek = (() => {
     const conflicts = days.filter(d => sheet.tasks.filter(t=>t.day===d && !t.done && t.mode==='Adult help').length>1);
     get('conflict').textContent = conflicts.length ? 'Plan separate adult help times on ' +
       conflicts.map(d=>iso(sheet.start,d)).join(', ') + '.' : '';
+    for (const day of days) {
+      checkMaterials(get('conflict'), sheet.tasks.filter(t => t.day === day), sheet.start, day, {jump:true});
+    }
   }
   function fillOffer() {
     if (!offered || !plan.week) return;
@@ -494,6 +541,7 @@ const learningWeek = (() => {
   }
   function init() {
     initialised = true;
+    get('tip').append(' Use the same label on each sheet, such as “Laptop”, for a same-day sharing reminder.');
     for (let i=0;i<7;i++) {
       const label=node('label'), box=node('input');
       box.type='checkbox'; box.value=i; label.className='check';
@@ -590,6 +638,7 @@ const learningWeek = (() => {
     get('output').replaceChildren();
     get('items').replaceChildren();
     get('stock').textContent = '';
+    get('conflict').replaceChildren();
     for (const id of ['who','person']) options(get(id),[['','Shared only'],...names.map(n=>[n,n])]);
     goals();
     if (!plan.week) {

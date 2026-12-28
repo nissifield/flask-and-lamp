@@ -320,6 +320,8 @@ Each period has 46 milestone spaces per learner. All years share the 1 MiB house
 
 Try the [four-day walkthrough](weekly-pilot.md). Choose a shared project, add individual practice, check which activities need an adult and print a separate sheet for each learner. The weekly sheet includes names. Use the selective handover below when preparing a copy for another adult.
 
+Use the same material name on each sheet, such as “Laptop”. If more than one sheet uses it on a day, the planner reminds you to check quantities or arrange turns. Open **Check materials** to change the supply status. A task marked as missing still needs attention. Check quantities, synonyms and timing by hand. A repeated name alone cannot tell you how many are available or whether two learners need them at once.
+
 Choose one learner and open **Swap two activities** to trade unfinished, flexible activities between days. The preview shows the new totals and flags competing requests for adult help without naming another learner. Check fixed appointments and supplies, then save or leave the preview. **Undo last week change** reverses the most recent saved week change.
 
 In a browser choose a single day, then **Print a short day sheet**. Choose up to three activities and check the preview, including material notes. The planner adds no profile name. Check the words you entered and confirm the printer shows one page. Choose fewer tasks if the text is long. Use the full sheet for supply substitutions and the rest of the week.
