@@ -190,3 +190,7 @@ Original software uses [GNU AGPL version 3 only](LICENSE). Original teaching mat
 Read [printing, sharing and contributing](docs/permissions.md) for an example credit, network source obligations and exclusions. Branding, third-party works and family records remain separate.
 
 [Detailed setup and privacy](docs/setup-reference.md) · [Family pilot](docs/family-appliance.md) · [Development handoff](docs/handoff.md) · [Platform comparison](docs/research.md)
+
+## Contribute
+
+Parents, educators and developers are welcome. [Try a five-minute review or propose a change](CONTRIBUTING.md). You can help without installing the classroom. Use fictional examples in public and [report security or privacy issues privately](SECURITY.md).

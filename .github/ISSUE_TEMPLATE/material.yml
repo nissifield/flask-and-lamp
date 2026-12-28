@@ -1,0 +1,29 @@
+name: Correct a learning resource
+description: Flag an unclear instruction, answer key error, broken link or printing problem.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Use invented examples only. Leave out names, learner work, private links, logs and screenshots.
+        Describe the problem in your own words. Keep third-party worksheets and answer keys out of the report.
+        For a security or privacy concern, [report it privately](https://github.com/nissifield/flask-and-lamp/security/policy).
+  - type: input
+    id: resource
+    attributes:
+      label: Which resource and where?
+      description: Give the title and a page, question, activity code or section. Include the edition if known.
+      placeholder: "For example, Willow Bend learner book, A4, paper bridge activity"
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What needs attention?
+      description: Explain how it affects a learner or adult. For print issues, mention the paper size and whether you used print preview or a printer.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What correction would you suggest?
+      description: If helpful, show your working or link to a public reference.
