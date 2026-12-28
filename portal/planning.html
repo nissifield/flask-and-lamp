@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan my week · Flask and Lamp</title>
+<link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/planning.css">
+<script src="/planning.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="/"><img width="40" height="40" src="/lamp.svg" alt="">Flask and Lamp</a>
+<a href="/guide.html#review">Review progress</a></header>
+<main>
+<div class="online">
+<strong>Family planning</strong>
+<h1>Plan my week</h1>
+<p>Choose one thing to learn together and one way each learner can show what they understood. Keep one day flexible. Start with a blank sheet below or try <a href="/term.html?week=3#print-options">Willow Bend’s paper bridges</a>.</p>
+<details><summary>Save a plan in the private planner</summary>
+<p>Open the separate parent planner on your trusted computer or paired parent phone. Add a profile, then open <b>Plan my week</b>. Choose days, preview the plan and save. Use <b>Shared only</b> for group work. Choose one learner to include their own activities. Keep feedback under <b>Learning plan and progress</b>.</p>
+<p>If you host the planner, run <code>python3 parent/dashboard.py</code> from the project folder on that computer. Open the private link there. Never send that link to an educator or learner.</p>
+</details>
+<h2>Print a planning sheet</h2>
+<p>Use one copy per learner for personal notes. These optional examples are planning aids. Confirm local requirements, assessment arrangements and dates with the relevant school or authority.</p>
+<label for="model">Planning format</label>
+<select id="model">
+<option value="family">Family week · no formal report</option>
+<option value="sg">Singapore · primary planning example</option>
+<option value="ph">Philippines · school portfolio</option>
+<option value="vic">Australia · Victoria project sample</option>
+<option value="ny">United States · New York reporting period</option>
+<option value="tx">United States · Texas family summary</option>
+<option value="eng">United Kingdom · England narrative</option>
+<option value="ab">Canada · Alberta review</option>
+<option value="nz">New Zealand · individual programme</option>
+<option value="za">South Africa · progress record</option>
+<option value="tutor">Ask an educator about tutoring</option>
+</select>
+<p id="context" role="status"></p>
+<label for="sheet-name">Your heading, such as “Week 3 · Science”</label>
+<input type="text" id="sheet-name" autocomplete="off" maxlength="80" placeholder="Optional">
+<p>Use a topic or week only. Fill in private details on paper. This page sends no requests to educators and saves no entries.</p>
+<button type="button" id="planning-print" class="button">Print or save PDF</button>
+</div>
+<section id="paper" aria-labelledby="paper-name">
+<strong id="sheet-kind">Family week</strong>
+<h2 id="paper-name">Our plan</h2>
+<div id="blanks"></div>
+</section>
+</main>
+<footer><a href="/">Back to the classroom</a> · <a href="/providers.html">Explore a provider sample</a></footer>
+</body></html>

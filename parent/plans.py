@@ -60,8 +60,45 @@ def clock(value):
     return value
 
 
+def calendar_date(value):
+    require(type(value) is str and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value),
+            "Choose a calendar date.")
+    date.fromisoformat(value)
+
+
+def validate_records(records):
+    require(type(records) is list and len(records) <= 24, "Use up to 24 records per milestone.")
+    references = set()
+    limits = {"ref": 80, "note": 240, "feedback": 240, "next": 120}
+    for record in records:
+        require(type(record) is dict and set(record) == {
+            "date", "kind", "status", "score", "role", "followup", *limits})
+        for field, maximum in limits.items():
+            value = record[field]
+            require(type(value) is str and len(value) <= maximum and value.isprintable(),
+                    "Use a short single line for each field.")
+            record[field] = value.strip()
+        ref = record["ref"].casefold()
+        require(ref, "Give the task and edition a reference.")
+        require(ref not in references,
+                "Already recorded for this milestone. Edit the existing entry or give a revision a new reference.")
+        references.add(ref)
+        calendar_date(record["date"])
+        if record["followup"] != "":
+            calendar_date(record["followup"])
+            require(record["followup"] >= record["date"], "Choose a follow-up on or after the work date.")
+        require(record["kind"] in ("Paper", "Oral", "Practical", "Kolibri", "Reviewer comment"))
+        require(record["status"] in ("Assigned", "Unreturned", "Attempted", "Needs revision", "Reviewed"))
+        require(record["role"] in ("Parent", "Learner", "Educator"))
+        score = record["score"]
+        require(score is None or (type(score) is int and 0 <= score <= 100
+                                  and record["status"] not in ("Assigned", "Unreturned")
+                                  and record["kind"] != "Reviewer comment"),
+                "Use a whole percentage from 0 to 100 only for attempted work.")
+
+
 def validate(plan):
-    require(set(plan) - {"household"} == {"people", "lists"})
+    require(set(plan) - {"household", "week", "providers"} == {"people", "lists"})
     scope = plan.get("household", [])
     require(type(scope) is list and len(set(scope)) == len(scope) and set(scope) <= {"hagezi", "social"})
     people, lists = plan["people"], plan["lists"]
@@ -86,15 +123,14 @@ def validate(plan):
         goals = p.get("goals", [])
         require(type(goals) is list and len(goals) <= 24, "Use up to 24 milestones per profile.")
         for goal in goals:
-            require(type(goal) is dict and set(goal) == {"task", "target", "stage"})
+            require(type(goal) is dict and set(goal) - {"records"} == {"task", "target", "stage"})
             task = goal["task"]
             require(isinstance(task, str) and task.strip() and len(task) <= 120 and task.isprintable(),
                     "Describe a milestone in 1 to 120 characters.")
             goal["task"] = task.strip()
             require(goal["stage"] in ("Planned", "Practising", "Complete"))
-            target = goal["target"]
-            require(isinstance(target, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", target))
-            date.fromisoformat(target)
+            calendar_date(goal["target"])
+            validate_records(goal.get("records", []))
         require(all(type(p.get(key, False)) is bool for key in ("hagezi", "social")))
         require(type(p["devices"]) is list and type(p["pauses"]) is list and type(p["lists"]) is list)
         require(len(p["devices"]) <= 32 and len(p["pauses"]) <= 24,
@@ -112,6 +148,12 @@ def validate(plan):
             require(set(pause) == {"days", "start", "end"})
             require(pause["days"] in ("weekdays", "weekends", "daily"))
             require(clock(pause["start"]) != clock(pause["end"]), "Choose two different times.")
+    if "providers" in plan:
+        from provider_library import validate_library
+        validate_library(plan["providers"])
+    if "week" in plan:
+        from learning import validate_week
+        validate_week(plan["week"], people)
     return plan
 
 

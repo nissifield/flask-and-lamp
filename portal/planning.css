@@ -1,0 +1,13 @@
+body { width:min(92%,46rem); overflow-wrap:anywhere }
+select,input { width:100%; display:block; font:inherit; border:1px solid #52685f; color:inherit; border-radius:.5rem; padding:.6rem; margin:.35rem 0 1rem; background:white }
+label { font-weight:650 }
+button { border:0; cursor:pointer; font:inherit }
+#paper { background:white; border:1px solid #9fb9a7; border-radius:1rem; margin:2rem 0; padding:6% }
+#paper h2 { margin:.5rem 0 }
+#blanks p { border-bottom:1px solid #667d72; padding-bottom:2.2rem; font-weight:600 }
+@media print {
+  body { width:auto; color:#111; background:white; font-size:11pt }
+  .online,header,footer { display:none }
+  #paper { border:none; padding:0; margin:0 }
+  #blanks p { padding-bottom:21mm; break-inside:avoid }
+}

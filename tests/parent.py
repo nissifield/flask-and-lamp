@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "parent"))
-from plans import preview, validate, windows
+from plans import preview, validate, validate_records, windows
 from trial import target
 from unittest.mock import patch
 
@@ -82,6 +82,19 @@ def plan_checks():
             pass
         else:
             raise AssertionError("Invalid milestone accepted")
+    entry = dict(ref="Quiz A", date="2028-02-29", kind="Paper", status="Reviewed", score=0,
+                 feedback="", note="", next="", role="Learner", followup="2028-03-01")
+    validate_records([entry])
+    for bad in [dict(score=False), dict(score=101), dict(score=-1), dict(score="0"),
+                dict(kind="Reviewer comment"), dict(status="Assigned"), dict(status="Unreturned"),
+                dict(note="hidden\nline"), dict(feedback="x"*241), dict(next="x"*121),
+                dict(ref="  "), dict(date="2027-02-29"), dict(followup="2028-02-28"), dict(extra="x")]:
+        try:
+            validate_records([{**entry, **bad}])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"Invalid record accepted {bad}")
     with patch("trial.fetch_leases", return_value={"devices": {mac: {"ip": "192.168.4.38"}}}):
         with patch.dict(os.environ, SSH_CONNECTION="192.168.4.38 5555 192.168.4.30 22"):
             try:
@@ -113,6 +126,96 @@ def plan_checks():
         except ValueError:
             continue
         raise AssertionError("Invalid device accepted")
+
+
+def review_work(page):
+    # A manual review and its export must stay on the private planner.
+    origin = page.evaluate('location.origin')
+    requests = []
+
+    def record(request):
+        requests.append(request.url)
+
+    page.on('request', record)
+    page.press("#portfolio summary", "Enter")
+    page.fill("#work-ref", "Seed quiz A")
+    page.fill("#work-date", "2027-02-23")
+    page.fill("#work-score", "0")
+    page.fill("#work-note", "Private folder seven https://reference.invalid/private")
+    page.fill("#work-feedback", "Explain leaf shape")
+    page.fill("#work-next", "Draw a leaf")
+    page.fill("#work-followup", "2027-02-27")
+    page.select_option("#work-role", "Learner")
+    page.press("#work-save", "Enter")
+    expect(page.locator("#work-message")).to_have_text("Saved Seed quiz A")
+    expect(page.locator("#work-list")).to_contain_text("Attempted · 0%")
+    page.fill("#work-ref", "seed QUIZ a")
+    page.select_option("#work-kind", "Kolibri")
+    page.click("#work-save")
+    expect(page.locator("#message")).to_contain_text("Already recorded")
+    expect(page.locator("#work-list article")).to_have_count(1)
+    page.fill("#work-ref", "Leaf ID B")
+    page.fill("#work-date", "2027-02-25")
+    page.select_option("#work-kind", "Paper")
+    page.select_option("#work-status", "Unreturned")
+    expect(page.locator("#work-score")).to_be_disabled()
+    page.press("#work-save", "Enter")
+    expect(page.locator("#work-list article")).to_have_count(2)
+    pending = page.locator("#work-list article").first
+    expect(pending).to_contain_text("Unreturned")
+    expect(pending).not_to_contain_text("%")
+
+    page.select_option("#work-milestone", "0")
+    expect(page.locator("#work-list article")).to_have_count(2)
+    page.select_option("#work-filter", "Attempted")
+    page.get_by_role("button", name="Edit record").click()
+    expect(page.locator("#work-score")).to_have_value("0")
+    page.select_option("#work-status", "Needs revision")
+    page.press("#work-save", "Enter")
+    expect(page.locator("#work-list")).to_contain_text("Needs revision · 0%")
+    page.fill("#work-through", "2027-02-24")
+    expect(page.locator("#work-list article")).to_have_count(1)
+    page.select_option("#work-recipient", "Educator handover")
+    page.select_option("#work-phase", "Ready for review")
+    page.check("#work-list input")
+    preview = page.locator("#work-preview").text_content()
+    for included in ("Educator handover · Ready for review", "Explain leaf shape",
+                     "Learner · 2027-02-27 · Draw a leaf"):
+        assert included in preview
+    for excluded in ("Sam", "Seed quiz A", "Private folder", "Leaf ID B", "0%", "seedlings", mac):
+        assert excluded not in preview
+    with page.expect_download() as event:
+        page.click("#work-export")
+    assert event.value.suggested_filename == "family-portfolio.txt"
+    assert event.value.path().read_text().strip() == preview
+    page.check("#work-marks")
+    page.check("#work-tasks")
+    expect(page.locator("#work-preview")).to_contain_text("Seed quiz A")
+    expect(page.locator("#work-preview")).to_contain_text("0%")
+    expect(page.locator("#work-preview")).not_to_contain_text("Private folder")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.get_by_role("button", name="Plan next step").click()
+    expect(page.locator("#task")).to_have_value("Draw a leaf")
+    expect(page.locator("#target")).to_have_value("2027-02-27")
+    page.get_by_role("button", name="Reuse feedback").click()
+    expect(page.locator("#work-note")).to_have_value("")
+    expect(page.locator("#work-feedback")).to_have_value("Explain leaf shape")
+    page.fill("#work-ref", "Seed quiz A revision")
+    page.fill("#work-date", "2027-02-27")
+    page.select_option("#work-kind", "Oral")
+    page.select_option("#work-status", "Reviewed")
+    page.click("#work-save")
+    expect(page.locator("#work-list article")).to_have_count(3)
+    expect(page.locator("#work-export")).to_be_disabled()
+    expect(page.locator("#work-preview")).not_to_contain_text("Seed quiz")
+    # Saving the milestone again must preserve its history.
+    page.press("#milestones button:first-of-type", "Enter")
+    expect(page.locator("#goal-stage-0")).to_be_focused()
+    expect(page.locator("#work-list article")).to_have_count(3)
+
+    page.remove_listener('request', record)
+    assert origin + '/save' in requests
+    assert all(u.startswith((origin + '/', 'blob:' + origin + '/')) for u in requests)
 
 
 def check(browser, directory):
@@ -313,6 +416,7 @@ def check(browser, directory):
         report = event.value.path().read_text()
         assert "Sam" in report and "Complete · Sketch three seedlings" in report
         assert mac not in report and "Recreation" not in report
+        review_work(page)
         page.press("#term-plan summary", "Enter")
         page.fill("#first-review", "2028-02-25")
         expect(page.locator("#term-preview li")).to_have_count(10)
@@ -327,10 +431,16 @@ def check(browser, directory):
         page.fill("#first-review", "2028-04-01")
         expect(page.locator("#add-term button")).to_be_disabled()
         expect(page.locator("#term-status")).to_contain_text("already")
+        page.fill("#work-note", "Private draft")
+        page.check("#work-list article:first-child input")
         page.fill("#task", "Private draft")
         page.fill("#person", "Adult")
         page.click("#add-person button")
         expect(page.locator("#heading")).to_have_text("Adult")
+        expect(page.locator("#work-note")).to_have_value("")
+        expect(page.locator("#work-list article")).to_have_count(0)
+        expect(page.locator("#work-export")).to_be_disabled()
+        assert "Seed quiz A" not in page.content() and "Private folder" not in page.content()
         expect(page.locator("#task")).to_have_value("")
         expect(page.locator("#first-review")).to_have_value("")
         expect(page.locator("#term-preview li")).to_have_count(0)
@@ -352,6 +462,7 @@ def check(browser, directory):
         page.press("#logout", "Enter")
         expect(page.get_by_role("heading", name="Planner locked")).to_be_focused()
         assert mac not in page.content() and "seedlings" not in page.content()
+        assert "Private folder" not in page.content()
         server.wait(timeout=5)
         assert not errors, errors
     finally:
@@ -369,6 +480,8 @@ def check(browser, directory):
         expect(page.locator("#goal-stage-0")).to_have_value("Complete")
         expect(page.locator("#goal-task-10")).to_have_value(
             "Willow Bend · Week 10 · Present evidence, respond to questions and revise a design.")
+        expect(page.locator("#work-list article")).to_have_count(3)
+        expect(page.locator("#work-list")).to_contain_text("Private folder seven")
         # Hold a fictional save response until after the owner signs out.
         pending = []
         page.route("**/save", lambda route: pending.append(route))
@@ -385,6 +498,7 @@ def check(browser, directory):
         assert not page.evaluate("busy")
         assert page.evaluate("plan === null && leases === null && pairings === null")
         assert mac not in page.content() and "seedlings" not in page.content()
+        assert "Private folder" not in page.content()
         assert not errors, errors
     finally:
         server.terminate()

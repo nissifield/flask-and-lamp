@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Family planner · Flask and Lamp</title>
 <link rel="stylesheet" href="/app.css">
+<script src="/learning.js" defer></script>
+<script src="/providers.js" defer></script>
 <script src="/app.js" defer></script>
 </head>
 <body>
@@ -20,6 +22,57 @@
 <p>Edits save as drafts. Review and confirm each control before it affects a device.</p></div>
 <div><span id="mode-badge" class="badge">Drafts only</span><p id="saved" role="status"></p></div></div>
 <div id="message" role="status" tabindex="-1"></div>
+<section id="teach-week" hidden>
+<details id="week-panel">
+<summary>Plan my week</summary>
+<p>Keep one working week here. Shared tasks appear on every learner’s sheet. Keep personal feedback in each learner’s profile.</p>
+<details id="teach-setup">
+<summary>Set dates and choose a starting plan</summary>
+<form id="week-settings" autocomplete="off">
+<label>First day of the week<input id="teach-start" type="date" required min="0001-01-01" max="9999-12-25"></label>
+<fieldset><legend>Days available</legend><div id="teach-days" class="line"></div></fieldset>
+<label>Review together on<select id="teach-review" required></select></label>
+<label>Starting plan<select id="teach-template">
+<option value="blank">Empty week</option>
+<option value="repeat">Repeat this routine without completion marks</option>
+<option value="carry">Carry unfinished flexible activities forward</option>
+</select></label>
+<p>New weeks replace this working sheet. Save a copy first. Milestones and reviews in profiles stay unchanged. Fixed events never move automatically.</p>
+<button>Preview week</button>
+<div id="teach-preview"></div>
+<button type="button" id="teach-apply" class="primary" hidden>Save this week</button>
+</form></details>
+<p id="teach-note" role="status"></p>
+<div id="teach-live" hidden>
+<details id="teach-add"><summary>Add an activity or record a new experience</summary>
+<form id="teach-task" autocomplete="off">
+<label>For whom?<select id="teach-who"></select></label>
+<label>Use a saved goal<select id="teach-goal"></select></label>
+<label>Activity or objective<input id="teach-name" maxlength="120" required></label>
+<label>Materials or resource reference<input id="teach-material" maxlength="160"></label>
+<div class="line">
+<label>Day<select id="teach-day"></select></label>
+<label>Activity type<select id="teach-mode"><option>Together</option><option>Independent</option><option>Adult help</option><option>Outing</option><option>Fixed</option></select></label>
+<label>Minutes<input id="teach-minutes" type="number" min="1" max="480" required value="25"></label>
+</div>
+<label class="check"><input id="teach-optional" type="checkbox">Optional</label>
+<label class="check"><input id="teach-done" type="checkbox">Already finished</label>
+<button class="primary">Add to week</button>
+</form></details>
+<div class="line">
+<label>Show<select id="teach-view"></select></label>
+<label>Sheet for<select id="teach-person"></select></label>
+</div>
+<label class="check"><input type="checkbox" id="teach-short">Essentials only</label>
+<p>Check the selected sheet before sharing it. Only the activities shown below are included.</p>
+<button id="teach-save" type="button">Save sheet as text</button>
+<button id="teach-print" type="button">Print this sheet</button>
+<button id="teach-undo" type="button" hidden>Undo last week change</button>
+<p id="teach-conflict" role="status"></p>
+<div id="teach-output"></div>
+</div>
+</details>
+</section>
 <section id="time-requests" hidden aria-labelledby="time-heading">
 <div class="spread"><h2 id="time-heading">Extra time requests</h2>
 <strong id="time-count" role="status"></strong></div>
@@ -101,6 +154,26 @@
 </section>
 </aside>
 <div>
+<section id="provider-panel">
+<details id="provider-library"><summary>Provider library</summary>
+<p>Import a lesson pack from a source you trust. Only your private planner receives the file. Anyone who can unlock the planner can use saved packs.</p>
+<form id="provider-form" autocomplete="off">
+<label>Choose a JSON file (up to 128 KiB)<input id="provider-file" type="file" accept=".json,application/json,text/plain"></label>
+<label>Or paste the pack here<textarea rows="3" id="provider-text" spellcheck="false" required></textarea></label>
+<button id="provider-check">Preview pack</button>
+<button type="button" id="provider-clear">Clear</button>
+</form>
+<p id="provider-status" role="status" tabindex="-1"></p>
+<div id="provider-review" hidden>
+<div id="provider-candidate"></div>
+<label class="check"><input id="provider-agree" type="checkbox">I checked the source, permission and content, including any replacement.</label>
+<button type="button" id="provider-accept" class="primary" disabled>Save pack locally</button>
+</div>
+<button type="button" id="provider-undo" hidden>Undo last library change</button>
+<h3>Saved packs</h3>
+<div id="provider-saved"></div>
+</details>
+</section>
 <section id="empty">
 <h2>Start with one device</h2>
 <ol><li>Add a profile for a person or a shared device.</li>
@@ -135,6 +208,57 @@
 <button class="primary">Add milestone</button>
 </form>
 <p id="progress-note" role="status"></p>
+<details id="portfolio" hidden>
+<summary>Review work and prepare a handover</summary>
+<p>Record paper, spoken or practical work. For digital work, check the learner’s Kolibri coach report first. These are manual records and do not change Kolibri results or complete the milestone.</p>
+<form id="work-entry" autocomplete="off">
+<h3 id="work-heading">Record work</h3>
+<label for="work-goal">Milestone</label>
+<select id="work-goal" required></select>
+<label for="work-ref">Task and edition or attempt</label>
+<input id="work-ref" required maxlength="80" placeholder="Bridge · edition A · first try">
+<p>Use one reference per attempt. Edit a record to correct it. Save a revision with a new reference to keep the first attempt.</p>
+<div class="pair">
+<label>Work date<input id="work-date" type="date" required max="9999-12-31"></label>
+<label>Evidence<select id="work-kind"><option>Paper</option><option>Oral</option><option>Practical</option><option>Kolibri</option><option>Reviewer comment</option></select></label>
+<label>Review status<select id="work-status"><option>Attempted</option><option>Assigned</option><option>Unreturned</option><option>Needs revision</option><option>Reviewed</option></select></label>
+<label>Score % (optional)<input id="work-score" type="number" min="0" max="100" step="1"></label>
+</div>
+<label for="work-note">Planner only · evidence, folder location, reflection or help given</label>
+<input id="work-note" maxlength="240">
+<label for="work-feedback">Feedback for the learner or reviewer (optional)</label>
+<input id="work-feedback" maxlength="240">
+<label for="work-next">Agreed next step (optional)</label>
+<input id="work-next" maxlength="120">
+<div class="pair">
+<label>Who will follow up?<select id="work-role"><option>Parent</option><option>Learner</option><option>Educator</option></select></label>
+<label>Follow-up date (optional)<input type="date" max="9999-12-31" id="work-followup"></label>
+</div>
+<button class="primary" id="work-save">Save record</button>
+<button type="button" id="work-new">Clear form</button>
+</form>
+<p id="work-message" role="status" tabindex="-1"></p>
+<div id="work-history" hidden>
+<h3>Review saved work</h3>
+<div class="pair">
+<label>From<input id="work-from" type="date" max="9999-12-31"></label>
+<label>Through<input id="work-through" type="date" max="9999-12-31"></label>
+</div>
+<label>Filter by milestone<select id="work-milestone"></select></label>
+<label>Show records<select id="work-filter"><option value="">All statuses</option><option>Assigned</option><option>Unreturned</option><option>Attempted</option><option>Needs revision</option><option>Reviewed</option></select></label>
+<p id="work-count" role="status"></p>
+<div id="work-list"></div>
+<h3>Prepare a private copy</h3>
+<p>Select individual records above. The profile name and planner-only notes are omitted. Check all free text before sharing. Changing a filter or saving the plan clears the selection.</p>
+<label>Prepare for<select id="work-recipient"><option>Family portfolio</option><option>Learner feedback</option><option>Educator handover</option></select></label>
+<label>Copy status<select id="work-phase"><option>Draft</option><option>Ready for review</option><option>Reviewed</option></select></label>
+<label class="check"><input id="work-tasks" type="checkbox">Include milestone text and task references</label>
+<label class="check"><input id="work-marks" type="checkbox">Include recorded scores</label>
+<pre id="work-preview" aria-label="Copy preview" tabindex="0"></pre>
+<button type="button" id="work-export" disabled>Save selected text</button>
+<p>Nothing is sent. Print the text file from a trusted device. Protect or delete copies separately.</p>
+</div>
+</details>
 <div id="milestones"></div>
 <p>Save a private text copy only on a trusted device. It includes this profile’s name and saved milestones.</p>
 <button type="button" id="progress-export">Save progress report</button>

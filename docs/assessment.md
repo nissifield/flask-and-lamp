@@ -1,0 +1,23 @@
+# A paper review for the starter lessons
+
+Choose **Print starter review** on the portal. The learner pack includes the two readings, the six starter questions and a blank answer sheet. Print just the questions and answers sheet if the learner already has the readings. The questions match the starter exercise at build time. A coach can edit or reorder an assignment later.
+
+This is public practice. Returning a sheet does not submit an attempt or grade to Kolibri. Use [Kolibri’s coach reports](https://kolibri.readthedocs.io/en/latest/coach/quizzes.html) for digital results. To review paper work, record the edition, date, support given and a next step in your own private records. Avoid scoring missing work as a zero.
+
+## Keep a matching key
+
+On the adult’s computer, from the project folder, run this before the first print of each edition.
+
+```sh
+python3 classroom/assessment.py
+```
+
+Open the printed folder path under `~/.local/share/flask-and-lamp/assessments/`. Keep the entire folder private. Share only **learner.html** or its printed sheets. Open **guide.html** separately and enter the edition code from the learner’s sheet to check the match. Each file can be used without the server or internet. For an old reprint, open that edition’s original folder. A later release may have different questions. The code checks editions, not the identity of the person using the file. Keep any answer keys and marked copies away from shared devices.
+
+## Check the three extra readings
+
+The companion books from Kolibri remain in the classroom. Choose **Offline alternatives only** before printing. Each book has an original alternative. Use a permitted copy of the book separately if available. Adjust the activity for the learner’s needs or mark it deferred. A learner who has compared plant measurements on paper still needs the original resource to read the book itself. Custom replacements stay in the page until navigation. Save the resulting PDF before closing it.
+
+## Maintaining the starter
+
+The learner page uses the same question definitions as the starter Perseus exercise. After changing the readings or questions, run `python3 classroom/assessment.py --refresh`, inspect the changed learner sheet, then run `python3 tests/assessment.py`. Run the same test with `LAMP_BROWSER=chromium` and Playwright installed to check offline operation and edition mismatch. New packs do not update an existing Kolibri installation.

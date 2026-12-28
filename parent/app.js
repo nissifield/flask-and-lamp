@@ -68,6 +68,10 @@ el('control-device').onchange = () => {
   activeMac = el('control-device').value;
   el('pair-both').checked = false;
   selected = plan.people.findIndex(p => p.devices.some(d => d.mac === activeMac));
+  el('add-goal').reset();
+  el('learning').open = el('portfolio').open = false;
+  resetTerm();
+  resetCoverage();
   el('add-device').reset();
   el('assign').open = false;
   el('add-pause').reset();
@@ -79,6 +83,8 @@ let plan, leases, selected = 0, editing, busy = false, revision = 0;
 
 function lock() {
   if (!el('workspace')) return;
+  providerLibrary.clear();
+  learningWeek.clear();
   key = '';
   plan = leases = null;
   newDevices.clear();
@@ -141,6 +147,15 @@ async function update(change, next = selected, done = () => {}) {
   el('dns-review').disabled = true;
   try {
     change(draft, draft.people[selected]);
+    if (draft.week && plan.people[selected]) {
+      const old = plan.people[selected].name;
+      if (draft.people.length < plan.people.length) {
+        draft.week.tasks = draft.week.tasks.filter(t => t.name !== old);
+        if (!draft.people.length) delete draft.week;
+      } else if (draft.people[selected].name !== old) {
+        for (const t of draft.week.tasks) if (t.name === old) t.name = draft.people[selected].name;
+      }
+    }
     plan = await api('save', draft);
     if (next !== selected || plan.people.length !== el('people').childElementCount) {
       activeMac = null;
@@ -149,7 +164,7 @@ async function update(change, next = selected, done = () => {}) {
       el('assign').open = false;
       el('add-pause').reset();
       el('add-goal').reset();
-      el('learning').open = false;
+      el('learning').open = el('portfolio').open = false;
       resetTerm();
       resetCoverage();
     }
@@ -185,7 +200,7 @@ el('rename').onclick = () => {
   if (name !== null) update((_, p) => { p.name = name; });
 };
 el('remove').onclick = () => {
-  if (confirm('Remove this profile, its learning plan, schedules and device assignments? Shared lists will stay.')) {
+  if (confirm('Remove this profile, its learning plan, personal weekly tasks, schedules and device assignments? Removing the last profile clears the working week. Shared lists will stay.')) {
     update(d => d.people.splice(selected, 1));
   }
 };
@@ -461,9 +476,154 @@ submit('add-term', () => {
   });
 });
 
+function updateScore() {
+  const missing = ['Assigned', 'Unreturned'].includes(el('work-status').value);
+  const field = el('work-score');
+  field.disabled = missing || el('work-kind').value === 'Reviewer comment';
+  if (field.disabled) field.value = '';
+}
+el('work-status').onchange = el('work-kind').onchange = updateScore;
+
+function workForm(goalIndex = 0, index = -1, record = null) {
+  const form = el('work-entry');
+  form.reset();
+  form.dataset.edit = index;
+  el('work-goal').value = String(goalIndex);
+  el('work-goal').disabled = !!record;
+  el('work-heading').textContent = record ? 'Edit saved work' : 'Record work';
+  el('work-save').textContent = record ? 'Save correction' : 'Save record';
+  if (record) {
+    for (const [field, value] of Object.entries(record)) el('work-' + field).value = value ?? '';
+  } else {
+    const now = new Date();
+    el('work-date').value = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
+  updateScore();
+  el('work-message').textContent = '';
+}
+el('work-new').onclick = () => {
+  workForm();
+  el('work-goal').focus();
+};
+
+submit('work-entry', () => {
+  const goal = el('work-goal').selectedIndex;
+  const index = Number(el('work-entry').dataset.edit);
+  const record = {};
+  for (const field of ['date','kind','ref','status','note','feedback','next','role','followup']) {
+    record[field] = el('work-' + field).value.trim();
+  }
+  const score = el('work-score');
+  record.score = score.disabled || !score.value ? null : score.valueAsNumber;
+  update((_, person) => {
+    const records = person.goals[goal].records ||= [];
+    if (index < 0) records.push(record);
+    else records[index] = record;
+  }, selected, () => {
+    el('work-goal').selectedIndex = goal;
+    el('work-message').textContent = (index < 0 ? 'Saved ' : 'Updated ') + record.ref;
+    el('work-message').focus();
+  });
+});
+
+function describeWork(record, marks) {
+  const parts = [record.date, record.kind, record.status];
+  if (marks && record.score !== null) parts.push(record.score + '%');
+  const lines = [parts.join(' · ')];
+  if (record.feedback) lines.push('Feedback · ' + record.feedback);
+  if (record.next || record.followup) {
+    lines.push(['Follow-up', record.role, record.followup, record.next].filter(Boolean).join(' · '));
+  }
+  return lines;
+}
+
+function previewWork() {
+  const goals = plan.people[selected]?.goals || [];
+  const lines = [];
+  for (const check of el('work-list').querySelectorAll('input:checked')) {
+    const goal = goals[check.dataset.goal];
+    const record = goal.records[check.dataset.record];
+    if (el('work-tasks').checked) lines.push(goal.task, record.ref);
+    lines.push(...describeWork(record, el('work-marks').checked), '');
+  }
+  el('work-export').disabled = !lines.length;
+  el('work-preview').textContent = lines.length ?
+    [el('work-recipient').value + ' · ' + el('work-phase').value, '', ...lines].join('\n').trimEnd() : 'Select work to preview a copy.';
+}
+el('work-phase').onchange = el('work-list').onchange = el('work-recipient').onchange =
+  el('work-tasks').onchange = el('work-marks').onchange = previewWork;
+el('work-export').onclick = () => {
+  if (!el('work-export').disabled) download('family-portfolio.txt', el('work-preview').textContent);
+};
+
+function listWork() {
+  const goals = plan.people[selected]?.goals || [];
+  const from = el('work-from').value, through = el('work-through').value;
+  const filter = el('work-filter').value, milestone = el('work-milestone').value;
+  const list = el('work-list');
+  list.replaceChildren();
+  const rows = goals.flatMap((goal, i) => (goal.records || []).map((record, j) => ({goal, i, record, j})));
+  el('work-history').hidden = !rows.length;
+  const matches = rows.filter(({record, i}) =>
+    (!from || record.date >= from) && (!through || record.date <= through) &&
+    (!filter || record.status === filter) && (!milestone || i === Number(milestone)));
+  el('work-count').textContent = from && through && from > through ? 'Choose an end date on or after the start.' :
+    countLabel(matches.length, 'record') + ' shown';
+  for (const {goal, i, record, j} of matches.sort((a, b) => b.record.date.localeCompare(a.record.date))) {
+    const row = node('article');
+    const label = node('label');
+    label.className = 'check';
+    const check = node('input');
+    check.type = 'checkbox';
+    check.dataset.goal = i;
+    check.dataset.record = j;
+    label.append(check, node('span', 'Select ' + record.ref + ' · ' + goal.task));
+    row.append(label);
+    for (const line of describeWork(record, true)) row.append(node('p', line));
+    if (record.note) row.append(node('p', 'Planner only · ' + record.note));
+    row.append(button('Edit record', () => {
+      workForm(i, j, record);
+      el('work-ref').focus();
+    }), button('Remove record', () => {
+      if (confirm('Remove this record from the learning plan? Saved copies stay separate.')) {
+        update((_, p) => p.goals[i].records.splice(j, 1), selected, () => {
+          el('work-message').textContent = 'Record removed';
+          el('work-message').focus();
+        });
+      }
+    }));
+    if (record.feedback) row.append(button('Reuse feedback', () => {
+      workForm(i);
+      el('work-feedback').value = record.feedback;
+      el('work-ref').focus();
+    }));
+    if (record.next) row.append(button('Plan next step', () => {
+      el('task').value = record.next;
+      el('target').value = record.followup;
+      el('task').focus();
+    }));
+    list.append(row);
+  }
+  previewWork();
+}
+el('work-filter').onchange = el('work-milestone').onchange = el('work-from').oninput = el('work-through').oninput = listWork;
+
+function showPortfolio(goals) {
+  el('portfolio').hidden = !goals.length;
+  el('work-goal').replaceChildren(...goals.map((g, i) => new Option(g.task, i)));
+  el('work-milestone').replaceChildren(new Option('All milestones', ''),
+    ...goals.map((g, i) => new Option(g.task, i)));
+  workForm();
+  el('work-from').value = el('work-through').value = '';
+  el('work-phase').selectedIndex = el('work-filter').selectedIndex = el('work-recipient').selectedIndex = 0;
+  el('work-tasks').checked = el('work-marks').checked = false;
+  listWork();
+}
+
 function showGoals(person) {
   previewTerm();
   const goals = person?.goals || [];
+  showPortfolio(goals);
   const pending = goals.filter(g => g.stage !== 'Complete').sort((a, b) => a.target.localeCompare(b.target));
   const summary = !goals.length ? 'No milestones recorded.' :
     (goals.length - pending.length) + ' of ' + goals.length + ' complete. ' +
@@ -492,14 +652,14 @@ function showGoals(person) {
       form.append(caption, field);
     }
     form.append(node('button', 'Save milestone'), button('Remove milestone', () => {
-      if (confirm('Remove this milestone from the learning plan?')) {
+      if (confirm('Remove this milestone and all its saved work records?')) {
         update((_, p) => p.goals.splice(i, 1), selected, () => el('task').focus());
       }
     }));
     form.onsubmit = event => {
       event.preventDefault();
       update((_, p) => {
-        p.goals[i] = {task: task.value, target: target.value, stage: stage.value};
+        Object.assign(p.goals[i], {task: task.value, target: target.value, stage: stage.value});
       }, selected, () => el(stage.id).focus());
     };
     el('milestones').append(form);
@@ -507,6 +667,8 @@ function showGoals(person) {
 }
 
 function render() {
+  providerLibrary.render();
+  learningWeek.render();
   const person = plan.people[selected];
   showGoals(person);
   selectControls();
@@ -523,7 +685,7 @@ function render() {
       el('assign').open = false;
       el('add-pause').reset();
       el('add-goal').reset();
-      el('learning').open = false;
+      el('learning').open = el('portfolio').open = false;
       resetTerm();
       resetCoverage();
       render();

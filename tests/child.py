@@ -29,9 +29,16 @@ class Child(unittest.TestCase):
         self.device = dict(mac=MAC, ip=IP, name="Tablet", profile="Reader")
         self.record = dict(device=self.device, tag=TAG, enabled=True, zone="UTC", pauses=[],
                            checked=NOW, state="released", pause_until=0, allow_until=0)
-        self.plan = dict(people=[dict(name="Reader", devices=[dict(mac=MAC, name="Tablet")],
-                                      pauses=[], lists=[], goals=[dict(task="Private goal", target="2027-01-02",
-                                                                     stage="Planned")])], lists=[])
+        sample = dict(date="2027-01-02", kind="Paper", ref="Private edition", status="Reviewed", score=0,
+                      note="Private note", feedback="Private feedback", next="Redo the map",
+                      role="Parent", followup="2027-01-06")
+        goal = dict(task="Private goal", target="2027-01-02", stage="Practising", records=[sample])
+        activity = dict(name="Reader", task="Private outing", material="Private item", day=0, mode="Outing",
+                        optional=False, done=False, minutes=30)
+        pack = json.loads((Path(__file__).resolve().parents[1] / "portal/sample-provider.json").read_text())
+        self.plan = dict(providers=[pack], people=[dict(name="Reader", devices=[dict(mac=MAC, name="Tablet")],
+                                      pauses=[], lists=[], goals=[goal])], lists=[],
+                         week=dict(start="2027-01-02", days=[0], review=0, tasks=[activity]))
         save(self.week, self.record)
         save(self.data / "plan.json", self.plan)
         save(self.data / "filters.json", dict(device=self.device, tag=TAG, enabled=True, state="active",
@@ -66,7 +73,8 @@ class Child(unittest.TestCase):
     def test_minimal_scope(self):
         result = self.call("request")
         self.assertEqual(result, dict(now=NOW, state="available", next=None, request="none", can_request=False))
-        for key in (MAC, IP, "Reader", "Private goal", "games.example", self.token, TAG):
+        for key in (MAC, IP, "Reader", "Private goal", "Private note", "Private edition", "Private feedback",
+                    "Private outing", "Private item", "paper-bridges", "Example Learning Club", "games.example", self.token, TAG):
             self.assertNotIn(key, json.dumps(result))
         self.assertNotIn(self.token, self.week.with_suffix(".child").read_text())
         for peer, action, token in [(IP,"pair",self.token), ("192.168.4.25","status",self.token),

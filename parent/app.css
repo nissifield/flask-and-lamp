@@ -108,3 +108,29 @@ footer { margin-bottom:2rem }
 #family-form .line label { flex:1 1 8rem }
 #family-form button { margin-top:.6rem }
 #family-result { font-weight:650 }
+
+#work-list article { border-top:1px solid #cad7ce; padding:.7rem 0 }
+#work-list button,#work-entry button { margin:.35rem .25rem .35rem 0 }
+#work-preview { background:#edf5f0; border:1px solid #cad7ce; border-radius:.7rem }
+#work-message:empty { margin:0 }
+
+#teach-week fieldset { margin-top:.8rem; border:1px solid #647b70 }
+#teach-days label { min-width:min(12rem,100%) }
+#teach-output article { border-left:4px solid #b9cdba; padding:.3rem .8rem; margin:.75rem 0 }
+#teach-output article div { display:flex; align-items:center; gap:.4rem; flex-wrap:wrap }
+#teach-output select { width:auto; flex:1 1 10rem }
+#teach-week button { margin:.3rem 0 }
+@media print {
+  body.print-week { width:100%; background:white }
+  body.print-week #teach-week { border:0; padding:0 }
+  body.print-week #teach-output article { break-inside:avoid }
+  body.print-week #teach-output h4 { break-after:avoid }
+}
+#provider-panel button { margin:.35rem .25rem .35rem 0 }
+#provider-panel pre { max-height:none; overflow:visible }
+/* Keep the planner out of the print view even before the browser switches media. */
+body.print-lesson > :not(#lesson-print) { display:none !important }
+body.print-lesson #lesson-print { max-height:none; overflow:visible; white-space:pre-wrap; overflow-wrap:anywhere; font:12pt/1.5 sans-serif }
+
+body.print-week :is(header,dialog,footer,#workspace > :not(#teach-week),#teach-week summary,
+     #week-panel > :not(#teach-live),#teach-live > :not(#teach-output),#teach-output article div) { display:none !important }

@@ -21,7 +21,9 @@ from trial import Trial
 from storage import DATA, save
 
 ROOT = Path(__file__).resolve().parent
-FILES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+FILES = {"/providers.js": ("providers.js", "text/javascript"),
+         "/learning.js": ("learning.js", "text/javascript"),
+         "/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
          "/app.css": ("app.css", "text/css"), "/lamp.svg": ("../portal/lamp.svg", "image/svg+xml")}
 LIMIT = 1024 * 1024
 
@@ -95,6 +97,9 @@ class Handler(BaseHTTPRequestHandler):
                                      for kind, items in pairings.items()})
                 elif not srv.opened:
                     return self.reply(401)
+                elif self.path == "/bundle":
+                    from provider_library import preview as preview_bundle
+                    result = preview_bundle(args, srv.plan)
                 elif self.path.startswith("/dns/"):
                     result = srv.dns.handle(self.path.removeprefix("/dns/"), args, srv.plan)
                 elif self.path in ("/time/approve", "/time/decline"):

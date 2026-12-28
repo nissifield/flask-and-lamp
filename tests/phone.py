@@ -261,6 +261,9 @@ class Phone(unittest.TestCase):
         key = start["key"]
         self.assertEqual(self.request("pairings", token, key)[1], {"weekly": [], "sites": []})
         draft = dict(people=[dict(name="Riley", devices=[], pauses=[], lists=[])], lists=[])
+        sample = {"text": (ROOT / "portal/sample-provider.json").read_text()}
+        self.assertEqual(self.request("bundle", token, "old", sample)[0], 401)
+        self.assertEqual(self.request("bundle", token, key, sample), (200, json.loads(sample["text"])))
         self.assertEqual(self.request("save", token, "old", draft)[0], 401)
         self.assertEqual(self.request("save", token, key, draft), (200, draft))
         self.assertEqual(self.request("logout", token, key)[0], 200)

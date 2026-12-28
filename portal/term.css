@@ -48,7 +48,7 @@ summary { font-size:1.4rem }
  details::details-content { display:block; content-visibility:visible }
  .guidebody { display:block; padding:5mm 0 }
  .sheet { display:block; break-before:page; padding-top:4mm; border-top:2px solid #254f43 }
- .lines { height:32mm; background:repeating-linear-gradient(transparent 0 7.7mm, #b5c7bb 7.7mm 8mm) }
+ .lines { height:32mm; break-inside:avoid }
  .sheet p { margin:4mm 0 1mm }
 }
 .print-options { background:#f4edda; padding:1.2rem; margin:1rem 0; border-radius:1rem }
@@ -58,4 +58,63 @@ summary { font-size:1.4rem }
 @media print {
  .learner details,.learner .parent-intro,.parent .lesson,.parent .sheet { display:none }
  .parent section details:nth-child(n) { break-before:auto }
+}
+.print-options h2 { margin-top:0 }
+.print-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:.5rem 1rem }
+.print-grid select { display:block; width:100% }
+.print-grid label, .print-options fieldset { min-width:0 }
+.print-options fieldset { display:flex; flex-wrap:wrap; align-items:center; border:1px solid #967f50; gap:.4rem 1rem; margin:1rem 0 }
+.print-options legend { font-weight:bold }
+.print-options input { accent-color:#194d40; width:1.1em; height:1.1em }
+.print-options label { cursor:pointer }
+.print-options label:has(:disabled), .print-options button:disabled { opacity:.7; cursor:default }
+.day button, .weeklinks button, #custom button { color:#1c5449; background:transparent; border:1px solid #527362; border-radius:1rem; cursor:pointer; font:600 .92rem/1.3 system-ui,sans-serif; padding:.45rem .85rem; margin:.5rem .4rem 0 0 }
+#custom button { background:#fffdf6 }
+#selection li { padding:.45rem 0 }
+#selection { padding-left:1.4rem }
+#handouts { display:none }
+@page {
+ @bottom-right { content:"Willow Bend   ·   " counter(page) " / " counter(pages); font:9pt system-ui,sans-serif; color:#335749 }
+}
+@page letter-paper { size:letter }
+@media print {
+ body.letter { page:letter-paper }
+ body.mono, .mono * { background:none !important; color:black !important; border-color:#484848 !important }
+ .mono .river { display:none }
+ .lines { background:none; display:grid; grid-template-rows:1fr 1fr; border-bottom:1px solid #829c8d }
+ .lines::before,.lines::after { content:""; height:50%; border-top:1px solid #829c8d; border-bottom:1px solid #829c8d; align-self:end }
+ .lines::after { border-bottom:0 }
+ .sheet p { break-after:avoid }
+ .letter .day, .single-week .day { padding:1.5mm 0 }
+ .single-week .lesson > p { margin:1mm 0 }
+ .single-week section h2 { font-size:21pt; margin:2mm 0 }
+ .single-week .day p.story { margin-bottom:1mm; padding:1mm 2mm }
+ .single-week .day h3 { margin:0 }
+ .single-week .day strong { padding:0 }
+ .single-week .day p { margin-top:0 }
+ .large .sheet p { margin:1mm 0 }
+ .large .sheet .lines { height:28mm; margin-bottom:2mm }
+ .large .sheet h2 { margin:2mm 0 }
+ .single-week .introduction,.single-week .start,.single-week .parent-intro,.single-week section:not(.chosen),
+ .notebook .sheet,.selected-pages main { display:none }
+ .single-week section.chosen { break-before:auto }
+ .single-week .lesson::before { content:"Willow Bend · 20–35 minutes each day"; font-weight:700 }
+ .single-week .lesson::after { content:"An adult can help read and set up. Try each task yourself. Return your work or explain it aloud. Include a question for your teacher."; display:block; border-top:1px solid; padding-top:2mm }
+ .selected-pages #handouts { display:block }
+ #handouts article + article { break-before:page }
+ #handouts article { border-top:2px solid; padding-top:4mm }
+ #handouts article h2 { font-size:21pt }
+ #handouts article .lines { height:48mm }
+ .notebook:not(.large) #handouts .task { break-inside:avoid; line-height:1.32; padding:3mm 0 }
+ .notebook:not(.large) #handouts .task:nth-child(even) { break-before:auto }
+ .notebook:not(.large) #handouts .task p { margin:1.6mm 0 }
+ .notebook:not(.large) #handouts .task h2 { font-size:16pt; margin:2mm 0 }
+ .slip { break-inside:avoid; padding:3mm 0 }
+ .slip + .slip { padding-top:6mm; border-top:1px dashed }
+ .slip .lines { height:23mm }
+ .large, .large .day strong, .large .topline, .large strong, .large p.story { font-size:15pt }
+ .large h3,.large summary { font-size:17pt }
+ .large .slip .lines { height:26mm }
+ .large h2, .large h3, .large .topline, .large summary { break-after:avoid }
+ .large .guidebody li { break-inside:avoid }
 }

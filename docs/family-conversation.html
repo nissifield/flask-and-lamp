@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A conversation between parents · Flask and Lamp</title>
+<style>
+@page { size: A4; margin: 15mm 17mm }
+* { box-sizing: border-box }
+body { margin: 0; background: #edf0eb; color: #1c302b; font: 1rem/1.4 system-ui, sans-serif }
+article { max-width: 48rem; margin: 1rem auto; padding: clamp(1rem, 5vw, 3rem); background: white }
+header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25em 1em; font-size: .9em; font-weight: 600 }
+header { padding-bottom: .55em; border-bottom: 2px solid }
+footer { margin-top: 1em; padding-top: .55em; border-top: 1px solid }
+h1, h2 { margin: .44em 0 .24em; font: bold 2em/1.1 Georgia, serif }
+p { margin: .55em 0 }
+aside { border-left: 3px solid; padding-left: .85em; margin: .9em 0 }
+.write { border-bottom: 1px solid #8a938f; height: 2em }
+.twice { height: 4em }
+.twice::before { display: block; content: ""; height: 50%; border-bottom: 1px solid #8a938f }
+section { margin: .9em 0 }
+section p { margin: 0 }
+@media print {
+  body { background: white; color: black; font-size: 11.5pt; line-height: 1.28 }
+  article { margin: 0; padding: 0; max-width: none; break-after: page }
+  article:last-child { break-after: auto }
+  section { margin: .68em 0 }
+  .write { height: 8.5mm }
+  .twice { height: 17mm }
+  h1, h2 { font-size: 23pt }
+}
+</style>
+</head>
+<body>
+<main>
+<article aria-labelledby="start">
+  <header><span>Flask and Lamp · Parent to parent</span><span>Private notes · 1 of 3</span></header>
+  <h1 id="start">Before we get together</h1>
+  <p>Would you like to talk about what would make this work for both families? Each adult can use a separate copy, answer first or talk instead. Either can skip anything or decline without giving a reason. <b>Silence never grants permission.</b></p>
+  <p>Print single-sided. Circle the topics you want to discuss. Use this page for a short conversation, add page 2 if useful and write decisions together on page 3.</p>
+  <section>
+    <p><b>What are we planning?</b> Note the occasion, broad age range and timing. Leave out names, locations and identifying details.</p>
+    <div class="write"></div>
+  </section>
+  <aside><b>What does our family practise?</b> For each topic, write a choice in your own words or use a letter. Add a firm boundary, an alternative or a question if you like.
+    <p><b>A</b> Comfortable · <b>B</b> Ask me first · <b>C</b> Please avoid · <b>D</b> Let’s discuss<br>
+    <b>E</b> Not applicable · <b>F</b> Prefer not to answer</p>
+  </aside>
+  <section>
+    <p><b>Supervision.</b> Which adult roles cover visits, one-to-one time, travel and pickup? How do we handle changes, discipline, private messages or a concern?</p>
+    <div class="write twice"></div>
+  </section>
+  <section>
+    <p><b>Personal space.</b> How do we respect a “no”, including around hugs? How will we protect privacy during changing, bathroom breaks or sleepovers? How can anyone call home?</p>
+    <div class="write twice"></div>
+  </section>
+  <section>
+    <p><b>Media and devices.</b> Which films, books, music or games need preview? What about screens, internet, chat, AI, photos, recordings and sharing work? What could we do instead?</p>
+    <div class="write twice"></div>
+  </section>
+  <section>
+    <p><b>Practical needs.</b> What should we plan for food, costs, access, outdoor activities, cancellation and emergencies? Exchange essential details privately, separately.</p>
+    <div class="write"></div>
+  </section>
+  <footer><span>Adult use only · Keep this page private</span><span>Optional faith and learning questions on page 2</span></footer>
+</article>
+<article aria-labelledby="learning">
+  <header><span>Flask and Lamp · Parent to parent</span><span>Private notes · 2 of 3</span></header>
+  <h2 id="learning">Christian faith and learning</h2>
+  <p>What does your family practise, and what would you like to ask the other adult? Different beliefs are welcome. Discuss teaching and conduct only. Leave out children’s personal information, experiences and diagnoses, and anyone else’s private traits.</p>
+  <aside><b>A</b> Comfortable · <b>B</b> Ask me first · <b>C</b> Please avoid · <b>D</b> Let’s discuss<br>
+  <b>E</b> Not applicable · <b>F</b> Prefer not to answer. Skip any prompt.</aside>
+  <section>
+    <p><b>Faith in everyday life.</b> How might we invite prayer, Scripture reading, worship or service? What choice will someone have to sit out? How do we welcome doubts?</p>
+    <div class="write twice"></div>
+  </section>
+  <section>
+    <p><b>Traditions.</b> Are there Bible translations, church practices or doctrinal differences you want to discuss before a lesson? What could wait for a parent?</p>
+    <div class="write"></div>
+  </section>
+  <section>
+    <p><b>Character.</b> How do we model truthfulness, kindness, modesty, forgiveness and respect for other beliefs? What should an adult do about teasing, pressure or exclusion?</p>
+    <div class="write twice"></div>
+  </section>
+  <section>
+    <p><b>Relationships.</b> What Christian perspectives on marriage, sexuality and dating would you like considered? Which questions about bodies, puberty, identity or different families can we answer at this age? Which should go back to a parent?</p>
+    <div class="write twice"></div>
+  </section>
+  <section>
+    <p><b>Lessons.</b> What should we learn together? How might we explore creation and evolution, history or literature across different viewpoints? Which sources need prior review?</p>
+    <div class="write"></div>
+  </section>
+  <section>
+    <p><b>Teaching.</b> How much play, project work or independent study? What support can we offer? How should we handle homework, marking, mistakes, honesty and feedback?</p>
+    <div class="write"></div>
+  </section>
+  <footer><span>Keep, edit or destroy your own notes</span><span>Choose what to discuss · Share only decisions</span></footer>
+</article>
+<article aria-labelledby="together">
+  <header><span>Flask and Lamp · Parent to parent</span><span>Shared agreement · 3 of 3</span></header>
+  <h2 id="together">What we agree to do together</h2>
+  <p>Adults only. Write just the actions both adults accept for this occasion. Leave out private answers, reasons and personal details. Either adult can decline without explanation.</p>
+  <section>
+    <p><b>Occasion, date and time.</b> When does this permission end?</p>
+    <div class="write"></div>
+  </section>
+  <section>
+    <p><b>Agreed activities and limits.</b> Include any choices to sit out.</p>
+    <div class="write twice"></div>
+  </section>
+  <section>
+    <p><b>Alternative activity.</b> What will we offer if the first choice doesn’t work?</p>
+    <div class="write"></div>
+  </section>
+  <section>
+    <p><b>Ask a parent first.</b> Which decisions or questions should wait? Anything skipped or unresolved stays on hold. Silence never grants permission.</p>
+    <div class="write twice"></div>
+  </section>
+  <section>
+    <p><b>Supervision and contact.</b> Who is responsible, by role? How will we reach a trusted adult or arrange a call home? Exchange contact details separately.</p>
+    <div class="write twice"></div>
+  </section>
+  <aside><b>If uncertain, stop and check.</b> Anyone can say no, stop or call a trusted adult. No agreement allows pressure, secrecy or unsafe conduct. Handle safety concerns separately and follow local safeguarding guidance.</aside>
+  <section>
+    <p><b>Review.</b> Either adult can change or withdraw permission at any time. Pause affected plans until both agree again. How will we notify each other and when will we review?</p>
+    <div class="write"></div>
+  </section>
+  <p><b>Each adult circles one choice after reviewing this page.</b> Proceed only with two yeses.</p>
+  <p>Adult A &nbsp; Yes for this occasion &nbsp; / &nbsp; Ask again &nbsp; / &nbsp; Decline &nbsp; / &nbsp; Withdraw</p>
+  <p>Adult B &nbsp; Yes for this occasion &nbsp; / &nbsp; Ask again &nbsp; / &nbsp; Decline &nbsp; / &nbsp; Withdraw</p>
+  <footer>Check the recipient and share only this page through a trusted channel. Ask each other to destroy outdated copies. A sent file cannot reliably be recalled.</footer>
+</article>
+</main>
+</body>
+</html>

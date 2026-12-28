@@ -9,7 +9,7 @@
 <link rel="icon" href="/lamp.svg">
 <script src="/term.js" defer></script>
 </head>
-<body>
+<body class="learner">
 <header><a class="brand" href="/"><img width="40" height="40" src="/lamp.svg" alt="">Flask and Lamp</a>
 <a href="/guide.html">Parent guide</a></header>
 <main>
@@ -41,13 +41,42 @@
 <p class="forprint" id="edition">Each week includes five activities, an answer sheet and teaching notes. Keep completed sheets in a private folder.</p>
 </div>
 <div class="print-options online" id="print-options" hidden>
-<label for="pack">Print edition</label>
+<h2>Print for home or class</h2>
+<p>Start with learner copies. Teaching notes include answers to public practice tasks. Print them separately for adults.</p>
+<div class="print-grid">
+<label>Print edition
 <select id="pack">
+<option value="learner">Learner pack</option>
+<option value="parent">Teaching notes</option>
 <option value="family">Full family pack</option>
-<option value="learner">Learner sheets and lessons</option>
-<option value="parent">Parent teaching notes</option>
-</select>
+<option value="feedback">Blank feedback slips</option>
+</select></label>
+<label>Include
+<select id="scope">
+<option value="all">Whole term</option>
+<option value="week">One week</option>
+<option value="day">One activity</option>
+<option value="custom">Custom activities</option>
+</select></label>
+<label id="week-label" hidden>Week
+<select id="week-choice"></select></label>
+<label id="day-label" hidden>Activity
+<select id="day-choice"></select></label>
+</div>
+<div id="custom" hidden>
+<button type="button" id="add-day">Add this activity</button>
+<ol id="selection" aria-label="Activities in print order"></ol>
+</div>
+<fieldset>
+<legend>Page options</legend>
+<label>Paper <select id="paper"><option value="a4">A4</option><option value="letter">US Letter</option></select></label>
+<label><input type="checkbox" id="low-ink"> Low ink</label>
+<label><input type="checkbox" id="large"> Large text</label>
+<label><input type="checkbox" id="compact"> Use a notebook instead of answer sheets</label>
+</fieldset>
+<p role="status" id="print-status"></p>
 <button class="button" id="print-pack" type="button">Print or save PDF</button>
+<p>Preview the pages and set copies in the print dialog. Match the paper size there too. If your app cannot print, open this page in a browser. Printing saves no scores.</p>
 </div>
 <nav class="online" aria-label="Choose a week" id="weeks"><h2>Choose a week</h2><ol class="weeks">
 <li><a href="#week-1">A place at the bend</a></li>
@@ -516,5 +545,16 @@
 <p class="forprint">Next step __________________________________________________________</p>
 </div></details>
 <nav aria-label="After week 10" class="weeklinks"><a href="#weeks">All weeks</a><a href="/guide.html">Review progress →</a></nav></section>
-</main><footer><a href="/">Back to the classroom</a></footer>
+</main>
+<div id="handouts"></div>
+<template id="slip">
+<div class="slip">
+<strong>Willow Bend · Feedback</strong>
+<p>Name _________________________ &nbsp; Date _____________</p>
+<p>Week _____ &nbsp; Activity __________________________________</p>
+<h3>What you showed</h3><div class="lines"></div>
+<h3>What to practise next</h3><div class="lines"></div>
+<p>Review on ________________________</p>
+</div>
+</template><footer><a href="/">Back to the classroom</a></footer>
 </body></html>

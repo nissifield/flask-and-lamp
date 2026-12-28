@@ -1,0 +1,365 @@
+'use strict';
+// The teaching week is a private working sheet. It never modifies network schedules.
+const learningWeek = (() => {
+  const get = id => document.getElementById('teach-' + id);
+  const templates = [
+  [
+    "A place at the bend",
+    "Grid paper, pencil, counters.",
+    [
+      "Notice a place",
+      "Read for direction",
+      "Count the spaces",
+      "Invent map symbols",
+      "Guide a visitor"
+    ]
+  ],
+  [
+    "The basket on the step",
+    "Eighteen counters, three paper circles.",
+    [
+      "Who stopped to help?",
+      "Find the missing guest",
+      "Make equal packs",
+      "Design for everyone",
+      "Host a small gathering"
+    ]
+  ],
+  [
+    "A bridge made of paper",
+    "Two identical paper sheets, two books of equal height, pencils.",
+    [
+      "A strong foundation",
+      "Choose precise verbs",
+      "Measure a span",
+      "Test a fold",
+      "Report the result"
+    ]
+  ],
+  [
+    "The willow nursery",
+    "Grid paper, pencil, two colours or patterns.",
+    [
+      "A tiny beginning",
+      "Read a field notebook",
+      "Track growth",
+      "Turn numbers into a picture",
+      "Write to the gardener"
+    ]
+  ],
+  [
+    "The halfway picnic",
+    "Two equal paper rectangles, twelve counters, previous work.",
+    [
+      "Share a meal",
+      "Edit a muddled note",
+      "Compare shares",
+      "Check a claim",
+      "Take stock"
+    ]
+  ],
+  [
+    "The market purse",
+    "Paper coins worth one dollar each, pencil, scrap paper.",
+    [
+      "Count the cost",
+      "Read a persuasive sign",
+      "Budget for supplies",
+      "Write a checking routine",
+      "Open a pretend stall"
+    ]
+  ],
+  [
+    "A tale of two notices",
+    "Paper strips, pencil, coloured pencils.",
+    [
+      "Remember the crossing",
+      "Compare two sources",
+      "Make a timeline",
+      "Curate an object",
+      "Record an interview"
+    ]
+  ],
+  [
+    "A quiet corner",
+    "Grid paper, sixteen paper squares, pencil.",
+    [
+      "Make room to listen",
+      "Hear two voices",
+      "Read a survey",
+      "Design the room",
+      "Hold a council"
+    ]
+  ],
+  [
+    "A lantern for the hall",
+    "Paper, pencil, a card, desk lamp or supplied observations.",
+    [
+      "Where does light go?",
+      "Paint with words",
+      "Make a border",
+      "Test a shadow",
+      "Make an exhibition panel"
+    ]
+  ],
+  [
+    "Welcome to Willow Bend",
+    "Earlier work, three sheets of paper, counters.",
+    [
+      "Many parts, one exhibition",
+      "Write the opening speech",
+      "Solve the last order",
+      "Check your evidence",
+      "Open the doors"
+    ]
+  ]
+];
+  let preview, undo, roster, offered, initialised = false;
+  const iso = (start, offset) => {
+    const value = new Date(start + 'T00:00:00Z');
+    value.setUTCDate(value.getUTCDate() + offset);
+    return value.toISOString().slice(0, 10);
+  };
+  function today() {
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
+  const dayName = (start, offset) => {
+    const date = iso(start, offset);
+    return new Date(date).toLocaleDateString(undefined, {weekday:'short', timeZone:'UTC'}) + ' ' + date;
+  };
+  const available = () => Array.from(get('days').querySelectorAll(':checked'), box => +box.value);
+  const note = message => { get('note').textContent = message; };
+  function options(select, values, fallback = '') {
+    const last = select.value;
+    select.replaceChildren(...values.map(([value, label]) => new Option(label, String(value))));
+    select.value = values.some(([v]) => String(v) === last) ? last : String(fallback);
+  }
+  function showDays() {
+    preview = null;
+    get('apply').hidden = true;
+    get('preview').replaceChildren();
+    const valid = get('start').value && get('start').validity.valid;
+    const dates = available();
+    get('days').querySelectorAll('span').forEach((item, i) => {
+      item.textContent = valid ? dayName(get('start').value, i) : 'Day ' + (i+1);
+    });
+    options(get('review'), valid ? dates.map(i => [i, dayName(get('start').value,i)]) : [], dates.at(-1));
+  }
+  function setDates() {
+    const sheet = plan.week;
+    get('start').value = sheet?.start || today();
+    get('days').querySelectorAll('input').forEach((box,i) => {
+      box.checked = sheet ? sheet.days.includes(i) : i < 5;
+    });
+    showDays();
+    if (sheet) get('review').value = sheet.review;
+  }
+  function prepare() {
+    const start = get('start').value, days = available(), review = +get('review').value;
+    const choice = get('template').value;
+    if (!days.length) return note('Choose at least one teaching day.');
+    const tasks = [];
+    if (choice === 'carry' || choice === 'repeat') {
+      for (const t of plan.week.tasks) {
+        if (t.mode === 'Fixed') {
+          const day = days.find(d => iso(start,d) === iso(plan.week.start,t.day));
+          if (day !== undefined) tasks.push({...t, day});
+        } else if (choice === 'repeat' || !t.done) {
+          tasks.push({...t, day:days.find(d => d >= t.day) ?? days.at(-1), done:false});
+        }
+      }
+    } else if (choice !== 'blank') {
+      const [title, materials, activities] = templates[+choice];
+      activities.forEach((task,i) => tasks.push({
+        name:'', task:'Willow Bend ' + (+choice+1) + ' · ' + task, material:materials,
+        mode:'Together', minutes:25, day:days[Math.floor(i * days.length / activities.length)],
+        optional:false, done:false
+      }));
+    }
+    preview = {start, days, review, tasks};
+    const box = get('preview');
+    box.replaceChildren(node('p', 'Review on ' + dayName(start,review) + ' · ' + tasks.length + ' activities'));
+    if (plan.week) {
+      for (const t of plan.week.tasks.filter(t => t.mode === 'Fixed')) {
+        const date = iso(plan.week.start,t.day);
+        if (!tasks.some(a => a.mode === 'Fixed' && iso(start,a.day) === date && a.task === t.task)) {
+          box.append(node('p', 'Fixed event will leave this sheet · ' + date + ' · ' + t.task));
+        }
+      }
+    }
+    for (const t of tasks) box.append(node('p', [iso(start,t.day), t.name || 'Shared', t.task].join(' · ')));
+    get('apply').hidden = false;
+    get('apply').focus();
+  }
+  function save(next, message, after = () => {}) {
+    const previous = plan.week;
+    update(d => {
+      if (next) d.week = next;
+      else delete d.week;
+    }, selected, () => {
+      undo = {week:previous};
+      get('undo').hidden = false;
+      note(message);
+      after();
+    });
+  }
+  function change(index, action, message) {
+    const sheet = structuredClone(plan.week);
+    action(sheet.tasks[index],sheet);
+    save(sheet,message,()=> get('view').focus());
+  }
+  function goals() {
+    const person = plan.people.find(p => p.name === get('who').value);
+    const choices = (person?.goals || []).map(g => [g.task,g.task]);
+    options(get('goal'), [['','Write an activity'], ...choices]);
+    get('goal').disabled = !choices.length;
+  }
+  function draw() {
+    const sheet = plan.week;
+    if (!sheet) return;
+    const view = get('view').value, who = get('person').value;
+    const days = sheet.days.filter(d => view === 'week' || +view === d);
+    const tasks = sheet.tasks.filter(t => days.includes(t.day) && (!t.name || t.name === who)
+        && (!get('short').checked || !t.optional));
+    const output = get('output');
+    const materials = [...new Set(tasks.map(t=>t.material).filter(Boolean))];
+    output.replaceChildren(node('h3', (who || 'Shared activities') + ' · ' + sheet.start),
+      node('p', 'Review together on ' + dayName(sheet.start,sheet.review)));
+    if (materials.length) output.append(node('p','Gather · ' + materials.join(' / ')));
+    for (const day of days) {
+      const entries = tasks.filter(t=>t.day===day);
+      const minutes = entries.reduce((sum,t)=>sum+t.minutes,0);
+      const date = iso(sheet.start,day);
+      output.append(node('h4', (date === today() ? 'Today · ' : '') + dayName(sheet.start,day) + ' · ' + minutes + ' min'));
+      if (!entries.length) output.append(node('p','No activities on this sheet.'));
+      for (const task of entries) {
+        const index = sheet.tasks.indexOf(task);
+        const row = node('article');
+        row.append(node('b', (task.done ? 'Done · ' : '') + task.task),
+          node('p', [task.mode, task.minutes + ' min',task.optional ? 'Optional' : 'Essential'].join(' · ')));
+        const tools = node('div');
+        tools.append(button(task.done ? 'Reopen' : 'Finish', () =>
+          change(index,t=>{ t.done=!t.done; }, 'Activity updated. Record evidence separately in the learner’s profile.')));
+        if (task.mode !== 'Fixed' && sheet.days.length > 1) {
+          const move = node('select');
+          move.setAttribute('aria-label','Move ' + task.task);
+          options(move, sheet.days.map(d=>[d,dayName(sheet.start,d)]),day);
+          tools.append(move,button('Move',()=>change(index,t=>{t.day=+move.value;},'Activity moved.')));
+        }
+        tools.append(button('Remove',()=>{
+          if (confirm('Remove ' + task.task + ' from this working sheet?')) {
+            change(index,(_,s)=>s.tasks.splice(index,1),'Activity removed.');
+          }
+        }));
+        row.append(tools);
+        output.append(row);
+      }
+    }
+    const conflicts = days.filter(d => sheet.tasks.filter(t=>t.day===d && !t.done && t.mode==='Adult help').length>1);
+    get('conflict').textContent = conflicts.length ? 'Plan separate adult help times on ' +
+      conflicts.map(d=>iso(sheet.start,d)).join(', ') + '.' : '';
+  }
+  function fillOffer() {
+    if (!offered || !plan.week) return;
+    get('name').value = offered.task;
+    get('material').value = offered.material;
+    get('who').value = '';
+    goals();
+    get('goal').value = '';
+    get('done').checked = get('optional').checked = false;
+    get('mode').value = 'Together';
+    el('teach-add').open = true;
+    get('name').focus();
+    offered = null;
+  }
+  function init() {
+    initialised = true;
+    for (let i=0;i<7;i++) {
+      const label=node('label'), box=node('input');
+      box.type='checkbox'; box.value=i; label.className='check';
+      label.append(box,node('span')); get('days').append(label);
+    }
+    templates.forEach(([title],i)=>get('template').add(new Option('Willow Bend ' + (i+1) + ' · ' + title,String(i))));
+    el('week-settings').oninput = showDays;
+    submit('week-settings',prepare);
+    get('apply').onclick = () => {
+      if (!preview || (plan.week && !confirm('Replace the working week with the preview? Check fixed events first.'))) return;
+      save(preview,'Week saved.',()=>{
+        get('person').value = '';
+        get('short').checked = false;
+        get('view').value = 'week';
+        el('teach-setup').open = false;
+        draw();
+        get('view').focus();
+        fillOffer();
+      });
+    };
+    get('who').onchange = () => { goals(); get('goal').value=''; get('name').value=''; };
+    get('goal').onchange = () => { get('name').value = get('goal').value; };
+    submit('teach-task',()=>{
+      const sheet=structuredClone(plan.week), name=get('who').value;
+      sheet.tasks.push({name, task:get('name').value.trim(), material:get('material').value.trim(),
+        day:+get('day').value, minutes:+get('minutes').value, optional:get('optional').checked,
+        mode:get('mode').value, done:get('done').checked});
+      save(sheet,'Activity added.',()=>{
+        get('person').value = name; get('view').value='week'; get('short').checked=false;
+        get('name').value=get('material').value=get('goal').value='';
+        get('done').checked=get('optional').checked=false;
+        draw(); get('name').focus();
+      });
+    });
+    for (const id of ['view','person','short']) get(id).onchange = draw;
+    get('save').onclick = () => download('family-week.txt',
+      [...get('output').querySelectorAll('h3,h4,p,b')].map(n=>n.textContent).join('\n'));
+    get('print').hidden = !!window.LampNative;
+    get('print').onclick = () => {
+      document.body.classList.add('print-week');
+      try { window.print(); } finally { document.body.classList.remove('print-week'); }
+    };
+    get('undo').onclick = () => {
+      if (undo) update(d=>{
+        if (undo.week) d.week = undo.week;
+        else delete d.week;
+      },selected,()=>{ undo=null; get('undo').hidden=true; note('Last change undone.'); });
+    };
+  }
+  function render() {
+    if (!initialised) init();
+    const names = plan.people.map(p=>p.name);
+    get('week').hidden = !names.length;
+    if (JSON.stringify(names) !== roster) {
+      undo=null; offered=null;
+      roster=JSON.stringify(names);
+      get('undo').hidden=true;
+      get('task').reset();
+      get('name').value=get('material').value='';
+    }
+    get('live').hidden = !plan.week;
+    el('teach-setup').open = !plan.week;
+    get('template').options[1].disabled = get('template').options[2].disabled = !plan.week;
+    if (!plan.week) get('template').value='blank';
+    setDates();
+    get('output').replaceChildren();
+    for (const id of ['who','person']) options(get(id),[['','Shared only'],...names.map(n=>[n,n])]);
+    goals();
+    if (!plan.week) return;
+    const days=plan.week.days.map(i=>[i,dayName(plan.week.start,i)]);
+    options(get('day'),days,days[0][0]);
+    options(get('view'),[['week','Whole week'],...days],'week');
+    draw();
+  }
+  function offer(task,material) {
+    if (!plan.people.length) return warn(Error('Create a profile before scheduling an activity.'));
+    offered={task:task.slice(0,120), material:material.slice(0,160)};
+    el('week-panel').open=true;
+    if (plan.week) fillOffer();
+    else {
+      el('teach-setup').open=true;
+      note('Save a week first. Then check the activity and choose Add to week.');
+      get('start').focus();
+    }
+  }
+  function clear() { undo=preview=roster=offered=null; }
+  return {render,offer,clear};
+})();

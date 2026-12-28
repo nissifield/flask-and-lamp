@@ -50,7 +50,7 @@ if [ ! -f "$zxing" ]; then
   cp "$work/core.jar" "$zxing"
 fi
 echo "8d8064c1636fdaef7189dd9055c7d59950a8940a12f2293956446ec3c109fd82  $zxing" | sha256sum -c -
-cp ../parent/app.js ../parent/app.css ../portal/lamp.svg bridge.js NOTICE "$work/assets/"
+cp ../parent/providers.js ../parent/learning.js ../parent/app.js ../parent/app.css ../portal/lamp.svg bridge.js NOTICE "$work/assets/"
 sed 's|<script src="/app.js"|<script src="/bridge.js" defer></script><script src="/app.js"|' ../parent/index.html > "$work/assets/index.html"
 "$tools/aapt2" compile --dir res -o "$work/res.zip"
 "$tools/aapt2" link -o "$work/raw.apk" -I "$platform" --manifest "$manifest" "$@" --java "$work/java" -A "$work/assets" "$work/res.zip"

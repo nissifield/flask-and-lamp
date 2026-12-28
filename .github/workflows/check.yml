@@ -62,6 +62,8 @@ jobs:
           podman info --format '{{.Host.Security.Rootless}}' | grep -x true
       - run: podman-compose up -d --wait --wait-timeout 180
       - run: sh tests/smoke.sh
+      - run: python3 tests/assessment.py
+      - run: python3 tests/provider.py
       - run: python3 tests/backup.py
       - run: python3 tests/weekly.py
       - run: python3 tests/filters.py
@@ -75,7 +77,7 @@ jobs:
         if: runner.arch == 'X64'
         run: |
           # The matching browser image includes Linux libraries and all three engines.
-          # Only the family hub test connects to the runner's loopback classroom.
+          # The classroom page tests connect to the runner's loopback classroom.
           podman run --rm --network=host --shm-size=1g -v "$PWD:/project:ro" -w /project \
             mcr.microsoft.com/playwright/python@sha256:1d5f6a9023d01cfbde83df74ac04bd7993bdde2ca3533ae78d1d06db8a2bc9f2 \
             bash tests/browsers.sh

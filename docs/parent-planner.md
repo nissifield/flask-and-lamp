@@ -270,3 +270,25 @@ Open **Learning plan and progress**, choose a specific task and a date to revisi
 For the ten-week project, open **Plan Willow Bend** under **Learning plan and progress**. Choose the date of the first review, usually the Friday of week one. Check the ten weekly dates and selected learner, then choose **Add ten milestones**. Edit dates individually for holidays. This needs ten available spaces. The planner checks for existing milestones by their “Willow Bend · Week” prefix. Keep that prefix when editing to prevent duplicate imports. Add an individual milestone manually to replace a deleted week.
 
 These manual entries live in the private planner's `plan.json`. Include it in a separate protected planner backup. Restoring the classroom volume alone will not restore them. Check the class coach's lesson and quiz records separately. Signing out of the planner does not sign out of Kolibri.
+
+### Plan a family week
+
+Try the [four-day walkthrough](weekly-pilot.md). Choose a shared project, add individual practice, check which activities need an adult and print a separate sheet for each learner. The weekly sheet includes names. Use the selective handover below when preparing a copy for another adult.
+
+### Return paper, review and hand over
+
+Open a learner's **Learning plan and progress → Review work and prepare a handover** after saving a milestone. Keep the physical sheet in a secure folder. Use a short reference such as “Bridge A · first try” so you can find it again. Record the date, type of work and review status. Choose **Unreturned** for a missing sheet. A blank score means unscored. Enter zero only for an actual zero result.
+
+Use the planner-only note for a filing reminder. Add learner feedback, a next step, who will help and a follow-up date. **Edit record** corrects an entry. Give another attempt a new reference to preserve the original. **Reuse feedback** starts a new record for the same milestone. **Plan next step** fills the milestone form for you to check and save. Each milestone supports up to 24 records. Removing the milestone removes all its records. Keep a protected backup before deleting work.
+
+Filter by milestone, date or status, then select individual records. Choose a family portfolio, learner feedback or educator handover, and mark the copy's review stage. The preview omits the profile name, device details and planner-only notes. Task text, references and scores are optional. Read the preview for personal details in free text before choosing **Save selected text**. This saves a separate file named `family-portfolio.txt`. Arrange delivery with the recipient yourself. Nothing is submitted to a school or written to Kolibri. The full progress report is a different file that includes the profile name.
+
+### Use a provider pack
+
+Open **Provider library** in the private planner. Try the [fictional bridge pack](../portal/sample-provider.json) or a [compatible pack](provider-format.md) from a trusted educator. Select a JSON file or paste its contents. Choose **Preview pack**, check the publisher, edition, permissions, lessons and questions, then confirm and choose **Save pack locally**. Preview checks the format. It cannot authenticate the publisher or decide if content suits your learner. Leave private answer guides out of the library.
+
+Each pack can contain up to 100 lessons in 128 KiB. The household library in `plan.json` holds up to 12 packs and 256 KiB combined. The whole planner save request must fit within 1 MiB. Only a higher numbered version from the same named publisher can replace a saved ID through the importer. **Undo last library change** restores the previous library during this session. Replacing or removing a pack leaves scheduled activities and exported copies unchanged. Keep original files for older editions.
+
+Expand a saved lesson. Check the learner view and use **Print learner sheet** in a browser or **Save learner sheet** for a plain text file, including on Android. Each sheet includes one lesson and its assessment prompts, without tutoring offers or family records. **Plan this lesson** fills a weekly activity with the lesson title and edition reference. Create a profile first. If needed, save a week, then check the date, learner and materials before adding the activity.
+
+If the pack offers tutoring, open **Optional tutoring for adults to review**. For a paper enquiry, open **Plan my week → Ask an educator about tutoring** in the learning portal. Verify the provider and decide what to share. The planner sends no messages or records to the provider and makes no booking.
