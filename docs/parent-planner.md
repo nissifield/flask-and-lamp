@@ -346,6 +346,18 @@ Open **Learning plan and progress → Review work and prepare a handover → Com
 
 **Cancel comparison** clears the comparison. **Clear form** discards an unsaved record draft. A profile change or sign-out clears both. Only the explicit save stores a record. Source notes stay out of learner copies. Task references and scores are separately optional. Sign out of both the planner and classroom before returning a shared device.
 
+### Make a dated progress report
+
+Select the learner, open **Learning plan and progress** and check **Teaching period** when the profile has earlier years. Choose **Dated progress report** or use the matching planner shortcut. Save any edits first. For a copy without the profile name, use the [selected work options](#check-progress-together) instead.
+
+1. Choose **Week**, **Term** or **Year**. A week covers seven days from your chosen start. The current week initially covers today and the previous six days. A term suggests ten weeks. Adjust the last date for a shorter term or holidays. A year starts at the selected teaching year’s start, or 1 January when none is recorded. An earlier year initially ends the day before the next year starts. Check both dates, including for a non-January start.
+2. Select **Preview dated report**. Both dates count. Review totals use milestone review dates. Evidence uses work dates, so a milestone can appear for context even if its review falls outside the range. A milestone’s stage is its saved status at the time of preparation. The planner cannot reconstruct a past stage. Extending the range never pulls in another teaching year.
+3. Read each milestone’s entries in date order. A revised attempt keeps its own reference and mark. **Unreturned** means a missing return, **Unscored** means work with no recorded mark, and **0%** is a recorded score. Assigned work and reviewer comments are counted separately. A review date without evidence does not establish absence or failure. No grades are calculated.
+4. Choose whether to include feedback. Select individual activities and resources if useful. Only the current working week holds that information, and only activities assigned specifically to this learner are offered. Shared activities, earlier weeks and other learners’ schedules are excluded. To carry forward a next step in the copy, select it explicitly. Check that later work has not already addressed it. A follow-up can be due after the report ends.
+5. Review the exact copy for personal details, including task references and selected resources. Confirm the learner, dates and contents to enable **Print dated report** in a browser or **Save dated report** on desktop and Android. The print layout requests A4. The text file uses the existing `family-progress.txt` filename, so choose another name when keeping multiple copies. Protect printed and downloaded copies separately.
+
+Changing dates, changing learners or teaching years, saving the plan or choosing **Clear report** discards the preview and selections. The report leaves the family week, records and portfolio selections alone. Planner-only notes, declarations and device details are excluded. Creating a report does not move goals into another year. Use [Start the next year](#start-the-next-year) to select milestones for a new teaching period.
+
 ### Check progress together
 
 Under **Learning plan and progress**, **Open earliest review** goes to the first unfinished milestone due today or overdue. The reminder uses this device’s local date and includes the learner’s whole plan. Completing a milestone removes its reminder while preserving its work history.

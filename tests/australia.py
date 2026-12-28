@@ -12,7 +12,11 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "materials/pilot/australia.zip"
 FILES = ["docs/australia.html", "docs/victoria-plan.html", "docs/creek-study.html",
-         "docs/evidence-review.html", "materials/planning/teaching-year-a4.pdf"]
+         "docs/evidence-review.html", "docs/teaching-links.html", "materials/planning/teaching-year-a4.pdf"]
+
+FILES += [f"materials/terms/{project}-{book}-a4.pdf"
+          for project in ("willow-bend", "harbour-lights", "clockwork-fair", "mountain-mail")
+          for book in ("learner", "teaching-guide")]
 
 
 def kit(folder):
@@ -44,7 +48,7 @@ def check(page, folder, engine):
         assert include in text and exclude not in text, (include, exclude)
         expect(page.locator("#paper")).to_be_empty()
 
-    assert page.locator("nav a").count() == 3
+    assert page.locator("nav a").count() == 4
     for link in page.locator("a[href]").all():
         href = link.get_attribute("href")
         if not href.startswith(("#", "https://")):

@@ -277,6 +277,39 @@
 <p id="goal-spaces"></p>
 <p id="progress-note" role="status"></p>
 <p id="progress-review" hidden></p>
+<details id="period-report" hidden>
+<summary>Dated progress report</summary>
+<p id="report-context"></p>
+<form id="report-form" autocomplete="off">
+<label>Report period<select id="report-kind"><option>Week</option><option>Term</option><option>Year</option></select></label>
+<p>Both dates count. A week runs seven days. A term starts at ten weeks. Adjust term and year dates for breaks or a partial report.</p>
+<div class="pair">
+<label>First date<input id="report-from" type="date" min="0001-01-01" max="9999-12-31" required></label>
+<label>Last date<input id="report-through" type="date" min="0001-01-01" max="9999-12-31" required></label>
+</div>
+<p>Use saved milestone review dates and work dates. Portfolio filters do not change this report. Save any corrections before you begin.</p>
+<button class="primary">Preview dated report</button>
+</form>
+<p id="report-message" role="status" tabindex="-1"></p>
+<div id="report-review" hidden>
+<fieldset id="report-extras">
+<legend>Choose what else to include</legend>
+<label class="check"><input id="report-feedback" type="checkbox">Include feedback on the dated records</label>
+<div id="report-activities"></div>
+<div id="report-carry"></div>
+<p>These choices affect this copy only. Use <b>Start a new teaching year</b> separately to repeat any unfinished milestones.</p>
+</fieldset>
+<h3>Check the exact copy</h3>
+<div id="report-preview" class="report-copy" role="region" aria-label="Dated report preview" tabindex="0"></div>
+<p>Includes the profile name, milestone text, work references and recorded scores. Check every line for personal details. Keep the file or printout private.</p>
+<label class="check"><input type="checkbox" id="report-checked">I checked the learner, dates and contents.</label>
+<div class="line">
+<button type="button" id="report-save" class="primary" disabled>Save dated report</button>
+<button type="button" id="report-print" hidden disabled>Print dated report</button>
+</div>
+</div>
+<button type="button" id="report-clear">Clear report</button>
+</details>
 <details id="portfolio" hidden>
 <summary>Review work and prepare a handover</summary>
 <details id="coach-check">

@@ -1107,6 +1107,205 @@ function showPortfolio(goals) {
   listWork();
 }
 
+// A report reads one saved teaching period. It never changes portfolio filters,
+// history, completion or the family week. Optional choices live only in this view.
+const datedReport = (() => {
+  const get = id => el('report-' + id);
+  const first = get('from'), last = get('through'), kind = get('kind');
+  const preview = get('preview');
+  function offset(iso, days) {
+    const date = new Date(iso + 'T00:00:00Z');
+    date.setUTCDate(date.getUTCDate() + days);
+    return date.getUTCFullYear() > 9999 ? '' : date.toISOString().slice(0, 10);
+  }
+
+  function uncheck() {
+    get('checked').checked = false;
+    get('save').disabled = get('print').disabled = true;
+  }
+  function clear() {
+    uncheck();
+    get('review').hidden = true;
+    get('feedback').checked = false;
+    get('extras').onchange = null;
+    for (const id of ['activities', 'carry', 'message', 'preview']) get(id).replaceChildren();
+  }
+  function endDate() {
+    clear();
+    const date = first.value;
+    last.readOnly = kind.value === 'Week';
+    last.value = '';
+    if (!date || !first.validity.valid) return;
+    if (kind.value === 'Year') {
+      const person = plan.people[selected];
+      const next = earlierPeriod && [...person.history, person].find(p => p.period > earlierPeriod);
+      if (next && date === earlierPeriod) last.value = offset(next.period, -1);
+      else {
+        const year = new Date(date + 'T00:00:00Z');
+        year.setUTCFullYear(year.getUTCFullYear() + 1);
+        last.value = year.getUTCFullYear() > 9999 ? '9999-12-31' : offset(year.toISOString().slice(0, 10), -1);
+      }
+    } else last.value = offset(date, last.readOnly ? 6 : 69);
+    if (!last.value) get('message').textContent = 'Choose an earlier start date or a shorter reporting period.';
+  }
+  function dates() {
+    const period = learningPeriod()?.period;
+    first.value = kind.value === 'Week' && !earlierPeriod ? workDay(6) : period || workDay().slice(0, 4) + '-01-01';
+    endDate();
+  }
+  function reset(person, period) {
+    clear();
+    el('period-report').open = false;
+    el('period-report').hidden = !period?.goals?.length && !(person && !earlierPeriod &&
+      plan.week?.tasks.some(task => task.name === person.name));
+    get('context').textContent = person ? person.name + ' · ' +
+      (period?.period ? 'Teaching year starting ' + period.period : 'Current teaching period') : '';
+    get('print').hidden = !!window.LampNative;
+    kind.selectedIndex = 0;
+    dates();
+  }
+  kind.onchange = dates;
+  first.oninput = endDate;
+  last.oninput = clear;
+  get('clear').onclick = () => { clear(); kind.focus(); };
+  get('checked').onchange = () => {
+    get('save').disabled = get('print').disabled = !get('checked').checked || !preview.childElementCount;
+  };
+
+  function choices(id, title, options, hint) {
+    const group = get(id);
+    group.append(node('h4', title), node('p', hint));
+    return options.map(text => {
+      const label = node('label'), field = node('input');
+      label.className = 'check';
+      field.type = 'checkbox';
+      label.append(field, node('span', text));
+      group.append(label);
+      return field;
+    });
+  }
+
+  submit('report-form', () => {
+    clear();
+    const from = first.value, through = last.value;
+    const message = get('message');
+    if (!from || !through || from > through) {
+      message.textContent = 'Choose a valid range ending on or after the first date.';
+      message.focus();
+      return;
+    }
+    const inside = date => date >= from && date <= through;
+    const person = plan.people[selected], period = learningPeriod();
+    const goals = period.goals || [];
+    const due = goals.filter(goal => inside(goal.target));
+    const rows = workRows(goals).filter(row => inside(row.record.date))
+      .sort((a, b) => a.record.date.localeCompare(b.record.date));
+    const work = rows.map(row => row.record).filter(record => record.kind !== 'Reviewer comment');
+    const counts = status => work.filter(record => record.status === status).length;
+    const attempts = work.filter(record => !['Assigned', 'Unreturned'].includes(record.status));
+    // There is only one current working week. Never assume shared work was
+    // completed by this learner or reconstruct resources for an earlier year.
+    const week = plan.week;
+    const activities = !earlierPeriod && week ? week.tasks
+      .filter(t => t.name === person.name)
+      .map(t => ({date:offset(week.start, t.day), task:t}))
+      .filter(a => inside(a.date) && (!period.period || a.date >= period.period))
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map(({date, task}) => [date, task.task, task.minutes + ' min', task.done ? 'Done' : 'Planned',
+        task.material && 'Resources · ' + task.material].filter(Boolean).join(' · ')) : [];
+    if (!due.length && !rows.length && !activities.length) {
+      message.textContent = 'No review dates, saved work or individual activities here. Check the dates and teaching period.';
+      message.focus();
+      return;
+    }
+    const carry = rows.filter(({record}) => record.next || record.followup)
+      .map(({record, goal}) => [record.followup, record.role, record.next || 'Check in together',
+        goal.task, record.ref].filter(Boolean).join(' · '));
+    const extras = choices('activities', 'Activities and resources', activities,
+      activities.length ? 'Choose individual activities from the current working week only. Check the resource text.' :
+        'No matching individual activities. Shared tasks and previous weeks are unavailable here.');
+    const steps = choices('carry', 'Next steps to carry forward', carry,
+      carry.length ? 'Choose steps that still apply. A later attempt may have resolved an earlier one.' :
+        'No follow-up saved on these records.');
+    get('review').hidden = false;
+    function draw() {
+      uncheck();
+      preview.replaceChildren();
+      const chosen = fields => fields.filter(field => field.checked).map(field => field.nextElementSibling.textContent);
+      const selectedTasks = chosen(extras), selectedSteps = chosen(steps);
+      if (!due.length && !rows.length && !selectedTasks.length) {
+        message.textContent = 'Select an activity below to preview this report.';
+        return;
+      }
+      const heading = text => preview.append(node('h4', text));
+      const line = text => preview.append(node('p', text));
+      heading(kind.value + ' progress report · ' + person.name);
+      line(from + ' through ' + through + ' inclusive · Prepared ' + workDay());
+      line(period.period ? 'Teaching year starting ' + period.period : 'Current teaching period');
+      heading('At a glance');
+      line('Milestones with review dates in range · ' + due.filter(g => g.stage === 'Complete').length +
+        ' of ' + due.length + ' currently complete');
+      line('Assigned · ' + counts('Assigned') + ' · Unreturned · ' + counts('Unreturned') +
+        ' · Reviewer comments · ' + (rows.length - work.length));
+      line('Attempts · ' + attempts.length + ' · Unscored · ' + attempts.filter(r => r.score === null).length +
+        ' · Scored zero · ' + attempts.filter(r => r.score === 0).length +
+        ' · Above zero · ' + attempts.filter(r => r.score > 0).length);
+      line('Attempted · ' + counts('Attempted') + ' · Needs revision · ' + counts('Needs revision') +
+        ' · Reviewed · ' + counts('Reviewed'));
+      if (selectedTasks.length) {
+        heading('Selected activities and resources · Current working week');
+        selectedTasks.forEach(line);
+      }
+      if (due.length || rows.length) {
+        heading('Goals and evidence by work date');
+        line('Stages reflect the saved plan today. Each attempt is shown separately.');
+      }
+      goals.forEach((goal, index) => {
+        const history = rows.filter(row => row.i === index);
+        if (!inside(goal.target) && !history.length) return;
+        heading(goal.task);
+        line(inside(goal.target) ? 'Review · ' + goal.target + ' · ' + goal.stage : 'Review date outside this range');
+        if (!history.length) line('No work recorded in this range.');
+        for (const {record} of history) {
+          const item = node('article');
+          const mark = record.kind === 'Reviewer comment' || ['Assigned', 'Unreturned'].includes(record.status) ?
+            '' : record.score === null ? 'Unscored' : record.score + '%';
+          item.append(node('p', [record.date, record.ref, record.kind, record.status, mark].filter(Boolean).join(' · ')));
+          if (get('feedback').checked && record.feedback) item.append(node('p', 'Feedback · ' + record.feedback));
+          preview.append(item);
+        }
+      });
+      heading('Selected next steps');
+      if (selectedSteps.length) selectedSteps.forEach(line);
+      else line('No next steps selected for this copy.');
+      message.textContent = 'Check the preview below before printing or saving.';
+    }
+    get('extras').onchange = draw;
+    draw();
+    message.focus();
+  });
+
+  get('save').onclick = () => {
+    if (busy || get('save').disabled || !get('checked').checked) return;
+    const lines = [...preview.querySelectorAll('h4,p')].map(item =>
+      (item.tagName === 'H4' ? '\n' : '') + item.textContent);
+    download('family-progress.txt', lines.join('\n').trim());
+  };
+  get('print').onclick = () => {
+    if (busy || get('print').hidden || get('print').disabled || !get('checked').checked) return;
+    const copy = preview.cloneNode(true);
+    copy.id = 'report-printout';
+    document.body.append(copy);
+    document.body.classList.add('print-report');
+    try { window.print(); }
+    finally {
+      copy.remove();
+      document.body.classList.remove('print-report');
+    }
+  };
+  return {reset};
+})();
+
 // Moving focus must not save a draft, switch learners or change the teaching year.
 function shortcuts(person, goals) {
   const picker = el('jump-to');
@@ -1124,6 +1323,7 @@ function shortcuts(person, goals) {
   add('Plan my week', 'week-panel');
   add('Choose a profile', 'people');
   add('Provider library', 'provider-library');
+  if (!el('period-report').hidden) add('Dated progress report', 'period-report');
   if (period) add('Change teaching year', 'period-view');
   if (!earlierPeriod) {
     add('Plan a term', 'term-plan');
@@ -1158,6 +1358,7 @@ function showGoals(person) {
   previewTerm();
   const period = learningPeriod(person);
   const goals = period?.goals || [];
+  datedReport.reset(person, period);
   shortcuts(person, goals);
   showPortfolio(goals);
   const pending = goals.filter(g => g.stage !== 'Complete').sort((a, b) => a.target.localeCompare(b.target));

@@ -1,5 +1,13 @@
 # Flask and Lamp pilot handoff
 
+## Australian teaching folder and dated reports · 28 December 2026
+
+For [#74](https://github.com/nissifield/flask-and-lamp/issues/74), extract the [offline kit](../materials/pilot/australia.zip) into a new directory. Follow the [two bridge trials](australian-home-education.md#follow-one-piece-of-work-from-plan-to-review). The kit now has five pages, the year map and eight A4 term PDFs including answers. Share only the intended pages. Rebuild with `python3 tests/australia.py --refresh`. The [card tests](../tests/teaching_links.py) check the lessons and page targets. Run with Poppler installed for title checks inside every PDF. Only 14 weeks have optional v9 examples. Educator review, physical printing and full curriculum alignment remain open.
+
+The [evidence organiser](evidence-review.html) reads v1 or v2 records and saves v2 with individual rubrics. A fresh attempt requires new judgements. The [map rehearsal](../tests/area_review.py) uses a real fictional export. After explicit confirmation the map retains only dates, areas and paper references for comparison in memory. Label matching helps prevent mix-ups but cannot authenticate a learner. Map files and working evidence files are separate unencrypted downloads. Clear the folder between children. No automatic grading or file sharing.
+
+The [private planner report](parent-planner.md#make-a-dated-progress-report) has [synthetic browser checks](../tests/period_report.py) for dates, selected follow-up, previous years, signed-out state and print privacy. Historical goals show the saved stage. Scheduled activities are only available from the current week. Check actual Android document saving, spoken accessibility and printer output separately. The unsigned parent build was checked locally. The dedicated My Lamp test app ran on a Pixel 6 Pro and was removed. No household pairing or deployment.
+
 ## Australian family rehearsal and My Lamp 0.2.3 · 28 December 2026
 
 Start with [one fictional family week](australian-home-education.md) for [#74](https://github.com/nissifield/flask-and-lamp/issues/74). The public [offline folder](../materials/pilot/australia.zip) contains four standalone pages and the A4 year map. Extract it first. Use `python3 tests/australia.py --refresh` after editing a source file. Confirm every extracted file matches its source and repeat the [browser checks](../tests/browsers.sh). No network service receives these worksheets.
