@@ -45,11 +45,22 @@ mkdir -p "$work"/classes "$work"/assets "$out"
 cache=${XDG_CACHE_HOME:-$HOME/.cache}/flask-and-lamp
 mkdir -p "$cache"
 zxing=$cache/core-3.5.3.jar
-if [ ! -f "$zxing" ]; then
-  curl -fsSL https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar -o "$work/core.jar"
-  cp "$work/core.jar" "$zxing"
+verify_decoder() {
+  printf '%s\n' "8d8064c1636fdaef7189dd9055c7d59950a8940a12f2293956446ec3c109fd82  $zxing" | sha256sum -c -
+}
+if [ ! -f "$zxing" ] || ! verify_decoder >/dev/null 2>&1; then
+  # Stage beside the cache so concurrent builds only see complete, verified files.
+  (
+    target=$zxing
+    zxing=$(mktemp "$target.XXXXXX")
+    trap 'rm -f "$zxing"' EXIT
+    echo "Fetching ZXing Core from Maven Central. The cached file is missing or invalid." >&2
+    curl -fsSL --retry 3 --retry-max-time 90 --connect-timeout 10 --max-time 45 \
+      https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar -o "$zxing"
+    verify_decoder
+    mv -f "$zxing" "$target"
+  )
 fi
-echo "8d8064c1636fdaef7189dd9055c7d59950a8940a12f2293956446ec3c109fd82  $zxing" | sha256sum -c -
 cp ../parent/app.js ../parent/app.css ../portal/lamp.svg bridge.js NOTICE "$work/assets/"
 sed 's|<script src="/app.js"|<script src="/bridge.js" defer></script><script src="/app.js"|' ../parent/index.html > "$work/assets/index.html"
 "$tools/aapt2" compile --dir res -o "$work/res.zip"
