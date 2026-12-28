@@ -27,8 +27,62 @@ function button(label, action) {
   return item;
 }
 
+// Short demonstrations use other facts so the learner still does the task.
+// Each row runs Monday to Friday. Keep these apart from the adult solutions.
+const reference = document.documentElement.dataset.edition;
+const examples = {
+  WB: [
+    ['One idea can fit two lists. Tea is both warm and wet.', 'A jingling sound might point to a bell.', 'One east and one north take two steps.', 'A triangle on a key could mean a tent.', 'To undo two steps west, walk two east.'],
+    ['First I fell. Then Jo helped me up. Finally I walked home.', '“Is it time?” asked Jo. “Nearly,” said Sam.', 'Seven shared by two gives three each and one left.', 'A spoon and “Eat here” point to lunch.', 'Nine shared by four gives two each and one spare.'],
+    ['A sturdy bag can show how a good choice helps later.', '“Slide” tells me more than “move”.', 'A 12 cm strip over 8 cm leaves 4 cm, or 2 cm per end.', 'If pencil three makes the bridge touch the table, record two.', 'Five counters beat two by three in one test.'],
+    ['A bare branch, then a leafy one, shows change.', '“Wet soil” is a sight. “It rained” is a guess.', 'From 3 cm to 7 cm is a gain of 7 − 3 = 4 cm.', 'For 3 cm, draw a bar from zero to three.', 'Two to six is a gain of four. Was the light the same?'],
+    ['A speech bubble can show an imagined “What a surprise!”', 'Come to the park at noon for games. Bring a ball.', 'To find a third of nine, make three piles of three.', 'Half of six is three. Half of ten is five.', '“How did you check?” “I counted backwards.”'],
+    ['A garden needs seeds and time for watering.', '“Only today!” asks me to decide quickly.', 'Two $4 books cost $8. From $10 I get $2 back.', 'If a $5 toy costs more than my $4, I put it back.', 'From $10 for a $7 gift, count on $3 to check.'],
+    ['An old shoe might remind me of a long walk.', '“Race planned” leaves open whether anyone ran.', 'From 2010 to 2020 is two five-year gaps.', 'A cup shows a crack. It might have fallen. When is unknown.', 'A poster promised music. A photo shows a band.'],
+    ['“Did you say you need more light?” checks my hearing.', 'I like singing but my friend likes silence.', 'Six of ten votes is one more than half.', 'A dot can mark every seat. Put “dot = seat” in the key.', 'Move one of five chairs. Four here and one there still make five.'],
+    ['A high shelf and low shelf give different views.', '“Clouds like wool” compares two things.', 'In red, blue, red, blue, each pair has one red.', 'I can label a short shadow “2 cm wide”.', '“It spans 3 cm” measures. “It dances” imagines.'],
+    ['“Thanks for fixing the door” names the job.', '“Which would float?” invites a guess.', 'Two $5 signs cost $10, leaving $2 from $12.', 'Adding “minutes” tells a reader what 8 means.', 'I added arrows because a visitor missed a turn.']
+  ],
+  HL: [
+    ['“I saw three” gives a count someone can check.', 'I see tracks. A dog might have passed.', '18 + 5 makes 23. Ten loose marks make a new ten.', 'Mark a dot as counted so you can spot a missed one.', 'Three red and two blue flags give “Five flags fly”.'],
+    ['“Could you wait with me?” asks for company.', 'A puddle could be a clue to rain.', 'A bar at nine is three higher than one at six.', 'For two paper planes I use the same launch point.', 'Five jumps beat three by two in this round.'],
+    ['A beetle might have tiny lines on its back.', 'A beak helps me tell a bird from a cat.', 'A 1 by 2 box covers two squares. A 2 by 4 covers eight.', '“Does it have ears?” splits cats from fish.', '“Has wings?” is easier to check than “lovely?”.'],
+    ['Two cooks could each serve one table.', '“At the gate” names a place more clearly than “there”.', 'Seven in threes fills two boxes and starts a third.', 'For trials of 9, 8 and 10 the smallest is 8.', 'Five in pairs needs three bags, one only half full.'],
+    ['“Can we check the date together?” invites help.', '“Two cats” becomes “Two pets” if one is a dog.', '46 fills four tens and needs four more for 50.', 'Ten jumps in two minutes averages five per minute.', '“Nine birds” becomes “Nine birds, two nesting” after a check.'],
+    ['I heard a knock, then checked the door.', '“And then …” makes the listener wait.', 'From 2:58 to 3:02 takes 2 + 2 = 4 minutes.', 'A moving hand and a shifting shadow change together.', 'Every three minutes from 1:59 gives 2:02 next.'],
+    ['A knot can be shown slowly, one turn at a time.', 'First draw a line. Next trace it.', 'One of three equal parts covers the same as two of six.', 'From 5 to 8 cm is a stretch of 3 cm.', 'Two of four matching tiles cover half the floor.'],
+    ['An old photo helps me remember who came.', 'A ticket shows a booking. A diary could record the trip.', 'From 2010 to 2025 is three five-year gaps.', 'A line through 4, 6, 5 changes from rising to falling.', 'A sketch shows an idea. A photo shows what stood there.'],
+    ['A smile can show a friend you are glad to see them.', 'Meet at the park at noon. Bring a ball for games.', 'A six-minute walk and two-minute wait take eight minutes.', 'If rain means boots, check a sunny day too.', 'Two bags with one apple each need two apples.'],
+    ['“Could we name the town?” gives a writer a specific idea.', 'A bike by the gate may belong to a visitor.', 'Ten items in threes need four packs. 4 × 3 leaves two spaces.', 'One tie challenges “Red always wins”.', 'Ten made and two left means eight sold if none went missing.']
+  ],
+  CF1: [
+    ['I would start at the coat rack because I just hung up my coat.', 'A feather suggests a bird. Did anyone see wings?', 'From 47 to 60, jump 3 then 10. Add back 13 to check.', 'A wet patch could come from a spill or a leak.', 'Ten listed and six found leaves four to look for.'],
+    ['Sharing a timer gives both players a turn.', '“By the door” works from either end of the room.', 'From the right, a clockwise quarter turn reaches the bottom.', 'Swap seats. Does the squeak stay with the chair?', 'Four quarter turns bring a pointer back to its start.'],
+    ['After a long walk, a seat can help tired feet.', '“Crept” suggests a slower trip than “dashed”.', 'From 7 cm to 19 cm is 19 − 7 = 12 cm.', 'The shortest of 8, 6 and 9 cm is 6 cm.', 'For a 4 to 9 cm target, 7 fits but 11 misses.'],
+    ['A steep step can keep a trolley out. A ramp helps.', 'The “arm” of a clock could mean its moving hand.', 'Three turns of four teeth pass 12 teeth, two turns of six.', 'I mark a clockwise turn with an arrow from top to right.', 'Two turns of three teeth pass six teeth, half a wheel of 12.'],
+    ['I heard “It floats”, so I watched a trial.', '“Push the red button” tells me which one.', 'Six quarter turns make one full turn and two more quarters.', 'One cloudy day challenges “Every day is sunny”.', 'Three turns of two teeth pass six teeth, one turn of six.'],
+    ['A tiny heart might remind someone of a friend.', 'An empty plate might mean lunch is over or has yet to start.', 'A dot five left reflects five right on the same row.', 'Fold two matching corners. Their tips meet.', 'One space left matches one space right on the same row.'],
+    ['A slow race clock could make a runner seem faster.', '“Did you see it?” “I saw only the end.”', 'A bag and two blocks balance six. Remove two each side to leave four.', 'A ruler missing its zero mark needs a check before use.', 'Three equal toys balance nine blocks, so one balances three.'],
+    ['A race is unfair if one runner starts closer to the finish.', '“Try your luck” invites a player without promising a win.', 'Two red spaces in six equal spaces give a 2/6 chance.', 'A coin can land heads twice. Try another set of flips.', 'A bag with three blue slips and one red favours blue.'],
+    ['A low window lets a shorter visitor see through.', 'A green flag and “Go!” can give the same signal.', 'At 1:57, four minutes takes us past 2:00 to 2:01.', 'To compare colours of signs, use matching letters.', 'From 3:58 a five-minute act ends at 4:03.'],
+    ['“Thanks for carrying the box” names the help.', 'Muddy tracks suggest looking near the door.', 'A wheel of two teeth needs five turns to pass ten teeth.', 'A target of 2 to 6 cm rules out a run of 8 cm.', 'Every four clicks gives two moves in nine clicks, with one left.']
+  ],
+  MM1: [
+    ['“In the shed” helps me find a missing tool.', '“Dear baker” names a job. Which bakery?', 'Three steps of 4 km make 3 × 4 = 12 km.', 'From 90 m to 70 m the road drops 20 m.', 'Four steps of 5 km give 20 km of road.'],
+    ['Rain fills a tank so someone can wash clothes.', 'Because it was hot, I rested, so I missed the bus.', 'A rise from 3 to 7 mm adds 4 mm. Check 3 + 4 = 7.', 'Puddle → vapour shows a change in water.', 'From 4 mm to 9 mm adds 5 mm. Check 4 + 5 = 9.'],
+    ['Dry at dawn, the path glistened after rain.', 'I see muddy paws. I think the dog ran outside.', 'From −1 to 2 is one step to zero then two more, a rise of three.', 'A candle starts solid. Melted wax is liquid.', 'From −4 to 2 is a rise of 4 + 2 = 6 degrees.'],
+    ['Dry clay can turn sticky after a shower.', 'The bus broke down. As a result we were late.', 'From 18 cm to 12 cm is a loss of 6 cm.', 'Ten beads rolled away. Finding eight leaves two untraced.', 'Of nine lost beads, six found leaves three missing.'],
+    ['An umbrella can keep someone dry on the walk home.', '“Keep flat” tells me more than “Be careful”.', 'With a 500 g limit, 410 g leaves 90 g for a bag.', 'In three tests, 0, 2 and 1 holes give three holes in all.', 'A 40 g box and a 5 g lid fit a 50 g limit.'],
+    ['A shell can remind a family of a beach trip.', 'An old and new map both show the same church by the bend.', '2000 to 2005 to 2015 spans 5 + 10 = 15 years.', 'In a fresh stack of papers, the first sheet lies underneath.', 'A 2010 note calls Oak Lane “formerly Pine Lane”.'],
+    ['One desk might have extra pens while another needs them.', '“Our night watch” could go with a lighthouse.', 'A pair for five saves one over two singles at three each.', 'A letter on a window looks reversed from outside.', 'Two packs of three and one single make seven.'],
+    ['A ramp can include people who use wheels.', '“Do you mean the bus leaves too early?” checks the concern.', 'Half of ten is five. A majority needs at least six.', 'Of 50 mL poured, 30 mL caught leaves 20 mL unaccounted for.', 'A four-token job fits a five-token budget with one left.'],
+    ['Changing noon to night could make someone miss a train.', '“Two pens to school by noon” keeps four key details.', '“GO UP” uses four letters and one blank, five spaces.', '“One hat” and “one cat” have equal word counts.', '“13” and “31” have the same digits in a different order.'],
+    ['A baker needs flour from a miller.', '“Dear Jo” opens a letter. “From Ari” closes it.', 'Two steps of 4 km at three tokens per km cost 8 × 3 = 24.', 'A lid leaking once beat one leaking twice in this test.', 'I thought it was late until I checked the date.']
+  ]
+}[reference];
+
 // Supply missing context when an activity travels home without the rest of the week.
-const context = term === 'Willow Bend' ? {
+const context = reference === 'WB' ? {
   '1-3': 'From the gate, take two steps east and one north to the willow.',
   '1-4': 'Draw a four-by-four grid. From the bottom left, plot the gate, a willow two east and one north, and the hall three east and three north from the gate.',
   '1-5': 'First draw this map. From the gate go two steps east and one north to the willow. Continue two north and one east to the hall. Cover these directions.',
@@ -86,7 +140,12 @@ weeks.forEach((section, index) => {
     const id = number + '-' + (i + 1);
     const weekday = item.querySelector('strong').textContent;
     const title = weekday + ' · ' + item.querySelector('h3').textContent;
-    days.set(id, {section, item, title, number, i});
+    const example = element('div', examples[index][i]);
+    example.prepend(element('b', 'Practice example · '));
+    days.set(id, {section, item, title, number, i, example});
+    const hint = example.cloneNode(true);
+    hint.className = 'online practice';
+    item.lastElementChild.append(hint);
     const select = button('Print activity', () => pick(number, id));
     select.setAttribute('aria-label', 'Print activity · Week ' + number + ' · ' + title);
     select.className = 'online';
@@ -122,30 +181,34 @@ function renderSelection() {
 }
 
 function handout(id, adult) {
-  const {section, item, title, number, i} = days.get(id);
+  const {section, item, title, number, i, example} = days.get(id);
   const page = document.createElement('article');
   page.className = adult ? 'teaching' : 'task';
-  const reference = document.documentElement.dataset.edition;
   const code = ' · ' + reference + '-' + id;
-  const heading = term + code + ' · Week ' + number + (adult ? ' · Teaching notes' : ' · 20–35 min');
+  const heading = term + code + ' · Week ' + number + (adult ? ' · Practice answers' : ' · 20–35 min');
   page.append(element('strong', heading), element('h2', title),
     element('p', section.querySelector('.topline span').textContent));
   if (adult) {
     const guide = section.querySelector('.guidebody');
-    page.append(element('h3', 'Check together'), element('p', guide.querySelectorAll('li')[i].textContent));
+    page.append(example.cloneNode(true), element('h3', 'Check together'),
+      element('p', guide.querySelectorAll('li')[i].textContent));
     for (const tip of guide.querySelectorAll('p > b')) page.append(tip.parentElement.cloneNode(true));
     page.append(element('h3', 'Weekly review'), guide.querySelector('h3:last-of-type + p').cloneNode(true));
   } else {
     page.append(element('p', 'Name ____________________    Date __________'),
       section.querySelector('.lesson > p').cloneNode(true));
     if (context[id]) page.append(element('p', context[id]));
-    for (const step of item.querySelectorAll('p')) page.append(step.cloneNode(true));
-    if (term === 'Willow Bend' && id === '3-4') {
-      page.append(element('p', 'Example · If pencil three makes the bridge touch the table, record two.'),
-        element('p', 'No supplies? Use sample counts instead. Flat paper held 1, 2 and 1 pencils. Folded paper held 4, 3 and 4. Compare one trial. How would you keep it fair?'));
+    page.append(example.cloneNode(true));
+    for (const source of item.querySelectorAll('p')) {
+      const step = source.cloneNode(true);
+      if (!step.classList.contains('story')) step.prepend(element('b', 'Your turn · '));
+      page.append(step);
     }
-    page.append(element('h3', compact.checked ? 'In your notebook' : 'Your response'),
-      section.querySelectorAll('.sheet p')[i].cloneNode(true));
+    if (reference === 'WB' && id === '3-4') {
+      page.append(element('p', 'No supplies? Use sample counts instead. Flat paper held 1, 2 and 1 pencils. Folded paper held 4, 3 and 4. Compare one trial. How would you keep it fair?'));
+    }
+    const prompt = section.querySelectorAll('.sheet p')[i].cloneNode(true);
+    page.append(element('h3', compact.checked ? 'Finish in your notebook' : 'Finish here'), prompt);
     if (!compact.checked) page.append(byId('week-1').querySelector('.lines').cloneNode());
     page.append(returnChecklist());
   }

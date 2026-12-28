@@ -1,4 +1,4 @@
-"""Exercise Mountain Mail learner packs, matching adult notes and offline reprints."""
+"""Exercise Mountain Mail packs and match all four terms’ offline reprints."""
 import os
 import re
 import shutil
@@ -9,7 +9,7 @@ from playwright.sync_api import expect, sync_playwright
 from paper_size import check_paper_size
 
 
-def check_pairs(page):
+def check_pairs(page, edition):
     # Read each actual lesson before making copies through its Print activity button.
     # Compare text rather than relying only on edition labels or counts.
     pairs = page.evaluate("""() => {
@@ -27,6 +27,8 @@ def check_pairs(page):
                 pack.dispatchEvent(new Event('change', {bubbles:true}));
                 const guide = document.querySelector('#handouts .teaching');
                 results.push({
+                    demonstration: lesson.querySelector('.practice').textContent,
+                    goal: section.querySelector('.topline span').textContent,
                     title: lesson.querySelector('h3').textContent,
                     label: copy.querySelector('h2').textContent,
                     adultLabel: guide.querySelector('h2').textContent,
@@ -42,18 +44,29 @@ def check_pairs(page):
         return results;
     }""")
     assert len(pairs) == 50
+    # The same Wednesday has a different technique in each term.
+    preview = {"WB": "One east and one north", "HL": "18 + 5 makes 23",
+               "CF1": "From 47 to 60", "MM1": "3 × 4 = 12 km"}
+    assert preview[edition] in pairs[2]["demonstration"]
     for index, pair in enumerate(pairs):
         week, day = divmod(index, 5)
-        code = f"MM1-{week + 1}-{day + 1} · Week {week + 1}"
+        code = f"{edition}-{week + 1}-{day + 1} · Week {week + 1}"
         assert pair["firstChoice"] == "learner", code
         assert pair["label"] == pair["adultLabel"] and pair["title"] in pair["label"], code
         learner, adult = pair["learner"], pair["adult"]
         assert code in learner and code in adult, code
         assert len(pair["task"]) == (2 if day < 2 else 1), code
-        for part in [*pair["task"], pair["prompt"], pair["equipment"], "20–35 min",
+        assert pair["demonstration"].startswith("Practice example · "), code
+        assert len(pair["demonstration"].split(" · ")[1]) > 10, code
+        assert pair["demonstration"] in adult and pair["goal"] in adult, code
+        assert learner.index(pair["demonstration"]) < learner.index("Your turn · ") < learner.index("Finish here"), code
+        if code.startswith("WB-1-3 "):
+            assert "six steps" not in learner
+        for part in [*pair["task"], pair["prompt"], pair["equipment"], pair["goal"], "20–35 min",
                      "My response is ready", "Question for my teacher"]:
             assert part in learner, (code, part)
-        for part in [pair["answer"], "Worked example", "Extra support", "Stretch", "Weekly review"]:
+        for part in [pair["answer"], "Practice answers", "Model together", "Worked example",
+                     "Extra support", "Stretch", "Weekly review"]:
             assert part in adult and part not in learner, (code, part)
 
 
@@ -113,6 +126,9 @@ def check_take_home(page, base, engine):
                     assert all(text in body for text in expected), body
                     assert "WB-3-4" in body and "WB-10-2" in body, body
                     assert all(text not in body for text in excluded)
+                    assert body.count("Practice example") == 2
+                    assert body.count("Your turn") == 2
+                    assert body.count("Finish in your notebook" if compact else "Finish here") == 2
                     assert body.count("Return your work") == 2
                     assert body.count("Question for my teacher") == 2
     page.select_option("#pack", "parent")
@@ -127,6 +143,12 @@ def check(page, engine):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("request", lambda r: errors.append(r.url) if not r.url.startswith(base + "/") else None)
+    for suffix, edition in (("", "WB"), ("-two", "HL"), ("-three", "CF1")):
+        page.goto(base + "/term" + suffix + ".html")
+        page.context.set_offline(True)
+        check_pairs(page, edition)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.context.set_offline(False)
     check_take_home(page, base, engine)
     page.goto(base + "/term-four.html?week=5#print-options")
     page.context.set_offline(True)
@@ -143,7 +165,7 @@ def check(page, engine):
     expect(page.locator("#week-5 .sheet")).to_be_visible()
     expect(page.locator(".guidebody:visible")).to_have_count(0)
     page.emulate_media(media="screen")
-    check_pairs(page)
+    check_pairs(page, "MM1")
 
     # Reprint a single lost task, then combine and reorder two distant weeks.
     button = page.locator("#week-9 .day button").nth(1)
@@ -201,4 +223,4 @@ if __name__ == "__main__":
         browser = pw[engine].launch()
         check(browser.new_page(viewport={"width": 320, "height": 760}), engine)
         browser.close()
-    print("Mountain Mail offline packs and 50 matched reprints passed")
+    print("Mountain Mail offline packs and 200 matched reprints passed")

@@ -24,6 +24,8 @@ These short examples leave gaps in systematic literacy, practical investigations
 
 Download the [family year map](year-map.html) and open it in a browser. The file works offline. Print sheet 1 and one five-week block, or print all twelve sheets on A4 or US Letter. Sheets 2–9 give the starting skill, preparation, access option, weekly objective and five daily outcomes. Match the project, week and weekday to the lesson pack. For example, **HL-4-3** is Harbour Lights, week four, Wednesday.
 
+For independent work, open one activity or build a custom pack. Read the practice example together the first time. Ask the learner to try **Your turn** and check where to finish the work. Check **Practice answers** on the matching adult sheet. Use a notebook if the answer needs more room. The bound books keep their existing layout.
+
 For a loose sheet, match the code on the selected learner activity to the code on its teaching notes and the year map. The project codes are WB, HL, CF1 and MM1. On a custom selection, 2/5 means the second activity of five, even when two activities share one sheet. Reordering leaves the activity code in place. Print the adult pack separately and check its contents before sharing. The public practice page includes teaching notes and answers.
 
 **Saving on Android.** Open the activity in a standalone browser if the embedded viewer cannot print. Choose **Learner pack**, check the selection, then use **Print or save PDF**. In the Android print dialog choose **Save as PDF** and expand the options. Set **Paper size** again. The phone can default to Letter even if the page says A4. Check portrait orientation and every page before saving.
