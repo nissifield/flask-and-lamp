@@ -7,9 +7,13 @@ name=org.flaskandlamp.test.childscreen
 sdk=${ANDROID_HOME:?Set ANDROID_HOME}
 tools=$sdk/build-tools/35.0.0
 platform=$sdk/platforms/android-35/android.jar
-serial=$(adb get-serialno)
+case "${1:-}" in
+    --build-only) build_only=true ;;
+    "") build_only=false; serial=$(adb get-serialno) ;;
+    *) echo 'Usage: tests/child_device/run.sh [--build-only]' >&2; exit 2 ;;
+esac
 device() { adb -s "$serial" "$@"; }
-if [[ -n $(device shell pm path "$name") ]]; then
+if ! $build_only && [[ -n $(device shell pm path "$name") ]]; then
     echo 'Rehearsal package already present. Leaving it intact.' >&2
     exit 1
 fi
@@ -29,7 +33,7 @@ echo '<resources><string name="server">127.0.0.1</string><string name="tail_serv
     --custom-package org.flaskandlamp.child --java "$work/java" "$work/res.zip"
 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$platform:$tools/core-lambda-stubs.jar" \
     -d "$work/classes" "$work/java/org/flaskandlamp/child/R.java" tests/child_device/ChildScreenTest.java \
-    child/src/org/flaskandlamp/child/{AppSuspensions,ChildRoutes,ClassroomActivity,MainActivity,RequestClock,SuspensionPlan,UsageDay,Wellbeing}.java
+    child/src/org/flaskandlamp/child/{AppSuspensions,ChildRoutes,ClassroomActivity,LampPage,LearningDay,MainActivity,RequestClock,SuspensionPlan,TodayActivity,UsageDay,Wellbeing}.java
 jar cf "$work/app.jar" -C "$work/classes" .
 "$tools/d8" --min-api 28 --lib "$platform" --output "$work" "$work/app.jar"
 jar uf "$work/raw.apk" -C "$work" classes.dex
@@ -42,6 +46,10 @@ keytool -genkeypair -keyalg RSA -validity 1 -alias example -dname CN=Disposable 
 unset TEST_KEY_PASS
 permissions=$("$tools/aapt" dump permissions "$work/device.apk")
 [[ "$permissions" == "package: $name" ]]
+if $build_only; then
+    echo 'Child rehearsal APK built with no permissions.'
+    exit 0
+fi
 device install -t "$work/device.apk"
 installed=true
 result=$(device shell am instrument -w "$name/org.flaskandlamp.child.ChildScreenTest")

@@ -320,6 +320,12 @@ Each period has 46 milestone spaces per learner. All years share the 1 MiB house
 
 Try the [four-day walkthrough](weekly-pilot.md). Choose a shared project, add individual practice, check which activities need an adult and print a separate sheet for each learner. The weekly sheet includes names. Use the selective handover below when preparing a copy for another adult.
 
+### Give one learner a day in My Lamp
+
+In **Plan my week**, choose one day and a learner under **Show** and **Sheet for**. Check the learner’s name even if you recently switched profiles. Open **Prepare a day for My Lamp**. Tick only suitable unfinished activities, including any shared tasks. **Essentials only** hides optional work. Add a short reminder or feedback, then review the actual wording. The app omits profile fields and material lists. Names you type into a title or message are still visible. A change to the weekly sheet clears this draft.
+
+Choose **Save My Lamp day** in the development browser planner or parent app 0.2.7-pilot. Transfer only the unencrypted JSON file privately. See the [child instructions](my-lamp.md#prepare-a-learning-day) for opening, clearing and deleting the copy. Ticks stay on the child’s screen until they leave. Review work together and record it separately. Printing a learner sheet is still available without a phone.
+
 ### Return paper, review and hand over
 
 Open a learner's **Learning plan and progress → Review work and prepare a handover** after saving a milestone. Keep the physical sheet in a secure folder. Use a short reference such as “Bridge A · first try” so you can find it again. Record the date, type of work and review status. Choose **Unreturned** for a missing sheet. A blank score means unscored. Enter zero only for an actual zero result.

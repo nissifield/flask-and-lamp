@@ -1,15 +1,29 @@
 # My Lamp for a child’s Android phone
 
-**My Lamp** shows this device’s home internet time. **Flask and Lamp** is the separate parent app. Keep the parent app and its test builds disabled or uninstalled on the learner phone.
+**My Lamp** shows a day of learning chosen by an adult and this device’s home internet time. **Flask and Lamp** is the separate parent app. Keep the parent app and its test builds disabled or uninstalled on the learner phone.
 
 ## What a child sees
 
+- **Today’s learning** opens a private checklist from a local file. You can use it without pairing or internet.
 - **Internet is on** shows time until the next approved pause. **No time limit set** means there is no upcoming scheduled pause. A parent can still pause access manually. The daily budget appears separately.
 - **Internet paused** shows the expected return time. The server applies changes on the router, so the transition may take another timer cycle. If the current state cannot be verified, the app reports it as unavailable.
 - **Open classroom** opens the local Kolibri sign-in screen. Use a learner account. The classroom stays reachable during a home internet pause. Sign out in Kolibri before closing. Closing clears the app’s classroom cookies. This does not install a certificate in Android’s global trust store.
 - **Today’s screen time** shows minutes left when a daily budget is set. Website settings, categories, domains and counts stay in the parent planner. The router continues filtering during approved extensions.
 
-My Lamp refreshes every 15 seconds while open. Tap **Refresh** to check immediately. Home internet pauses affect new connections through the home router. Mobile data, other networks and offline apps are outside that control.
+The internet status screen refreshes every 15 seconds while open. Tap **Refresh** to check immediately. Home internet pauses affect new connections through the home router. Mobile data, other networks and offline apps are outside that control.
+
+## Prepare a learning day
+
+With My Lamp 0.2.3 or later, an adult can give a child a single day of work without sharing a planner login. The checklist works on its own. It does not fetch records, send ticks to the planner or assign marks.
+
+1. In the private planner, open **Plan my week**. Choose one date under **Show** and one learner under **Sheet for**. Open **Prepare a day for My Lamp**.
+2. Select unfinished activities. Include only titles and times the learner should see. Add a short assessment reminder or feedback if useful. Review every line for names, contact details, marks, links and details about other learners. The text checks cannot identify all private information.
+3. Check the preview and choose **Save My Lamp day**. Keep the plain-text `my-lamp-day.json` private. Transfer only that file to the correct device, for example by USB. Anyone who can open the file can read it. Never put the parent planner, its backup or a marking guide on a shared learner phone.
+4. Together, tap **Today’s learning** then **Choose my day**. In Android Files select the local day file. Check the displayed date, especially when using an earlier sheet. If the file is rejected, prepare a fresh copy in the planner or use a printed sheet.
+5. Tick each activity as you go. Untick a task to change it or use **Clear ticks** to start again. Tell your adult what you finished. The adult can record that separately in the planner.
+6. Tap **Clear and close** before passing the phone to someone else. Leaving the screen, including switching apps or locking the phone, clears the day and ticks. Reopen the file to see the original tasks again. The app keeps no saved copy or lasting file permission. Delete the original and any transferred copies separately, including copies in Downloads or trash.
+
+The day file allows one date, 1–60 tasks with a title and estimated minutes, and two optional messages. It has no field for an account, learner ID, device, URL, answer key, score or private records. My Lamp requests a local document through Android’s picker without a storage permission. Choose files from a trusted adult. The app checks the format and cannot verify who wrote the text. The existing internet and screen-time features operate separately.
 
 ## Share screen time
 
@@ -75,4 +89,12 @@ If a reply is lost during suspension, My Lamp schedules a release before the cha
 
 Use an unlocked Android test phone with USB debugging, JDK 17, OpenSSL and Android SDK 35 with build tools 35.0.0. Set `ANDROID_HOME` and connect one device. From the project root, run `tests/child_device/run.sh`. The script builds a temporary, separately signed test app with no permissions, uses invented gateway replies and removes it on exit. If the cable is disconnected during the run, remove only **My Lamp rehearsal** (`org.flaskandlamp.test.childscreen`) from the device.
 
-The [test](../tests/child_device/ChildScreenTest.java) checks request timing, lost replies, an offline classroom, restart, missing Usage access and stopping sharing. It uses Android accessibility controls for selected actions. It cannot establish real gateway delivery, successful classroom sign-in, spoken TalkBack output, battery behaviour or managed-device enforcement.
+To check just the rehearsal build and its empty permission list without a device, run `tests/child_device/run.sh --build-only`. Run the standalone file checks with JDK 17 from the project root.
+
+```sh
+classes=$(mktemp -d)
+javac -encoding UTF-8 -d "$classes" child/src/org/flaskandlamp/child/LearningDay.java tests/LearningDayTest.java
+java -cp "$classes" org.flaskandlamp.child.LearningDayTest
+```
+
+The [test](../tests/child_device/ChildScreenTest.java) supplies fictional picker results from memory. It checks cancellation, a malformed document, tasks, reminders, feedback, clearing ticks and returning from another screen. Check the real Android file picker separately with a fictional day. It also checks request timing, lost replies, an offline classroom, restart, missing Usage access and stopping sharing. It uses Android accessibility controls for selected actions. It cannot establish real gateway delivery, successful classroom sign-in, spoken TalkBack output, battery behaviour or managed-device enforcement.

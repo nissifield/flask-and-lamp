@@ -2,6 +2,10 @@
 
 This is a development snapshot. The [open issue list](https://github.com/nissifield/flask-and-lamp/issues?q=is%3Aissue+is%3Aopen) remains the work queue. The branch is ahead of the public software release. Checks with fictional learners cannot establish readiness for a household or school.
 
+## Australian home education
+
+See [#74](https://github.com/nissifield/flask-and-lamp/issues/74) for the Australian open issues and the [family guide](australian-home-education.md) for a worked example. The local planner, evidence organiser, My Lamp transfer and multi-level pilot have internal checks. Independent educators still need to assess coverage and usability. The state prompts are starting points for review with each authority. No learner information goes into issues.
+
 ## Family pilot work order
 
 The approval holds below take precedence over the work order. Follow [#59](https://github.com/nissifield/flask-and-lamp/issues/59) for the sequence. Keep the original requests below open while collecting evidence.

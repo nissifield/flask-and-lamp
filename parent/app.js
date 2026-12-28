@@ -1312,7 +1312,8 @@ function render() {
 function download(name, contents) {
   if (window.LampNative) return LampNative.save(name, contents);
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([contents + '\n'], {type: 'text/plain'}));
+  const type = name === 'my-lamp-day.json' ? 'application/json' : 'text/plain';
+  link.href = URL.createObjectURL(new Blob([contents + '\n'], {type}));
   link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);

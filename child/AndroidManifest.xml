@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.flaskandlamp.child" android:versionCode="4" android:versionName="0.2.2">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.flaskandlamp.child" android:versionCode="5" android:versionName="0.2.3">
   <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
@@ -18,6 +18,7 @@
         <category android:name="android.intent.category.LAUNCHER"/>
       </intent-filter>
     </activity>
+    <activity android:name=".TodayActivity" android:exported="false" android:label="Today’s learning"/>
     <activity android:name=".ClassroomActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden"/>
     <service android:name=".Wellbeing$Update" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true"/>
     <receiver android:name=".Wellbeing$Admin" android:permission="android.permission.BIND_DEVICE_ADMIN" android:exported="true">

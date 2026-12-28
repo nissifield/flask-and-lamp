@@ -2,15 +2,24 @@ package org.flaskandlamp.child;
 
 import android.app.Activity;
 import android.app.Instrumentation;
+import android.content.ContentProvider;
+import android.content.ContentValues;
 import android.content.Context;
+import android.content.IntentFilter;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.ParcelFileDescriptor;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.CheckBox;
 import android.widget.TextView;
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import org.json.JSONObject;
 
@@ -50,6 +59,32 @@ final class ChildApi {
 public final class ChildScreenTest extends Instrumentation {
     private Activity screen;
 
+    /** In-memory fictional SAF result. No files, permissions or external picker. */
+    public static final class DayFiles extends ContentProvider {
+        @Override public boolean onCreate() { return true; }
+        @Override public String getType(Uri uri) { return "application/json"; }
+        @Override public Cursor query(Uri u, String[] p, String s, String[] a, String order) { return null; }
+        @Override public Uri insert(Uri u, ContentValues v) { throw new UnsupportedOperationException(); }
+        @Override public int update(Uri u, ContentValues v, String s, String[] a) { throw new UnsupportedOperationException(); }
+        @Override public int delete(Uri u, String s, String[] a) { throw new UnsupportedOperationException(); }
+        @Override public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
+            String json = "{\"schema\":\"my-lamp-day-1\",\"day\":\"2028-03-07\"," +
+                "\"tasks\":[{\"title\":\"Sketch a bridge\",\"minutes\":10},{\"title\":\"Try folding\",\"minutes\":5}]," +
+                "\"assessment\":\"Show a fair test\",\"feedback\":\"Careful measuring!\"}";
+            if (uri.getPath().equals("/bad")) json = "{\"name\":\"Private name\"}";
+            try {
+                ParcelFileDescriptor[] pipe = ParcelFileDescriptor.createPipe();
+                try (ParcelFileDescriptor.AutoCloseOutputStream out = new ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])) {
+                    out.write(json.getBytes(StandardCharsets.UTF_8));
+                }
+                return pipe[0];
+            } catch (IOException e) { throw new FileNotFoundException(); }
+        }
+    }
+
+    public static final class Cover extends Activity {}
+
+
     @Override public void onCreate(Bundle args) {
         super.onCreate(args);
         start();
@@ -72,7 +107,17 @@ public final class ChildScreenTest extends Instrumentation {
         boolean[] found = {false};
         runOnMainSync(() -> {
             TextView view = find(screen.getWindow().getDecorView(), text);
-            found[0] = view != null && view.isEnabled() && (!click || view.performClick());
+            if (view == null || !view.isEnabled()) return;
+            if (click && view instanceof CheckBox) {
+                // CompoundButton toggles before delegating to View.performClick().
+                // With only a checked-change listener the latter can return false.
+                CheckBox task = (CheckBox)view;
+                boolean before = task.isChecked();
+                task.performClick();
+                found[0] = task.isChecked() != before;
+            } else {
+                found[0] = !click || view.performClick();
+            }
         });
         return found[0];
     }
@@ -109,6 +154,61 @@ public final class ChildScreenTest extends Instrumentation {
         waitForIdleSync();
     }
 
+    private void pickDay(String name) throws Exception {
+        IntentFilter filter = new IntentFilter(Intent.ACTION_OPEN_DOCUMENT);
+        filter.addCategory(Intent.CATEGORY_OPENABLE);
+        filter.addDataType("*/*");
+        Intent data = new Intent().setData(Uri.parse("content://org.flaskandlamp.test.childscreen.files/" + name));
+        boolean cancel = name.equals("cancel");
+        ActivityMonitor picker = addMonitor(filter, new ActivityResult(
+            cancel ? Activity.RESULT_CANCELED : Activity.RESULT_OK, cancel ? null : data), true);
+        try {
+            click("Choose my day");
+            waitForIdleSync();
+            if (picker.getHits() != 1) throw new AssertionError("Missing day picker");
+        } finally {
+            removeMonitor(picker);
+        }
+    }
+
+    private void learningDay() throws Exception {
+        Activity main = screen;
+        ActivityMonitor today = addMonitor(TodayActivity.class.getName(), null, false);
+        click("Today’s learning");
+        screen = waitForMonitorWithTimeout(today, 5000);
+        removeMonitor(today);
+        if (screen == null) throw new AssertionError("Missing learning day");
+        await("Choose my day");
+        pickDay("cancel");
+        await("Choose my day");
+        pickDay("bad");
+        await("That file didn’t open");
+        if (control("Private name", false)) throw new AssertionError("Revealed invalid file");
+        pickDay("day");
+        await("0 of 2 done");
+        await("Show a fair test");
+        await("Careful measuring!");
+        click("Sketch a bridge");
+        await("1 of 2 done");
+        click("Try folding");
+        await("All done!");
+        click("Clear ticks");
+        await("0 of 2 done");
+        Activity cover = startActivitySync(new Intent(getTargetContext(), Cover.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        waitForIdleSync();
+        if (control("Sketch a bridge", false) || control("Careful measuring!", false))
+            throw new AssertionError("Day retained while covered");
+        runOnMainSync(cover::finish);
+        waitForIdleSync();
+        await("Choose my day");
+        pickDay("day");
+        await("0 of 2 done");
+        accessible("Clear and close", true);
+        screen = main;
+        waitForIdleSync();
+        await("Today’s learning");
+    }
+
     @Override public void onStart() {
         Bundle result = new Bundle();
         int code = Activity.RESULT_CANCELED;
@@ -116,6 +216,8 @@ public final class ChildScreenTest extends Instrumentation {
             launch();
             await("Internet paused");
             accessible("Open classroom", false);
+            learningDay();
+            await("Internet paused");
             await("Nearly there. 5 of 60");
             await("Screen time sharing is off");
             click("Ask for more time");

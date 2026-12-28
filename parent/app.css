@@ -190,3 +190,5 @@ body.print-week :is(header,dialog,footer,#workspace > :not(#teach-week),#teach-w
     display:block; color:black; padding:1rem
   }
 }
+
+#teach-copy-preview { white-space:pre-wrap; overflow-wrap:anywhere; padding:.8rem; border-left:3px solid #194d40 }

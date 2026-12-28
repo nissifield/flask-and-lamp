@@ -4,6 +4,10 @@
   <application android:allowBackup="false" android:testOnly="true" android:label="My Lamp rehearsal"
       android:theme="@style/AppTheme">
     <activity android:name="org.flaskandlamp.child.MainActivity" android:exported="false"/>
+    <provider android:name="org.flaskandlamp.child.ChildScreenTest$DayFiles"
+        android:authorities="org.flaskandlamp.test.childscreen.files" android:exported="false"/>
+    <activity android:name="org.flaskandlamp.child.ChildScreenTest$Cover" android:exported="false"/>
+    <activity android:name="org.flaskandlamp.child.TodayActivity" android:exported="false"/>
     <activity android:name="org.flaskandlamp.child.ClassroomActivity" android:exported="false"/>
   </application>
   <instrumentation android:name="org.flaskandlamp.child.ChildScreenTest"

@@ -261,12 +261,77 @@ const learningWeek = (() => {
       ? 'Materials · ' + ready + ' of ' + groups.length + ' ready · ' + missing + ' missing'
       : 'No materials listed on this sheet.';
   }
+  // A day copy is built only from the currently visible learner and date.
+  function clearDay() {
+    get('copy').open = false;
+    get('pick').replaceChildren();
+    get('assessment').value = get('feedback').value = '';
+    get('copy-preview').textContent = get('copy-heading').textContent = '';
+    get('copy-checked').checked = false;
+    get('copy-save').disabled = true;
+  }
+  function prepareDay(who, view, tasks) {
+    clearDay();
+    const available = tasks.filter(t => !t.done);
+    const ready = !!who && view !== 'week' && available.length > 0;
+    get('copy-form').hidden = !ready;
+    get('copy-help').hidden = ready;
+    if (!ready) return;
+    const day = iso(plan.week.start, +view);
+    get('copy-heading').textContent = 'For ' + who + ' · ' + day + ' · unfinished activities only';
+    const choices = available.map(task => {
+      const label = node('label');
+      label.className = 'check';
+      const box = node('input');
+      box.type = 'checkbox';
+      label.append(box, node('span', (task.name ? '' : 'Shared · ') + task.task + ' · ' + task.minutes + ' min'));
+      get('pick').append(label);
+      return box;
+    });
+    const review = get('copy-checked'), save = get('copy-save'), preview = get('copy-preview');
+    function copy() {
+      const tasks = available.filter((t,i) => choices[i].checked)
+        .map(t => ({title:t.task.trim(), minutes:t.minutes}));
+      return {schema:'my-lamp-day-1', day, tasks, assessment:get('assessment').value.trim(),
+        feedback:get('feedback').value.trim()};
+    }
+    function refresh() {
+      review.checked = false;
+      review.disabled = save.disabled = true;
+      const {tasks,assessment,feedback} = copy();
+      if (!tasks.length) {
+        preview.textContent = 'Choose at least one activity.';
+        return;
+      }
+      const unsafe = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}<>@]|https?:\/\/|www\.|\p{Nd}(?:[ ().-]*\p{Nd}){7}/iu;
+      if ([...tasks.map(t => t.title),assessment,feedback].some(t => unsafe.test(t))) {
+        preview.textContent = 'Leave out links, contact details, long numbers, markup and hidden characters. Deselect an unsuitable title or change the wording.';
+        return;
+      }
+      preview.textContent = [day, ...tasks.map(t => t.title + ' · ' + t.minutes + ' min'),
+        assessment && 'Coming up · ' + assessment, feedback && 'Feedback · ' + feedback].filter(Boolean).join('\n');
+      review.disabled = false;
+    }
+    get('pick').onchange = get('assessment').oninput = get('feedback').oninput = refresh;
+    let reviewed;
+    review.onchange = () => {
+      save.disabled = !review.checked || review.disabled;
+      reviewed = save.disabled ? null : JSON.stringify(copy());
+    };
+    save.onclick = () => {
+      if (busy || review.disabled || !review.checked || reviewed !== JSON.stringify(copy())) return refresh();
+      download('my-lamp-day.json', reviewed);
+      refresh();
+    };
+    refresh();
+  }
   function draw() {
     const sheet = plan.week;
     if (!sheet) return;
     const view = get('view').value, who = get('person').value;
     const days = sheet.days.filter(d => view === 'week' || +view === d);
     const tasks = sheet.tasks.filter(t => days.includes(t.day) && visible(t));
+    prepareDay(who, view, tasks);
     const targets = sheet.days.filter(d => view !== 'week' && d !== +view);
     options(get('target'), [['','Choose a day'], ...targets.map(d=>[d,dayName(sheet.start,d)])]);
     get('target').value = '';
@@ -426,7 +491,7 @@ const learningWeek = (() => {
     get('stock').textContent = '';
     for (const id of ['who','person']) options(get(id),[['','Shared only'],...names.map(n=>[n,n])]);
     goals();
-    if (!plan.week) return;
+    if (!plan.week) return clearDay();
     const days=plan.week.days.map(i=>[i,dayName(plan.week.start,i)]);
     options(get('day'),days,days[0][0]);
     options(get('view'),[['week','Whole week'],...days],'week');
@@ -443,7 +508,7 @@ const learningWeek = (() => {
       get('start').focus();
     }
   }
-  function clear() { undo=preview=roster=offered=null; }
+  function clear() { clearDay(); undo=preview=roster=offered=null; }
   const goalsByTerm = new Map();
   for (const [, , , , title, objective] of templates) {
     if (!goalsByTerm.has(title)) goalsByTerm.set(title, []);

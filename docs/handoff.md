@@ -1,5 +1,14 @@
 # Flask and Lamp pilot handoff
 
+## Australian family rehearsal and My Lamp 0.2.3 · 28 December 2026
+
+Start with [one fictional family week](australian-home-education.md) for [#74](https://github.com/nissifield/flask-and-lamp/issues/74). The public [offline folder](../materials/pilot/australia.zip) contains four standalone pages and the A4 year map. Extract it first. Use `python3 tests/australia.py --refresh` after editing a source file. Confirm every extracted file matches its source and repeat the [browser checks](../tests/browsers.sh). No network service receives these worksheets.
+
+- The [Victorian plan](victoria-plan.html) and [evidence organiser](evidence-review.html) support separate tasks. Check the [VRQA planning guidance](https://www2.vrqa.vic.gov.au/develop-home-education-learning-plan) and [review guidance](https://www2.vrqa.vic.gov.au/understand-home-education-reviews) before use. Other states and territories have prompts and official links. They still require local verification and testing. Neither the family map nor the [Foundation–Year 10 pilot](australian-progression.md) establishes complete curriculum coverage.
+- Test runs covered keyboard access, narrow screens, data separation, selections, date ranges, offline use and clearing drafts in Chromium, WebKit and Firefox. Chromium PDF checks covered page boundaries and private omissions. Save protected originals separately. JSON working copies include private text, exclude photos and are unencrypted. External review, physical printing and actual participation or reporting arrangements are outstanding.
+- The [one-day handover](parent-planner.md#give-one-learner-a-day-in-my-lamp) uses a local file and a parent preview. The [browser test](../tests/my_lamp_day.py) checks selection, shared work, optional tasks, re-confirmation and sibling isolation. Run [LearningDayTest](../tests/LearningDayTest.java) for malformed inputs. Parent 0.2.7-pilot and My Lamp 0.2.3 were built with test inputs. An isolated Pixel 6 Pro on Android 17 ran [the rehearsal](../tests/child_device/run.sh) with a simulated document picker and provider, exercising task checks, background clearing and close. No live pairing or real learner files were used. Verify actual file pickers, spoken TalkBack, shared-device handling and signed upgrades independently.
+- The roadmap keeps human assessment and deliberate sharing. No hosted service, network extension, managed-device enrolment or independent outreach was undertaken.
+
 ## My Lamp 0.2.2 · 28 December 2026
 
 For #15 and #16, the child now sees an independent [request timer and sharing status](my-lamp.md), including when Android Usage access is missing. The gateway supplies only the remaining seconds for an active request. An older gateway keeps the original status behaviour. A new restriction requires a recent positive timestamp. Release still uses elapsed time.

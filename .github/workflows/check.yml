@@ -27,6 +27,9 @@ jobs:
           java -cp "$RUNNER_TEMP" org.flaskandlamp.child.UsageDayTest
           javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/RequestClock.java tests/RequestClockTest.java
           java -cp "$RUNNER_TEMP" org.flaskandlamp.child.RequestClockTest
+          javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/LearningDay.java tests/LearningDayTest.java
+          java -cp "$RUNNER_TEMP" org.flaskandlamp.child.LearningDayTest
+          tests/child_device/run.sh --build-only
           javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/ChildRoutes.java tests/ChildRoutesTest.java
           java -cp "$RUNNER_TEMP" org.flaskandlamp.child.ChildRoutesTest
           javac -d "$RUNNER_TEMP" android/src/org/flaskandlamp/parent/RequestAlerts.java tests/RequestAlertsTest.java

@@ -4,7 +4,7 @@ set -eu
 export PYTHONDONTWRITEBYTECODE=1
 python3 -m pip install --disable-pip-version-check playwright==1.66.1
 for browser in chromium firefox webkit; do
-  for suite in family start_page bridge_pilot pilot_scorecard mixed_age mixed_week planner_access teach_week planning invitation term_two term_three term_four year_map year_plan assessment providers_page providers parent launcher dns requests_browser activity_browser; do
+  for suite in australia victoria_plan evidence_review creek_study my_lamp_day family start_page bridge_pilot pilot_scorecard mixed_age mixed_week planner_access teach_week planning invitation term_two term_three term_four year_map year_plan assessment providers_page providers parent launcher dns requests_browser activity_browser; do
     echo "Running $suite on $browser"
     LAMP_BROWSER="$browser" python3 "tests/$suite.py"
   done

@@ -298,11 +298,12 @@ public final class MainActivity extends Activity {
         }
         @JavascriptInterface public void close(){runOnUiThread(()->{if(web==owner)MainActivity.this.close("Signed out.");});}
         @JavascriptInterface public void save(String name,String text){
-            if(name==null||!name.matches("family-(allow|block|router|progress|portfolio|week|lesson)\\.txt"))return;
+            boolean day = "my-lamp-day.json".equals(name);
+            if(name==null||text==null||!day && !name.matches("family-(allow|block|router|progress|portfolio|week|lesson)\\.txt"))return;
             runOnUiThread(()->{
                 if(web!=owner)return;
                 export=text;
-                startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("text/plain")
+                startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(day?"application/json":"text/plain")
                         .putExtra(Intent.EXTRA_TITLE,name).addCategory(Intent.CATEGORY_OPENABLE),7);
             });
         }
