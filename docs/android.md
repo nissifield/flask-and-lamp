@@ -173,7 +173,7 @@ Use **Lamp Tailnet Test** when scanning the private invitation. The runner check
 
 ## Build and test
 
-Use JDK 17 and the Android SDK with platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and put JDK tools on PATH. The build downloads a checksum-verified copy of ZXing Core 3.5.3 from Maven Central. Its Apache 2.0 notice ships in the APK. The project’s own licensing decision is still pending.
+Use JDK 17 and the Android SDK with platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and put JDK tools on PATH. The build downloads a checksum-verified copy of ZXing Core 3.5.3 from Maven Central. Its Apache 2.0 notice ships in the APK. Original Android code uses [AGPL-3.0-only](../LICENSE). Check [package notices and corresponding source](permissions.md#check-a-distribution) before distributing any build.
 
 ```sh
 android/build.sh
