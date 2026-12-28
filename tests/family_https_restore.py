@@ -18,6 +18,13 @@ CLI = (sys.executable, "-B", ROOT / "classroom/family_restore.py")
 HOST = "127.0.0.43"
 
 
+def release_test_agents(home):
+    # Free the test keyrings’ file watchers before Podman starts its DNS service.
+    for item in ("sender", "custodian", "unrelated"):
+        if (home / item).is_dir():
+            subprocess.run(["gpgconf", "--homedir", str(home / item), "--kill", "gpg-agent"])
+
+
 def rehearse(home, source):
     os.umask(0o077)
     target = source + "-trial"
@@ -47,7 +54,6 @@ networks:
     receipt = home / "receipt"
     fixture(home / "profiles")
     plan = home / "profiles/plan.json"
-    key = keys(home)
     compose = (ROOT / "compose.yaml").read_text()
     for project in (source, target):
         print("Testing", "original" if project == source else "restored", "HTTPS project", flush=True)
@@ -66,6 +72,7 @@ networks:
                 run(*CLI, "stage", copies, "--work", stage, "--project", target, "--root", ca,
                     "--required-gib", "1", "--receipt", receipt, data=(target + "\n").encode())
                 assert (stage / "planner/plan.json").read_bytes() == plan.read_bytes()
+                release_test_agents(home)
             invoke(*provider, "up", "-d", "--wait", "--wait-timeout", "180")
             invoke(sys.executable, "-B", "classroom/certificate.py", "--project", project, "--host", HOST,
                    "--output", str(ca))
@@ -95,6 +102,7 @@ networks:
         finally:
             invoke(*provider, "down")
         if project == source:
+            key = keys(home)
             output = run(*CLI, "save", copies, key, "--project", source, "--plan", plan,
                          "--required-gib", "1", data=b"SAVE\n").decode()
             receipt.write_text("\n".join(output[output.index("revision "):].splitlines()[:4]))
@@ -111,6 +119,5 @@ if __name__ == "__main__":
                     name = project + volume
                     if subprocess.run(["podman", "volume", "exists", name]).returncode == 0:
                         run("podman", "volume", "rm", name)
-            for item in ("sender", "custodian", "unrelated"):
-                subprocess.run(["gpgconf", "--homedir", str(Path(folder) / item), "--kill", "gpg-agent"])
+            release_test_agents(Path(folder))
     print("Verified restored 50% score, preserved issuer, offline classroom and matching planner.")
