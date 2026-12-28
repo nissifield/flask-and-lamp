@@ -1,5 +1,26 @@
 # Flask and Lamp pilot handoff
 
+## Teaching week and provider pilot · 28 December 2026
+
+The development branch includes the [four-day teaching week and pilot scorecard](weekly-pilot.md), [private work review and selected handover](parent-planner.md#return-paper-review-and-hand-over), [starter paper assessment](assessment.md), [educator publishing tools](provider-format.md) and [provider demonstration](provider-pilot.md). Start from the portal for blank sheets. Use the separate private planner for family records. Portal practice notes are publicly readable. Keep private marking guides and completed work off the portal.
+
+The [co-op guide](../portal/coop.html) is served at `/coop.html`. For #55 use the [parent worksheet](family-conversation.html) and [invitation and forms guide](family-forms.md) privately. The final page records agreed actions only. The example forms require manual setup and a recipient check. No hosted forms, invitations, shared accounts or automatic contact were created.
+
+### Verification
+
+- All ten suites in `tests/browsers.sh` passed on Chromium, Firefox and WebKit. A fictional two-learner week covered four teaching days, a leap day, fixed events, movement, undo, filtered handouts and sign-out. During work review and export the browser test observed only requests to the local planner or local file data. Provider checks exercised invalid input, edition updates, undo and isolated print output.
+- The classroom smoke test passed on a disposable rootless Podman stack. All 11 blank planning sheets fit a single A4 or US Letter page in Chromium. A low-ink A4 export of Willow Bend week three produced two learner pages, a separate teaching page and a separate feedback page. The co-op PDF has four pages and the parent conversation has three. Use single-sided printing to separate private notes from shared decisions.
+- Unsigned parent and child Android builds with test certificates, dual-route builds, alignment and the Java checks passed. A separate offline WebView package without network permission on the Pixel 6 Pro exercised the Philippine planning example, provider worksheet, six questions and ten-week unit. It checked narrow layouts and was removed afterwards. This did not exercise the production pairing, biometric prompt or a physical printer.
+- Backup and restore, gateway lifecycle, classroom network rehearsal with lessons, simulated OpenWrt checks and the local Python suites passed using fictional inputs. See the earlier checks below for remaining hardware and review limits.
+
+### Before upgrading or inviting participants
+
+Back up planner data separately. Older readers may reject weeks, work records and provider packs. Ship the planner, workers, Android assets and gateway together, including `classroom/provider.py` for library validation. Update the Caddy routes with the portal. Keep a matching prior version and backup for rollback.
+
+The regional sheets need local review. The provider field is self-declared. No publisher verification, payment or booking system is included. No time savings have been measured with independent families. Obtain permission before recruiting participants. Review privacy, safeguarding, print rights, accessibility, hardware and the remaining curriculum gaps before wider release.
+
+Work review remains manual. #56 records an optional future reference feature. No AI integration, automated grading or detection is authorised. #57 is strictly on hold until the owner explicitly requests it. Exclude it from autonomous issue work.
+
 ## Willow Bend and parent alerts · 28 December 2026
 
 This candidate adds [ten weeks for ages 7–10](curriculum.md#term-one-for-ages-710). The public term includes teaching notes. Printed learner sheets exclude the key. The private planner previews ten review dates before saving. Test each profile independently. Keep the prior classroom and planner recovery steps in place. Deploy the updated Caddyfile with the portal and rebuild parent assets for Android.
