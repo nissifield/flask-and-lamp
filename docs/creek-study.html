@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Leaf post at Wattle Creek · Flask and Lamp</title>
+<style>
+* { box-sizing:border-box }
+body { width:min(92%,47rem); margin:auto; color:#173f3c; background:#f7f6ec; font:1.06rem/1.5 system-ui,sans-serif; overflow-wrap:anywhere }
+header,article { margin:1rem 0; padding:clamp(.9rem,4vw,2rem); background:white; border-radius:1rem }
+header { background:#dbeee5 }
+h1,h2,h3 { font-family:Georgia,serif; line-height:1.12; margin:.55em 0 }
+h1 { font-size:clamp(2rem,6vw,3rem) }
+h2 { font-size:1.85em }
+label,b { font-weight:700 }
+select,button { font:inherit; display:block; border:1px solid #30594e; padding:.7em; border-radius:.55em; background:white; color:inherit; width:100%; margin:.5em 0 }
+button { cursor:pointer; font-weight:650 }
+#print { background:#185446; color:white }
+:focus-visible { outline:3px solid #ae410c; outline-offset:3px }
+table { border-collapse:collapse; width:100%; table-layout:fixed }
+th,td { padding:.5em; border:1px solid #45635d; vertical-align:top }
+caption { font-weight:bold; text-align:left; padding-bottom:.4em }
+th { background:#e6f1e8 }
+.code { font-weight:700; font-size:.94em; padding-bottom:.55em; border-bottom:2px solid }
+article p { margin:.72em 0 }
+.marks { display:flex;flex-wrap:wrap; gap:.55em }
+.marks i { border:2px solid; border-radius:75% 0 75% 0; width:1.15em; height:1.5em; transform:rotate(18deg) }
+.write { padding-bottom:2em; border-bottom:1px solid #667e76 }
+.graph { height:11em; border:1px solid #667e76 }
+#adult { background:#fff4dc }
+@page { size:A4; margin:17mm }
+@media print {
+  body { margin:0; width:auto; background:white; color:black; font:12pt/1.35 system-ui,sans-serif }
+  header { display:none }
+  article,#adult { padding:0; margin:0; background:white }
+  article:not([hidden]) ~ article:not([hidden]) { break-before:page }
+  h2 { font-size:21pt }
+  .write { padding-bottom:16mm }
+  .graph { height:55mm }
+  #adult { font-size:11pt }
+}
+</style>
+</head>
+<body>
+<header>
+  <b>Flask and Lamp · Australian pilot</b>
+  <h1>Leaf post at Wattle Creek</h1>
+  <p>One fictional creek, three questions. Allow 15–25 minutes. All observations are supplied. Use scrap paper and a pencil or talk through the task. No visit or internet needed.</p>
+  <label for="pack">Print selection</label>
+  <select id="pack">
+    <option value="all">Three learner pages</option>
+    <option value="A">A · Foundation–Year 2</option>
+    <option value="B">B · Years 3–6</option>
+    <option value="C">C · Years 7–10</option>
+    <option value="adult">Separate teaching guide</option>
+  </select>
+  <p id="status" role="status">Three learner pages selected.</p>
+  <button id="print" type="button">Print or save A4 PDF</button>
+  <button id="reset" type="button">Return to learner pages</button>
+  <p>The file contains answers. Give learners just their printed page or learner-only PDF. Use each code to match the guide. No scores are collected.</p>
+  <noscript>Print from your browser. All three learner pages are shown. Enable JavaScript to choose a single page or open the adult copy.</noscript>
+</header>
+<main>
+<article id="A">
+<div class="code">WC1-A · Foundation–Year 2 · Learner</div>
+<h2>Which watch saw more?</h2>
+<p>At Wattle Creek, Jo pretends the fallen leaves are letters. Each time a leaf floats past the bridge, Jo draws one leaf on a postcard. Both watches last two minutes.</p>
+<h3>First watch</h3>
+<div class="marks" role="img" aria-label="Four leaves"><i></i><i></i><i></i><i></i></div>
+<h3>Second watch</h3>
+<div class="marks" role="img" aria-label="Six leaves"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p class="write">Touch or mark each leaf once. How many did Jo draw each time?</p>
+<p class="write">Pair a leaf from the first watch with one from the second. Which watch has leaves left over?</p>
+<p class="write">How many are left over? Tell someone how you know.</p>
+<h3>Post a message</h3>
+<p class="write">Draw or say one sentence about the two watches. Start with “I noticed…”</p>
+<p><b>Bring back</b> · Your pairs or a spoken comparison. For another challenge, find the number of leaves in both watches together.</p>
+</article>
+<article id="B">
+<div class="code">WC1-B · Years 3–6 · Learner</div>
+<h2>Can a headline tell the story?</h2>
+<p>Jo counts leaves floating past the bridge at fictional Wattle Creek. The creek newsletter says “More leaves every time!” Check the headline.</p>
+<table>
+<caption>Bridge counts · two minutes per watch</caption>
+<thead><tr><th scope="col">Watch</th><th scope="col">First</th><th scope="col">Second</th><th scope="col">Third</th></tr></thead>
+<tbody><tr><th scope="row">Leaves</th><td>4</td><td>6</td><td>2</td></tr></tbody>
+</table>
+<p>Draw a column graph. Label each watch and show how many leaves each column represents. Start the count at zero. Or arrange three rows of counters and describe each one.</p>
+<div class="graph"></div>
+<p class="write">How many leaves passed in all? What is the difference between the largest count and the smallest?</p>
+<p class="write">Rewrite the headline using two counts as evidence.</p>
+<p class="write">Why was the same length of time useful for all three watches?</p>
+<p><b>Bring back</b> · Your graph or model and a corrected headline. For another challenge, find the average count per watch.</p>
+</article>
+<article id="C">
+<div class="code">WC1-C · Years 7–10 · Learner</div>
+<h2>Test the bend’s claim</h2>
+<p>Two fictional Wattle Creek teams counted leaves passing fixed markers. The bridge team observed in the morning and the bend team in the afternoon. The editor claims “Leaves pass the bend faster because more were counted there.”</p>
+<table>
+<caption>Three watches per site</caption>
+<thead><tr><th scope="col">Site</th><th scope="col">Minutes per watch</th><th scope="col">Leaves in each watch</th></tr></thead>
+<tbody>
+<tr><th scope="row">Bridge</th><td>2</td><td>4, 6, 2</td></tr>
+<tr><th scope="row">Bend</th><td>3</td><td>9, 6, 3</td></tr>
+</tbody></table>
+<p class="write">Find the total leaves and total minutes for each site. Calculate each site’s overall rate in leaves per minute. Show your method.</p>
+<p class="write">Find the rate for each watch. Compare the ranges. What does the overall rate hide?</p>
+<p class="write">Write a two-sentence correction. Distinguish the number of leaves passing a point from the speed of a single leaf.</p>
+<p class="write">Design a better comparison. What will you hold constant, repeat and record? Which extra measurement would let you estimate speed?</p>
+<p><b>Bring back</b> · Your calculations and a recommendation. For another challenge, predict the number passing in ten minutes and explain your assumption.</p>
+</article>
+<article id="adult" hidden>
+<div class="code">WC1 · Teaching guide · Adult answers</div>
+<h2>From a count to a fair comparison</h2>
+<p><b>Prepare.</b> Choose a starting question by readiness. Offer ten counters for A, twelve for B, paper and a calculator for C. Read aloud or invite a signed explanation, tactile model or scribed response. Use the printed observations indoors.</p>
+<p><b>Teach together.</b> Pass a counter over a pencil line. Ask when to count it. Agree to count each crossing once. Give each learner a separate turn before comparing approaches. Ask what makes an honest report helpful to a neighbour.</p>
+<h3>WC1-A · Count and pair</h3>
+<p>Four and six leave two unmatched in the second watch. Ten altogether. Touch one object per count. If a learner loses track, move each counted object to a second mat. Check again with three and five.</p>
+<h3>WC1-B · Represent and revise</h3>
+<p>Columns show 4, 6, 2 on one scale. Total 12, difference 4, average 4 per watch. “Leaf count falls from six to two” is supported. Equal time removes one source of difference. If the learner adds the two extremes, line up the rows and count the extra objects.</p>
+<h3>WC1-C · Evaluate a rate</h3>
+<p>Bridge 12 ÷ 6 and bend 18 ÷ 9 both give 2 leaves per minute. Individual rates are 2, 3, 1 and 3, 2, 1. Both span 1 to 3, a range of 2. Totals hide variation and unequal observation times. Counts cannot establish travel speed. Repeat synchronised equal intervals at both sites. Track a single leaf over a known distance and time for speed. Predict 20 in ten minutes only if the overall rate holds.</p>
+<table>
+<caption>Feedback rubric · Choose one next step</caption>
+<thead><tr><th scope="col">Support</th><th scope="col">Independent</th><th scope="col">Extend</th></tr></thead>
+<tbody><tr><td>Model one pair, bar or division. Ask for a second attempt.</td><td>Look for a correct comparison and evidence in objects, labels or units.</td><td>Ask what would change with a different time or extra watch. Invite a revision.</td></tr></tbody>
+</table>
+<p><b>Record privately.</b> Keep one response per learner, the support given and one question for next time. A single attempt cannot establish a year level.</p>
+</article>
+</main>
+<script>
+const pack = document.getElementById('pack');
+function show() {
+  for (const sheet of document.querySelectorAll('article')) {
+    sheet.hidden = pack.value === 'all' ? sheet.id === 'adult' : sheet.id !== pack.value;
+  }
+  document.getElementById('status').textContent = pack.value === 'all' ?
+    'Three learner pages selected.' : 'One page selected · ' + pack.selectedOptions[0].textContent;
+}
+pack.onchange = show;
+document.getElementById('print').onclick = () => window.print();
+function reset() { pack.value = 'all'; show(); }
+document.getElementById('reset').onclick = () => { reset(); pack.focus(); };
+window.addEventListener('pageshow',reset);
+</script>
+</body></html>
