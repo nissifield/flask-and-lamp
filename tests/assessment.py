@@ -1,4 +1,5 @@
 """Compare the printable and Kolibri starter editions. No private records or real assignments."""
+import ast
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,7 @@ import sys
 import tempfile
 from unittest.mock import patch
 from zipfile import ZipFile
+from uuid import UUID, uuid5
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "classroom"))
@@ -24,6 +26,16 @@ def check_sources(work):
     guide = (folder / "guide.html").read_text(encoding="utf-8")
     archived = (folder / "learner.html").read_text(encoding="utf-8")
     assert code in guide and code in archived
+    # Match the starter references without loading Kolibri or executing its setup code.
+    channel = (ROOT / "classroom/channel.py").read_text()
+    installer = (ROOT / "classroom/install.py").read_text()
+    starter = re.search(r'CHANNEL = UUID\("([0-9a-f]+)"\)', channel)[1]
+    assert starter in archived and 'version=1,' in channel
+    for filename, title in ast.literal_eval(re.search(r'RESOURCES = (\[.*?\])', channel, re.S)[1]):
+        assert uuid5(UUID(starter), filename).hex in archived and title in archived
+    assert re.search(r'BOOKS = "([0-9a-f]+)"', installer)[1] in archived
+    readings = ast.literal_eval(re.search(r'READINGS = (\[.*?\])', installer, re.S)[1])
+    assert len(readings) == 3 and list(map(archived.index, readings)) == sorted(map(archived.index, readings))
     assert folder.stat().st_mode & 0o077 == 0
     assert 'href="/' not in archived and 'src="/' not in archived
     assert "Adult marking guide" not in archived and "correct" not in archived
@@ -89,6 +101,70 @@ def check_print(page, code, expect):
     expect(page.locator("#questions")).to_contain_text("answer sheet")
 
 
+def check_mixed(page, code, expect):
+    page.select_option("#pack", "mixed")
+    expect(page.locator("section:visible")).to_have_count(5)
+    expect(page.locator("#register")).to_contain_text("Printable 4 · Alternative 3 · Deferred 0")
+    page.get_by_role("button", name="Add a resource").press("Enter")
+    items = page.locator(".manual-resource")
+    pdf = items.first
+    pdf.get_by_label("Resource title").fill("Map PDF")
+    pdf.get_by_label("Resource ID").fill("Atlas-8 v2")
+    pdf.get_by_label("Creator and permission").fill("Elm Press · sample grant")
+    pdf.locator("select").select_option("attach")
+    pdf.get_by_label("Printable file").fill("Map B page 3")
+    verified = pdf.get_by_role("checkbox")
+    page.press("#print", "Enter")
+    expect(verified).to_be_focused()
+    expect(pdf.locator(".resource-summary")).to_contain_text("Deferred")
+    verified.check()
+    expect(pdf.locator(".resource-summary")).to_contain_text("Printable")
+    pdf.get_by_label("Resource ID").fill("Atlas-8 v3")
+    expect(verified).not_to_be_checked()
+    page.emulate_media(media="print")
+    expect(pdf).to_contain_text("Deferred")
+    assert "Map B page 3" not in pdf.inner_text()
+    page.emulate_media(media="screen")
+    verified.check()
+    page.get_by_role("button", name="Add a resource").press("Enter")
+    video = items.nth(1)
+    video.get_by_label("Resource title").fill("Cloud video")
+    video.get_by_label("Resource ID").fill("CLD 4")
+    video.get_by_label("Creator and permission").fill("Oak · viewing only")
+    video.locator("select").select_option("custom")
+    video.locator("textarea").fill("Sketch <two> cloud shapes and compare them.")
+    video.get_by_label("Digital skill").fill("Scrub the timeline")
+    page.get_by_role("button", name="Add a resource").press("Enter")
+    unclear = items.last
+    unclear.get_by_label("Resource title").fill("Wildlife booklet")
+    unclear.get_by_label("Creator and permission").fill("Rights unclear")
+    expect(page.locator("#register")).to_contain_text("Printable 5 · Alternative 4 · Deferred 1")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.emulate_media(media="print")
+    expect(page.locator("select:visible, input:visible, textarea:visible")).to_have_count(0)
+    expected = [code, "The Good Samaritan", "Flask and Lamp originals", "Book Dash and CC BY",
+                "Wendy Shelembe", "Printable · Map PDF", "Atlas-8 v3", "Elm Press", "Map B page 3",
+                "Alternative · Cloud video", "Sketch <two> cloud shapes", "Scrub the timeline",
+                "Deferred · Wildlife booklet", "Rights unclear", "Keep for later"]
+    def check_text(text):
+        flat = " ".join(text.split())
+        for marker in expected:
+            assert marker in flat, marker
+        for marker in ("Adult marking guide", "Atlas-8 v2", "Remove resource"):
+            assert marker not in flat, marker
+    check_text(page.locator("body").inner_text())
+    if os.environ["LAMP_BROWSER"] == "chromium" and shutil.which("pdftotext"):
+        for size in ("A4", "Letter"):
+            doc = page.pdf(format=size, print_background=False, tagged=True)
+            check_text(subprocess.check_output(["pdftotext", "-", "-"], input=doc).decode())
+    page.emulate_media(media="screen")
+    page.once("dialog", lambda dialog: dialog.accept())
+    unclear.locator("button").press("Enter")
+    expect(items).to_have_count(2)
+    page.select_option("#pack", "alternatives")
+    expect(page.locator("#register")).to_be_hidden()
+
+
 def check_browser(folder, code, revision):
     from playwright.sync_api import sync_playwright, expect
     with sync_playwright() as pw:
@@ -97,6 +173,7 @@ def check_browser(folder, code, revision):
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("request", lambda r: errors.append(r.url) if not r.url.startswith("file:") else None)
+        page.context.set_offline(True)
         page.goto((folder / "learner.html").as_uri())
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         expect(page.locator("section:visible")).to_have_count(3)
@@ -105,6 +182,7 @@ def check_browser(folder, code, revision):
             expect(question).to_contain_text(prompt)
             expect(question.locator("li")).to_have_text(answers)
         check_print(page, code, expect)
+        check_mixed(page, code, expect)
         page.select_option("#pack", "answers")
         expect(page.locator("section:visible")).to_have_count(1)
         expect(page.locator(".blanks li")).to_have_count(6)
