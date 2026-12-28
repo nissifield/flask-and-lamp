@@ -1,5 +1,7 @@
 # Pilot review worksheet
 
+For the rehearsal sequence, scoring examples and consent safeguards, use the [independent family worksheet](family-trial.md).
+
 Use a fresh copy for each candidate under [#67](https://github.com/nissifield/flask-and-lamp/issues/67). **No decision is recorded here.** Keep completed worksheets and supporting evidence private. Share only a reviewed, sanitised outcome. A passing test does not authorise recruitment, distribution or use of household devices.
 
 ## Check the candidate files

@@ -68,6 +68,14 @@ These tools are part of the [development planner](https://github.com/nissifield/
 | [Prepare a portfolio or handover](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#prepare-an-educator-handover-without-sharing-a-login) | Preview selected records for a learner, tutor or school. Planner-only notes stay private. Check your wording, then print or save a copy to share yourself. |
 | [Back up the plan](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#encrypted-planner-snapshot) | Save an encrypted planner snapshot. Back up the [Kolibri classroom](docs/recovery.md) and [offline evidence](docs/australian-home-education.md#keep-the-records-useful) separately. |
 
+### From a weekly plan to a private review copy
+
+In the development browser planner, [select a learner’s activities and reviewed attempts](docs/parent-planner.md#transfer-to-offline-evidence). Verify classroom results yourself in the Kolibri coach report. The adult transfer file is unencrypted. Keep it private, check the destination learner and open it in the [offline organiser](docs/evidence-review.html). Plans stay separate from what happened. Keep a quick note today and complete it later. Choose observations and pictures individually and check the preview before printing. Keep the original work.
+
+To try the workflow with fictional learners, follow the [family rehearsal](docs/family-trial.md). For a quick start, [find an activity](docs/teaching-links.html) by readiness, supplies and time. These filters cover four starter activities. All 40 teaching weeks remain available.
+
+Choose **5** in the [setup guide](docs/first-run.md) for local status. The [guided backup and restore](docs/recovery.md#where-are-our-records) covers separate classroom, certificate and planner copies. Keep each learner’s protected offline evidence, original photos, settings and login details separately. Verify a restored copy before depending on it.
+
 ## Work with other families and educators
 
 - **Family groups** · Use the [co-op guide](materials/families/learning-coop.pdf) to plan shared resources and in-person learning. The [voluntary questionnaire](docs/family-forms.md) helps parents discuss faith, boundaries and learning expectations. Copy selected questions into email, Google Forms or Microsoft Forms, or use paper. The other family needs no Flask and Lamp account.

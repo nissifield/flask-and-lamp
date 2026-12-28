@@ -64,7 +64,7 @@ jobs:
       - name: Prepare rootless Podman
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y podman aardvark-dns uidmap slirp4netns gnupg
+          sudo apt-get install -y podman aardvark-dns uidmap slirp4netns gnupg poppler-utils
           pipx install podman-compose==1.6.0
           podman info --format '{{.Host.Security.Rootless}}' | grep -x true
       - run: podman-compose up -d --wait --wait-timeout 180
@@ -73,9 +73,12 @@ jobs:
       - run: python3 tests/classroom_names.py --podman
       - run: python3 tests/assessment.py
       - run: python3 tests/review_inventory.py
+      - run: python3 tests/rights_register.py
       - run: python3 tests/provider.py
       - run: python3 tests/backup.py
       - run: python3 tests/plan_backup.py
+      - run: python3 tests/family_status.py
+      - run: python3 tests/family_restore.py
       - run: python3 tests/upgrade.py
       - run: python3 tests/setup_recovery.py
       - run: python3 tests/preflight.py

@@ -30,6 +30,8 @@ Have a second reviewer record pass, fail or untested for each row. Keep detailed
 
 ## Source and rights inventory
 
+Start with the [release rights register](rights-register.md) for the per-route decisions, source and attribution leads, and checks for missing evidence. Keep the release decision separate from the automatic inventory.
+
 | Component | Evidence in this build | Remaining review |
 | --- | --- | --- |
 | Project code, SVG and lessons | No root project license. Original channel entries lack license metadata. | Owner to choose terms separately for software, educational work and artwork. Record authors and permissions before distribution. |
@@ -40,6 +42,34 @@ Have a second reviewer record pass, fail or untested for each row. Keep detailed
 | Screenshots, banners and demo | Portal preview, documentation images, captioned film and any separate working media | Check embedded artwork, voice, soundtrack, font and publication permissions item by item. Unreleased film folders stay separate. |
 
 The above is an inventory for review. It grants no new permissions.
+
+## Teaching resource review and corrections
+
+For [#114](https://github.com/nissifield/flask-and-lamp/issues/114), identify the project, edition, week, day and heading on the paper. The same activity can have different page numbers in the learner, adult and weekly editions. Match the edition to [Materials](../materials/README.md). If the edition is unclear, identify the paper size, page number and heading. **Report a problem** through the [issue tracker](https://github.com/nissifield/flask-and-lamp/issues/new) with those details, what seems wrong and a suggested correction if known. Never attach a child's work, names, photographs, account details or private correspondence.
+
+### Correction log
+
+No confirmed correction is recorded in this new log. An empty log says nothing about items still awaiting review. For each confirmed correction add the issue link, date, affected titles and editions, interim teaching advice, corrected edition, direct replacement pages or precise page numbers and links, plus any earlier marking to revisit. Leave the entry available for families retaining older printouts.
+
+### First sample for an independent educator
+
+Four activities from the 200 daily project activities are in this technical sample. The source and print locations below are checked in the release inventory. **No independent educational sign-off is recorded here.** Ordinary PDFs use physical page numbers beginning with the cover as page 1.
+
+| Edition, day and activity | Where to look on A4 and Letter | Rehearsal for the reviewer |
+| --- | --- | --- |
+| [WB, week 3 Thursday, Test a fold](../portal/term.html#week-3) | Learner p. 6, guide p. 4. Both standalone bridge sheets p. 1. | Try both shapes on a clear table with adult supervision. Stop at the stated limit. Accept another result with a fair method, including an explanation of what the limit hides. |
+| [HL, week 1 Wednesday, Count in groups of ten](../portal/term-two.html#week-1) | Learner and guide p. 2 | Count 27 and 16 in tens. Look for regrouping and explain how a drawing can show 43. |
+| [CF1, week 1 Wednesday, Count the missing tickets](../portal/term-three.html#week-1) | Learner and guide p. 2 | Check 120 less 86 by two methods. Accept a convincing explanation using jumps or place value. |
+| [MM1, week 1 Wednesday, Read a map scale](../portal/term-four.html#week-1) | Learner and guide p. 2 | Check both routes, units and how the learner reasoned from map steps to 12 and 14 kilometres. |
+
+### How to handle a change
+
+1. Assign the author, an independent educator and a correction owner. Record the source revision, activity and edition, date, intended readiness, factual references, equipment and risks, learning goal, decision and unresolved questions. Reopen the review when a source or answer changes, an edition is rebuilt with changes, or a family reports a concern.
+2. Have the educator try the lesson without seeing the key. Check age suitability, timing, clear instructions, mixed-age alternatives, accuracy, reasoning, worked answers, safe setup and acceptable responses. Check relevant Christian references and optional general alternatives against the actual content. Assess reasoning and contributions without grading personal belief. Refer unfamiliar rights to the [rights register](rights-register.md).
+3. Triage safety or privacy risks first and suspend the affected material while investigating. Flag misleading instruction or scoring for correction before reuse. Queue minor presentation problems with the next edition. Publish safe interim advice and who is responsible. Keep sensitive reports private.
+4. Update the source, key, editions and affected exports together. Recheck web, A4 and Letter, standalone sheets, project links, kits, planner prompts and any linked assessment or channel. Have a second reader find the correction starting with an older printed page. Record what passed, was blocked or remains unreviewed. Publish the reviewed correction in the log with the affected and replacement versions.
+
+**Fictional rehearsal.** Imagine the guide lost the words “at least” before the bridge limit. Identify WB week 3 Thursday, flag the interpretation as misleading, retain the trial notes, and ask the parent to revisit the conclusion rather than rerun the experiment. Trace the two term guides, standalone guide and bridge kit. Verify that the correction keeps results beyond the limit uncertain. The [offline check](../tests/rights_register.py) exercises missing answer text in memory without changing a real lesson. An educator still needs to verify the complete wording and try the paper route.
 
 ## Independent family pilot
 
