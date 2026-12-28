@@ -10,11 +10,19 @@ Inspired by Jesus' parable of the ten virgins in Matthew 25:1–13, the name ref
 
 **Early preview:** This project supports family learning; it is not a complete homeschooling curriculum. Start with fictional accounts. The portal and parent guide are in English; the classroom has a language selector.
 
-[Watch the family demo](docs/demo/flask-and-lamp.mp4) · [Transcript and captions](docs/demo/README.md) · [Preview the classroom](portal/preview/home.png)
+## Can a paper bridge hold six pencils?
+
+[![Watch the learning week demo with a paper bridge, books and pencils](docs/demo/learning-week.jpg)](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/learning-week.mp4)
+
+**[Watch the learning week demo (2:18)](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/learning-week.mp4)** · [Chapters and transcript](docs/demo/learning-week.md) · [Captions](docs/demo/learning-week.vtt)
+
+Follow two fictional learners through a real screen recording of the [development preview](https://github.com/nissifield/flask-and-lamp/tree/development/family-roadmap). Plan four school days, check supplies, print the experiment, review the results and prepare one question for a tutor.
+
+[Watch the Android family controls demo](docs/demo/flask-and-lamp.mp4) · [Transcript and captions](docs/demo/README.md) · [Preview the classroom](portal/preview/home.png)
 
 ## One lesson, two ways to learn
 
-**[Browse 31 printable PDFs](materials/README.md)** for ages 7–10. Choose [Willow Bend](materials/terms/willow-bend-learner-a4.pdf) or [Harbour Lights](materials/terms/harbour-lights-learner-a4.pdf) for a ten-week project, or try [one paper bridge lesson](materials/practice/paper-bridges.pdf) today. The collection includes separate adult guides, family planning sheets and regional examples. Download them before going offline. No classroom account is needed.
+**[Browse 35 printable PDFs](materials/README.md)** for ages 7–10. Choose [Willow Bend](materials/terms/willow-bend-learner-a4.pdf), [Harbour Lights](materials/terms/harbour-lights-learner-a4.pdf) or [The Clockwork Fair](materials/terms/clockwork-fair-learner-a4.pdf) for a ten-week project, or try [one paper bridge lesson](materials/practice/paper-bridges.pdf) today. The collection includes separate adult guides, family planning sheets and regional examples. Download them before going offline. No classroom account is needed.
 
 A family can read the Good Samaritan story together, practise sharing with counters at the kitchen table and return to Kolibri for a quiz. Once you’ve imported the materials, the classroom works over your home network even when the internet is down.
 
