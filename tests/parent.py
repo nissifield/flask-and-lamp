@@ -875,7 +875,10 @@ def reconcile(browser, home):
         page.fill("#coach-attempt", attempt)
         page.select_option("#coach-source", source)
         page.select_option("#coach-result", result)
-        page.fill("#coach-date", date)
+        if date:
+            page.fill("#coach-date", date)
+        else:
+            expect(page.locator("#coach-date")).to_have_value("")
         if result == "Submitted":
             page.fill("#coach-score", score)
         page.press("#coach-compare", "Enter")
@@ -901,6 +904,10 @@ def reconcile(browser, home):
             expect(page.locator("#coach-score")).to_be_disabled()
             expect(page.locator("#coach-new")).to_be_hidden()
             expect(page.locator("#coach-note")).to_be_hidden()
+        # Start with an untouched optional date. Clearing a populated date via
+        # Playwright can leave a partially edited native control in WebKit.
+        page.press("#coach-clear", "Enter")
+        expect(page.locator("#coach-preview")).to_be_hidden()
         compare("Bridge", "First", date="")
         expect(page.locator("#coach-message")).to_contain_text("Confirm the work date")
         expect(page.locator("#coach-new")).to_be_hidden()

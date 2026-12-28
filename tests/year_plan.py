@@ -39,6 +39,45 @@ def open_term(page):
     page.press("#term-plan > summary", "Enter")
 
 
+def next_review(page, path):
+    """Select one return for an end-of-year copy, then begin a fresh goal."""
+    page.press("#portfolio > summary", "Enter")
+    for index, day, task, state in [
+        (9, "2028-03-10", "Lost sheet", "Unreturned"),
+        (10, "2028-03-31", "Harbour draft", "Attempted"),
+        (39, "2028-11-17", "Final model", "Reviewed"),
+    ]:
+        page.select_option("#work-goal", str(index))
+        page.fill("#work-ref", task)
+        page.fill("#work-date", day)
+        page.select_option("#work-status", state)
+        if state == "Reviewed":
+            page.fill("#work-score", "82")
+            page.fill("#work-note", "Private shelf")
+        page.press("#work-save", "Enter")
+        expect(page.locator("#work-message")).to_have_text("Saved " + task)
+    expect(page.locator("#work-count")).to_have_text("3 records shown")
+    page.locator("#work-list article").filter(has_text="Final model").locator("input").check()
+    page.check("#work-tasks")
+    page.check("#work-marks")
+    with page.expect_download() as event:
+        page.click("#work-export")
+    report = event.value.path().read_text()
+    assert "Final model" in report and "82%" in report
+    assert not any(x in report for x in ("Private shelf", "Lost sheet", "Harbour draft", "Sam", "Robin"))
+    before = json.loads(path.read_text())["people"]
+    page.fill("#task", "New year design review")
+    page.fill("#target", "2029-01-12")
+    page.press("#add-goal button", "Enter")
+    expect(page.locator("#goal-target-40")).to_have_value("2029-01-12")
+    after = json.loads(path.read_text())["people"]
+    assert after[0] == before[0]
+    goals = after[1]["goals"]
+    assert goals[:-1] == before[1]["goals"]
+    assert goals[39]["records"][0]["score"] == 82
+    assert goals[-1]["stage"] == "Planned" and not goals[-1].get("records")
+
+
 def rehearse(page, path):
     prior = prior_plan()
     path.parent.mkdir(parents=True, mode=0o700)
@@ -125,6 +164,7 @@ def rehearse(page, path):
         assert end["people"][0] == saved["people"][0]
         robin = end["people"][1]["goals"]
         assert len(robin) == 40 and all(g["stage"] == "Planned" and not g.get("records") for g in robin)
+        next_review(page, path)
         assert path.stat().st_size < 1024 * 1024
         page.press("#logout", "Enter")
         expect(page.locator("#locked")).to_be_visible()

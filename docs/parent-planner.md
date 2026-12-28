@@ -273,6 +273,12 @@ Before adding the fourth term, back up the private plan and update the server, d
 
 These manual entries live in the private planner's `plan.json`. Include it in a separate protected planner backup. Restoring the classroom volume alone will not restore them. Check the class coach's lesson and quiz records separately. Signing out of the planner does not sign out of Kolibri.
 
+### Start the next year
+
+Save a private backup first. Review unfinished tasks with the learner and choose which returns belong in the year-end portfolio. Check the preview before sharing. A lost worksheet can stay unreturned. A draft can stay unmarked.
+
+If space remains, add a new milestone with its own review date in the next year. Verify that it starts as **Planned** with no records. The earlier score belongs to the original work. The 46 spaces cover the whole profile and do not reset in January. At capacity, keep the history intact and use the [paper year map](year-map.html) for new plans. There is no automatic archive or second full year in the same profile yet.
+
 ### Plan a family week
 
 Try the [four-day walkthrough](weekly-pilot.md). Choose a shared project, add individual practice, check which activities need an adult and print a separate sheet for each learner. The weekly sheet includes names. Use the selective handover below when preparing a copy for another adult.
