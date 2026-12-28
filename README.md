@@ -14,9 +14,11 @@ Inspired by Jesus' parable of the ten virgins in Matthew 25:1–13, the name ref
 
 ## One lesson, two ways to learn
 
+**[Browse 31 printable PDFs](materials/README.md)** for ages 7–10. Choose [Willow Bend](materials/terms/willow-bend-learner-a4.pdf) or [Harbour Lights](materials/terms/harbour-lights-learner-a4.pdf) for a ten-week project, or try [one paper bridge lesson](materials/practice/paper-bridges.pdf) today. The collection includes separate adult guides, family planning sheets and regional examples. Download them before going offline. No classroom account is needed.
+
 A family can read the Good Samaritan story together, practise sharing with counters at the kitchen table and return to Kolibri for a quiz. Once you’ve imported the materials, the classroom works over your home network even when the internet is down.
 
-**In development · Plan once, teach on paper or on screen.** We’re building a weekly routine for parents and educators. Choose a shared project, adapt it for each child, print take-home activities with a separate teaching guide, then use the work children bring back to plan what to practise next. The aim is to make a whole week away from a screen possible without asking families to enter the same work twice.
+**[Development preview](https://github.com/nissifield/flask-and-lamp/tree/development/family-roadmap) · Plan once, teach on paper or on screen.** The development branch adds a weekly planner for parents and educators. Choose a shared project, adapt it for each child, print take-home activities with a separate teaching guide, then use the work children bring back to plan what to practise next. The aim is to make a whole week away from a screen possible without asking families to enter the same work twice.
 
 Follow the [printable packs](https://github.com/nissifield/flask-and-lamp/issues/34), [weekly planner](https://github.com/nissifield/flask-and-lamp/issues/35) and [optional local planning templates](https://github.com/nissifield/flask-and-lamp/issues/49), including work for [Singapore](https://github.com/nissifield/flask-and-lamp/issues/50) and [the Philippines](https://github.com/nissifield/flask-and-lamp/issues/51).
 
