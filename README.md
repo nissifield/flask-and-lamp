@@ -39,7 +39,7 @@ Follow two fictional learners through a real screen recording of the [developmen
 
 **One table, three learning goals.** Build a [paper bridge with siblings](docs/mixed-age.md). One learner counts pencils, another measures the span and a third checks whether the results support a claim. Pick the task by readiness. Download [learner pages](materials/mixed-age/bridge-learners-a4.pdf) and a [separate adult guide](materials/mixed-age/bridge-adults-a4.pdf), also available in US Letter.
 
-Parents and educators can [download the offline rehearsal kit](materials/pilot/bridge-kit.zip) to try a four-day week with fictional learners. An optional offline scorecard keeps active time, waiting and requests for help separate. To try the guided Linux setup and private planner, use the [development instructions](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/first-run.md).
+Parents and educators can [download the offline rehearsal kit](materials/pilot/bridge-kit.zip) to try a four-day week with fictional learners. An optional offline scorecard keeps active time, waiting and requests for help separate. For saved classroom work, follow the [first-run guide for this version](docs/first-run.md).
 
 Practise sharing with counters at the kitchen table, build a paper bridge or return to Kolibri for a quiz. Once you’ve imported the materials, the classroom works over your home network even when the internet is down.
 
@@ -92,28 +92,15 @@ Screenshots use fictional accounts.
 
 ## Get started
 
-### Set up with an AI assistant
+### Teach a lesson or open the guided setup
 
-If you use Codex or another AI assistant with access to your Linux computer, copy this prompt into it:
-
-```text
-Help me set up https://github.com/nissifield/flask-and-lamp on this Linux computer.
-First read the repository's README, AGENTS.md and docs/setup-reference.md.
-Inspect my system and explain the steps in plain language. Check prerequisites,
-available ports and whether an installation or classroom data already exists.
-Follow the documented setup for a new installation; do not reset or overwrite
-existing data. Keep the initial preview local and use fictional accounts.
-Ask before making privileged system changes or changing network access.
-Keep passwords, account files and logs private; never paste their contents into
-the chat or commit them. Verify the services and guide me to open the classroom.
-Explain any errors, remaining steps and important limitations.
-```
-
-An assistant needs access to your computer to perform setup; otherwise, it can guide you through the steps. Review commands and permission requests before approving them.
+For a lesson without installation, open the [ten-minute picnic activity](materials/practice/picnic-for-everyone.pdf). For saved digital work and reports, start with a fictional classroom on one computer. You can leave AI assistants, phone apps and router controls out of setup.
 
 ### Set up with the HTTPS guide
 
-On a Linux computer, install [Podman](https://podman.io/docs/installation), Python 3.10 or later, curl and [podman-compose](https://pypi.org/project/podman-compose/) 1.6.0. Leave ports 8080 and 8081 free. Run as your regular user:
+**First classroom on Ubuntu?** [Prepare the computer](docs/ubuntu-setup.md), then follow the [first lesson and certificate guide](docs/first-run.md). It explains how to check the public certificate before signing in. **Returning?** Use the original project folder and Linux account. Run `python3 classroom/start.py` and choose **3**. Keep your existing files and certificate.
+
+On other Linux systems, install [Podman](https://podman.io/docs/installation), Python 3.10 or later, curl and [podman-compose](https://pypi.org/project/podman-compose/) 1.6.0. Leave ports 8080 and 8081 free. Run as your regular user:
 
 ```sh
 git clone https://github.com/nissifield/flask-and-lamp.git
@@ -135,6 +122,25 @@ For a second device, follow the [home network HTTPS guide](docs/classroom-https.
 
 For manual setup, troubleshooting and other options, see the [detailed setup reference](docs/setup-reference.md).
 
+### Optional setup with an AI assistant
+
+If you use Codex or another AI assistant with access to your Linux computer, copy this prompt into it:
+
+```text
+Help me set up https://github.com/nissifield/flask-and-lamp on this Linux computer.
+First read the repository's README, AGENTS.md and docs/setup-reference.md.
+Inspect my system and explain the steps in plain language. Check prerequisites,
+available ports and whether an installation or classroom data already exists.
+Follow the documented setup for a new installation; do not reset or overwrite
+existing data. Keep the initial preview local and use fictional accounts.
+Ask before making privileged system changes or changing network access.
+Keep passwords, account files and logs private; never paste their contents into
+the chat or commit them. Verify the services and guide me to open the classroom.
+Explain any errors, remaining steps and important limitations.
+```
+
+An assistant needs access to your computer to perform setup; otherwise, it can guide you through the steps. Review commands and permission requests before approving them.
+
 ## Family technology
 
 The classroom works without the phone apps or router controls. The options below are available on `main`. The Android apps require a household build and pairing. Internet pauses require a configured OpenWrt router.
@@ -155,7 +161,13 @@ The classroom works without the phone apps or router controls. The options below
 - Keep the classroom private. The base Compose file alone allows an unencrypted loopback preview for fictional data. After enabling HTTPS, keep the HTTPS override and [back up both volumes](docs/classroom-https.md#recovery). Never forward these ports to the internet.
 - Exact local resource links may still provide access without sign-in. Keep confidential material out of the library. Coaches can see their class learners' progress; administrators have wider access. Use separate installations for independent household data.
 - **Do not remove the `classroom` volume.** Before updating, stop the stack and back up the entire volume, including hidden files. Follow the [backup and recovery guide](docs/recovery.md). Docker and Podman use separate storage; follow the migration guide before switching.
-- Update notices are disabled; check upstream releases manually. Licence decisions for original software and lessons are pending. See [printing, sharing and contributing](docs/permissions.md).
+- Update notices are disabled. Check upstream releases manually.
+
+## Licences
+
+Original software uses [GNU AGPL version 3 only](LICENSE). Original teaching materials and documentation use [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt). Families may print, adapt and share the covered lessons. Keep credits, identify changes and share adaptations on compatible terms.
+
+Read [printing, sharing and contributing](docs/permissions.md) for an example credit, network source obligations and exclusions. Branding, third-party works and family records remain separate.
 
 [Detailed setup and privacy](docs/setup-reference.md) · [Family pilot](docs/family-appliance.md) · [Development handoff](docs/handoff.md) · [Platform comparison](docs/research.md)
 

@@ -139,6 +139,11 @@ class Guide(unittest.TestCase):
         self.assertIn("https://localhost:8080/", log)
         digest = hashlib.sha256(certificate.public_root(self.ca)).digest().hex(":").upper()
         self.assertIn("SHA-256 fingerprint: " + digest, log)
+        self.assertIn("separate Firefox profile", log)
+        self.assertIn("Authorities", log)
+        self.assertLess(log.index(digest), log.index("Compare the entire SHA-256"))
+        self.assertLess(log.index("Stop on any certificate warning"), log.index("https://localhost:8080/"))
+        self.assertIn("classroom.crt", log)
         self.assertEqual(self.cert.read_text(), self.ca)
         self.assertFalse(self.cert.stat().st_mode & 0o077)
         self.assertEqual(self.verified, ["https", "https"])
@@ -150,6 +155,26 @@ class Guide(unittest.TestCase):
         self.assertIn('Sample Learner', self.visit(['3']))
         self.assertFalse(self.actions)
         self.assertEqual(self.file.read_bytes(), original)
+
+    def test_missing_prerequisites_together(self):
+        with patch("shutil.which", return_value=None):
+            log = self.visit(["2"], 1)
+        for hint in ("Missing curl.", "Missing sh.", "Missing podman.", "Missing podman-compose.",
+                     "1.6.0", "docs/ubuntu-setup.md", "option 1"):
+            self.assertIn(hint, log)
+        self.assertNotIn("Use option 3", log)
+        self.assertFalse(self.actions)
+        self.assertFalse(os.listdir(self.home))
+
+    def test_return_with_lost_public_certificate(self):
+        self.visit(["2", "START"])
+        self.cert.unlink()
+        log = self.visit(["3"], 1)
+        self.assertIn("HTTPS verification failed", log)
+        self.assertIn("docs/classroom-https.md", log)
+        self.assertNotIn("https://localhost:8080/", log)
+        self.assertFalse(self.cert.exists())
+        self.assertFalse(self.actions)
 
     def test_preserve_existing_certificate_and_tls_volume(self):
         self.extra_volume = 0
@@ -171,6 +196,11 @@ class Guide(unittest.TestCase):
             self.visit(["3"], 1)
             self.assertFalse(self.cert.exists())
         self.assertEqual(self.verified, ["https"])
+        # A verified starter interrupted before any logins still permits a first export.
+        self.ca = self.roots[0]
+        self.visit(["3", ""])
+        self.assertEqual(self.cert.read_text(), self.ca)
+        self.assertFalse(self.actions)
 
     def test_concurrent_certificate_export(self):
         self.interrupt = "conflict"

@@ -22,7 +22,7 @@ For a larger change, comment before starting so volunteers and maintainers can a
 
 We welcome families of all beliefs. Respect the project’s Christian inspiration, clearly identify faith-specific material and follow our [code of conduct](CODE_OF_CONDUCT.md). For a teaching correction, identify the resource, edition, activity and suggested answer. Include your reasoning and check related adult and learner pages.
 
-**[Licensing is still open](docs/permissions.md#before-accepting-a-contribution).** Reviews, testing and issue reports are welcome now. Before sending code, artwork or teaching materials, agree on contribution and reuse permissions with the maintainer under [#29](https://github.com/nissifield/flask-and-lamp/issues/29). Give the source, creator, terms and changes for third-party material under [#116](https://github.com/nissifield/flask-and-lamp/issues/116). Keep anything with uncertain rights out of the submission. A public repository does not grant a project-wide reuse licence.
+**[Contribution terms](docs/permissions.md#before-accepting-a-contribution)** · Submit original software under AGPL-3.0-only and original documentation and teaching material under CC-BY-SA-4.0. Keep ownership of your work. Confirm that you have permission for the applicable terms. Identify borrowed parts, creators, source links, licence terms, changes and any required credits. Discuss artwork and other exceptions before submission. Keep unresolved material out of the patch. See [#116](https://github.com/nissifield/flask-and-lamp/issues/116).
 
 ## Review the materials inventory
 
