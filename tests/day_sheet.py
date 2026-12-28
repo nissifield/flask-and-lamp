@@ -60,6 +60,9 @@ def check(page, home, engine):
         choices.nth(1).uncheck()
         expect(page.locator("#teach-paper-print")).to_be_disabled()
         choices.nth(1).check()
+        expect(page.locator("#teach-paper-preview")).to_be_visible()
+        assert page.locator("#teach-paper-preview").evaluate(
+            "el => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth")
         page.check("#teach-paper-checked")
         page.evaluate("window.print = () => {window.printed=document.body.innerText}")
         page.click("#teach-paper-print")

@@ -4,6 +4,7 @@ from contextlib import ExitStack
 from ipaddress import IPv4Address
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import shutil
@@ -38,7 +39,7 @@ def sign_out(page):
     expect(page.locator("input[type=text]")).to_be_visible()
 
 
-def browser_test(accounts, coach=False, *, base=BASE, env=None):
+def browser_test(accounts, coach=False, *, base=BASE, env=None, score=100):
     origin = urlsplit(base)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(env=env)
@@ -62,7 +63,7 @@ def browser_test(accounts, coach=False, *, base=BASE, env=None):
             page.locator("a").filter(has_text=QUIZ).first.click()
             row = page.locator("tr").filter(has_text="Sample Learner")
             expect(row).to_contain_text("Completed")
-            expect(row).to_contain_text("100%")
+            expect(row).to_contain_text(re.compile(rf"(?<![0-9]){score}%"))
         else:
             sign_in(page, "learner", accounts, base)
             page.get_by_role("button", name="Continue").click()
@@ -94,6 +95,11 @@ def browser_test(accounts, coach=False, *, base=BASE, env=None):
             page.locator("a").filter(has_text=QUIZ).first.click()
             answers = ["The Samaritan", "He paid the innkeeper to care for him.",
                        "He stepped forward, then back.", "She cleared the chair and waved.", "4", "3"]
+            # Supply intentional mistakes only in this disposable classroom.
+            alternatives = ["The priest", "He took the man back to the road.", "The bell rang.",
+                            "She rang the bell.", "6", "2"]
+            correct = {0: 0, 50: 3, 100: 6}[score]
+            answers[correct:] = alternatives[correct:]
             for index, answer in enumerate(answers, 1):
                 expect(page.locator("body")).to_contain_text(f"Question {index} of 6")
                 page.get_by_text(answer, exact=True).last.click()
@@ -101,7 +107,7 @@ def browser_test(accounts, coach=False, *, base=BASE, env=None):
                 if index != len(answers):
                     page.get_by_role("button", name="Next", exact=True).click()
             page.get_by_role("button", name="Submit quiz").click()
-            expect(page.locator("body")).to_contain_text("Score: 100%")
+            expect(page.locator("body")).to_contain_text(f"Score: {score}%")
         if origin.scheme == "https":
             cookies = page.context.cookies()
             assert any(c["name"] == "kolibri" and c["httpOnly"] for c in cookies)
@@ -129,7 +135,7 @@ def https_test(work, host, ca, credentials):
     print("HTTPS learner activity, book, quiz, coach report and sign-out passed")
 
 
-def review_quiz():
+def review_quiz(score=100):
     """An adult has checked the known fictional attempt in the coach report."""
     from datetime import date
 
@@ -163,21 +169,21 @@ def review_quiz():
                 page.select_option("#coach-source", "Quiz")
                 page.select_option("#coach-result", "Submitted")
                 page.fill("#coach-date", day)
-                page.fill("#coach-score", "100")
+                page.fill("#coach-score", str(score))
                 page.press("#coach-compare", "Enter")
-                expect(page.locator("#coach-observation")).to_contain_text("100%")
+                expect(page.locator("#coach-observation")).to_contain_text(re.compile(rf"(?<![0-9]){score}%"))
                 if attempt:
                     expect(page.locator("#coach-new")).to_be_hidden()
                     expect(page.locator("#coach-match")).to_contain_text("matches saved work")
                     break
                 page.check("#coach-distinct")
                 page.press("#coach-prepare", "Enter")
-                expect(page.locator("#work-score")).to_have_value("100")
+                expect(page.locator("#work-score")).to_have_value(str(score))
                 assert prior == path.read_bytes()
                 page.press("#work-save", "Enter")
                 expect(page.locator("#work-list article")).to_have_count(1)
             record, = json.loads(path.read_text())["people"][0]["goals"][0]["records"]
-            assert record["kind"] == "Kolibri" and record["score"] == 100
+            assert record["kind"] == "Kolibri" and record["score"] == score
             page.press("#logout", "Enter")
             expect(page.locator("#locked")).to_be_visible()
             assert QUIZ not in page.content()
@@ -188,7 +194,7 @@ def review_quiz():
     print("Coach observation confirmed once in an isolated planner and duplicate blocked", flush=True)
 
 
-def pilot(work):
+def pilot(work, score=100):
     project = "lamp-pilot-" + secrets.token_hex(6)
     # Isolate Compose from household .env files and SELinux relabelling of the source tree.
     for folder in ("portal", "classroom"):
@@ -244,8 +250,8 @@ networks:
         compose("exec", "-T", "kolibri", "python", "-c",
                 "assert all(r.split()[1]!='00000000' for r in open('/proc/net/route').readlines()[1:])")
         run(sys.executable, ROOT / "tests/family.py")
-        browser_test(accounts)
-        print("Offline learner opened book, scored 100% and signed out", flush=True)
+        browser_test(accounts, score=score)
+        print(f"Offline learner opened book, scored {score}% and signed out", flush=True)
         # podman-compose ps cannot select a single service. Both providers set these labels.
         portal, = subprocess.check_output(
             [ENGINE, "ps", "-q", "--filter", "label=com.docker.compose.project=" + project,
@@ -254,8 +260,8 @@ networks:
             rehearsal(cleanup, work / "test-owner", classroom=portal)
         compose("down")
         up()
-        browser_test(accounts, coach=True)
-        review_quiz()
+        browser_test(accounts, coach=True, score=score)
+        review_quiz(score)
         print("Coach verified the saved learner report after recreation and signed out", flush=True)
     finally:
         compose("down", "--volumes")
@@ -267,11 +273,16 @@ if __name__ == "__main__":
                         help="Submit a quiz in an existing disposable HTTPS test classroom")
     parser.add_argument("--ca", type=Path, help="Disposable classroom CA certificate")
     parser.add_argument("--accounts", type=Path, help="Disposable starter credentials")
+    parser.add_argument("--score", type=int, choices=(0, 50, 100), default=None,
+                        help="Target score for the fresh disposable classroom only")
     args = parser.parse_args()
-    if any(vars(args).values()) and not all(vars(args).values()):
+    if args.score is not None and args.https_browser:
+        parser.error("--score requires a fresh classroom")
+    https = (args.https_browser, args.ca, args.accounts)
+    if any(https) and not all(https):
         parser.error("Use --https-browser, --ca and --accounts together")
     with tempfile.TemporaryDirectory() as directory:
         if args.https_browser:
             https_test(Path(directory), args.https_browser, args.ca, args.accounts)
         else:
-            pilot(Path(directory))
+            pilot(Path(directory), 100 if args.score is None else args.score)

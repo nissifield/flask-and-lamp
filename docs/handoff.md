@@ -1,5 +1,13 @@
 # Flask and Lamp pilot handoff
 
+## Check an unattempted quiz and a submitted zero · 28 December 2026
+
+Two separate disposable Kolibri 0.19.5 classrooms displayed **Has not started** with a dash before any attempt. After submission one showed 0% and the other 50%. The learner and coach saw the expected result across a restart. Manual entry retained the score and stopped a second identical observation. A separate full rehearsal used 100%. These are fictional examples, with no automatic marking of work by an AI service.
+
+Run `FLASK_LAMP_ENGINE=podman python3 tests/pilot.py --score 0` with the disposable pilot prerequisites. Repeat with `--score 50` for a partial result or omit the option for full marks. Each run creates a fresh isolated classroom. The score option changes the answers chosen in that test session. It cannot be used with the existing HTTPS classroom option.
+
+The automated accessibility scan found a scrollable region without keyboard access in the short day preview. The preview now expands to its contents. The [regression check](../tests/day_sheet.py) covers the three-activity layout. Follow-up automated checks of the day sheet, full report, family summary, evidence index and regional planning page found no flagged WCAG A or AA violations in those views. Manual spoken review remains open.
+
 ## Teaching week, take-home pages and reusable reports · 28 December 2026
 
 Start with the [private week planner](parent-planner.md#plan-a-family-week). [Swap and short sheet checks](../tests/day_sheet.py) cover two learners, fixed work, competing adult support, optional printing and undo. Typical three-task output fits one A4 page. Check long labels in print preview. The [dated report checks](../tests/period_report.py) now cover a family summary and selected evidence index with an optional subject label. The detailed report still includes the profile name and scores. Check the chosen copy before saving.
