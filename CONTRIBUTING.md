@@ -8,7 +8,7 @@ Welcome. Parents, educators, designers and developers all have a place here. A c
 | --- | --- | --- |
 | Five minutes | Open [A picnic for everyone](materials/practice/picnic-for-everyone.pdf) in A4 print preview. | Can you read the instructions and write an answer without clipping? Give the page, paper size and whether you used preview or a printer. See [#40](https://github.com/nissifield/flask-and-lamp/issues/40). |
 | A keyboard and a browser | Follow the [first lesson](docs/first-run.md) instructions as far as you can without setting up a real classroom. Zoom in and follow the links with Tab and Enter. | Where did focus go? Which step was difficult to find? See [#30](https://github.com/nissifield/flask-and-lamp/issues/30). |
-| Git and Python 3.10+ | [Review the materials inventory](#review-the-materials-inventory) on the development branch. | Which check did you run, what did it cover, and what could it miss? |
+| Git and Python 3.10+ | [Review the materials inventory](#review-the-materials-inventory) on the branch you are testing. | Which check did you run, what did it cover, and what could it miss? |
 
 [Search existing issues](https://github.com/nissifield/flask-and-lamp/issues) and [pull requests](https://github.com/nissifield/flask-and-lamp/pulls) first. Add a finding to an existing discussion or [open a report or suggestion](https://github.com/nissifield/flask-and-lamp/issues/new/choose). For a closed task, link any new, reproducible gap back to the original.
 
@@ -26,16 +26,18 @@ We welcome families of all beliefs. Respect the project’s Christian inspiratio
 
 ## Review the materials inventory
 
-[Issue #97](https://github.com/nissifield/flask-and-lamp/issues/97) is complete. You can still independently review its checks. In a terminal, start in a folder where you can create a new checkout.
+Use `main` to check the downloads available to families. For a preview review, replace `main` with `development/family-roadmap` in the clone command. The kits can differ between branches. Start in a folder where you can create a new checkout.
 
 ```sh
-git clone --single-branch --branch development/family-roadmap https://github.com/nissifield/flask-and-lamp.git lamp-review
+git clone --single-branch --branch main https://github.com/nissifield/flask-and-lamp.git lamp-review
 cd lamp-review
 git rev-parse --short HEAD
 python3 -B tests/review_inventory.py
 ```
 
-The script checks the committed revision, including printable files, offline kit contents, app versions and classroom image pins. It ignores uncommitted material edits. Compare a kit’s expected members with the list in the script. Report the short revision and a brief finding in your own words. The check cannot establish teaching quality or reuse rights.
+The script checks the committed revision, including printable files, offline kit contents, app versions and classroom image pins. It ignores uncommitted material edits. It checks static local file links and HTML section IDs inside each kit without contacting external websites.
+
+For an independent check, extract `materials/pilot/bridge-kit.zip`, disconnect from the internet and open `docs/bridge-pilot.html` inside the extracted folder. Follow a link to a worksheet and compare the page you see with the link text. Report the branch, short revision and a brief finding in your own words. An automated check can miss a link to the wrong worksheet. It cannot establish teaching quality or reuse rights.
 
 ## Send a pull request
 
