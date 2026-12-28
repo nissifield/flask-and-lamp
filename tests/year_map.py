@@ -21,6 +21,7 @@ def check_sources():
     assert text.count("<li ") == 200
     for code, name in TERMS:
         page = (ROOT / "portal" / (name + ".html")).read_text(encoding="utf-8")
+        assert f'data-edition="{code}"' in page, name
         for w in range(1, 11):
             key = f"{code}-week-{w}"
             card = text.split(f'<article id="{key}">', 1)[1].split("</article>", 1)[0]

@@ -75,6 +75,14 @@ def check_take_home(page, base, engine):
     page.select_option("#day-choice", "10-2")
     page.press("#add-day", "Enter")
     expect(learner.locator(".take-home li")).to_have_count(4)
+    def check_references():
+        headers = learner.locator("article > strong")
+        expect(headers.first).to_contain_text("WB-3-4 · Week 3")
+        expect(headers.first).to_contain_text("1/2")
+        expect(headers.last).to_contain_text("WB-10-2 · Week 10")
+        expect(headers.last).to_contain_text("2/2")
+
+    check_references()
     expect(learner.locator(".task").last).not_to_contain_text("No supplies?")
     for text in excluded:
         expect(learner).not_to_contain_text(text)
@@ -89,9 +97,11 @@ def check_take_home(page, base, engine):
                 if shutil.which("pdftotext"):
                     body = " ".join(subprocess.check_output(["pdftotext", "-", "-"], input=pdf).decode().split())
                     assert all(text in body for text in expected), body
+                    assert "WB-3-4" in body and "WB-10-2" in body, body
                     assert all(text not in body for text in excluded)
                     assert body.count("Question for my teacher") == 2
     page.select_option("#pack", "parent")
+    check_references()
     expect(learner.locator(".take-home")).to_have_count(0)
     expect(learner).to_contain_text("at least six")
     page.context.set_offline(False)

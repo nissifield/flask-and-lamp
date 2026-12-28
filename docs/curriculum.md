@@ -24,6 +24,8 @@ These short examples leave gaps in systematic literacy, practical investigations
 
 Download the [family year map](year-map.html) and open it in a browser. The file works offline. Print sheet 1 and one five-week block, or print all twelve sheets on A4 or US Letter. Sheets 2–9 give the starting skill, preparation, access option, weekly objective and five daily outcomes. Match the project, week and weekday to the lesson pack. For example, **HL-4-3** is Harbour Lights, week four, Wednesday.
 
+For a loose sheet, match the code on the selected learner activity to the code on its teaching notes and the year map. The project codes are WB, HL, CF1 and MM1. On a custom selection, 2/5 means the second activity of five, even when two activities share one sheet. Reordering leaves the activity code in place. Print the adult pack separately and check its contents before sharing. The public practice page includes teaching notes and answers.
+
 The map covers all 200 activities in the four projects. Choose dates and breaks that fit the family. The stages **N** (introduce), **P** (practise) and **R** (review) describe how the activity is used in this sequence. Learners may need fresh modelling at any stage. Keep the Friday response or a short description of an oral answer.
 
 Sheet 10 traces repeated skills across terms and walks through two partway starts. Sheet 11 lists eight subject areas, separate teaching needs and reviewer questions. Copy sheet 12 for private midpoint, term and year reviews. Confirm local arrangements separately under #49–#52. The projects leave room for regular literacy, numeracy, practical work and family priorities.

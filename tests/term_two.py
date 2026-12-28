@@ -59,10 +59,19 @@ def check(page):
     page.locator("#selection li").last.get_by_role("button", name="Earlier").press("Enter")
     expect(page.locator("#handouts article h2")).to_have_text(
         ["Friday · Present the special edition", "Thursday · Test a paper hull"])
+    def check_order():
+        headers = page.locator("#handouts article > strong")
+        expect(headers.first).to_contain_text("HL-10-5 · Week 10")
+        expect(headers.first).to_contain_text("1/2")
+        expect(headers.last).to_contain_text("HL-4-4 · Week 4")
+        expect(headers.last).to_contain_text("2/2")
+
+    check_order()
     expect(page.locator("#handouts")).not_to_contain_text("Worked example")
     expect(page.locator("#handouts")).not_to_contain_text("Willow Bend")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.select_option("#pack", "parent")
+    check_order()
     expect(page.locator("#handouts .teaching")).to_have_count(2)
     expect(page.locator("#handouts article").first).to_contain_text("19 papers sold")
     expect(page.locator("#handouts article").last).to_contain_text("The lowest results")

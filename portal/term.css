@@ -107,6 +107,7 @@ summary { font-size:1.4rem }
  .selected-pages #handouts { display:block }
  #handouts article + article { break-before:page }
  #handouts article { border-top:2px solid; padding-top:4mm }
+ #handouts article > strong { letter-spacing:normal }
  #handouts article h2 { font-size:21pt }
  #handouts article .lines { height:48mm }
  .notebook:not(.large) #handouts .task { break-inside:avoid; line-height:1.32; padding:3mm 0 }

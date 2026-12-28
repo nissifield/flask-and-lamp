@@ -126,7 +126,7 @@ function handout(id, adult) {
   const page = document.createElement('article');
   page.className = adult ? 'teaching' : 'task';
   const reference = document.documentElement.dataset.edition;
-  const code = reference ? ' · ' + reference + '-' + id : '';
+  const code = ' · ' + reference + '-' + id;
   const heading = term + code + ' · Week ' + number + (adult ? ' · Teaching notes' : ' · 20–35 min');
   page.append(element('strong', heading), element('h2', title),
     element('p', section.querySelector('.topline span').textContent));
@@ -184,8 +184,16 @@ function choosePack() {
     count = large && classes.letter ? 2 : 1;
     description = 'Two blank feedback slips';
   } else if (activities) {
-    if (!teacher) for (const id of ids) pages.append(handout(id, false));
-    if (!learner) for (const id of ids) pages.append(handout(id, true));
+    // A reference follows its activity. The position follows the chosen order,
+    // even when two activities share one sheet in notebook mode.
+    for (const adult of [false, true]) {
+      if (adult ? learner : teacher) continue;
+      ids.forEach((id, index) => {
+        const sheet = handout(id, adult);
+        if (ids.length > 1) sheet.firstChild.append(' · ' + (index + 1) + '/' + ids.length);
+        pages.append(sheet);
+      });
+    }
     const learnerPages = notebook && !large ? Math.ceil(ids.length / 2) : ids.length;
     count = (teacher ? 0 : learnerPages) + (learner ? 0 : ids.length);
     description = count === 0 ? 'Add an activity to start your pack.' :
