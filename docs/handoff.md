@@ -10,6 +10,12 @@ The [Australian organiser](australian-home-education.md#keep-the-records-useful)
 - Desktop Chromium and Firefox each produced 48 PDFs across four projects, two paper sizes and six layouts. All 2,200 pages per browser passed size, order, content and margin checks. The 51 published PDFs passed clearance checks across 336 pages. Check actual paper, browser headers, duplex ordering and large print with readers.
 - A disposable local classroom retained a zero score through restart. The unsigned parent package passed its asset checks. A signed upgrade, phone storage and recovery, independent privacy review and family and educator trials remain open.
 
+### Recovery across devices
+
+In an offline test on a Pixel 6 Pro, Android WebView opened the public organiser from the verified kit. A fictional Firefox file failed with the wrong passphrase and opened with the correct one. The test saved the encrypted bytes in temporary app storage. The picture and its description returned with a fresh print selection on the phone and in all three desktop browsers. The temporary app had no network permission and was removed. This test bypassed the system file picker and browser Downloads. Check both separately before relying on phone recovery.
+
+The [offline browser tests](../tests/evidence_review.py) now use a synthetic JPEG description, exercise 12 pictures, reject a thirteenth, keep the text-only option and check the file size before reading. Desktop text extraction also verified section order and found no local addresses or embedded links across the 96 test PDFs. Check the actual print dialog on each device.
+
 ## Verify the selected paper size · 29 December 2026
 
 Firefox 162.0.2 on Linux produced A4 files for both paper choices in the four project packs. The page counts matched, so a count check missed the problem. The print styles now set the default page size from the selection as well as requesting a named page. This also applies to the optional planning sheet. The [size checks](../tests/paper_size.py) verify the selection in all three engines and measure the PDF page boxes in Chromium.

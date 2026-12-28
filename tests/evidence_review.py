@@ -1,4 +1,5 @@
 """Use only invented evidence, a disposable file and an offline browser."""
+import base64
 import json
 import os
 from pathlib import Path
@@ -78,6 +79,30 @@ def check_copies(page, record):
     assert download(page) == record
 
 
+def picture_limits(page, secret):
+    # Exercise the format boundary without changing the selected learner or print choices.
+    assert page.evaluate("""async secret => {
+      const saved = child.samples;
+      try {
+        const sample = saved.find(s => s.picture);
+        child.samples = Array.from({length:12}, () => ({...sample}));
+        const file = await protect(secret, packRecords(true));
+        const copy = await recover(secret, file, operation);
+        if (copy.samples.length !== 12 || copy.samples.some(s => !s.picture || s.caption !== sample.caption))
+          return false;
+        child.samples.push({...sample});
+        try { packRecords(true); return false; } catch {}
+        const plain = JSON.parse(new TextDecoder().decode(packRecords(false)));
+        if (plain.records.samples.length !== 13 || plain.pictures.length) return false;
+        let read = false;
+        const oversized = {size:16*1024*1024+1, arrayBuffer() {read = true;}};
+        try { await recover(secret, oversized, operation); return false; } catch { return !read; }
+      } finally {
+        child.samples = saved;
+      }
+    }""", secret)
+
+
 def protected_copies(page, engine, record):
     secret = "fictional blue paper lantern"
     page.press("#backup summary", "Enter")
@@ -112,6 +137,7 @@ def protected_copies(page, engine, record):
         expect(page.locator("#secret")).to_have_value("")
         expect(page.locator("#protectedFile")).to_have_value("")
 
+    picture_limits(page, secret)
     text = save(False)
     photo = save(True)
     assert len(photo) > len(text) and text != save(False)
@@ -290,6 +316,17 @@ def check(page, path, engine):
     page.set_input_files("#photo", {"name": "never-share-name.png", "mimeType": "image/png", "buffer": png})
     expect(page.locator("#imagebox")).to_be_visible()
     assert page.locator("#thumb").get_attribute("src").startswith("data:image/jpeg;")
+    # Insert a synthetic EXIF ImageDescription into the browser's own JPEG.
+    jpeg = base64.b64decode(page.locator("#thumb").get_attribute("src").split(",", 1)[1])
+    exif = (b"Exif\0\0II*\x00\x08\x00\x00\x00\x01\x00\x0e\x01\x02\x00\x10\x00\x00\x00"
+            b"\x1a\x00\x00\x00\x00\x00\x00\x00fictional-place\x00")
+    tagged = jpeg[:2] + b"\xff\xe1" + (len(exif) + 2).to_bytes(2, "big") + exif + jpeg[2:]
+    page.press("#detach", "Enter")
+    expect(page.locator("#imagebox")).to_be_hidden()
+    page.set_input_files("#photo", {"name": "fictional.jpg", "mimeType": "image/jpeg", "buffer": tagged})
+    expect(page.locator("#imagebox")).to_be_visible()
+    resized = base64.b64decode(page.locator("#thumb").get_attribute("src").split(",", 1)[1])
+    assert b"fictional-place" not in resized and resized.startswith(b"\xff\xd8")
     page.fill("#caption", "Illustration for a sample")
     page.press("#rubric > summary", "Enter")
     page.select_option("#judgement", index=2)
