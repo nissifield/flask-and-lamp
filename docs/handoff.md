@@ -262,3 +262,11 @@ The portal, parent guide and three starter activities run with Kolibri 0.19.5. F
 4. For redundancy, define acceptable downtime and data loss. Test recovery to a replacement host before adding automatic failover. Simulate a failed primary and a network partition. Verify only one writer, content availability, progress integrity and safe return of the original host.
 
 Additional parental controls and automatic failover remain planned. The current deployment has one server and one persistent classroom volume.
+
+## Long-term roadmap · Decentralised Education and Family Sovereignty
+
+[Follow the P3 backlog](https://github.com/nissifield/flask-and-lamp/issues/135). Current family review, recovery, accessibility and release work comes first. The proposed extensions are unscheduled.
+
+Start with a family leaving a co-op. They should be able to keep their records, recover on another computer and teach from the editions they chose. Keep personal backups separate from copies intended for others. Try existing offline tools and open standards first.
+
+Make sharing optional at every step. A church or co-op could approve a lesson for exchange without opening its classroom or sharing a learner list. Keep self-hosted teaching independent of central services, subscriptions, AI providers and project maintainers. Require no blockchain, central identity provider or public federation.
