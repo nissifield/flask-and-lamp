@@ -10,6 +10,14 @@ This is a proposed sequence for planning and review. It does not certify complia
 | 12–15 | Discuss genre, setting and different interpretations | Build an argument with counterevidence | Apply ratios, algebra and statistics | Measure variability | Compare two irrigation designs with a graph |
 | 15–18 | Evaluate ethical tradeoffs in service | Research and revise a sustained argument | Model constraints and uncertainty | Evaluate methods and limitations | Defend an independently reviewed project |
 
+## Choose a week on paper
+
+Download the [family year map](year-map.html) and open it in a browser. The file works offline. Print sheet 1 and one five-week block, or print all twelve sheets on A4 or US Letter. Sheets 2–9 give the starting skill, preparation, access option, weekly objective and five daily outcomes. Match the project, week and weekday to the lesson pack. For example, **HL-4-3** is Harbour Lights, week four, Wednesday.
+
+The map covers all 200 activities in the four projects. Choose dates and breaks that fit the family. The stages **N** (introduce), **P** (practise) and **R** (review) describe how the activity is used in this sequence. Learners may need fresh modelling at any stage. Keep the Friday response or a short description of an oral answer.
+
+Sheet 10 traces repeated skills across terms and walks through two partway starts. Sheet 11 lists eight subject areas, separate teaching needs and reviewer questions. Copy sheet 12 for private midpoint, term and year reviews. Confirm local arrangements separately under #49–#52. The projects leave room for regular literacy, numeracy, practical work and family priorities.
+
 ## First teaching sequence
 
 Use the [Good Samaritan unit](../portal/lessons.html) to observe retelling and equal sharing. Follow with [A garden to share](../portal/garden.html) for five days of practice. Only assigned Kolibri activities record classroom progress. The public activities use no learner account. Private planner milestones are parent observations.
@@ -125,6 +133,43 @@ Open **The Clockwork Fair** and print the **Learner pack** first. Save a separat
 
 All fifty CF1 tasks have a paper version. The supplied short retellings and fictional trial records stand in for optional longer readings and physical investigations. The stories, illustrations, activities and worked explanations were created for this project. No external Bible edition, textbook, recording or personal data is needed. If revising a question or answer for distribution, change the edition on both sets of pages and check the reprints together. Independent rights, educator, accessibility and family review remain open.
 
+## Term four for ages 7–10
+
+[Mountain Mail](../portal/term-four.html) follows Tess and Arun as they search for the keeper of Mirror Lake. Learners build a paper post office, save one postcard a week and answer a letter addressed to a role shared by a village. Use only invented names and places. The supplied readings, trial records and descriptions are sufficient for every task. No field trip, purchase or network connection is needed after printing.
+
+### Before the first delivery
+
+Read a short greeting aloud. Ask whom it addresses and what else a messenger might need to know. Make four equal groups of two marks and count how many in all. If a learner struggles, revisit Willow Bend week one for a map key, Harbour Lights week four for groups or The Clockwork Fair week three for differences between readings. Keep separate reading support available during maths and science.
+
+Plan five 20–35 minute sessions. Monday offers a short Bible retelling or an everyday question. Tuesday develops writing for a reader. Wednesday models a quantity. Thursday examines a process or tests a design. Friday applies the idea to a postcard. Choose paper, a spoken list, signed explanations or directions to a scribe. Invite an older sibling to test the weekly extension after both learners try the shared task independently.
+
+| Week | Optional Bible reading | Practical aim | Evidence to keep |
+| --- | --- | --- | --- |
+| 1 | Habakkuk 2:1–3 | Identify an audience and distinguish distance from elevation | Route with a scale calculation and an address clue |
+| 2 | Isaiah 55:10–11 | Explain cause and effect, trace water and read cumulative rain | A corrected weather report and check |
+| 3 | Psalm 147:16–18 | Read through zero and describe changes of state | Before and after readings with an observation |
+| 4 | Psalm 65:9–10 | Compare erosion and deposition using a model stream | A causal paragraph and a question about missing grains |
+| 5 | Acts 9:36–39 | Compare wrappers within a mass limit | Midpoint proposal, calculated total and revised claim |
+| 6 | 1 Samuel 7:12 | Compare dated place names and order undisturbed layers | An archive note naming its sources and limits |
+| 7 | 2 Corinthians 8:13–15 | Design a commemorative stamp and compare prices | A caption, print direction and checked change |
+| 8 | Acts 6:1–6 | Represent another view, interpret a vote and compare runoff | A supported council proposal and a concern to hear |
+| 9 | Colossians 4:16 | Preserve meaning in a short message and test a copying rule | A corrected relay and a better check |
+| 10 | Romans 12:4–8 | Address a shared responsibility and defend a choice | A final reply, two samples and a next goal |
+
+### Assess a decision and revisit it
+
+At the week five review, ask the learner to point to the evidence for a choice. For instance, a learner might select a wrapper from a wet-mark count but forget its mass. Keep the valid comparison. Model adding the wrapping, then try a different parcel. Record the assisted step privately using the same evidence descriptions as in term two.
+
+At the end of week ten, use sheet 12 of the [family year map](year-map.html). Compare a first and a recent sample. Check whether the learner can name the intended reader, show a calculation with units, qualify a claim from observations and describe how a community decision affects others. Ask what changed, which prompt is still useful and when to try a fresh task. An oral response counts. Leave unobserved areas open.
+
+### Match and review the paper pack
+
+Save the **Learner pack** for independent practice and **Teaching notes** for the adult. The public page includes the worked answers. A single reprint carries the same reference on both copies. **MM1-4-3** means Mountain Mail edition MM1, week four, Wednesday. Weekly copies show MM1, the week and named weekdays. Keep the pair of PDFs together for reprints and store completed work privately. Print controls do not create grades or attendance.
+
+The MM1 narrative, artwork, retellings, trial data, prompts and worked examples were created for this project. References identify optional passages for families to read in their own Bible. No third-party translations or illustrations are reproduced. The fictional map, prices and council are teaching examples. Do not use them as local history, civic rules or postal advice.
+
+Independent review remains open. Ask a second reader to check calculations, units, passage context, vocabulary and suitability for younger learners, especially negative temperatures and grouped prices. Ask participating families to check real paper copies, tactile or spoken alternatives and the time needed for feedback. Record any corrections against the week and day, assign a new edition if tasks or answers change, and regenerate both print sets together.
+
 ## Coverage still needed for #33
 
 | Strand | Available example | Next missing evidence |
@@ -132,8 +177,8 @@ All fifty CF1 tasks have a paper version. The supplied short retellings and fict
 | Bible and discipleship | Gospel stories, Old Testament readings, letters and service activities | Multi-year sequence, genre and contextual review |
 | English | Comprehension, inference, dialogue, editing and presentation | Systematic phonics, grammar, writing and literature |
 | Mathematics | Sharing, fractions, graphs, turns, symmetry, balance and chance | Number progression, geometry, data, algebra and assessment |
-| Science | Plant growth, bridges, wind, vibration, motion and repeated trials | Earth, physical and chemical science with safe practical work |
-| Humanities | Maps, fictional local history, budgets and group decisions | History, civics, economics and geography sequences |
+| Science | Plants, motion, water cycle, changes of state, erosion and runoff | Extended investigations, living systems, matter and energy |
+| Humanities | Scaled routes, fictional local history, voting and bundle prices | Regional geography, documented history, civic and economic sequences |
 | Arts | Story drawings, folded patterns, dialogue and stage directions | Technique, music, performance and critique |
 | Technology | Paper structures, delivery rules, linked wheels and performance cues | Computing, materials and iterative design |
 | Health and wellbeing | Listening, inclusion and care for others | Age-appropriate health, movement, safety and relationships |

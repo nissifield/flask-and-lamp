@@ -83,6 +83,7 @@ let plan, leases, selected = 0, editing, busy = false, revision = 0;
 
 function lock() {
   if (!el('workspace')) return;
+  clearComparison();
   fillDeclaration();
   referenceRows.length = 0;
   providerLibrary.clear();
@@ -425,7 +426,22 @@ for (const name of learningWeek.goalsByTerm.keys()) {
   el('review-term').add(new Option(name, name));
 }
 
+const milestoneLimit = 46;
+const breaks = [];
+for (let week = 2; week <= 10; week++) {
+  const label = node('label', 'Weeks off before week ' + week);
+  const field = node('input');
+  field.type = 'number';
+  field.min = '0';
+  field.defaultValue = '0';
+  field.oninput = previewTerm;
+  label.append(field);
+  el('term-breaks').append(label);
+  breaks.push(field);
+}
+
 function resetTerm() {
+  el('term-holidays').open = false;
   el('add-term').reset();
   el('term-plan').open = false;
 }
@@ -433,6 +449,9 @@ function resetTerm() {
 function previewTerm() {
   const person = plan.people[selected];
   const saved = person?.goals || [];
+  const spaces = milestoneLimit - saved.length;
+  el('goal-spaces').textContent = spaces + ' of ' + milestoneLimit + ' milestone spaces available.';
+  el('add-goal').querySelector('button').disabled = spaces <= 0;
   const title = el('review-term').value;
   const termGoals = learningWeek.goalsByTerm.get(title);
   const prefix = title + ' · Week ';
@@ -444,20 +463,36 @@ function previewTerm() {
   add.disabled = true;
   if (saved.some(g => g.task.startsWith(prefix))) {
     status.textContent = 'This profile already has ' + title + ' milestones. Review the existing dates below.';
-  } else if (saved.length + termGoals.length > 36) {
-    status.textContent = 'Ten free milestone spaces are needed. You can still add individual weeks below.';
+  } else if (termGoals.length > spaces) {
+    status.textContent = 'This project needs ten spaces. ' + spaces + ' available.' +
+      (spaces > 0 ? ' You can still add individual weeks below.' : ' Keep a private copy before removing any work.');
   } else if (!date.value || !date.validity.valid || !person) {
     status.textContent = 'Select a valid first review date to preview all ten weeks.';
   } else {
-    const first = date.valueAsDate;
-    const goals = termGoals.map((goal, index) => {
-      const day = new Date(first);
-      day.setUTCDate(first.getUTCDate() + 7 * index);
+    if (breaks.some(field => !field.validity.valid)) {
+      status.textContent = 'Use whole weeks of zero or more in Allow for breaks.';
+      return;
+    }
+    const day = date.valueAsDate;
+    const goals = [];
+    let skipped = 0;
+    for (const [index, goal] of termGoals.entries()) {
+      if (index) {
+        const extra = Number(breaks[index - 1].value);
+        skipped += extra;
+        day.setUTCDate(day.getUTCDate() + 7 * (1 + extra));
+      }
+      if (!(day.getUTCFullYear() <= 9999)) {
+        status.textContent = 'Choose an earlier start or a shorter break. The last date must be in year 9999 or earlier.';
+        return;
+      }
       const target = day.toISOString().slice(0, 10);
-      preview.append(node('li', target + ' · ' + goal));
-      return {task: prefix + (index + 1) + ' · ' + goal, target, stage: 'Planned'};
-    });
-    status.textContent = 'Review dates for ' + person.name + '. Existing milestones will stay.';
+      goals.push({task: prefix + (index + 1) + ' · ' + goal, target, stage: 'Planned'});
+    }
+    goals.forEach((g, i) => preview.append(node('li', g.target + ' · ' + termGoals[i])));
+    status.textContent = person.name + ' · ' + goals[0].target + ' to ' + goals.at(-1).target +
+      ' · ' + countLabel(skipped, 'week') + ' off. Existing milestones will stay. ' +
+      (spaces - goals.length) + ' spaces will remain.';
     add.disabled = false;
     return goals;
   }
@@ -542,9 +577,158 @@ function workDay(daysAgo = 0) {
   return new Date(date - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 
+// Compare just one adult-observed result. The existing work form remains the only
+// way to save it. Never import a roster or infer a result from missing data.
+function workRows(goals) {
+  return goals.flatMap((goal, i) => (goal.records || []).map((record, j) => ({goal, i, record, j})));
+}
+function workKey(text) {
+  return text.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+function resetComparison() {
+  el('coach-preview').hidden = el('coach-prepare').disabled = true;
+  el('coach-distinct').checked = false;
+  for (const name of ['message', 'observation', 'match', 'existing', 'detail', 'note-hint'])
+    el('coach-' + name).replaceChildren();
+  for (const name of ['inspect', 'note', 'prepare']) el('coach-' + name).onclick = null;
+  el('coach-existing').onchange = null;
+}
+function coachScore() {
+  const score = el('coach-score');
+  score.disabled = el('coach-result').value !== 'Submitted';
+  if (score.disabled) score.value = '';
+}
+function coachOptions() {
+  const states = el('coach-source').value === 'Quiz' ? ['Submitted'] : ['Started', 'Completed'];
+  el('coach-result').replaceChildren(new Option('Choose an observation', ''),
+    ...[...states, 'No attempt seen', 'Unknown or stale'].map(state => new Option(state, state)));
+  coachScore();
+}
+function clearComparison() {
+  resetComparison();
+  el('coach-form').reset();
+  coachOptions();
+}
+el('coach-form').oninput = el('coach-form').onchange = resetComparison;
+el('coach-source').onchange = () => { resetComparison(); coachOptions(); };
+el('coach-result').onchange = () => { resetComparison(); coachScore(); };
+el('coach-clear').onclick = () => { clearComparison(); el('coach-task').focus(); };
+el('coach-distinct').onchange = () => {
+  el('coach-prepare').disabled = !el('coach-distinct').checked;
+};
+
+submit('coach-form', () => {
+  resetComparison();
+  const person = plan.people[selected], goals = person.goals;
+  const goal = el('coach-goal').selectedIndex;
+  const task = el('coach-task').value.trim();
+  if (!task) {
+    el('coach-message').textContent = 'Enter the task you checked.';
+    el('coach-task').focus();
+    return;
+  }
+  const edition = el('coach-edition').value.trim(), attempt = el('coach-attempt').value.trim();
+  const ref = [task, edition, attempt].filter(Boolean).join(' · ');
+  const source = el('coach-source').value, result = el('coach-result').value;
+  const date = el('coach-date').value, field = el('coach-score');
+  const score = field.value ? String(field.valueAsNumber) : '';
+  const observed = ['Submitted', 'Started', 'Completed'].includes(result);
+  const mark = source === 'Quiz' && observed ? (score ? score + '%' : 'No mark recorded') : '';
+  const marker = '[Kolibri ' + source + ' · ' + task + ' · edition ' +
+    (edition || 'unknown') + ' · attempt ' + (attempt || 'unknown') + ']';
+  const sourceNote = [marker, date, result, mark].filter(Boolean).join(' · ');
+  el('coach-observation').textContent = [person.name, goals[goal].task, task,
+    'Edition ' + (edition || 'unknown'), 'Attempt ' + (attempt || 'unknown'),
+    date || 'Work date unknown', 'Kolibri ' + source, result, mark].filter(Boolean).join(' · ');
+
+  // Rank hints, including different labels for the same day. Keep all records
+  // available for inspection even when the task or edition has been renamed.
+  const rows = workRows(goals);
+  for (const row of rows) {
+    const record = row.record, key = workKey(record.ref);
+    row.linked = workKey(record.note).includes(workKey(marker));
+    row.same = key === workKey(ref);
+    row.rank = row.linked ? 0 : row.same ? 1 : key.includes(workKey(task)) ? 2 :
+      record.date === date ? 3 : row.i === goal ? 4 : 5;
+  }
+  rows.sort((a,b) => a.rank - b.rank || b.record.date.localeCompare(a.record.date));
+  const blocked = rows.some(row => row.same || row.linked);
+  const canRecord = observed && !!date;
+  el('coach-preview').hidden = false;
+  el('coach-message').textContent = !observed ?
+    'No confirmed attempt. You can inspect saved work. No attempt or mark will be added.' :
+    !date ? 'Confirm the work date before recording this result. Do not guess a date.' :
+    'Check the learner and observation. Nothing has been saved.';
+  el('coach-match').textContent = blocked ?
+    'This reference matches saved work. Check the original. For another attempt, change the reference and compare again.' :
+    rows.some(row => row.rank <= 3) ?
+    'Possible match by task or date. A similar title alone does not identify the same attempt.' :
+    rows.length ? 'No close match. Check other titles and dates before adding an attempt.' :
+    'No saved records for this learner.';
+  el('coach-new').hidden = !canRecord || blocked;
+  el('coach-candidates').hidden = !rows.length;
+  const existing = el('coach-existing');
+  const reasons = ['Source recorded', 'Same reference', 'Similar title', 'Same date', 'Same milestone', 'Other work'];
+  for (const row of rows) existing.add(new Option(
+    [reasons[row.rank], row.record.ref, row.goal.task].join(' · ')));
+  function selectRecord() {
+    el('coach-distinct').checked = false;
+    el('coach-prepare').disabled = true;
+    const row = rows[existing.selectedIndex], record = row.record;
+    el('coach-detail').textContent = [row.goal.task, record.ref, record.date, record.kind, record.status,
+      record.score === null ? '' : record.score + '%'].filter(Boolean).join(' · ');
+    const note = [record.note, sourceNote].filter(Boolean).join(' / ');
+    const reason = !canRecord ? '' : rows.some(item => item.linked) ?
+      'Source already recorded. Open the existing record to check or correct it.' :
+      blocked && !row.same ? 'Check the entry with the matching reference first.' :
+      note.length > el('work-note').maxLength ? 'The combined private note is too long. Review the existing entry first.' : '';
+    el('coach-note').hidden = !canRecord || !!reason;
+    el('coach-note-hint').textContent = reason || (canRecord ? 'Add to planner-only note · ' + sourceNote : '');
+    const inspect = append => {
+      if (busy || !canReplaceEntry()) return;
+      workForm(row.i, row.j, record);
+      if (append) {
+        el('work-note').value = note;
+        el('work-entry').dataset.dirty = 'yes';
+      }
+      el('coach-check').open = false;
+      el(append ? 'work-note' : 'work-ref').focus();
+    };
+    el('coach-inspect').onclick = () => inspect(false);
+    el('coach-note').onclick = () => { if (canRecord && !reason) inspect(true); };
+  }
+  if (rows.length) {
+    existing.onchange = selectRecord;
+    selectRecord();
+  }
+  el('coach-prepare').onclick = () => {
+    if (busy || !canRecord || blocked || !el('coach-distinct').checked || !canReplaceEntry()) return;
+    workForm(goal);
+    el('work-ref').value = ref;
+    el('work-date').value = date;
+    el('work-kind').value = 'Kolibri';
+    el('work-score').value = score;
+    el('work-note').value = [marker, date, result].join(' · ');
+    el('work-entry').dataset.dirty = 'yes';
+    el('coach-check').open = false;
+    el('work-ref').focus();
+  };
+  el('coach-message').focus();
+});
+
+el('work-entry').addEventListener('input', () => {
+  el('work-entry').dataset.dirty = 'yes';
+  resetComparison();
+});
+function canReplaceEntry() {
+  return !el('work-entry').dataset.dirty || confirm('Discard the unsaved work entry and open this one?');
+}
+
 function workForm(goalIndex = 0, index = -1, record = null) {
+  clearComparison();
   const form = el('work-entry');
   form.reset();
+  delete form.dataset.dirty;
   form.dataset.edit = index;
   el('work-goal').value = String(goalIndex);
   el('work-goal').disabled = !!record;
@@ -573,6 +757,11 @@ submit('work-entry', () => {
   const record = {};
   for (const field of ['date','kind','ref','status','note','feedback','next','role','followup']) {
     record[field] = el('work-' + field).value.trim();
+  }
+  const goals = plan.people[selected].goals;
+  if (record.kind === 'Kolibri' && (index < 0 || goals[goal].records[index].ref !== record.ref) &&
+      workRows(goals).some(row => (row.i !== goal || row.j !== index) && workKey(row.record.ref) === workKey(record.ref))) {
+    return warn(Error('Already recorded for this learner. Check the existing reference or use a distinct attempt.'));
   }
   const declaration = readDeclaration();
   if (declaration) record.declaration = declaration;
@@ -733,7 +922,7 @@ function listWork() {
   const filter = el('work-filter').value, milestone = el('work-milestone').value;
   const list = el('work-list');
   list.replaceChildren();
-  const rows = goals.flatMap((goal, i) => (goal.records || []).map((record, j) => ({goal, i, record, j})));
+  const rows = workRows(goals);
   el('work-overview').hidden = el('work-history').hidden = !rows.length;
   el('work-overview-title').textContent = 'Progress by work date' + (rows.length ? ' · ' + plan.people[selected].name : '');
   const matches = rows.filter(({record, i}) =>
@@ -791,6 +980,9 @@ el('work-filter').onchange = el('work-milestone').onchange = el('work-from').oni
 
 function showPortfolio(goals) {
   el('portfolio').hidden = !goals.length;
+  el('coach-check').open = false;
+  el('coach-learner').textContent = goals.length ? 'Check the classroom record for ' + plan.people[selected].name + '.' : '';
+  el('coach-goal').replaceChildren(...goals.map((g, i) => new Option(g.task, i)));
   el('work-goal').replaceChildren(...goals.map((g, i) => new Option(g.task, i)));
   el('work-milestone').replaceChildren(new Option('All milestones', ''),
     ...goals.map((g, i) => new Option(g.task, i)));
@@ -823,6 +1015,11 @@ function showGoals(person) {
   el('progress-export').disabled = !goals.length;
   el('progress-export').onclick = () => download('family-progress.txt', [
     'Learning plan · ' + person.name, 'Saved on ' + new Date().toLocaleDateString(), summary, '',
+    ...Array.from(learningWeek.goalsByTerm.keys(), title => {
+      const project = goals.filter(g => g.task.startsWith(title + ' · Week '));
+      const complete = project.filter(g => g.stage === 'Complete').length;
+      return project.length ? title + ' · ' + complete + ' of ' + project.length + ' complete' : '';
+    }).filter(Boolean), '',
     ...goals.map(g => [g.target, g.stage, g.task].join(' · '))
   ].join('\n'));
   el('milestones').replaceChildren();

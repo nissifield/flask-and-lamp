@@ -1,4 +1,4 @@
-"""Check a new, default loopback Podman installation without changing it."""
+"""Check a default loopback Podman installation without changing it."""
 import argparse
 import os
 from pathlib import Path
@@ -17,7 +17,23 @@ def free(port):
             return False
 
 
-def main(argv=None):
+def account_file():
+    return Path.home() / ".local/share/flask-and-lamp/accounts.json"
+
+
+def custom_config():
+    folder = Path(__file__).resolve().parents[1]
+    overrides = (".env", "compose.override.yaml", "compose.override.yml", "docker-compose.override.yml")
+    return (any(os.path.lexists(folder / name) for name in overrides)
+            or any(os.getenv(k) for k in ("COMPOSE_PROJECT_NAME", "COMPOSE_FILE", "PORTAL_IP",
+                                          "PORTAL_SCHEME", "CONTAINER_HOST", "CONTAINER_CONNECTION",
+                                          "DOCKER_HOST", "PODMAN_CONNECTIONS_CONF"))
+            or any(k.startswith("PODMAN_COMPOSE_") and k not in (
+                "PODMAN_COMPOSE_WARNING_LOGS", "PODMAN_COMPOSE_PROVIDER") for k in os.environ)
+            or os.getenv("FLASK_LAMP_ENGINE", "podman") != "podman")
+
+
+def main(argv=None, *, returning=False):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--memory-mib", type=int, help="Installed memory needed for your workload")
     parser.add_argument("--storage-gib", type=int, help="Free volume storage needed, including planned growth")
@@ -39,21 +55,21 @@ def main(argv=None):
         print(f"Installed memory {memory / 2**30:.1f} GiB")
         if limits.memory_mib:
             check(memory >= limits.memory_mib * 2**20, "Installed memory is below your selected target.")
-    for port in (8080, 8081):
-        check(free(port), f"Loopback port {port} unavailable. Check for an existing server.")
-    credentials = Path.home() / ".local/share/flask-and-lamp/accounts.json"
-    check(not credentials.exists() and not credentials.is_symlink(),
-          "Existing account file. Check the original installation before continuing.")
-    check(not (Path(__file__).resolve().parents[1] / ".env").exists()
-          and not any(os.getenv(k) for k in ("COMPOSE_PROJECT_NAME", "COMPOSE_FILE", "PORTAL_IP")),
-          "Custom configuration detected. Check the project, volume and network addresses manually.")
+    if not returning:
+        for port in (8080, 8081):
+            check(free(port), f"Loopback port {port} unavailable. Check for an existing server.")
+        check(not os.path.lexists(account_file()),
+              "Existing account file. Check the original installation before continuing.")
+    if custom_config():
+        print("Custom configuration detected. Check the project, volume and network addresses manually.")
+        return 1
     for tool in ("podman", "podman-compose"):
         check(shutil.which(tool), "Missing " + tool)
     if shutil.which("podman") and shutil.which("podman-compose"):
         try:
             def output(*args):
-                return subprocess.check_output(args, text=True, timeout=20).strip()
-            print(output("podman-compose", "--version"))
+                return subprocess.check_output(args, text=True, timeout=20, stderr=subprocess.DEVNULL).strip()
+            output("podman-compose", "--version")
             info = output("podman", "info", "--format", "{{.Host.Security.Rootless}} {{.Store.VolumePath}}")
             rootless, folder = info.split(" ", 1)
             check(rootless == "true", "Use a rootless Podman account.")
@@ -66,13 +82,17 @@ def main(argv=None):
             print(f"Free volume storage {free_bytes / 2**30:.1f} GiB")
             if limits.storage_gib:
                 check(free_bytes >= limits.storage_gib * 2**30, "Available storage is below your selected target.")
-            existing = subprocess.run(["podman", "volume", "exists", "flask-and-lamp_classroom"], timeout=20)
-            check(existing.returncode == 1, "Existing or unreadable classroom volume. Check before setup.")
+            existing = subprocess.run(["podman", "volume", "exists", "flask-and-lamp_classroom"],
+                                      timeout=20, capture_output=True)
+            if returning:
+                check(existing.returncode == 0, "Cannot find the original classroom volume. Keep existing files.")
+            else:
+                check(existing.returncode == 1, "Existing or unreadable classroom volume. Check before setup.")
         except (OSError, ValueError, subprocess.SubprocessError):
             problems.append("Container storage or Compose could not be checked.")
     for reason in problems:
         print("Review •", reason)
-    if not problems:
+    if not problems and not returning:
         print("Default preflight passed. Check capacity for selected content and backups before installing.")
     return int(bool(problems))
 

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Start here · Flask and Lamp</title>
+<style>
+* { box-sizing: border-box }
+body { max-width: 46rem; margin: auto; padding: 1rem; font: 1.08rem/1.5 system-ui, sans-serif; color: #203e35; background: #fffdf6; overflow-wrap: anywhere }
+a { color: #16544a; font-weight: 650; text-underline-offset: .22em }
+:focus-visible { outline: 3px solid #a3330e; outline-offset: 4px }
+h1, h2, h3 { font-family: Georgia, serif; letter-spacing: -.03em; line-height: 1.1; margin-bottom: .45em }
+h1 { font-size: clamp(2rem, 6vw, 3.5rem) }
+h2 { font-size: 1.9em }
+nav { display: grid; gap: .6em }
+nav a, article, aside { padding: 1em; border-radius: 1em; background: #e0eee5 }
+nav a:first-child { background: #194d40; color: white }
+nav a:nth-child(3), aside { background: #f8e7c8 }
+section, article, aside { margin-top: 1.4em }
+article { border: 1px solid #8ea79a; background: white }
+article h2 { margin-top: .3em }
+.dots { display: grid; grid-template-columns: repeat(6, 1fr); gap: .45em; max-width: 17em; list-style: none; margin: 1em auto; padding: 0 }
+.dots span { border: 2px solid; border-radius: 50%; aspect-ratio: 1 }
+.answer { border-bottom: 1px solid #52685d; padding-bottom: 2em }
+details { margin-top: 1em }
+summary { cursor: pointer; font-weight: bold; padding: .5em }
+code { background: #e0eee5; padding: .1em }
+li + li { margin-top: .5em }
+footer { margin: 2em 0 }
+@media print {
+  @page { margin: 18mm }
+  body { max-width: none; padding: 0; color: black; background: white; font: 13pt/1.35 sans-serif }
+  body > :not(main), main > :not(article), article a { display: none }
+  article { border: 0; margin: 0; padding: 0 }
+  .answer { padding-bottom: 18mm }
+}
+</style>
+</head>
+<body>
+<header id="top">
+  <b>Flask and Lamp · Family guide</b>
+  <h1>Start with ten minutes together</h1>
+  <p>Choose what you need today. This page works from your downloaded folder, even without internet. It saves no answers.</p>
+  <nav aria-label="Where to start">
+    <a href="#activity">Try a lesson on paper</a>
+    <a href="#new">Set up a new classroom</a>
+    <a href="#return">Return or finish an interrupted setup</a>
+  </nav>
+  <p>Use your browser’s Print or Save as PDF command. Only the learner activity prints. You can also draw along with a pencil and scrap paper.</p>
+</header>
+<main>
+<article id="activity" aria-labelledby="lesson">
+  <b>Flask and Lamp · Maths and kindness · 10 minutes</b>
+  <h2 id="lesson">A picnic for everyone</h2>
+  <p>You have twelve orange slices to share at a picnic. Everyone should get the same number. Each circle below stands for one slice.</p>
+  <div class="dots" role="img" aria-label="Twelve circles in two rows of six">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <h3>1. Make three plates</h3>
+  <p>Draw three plates. Give each plate one slice at a time until all twelve are shared. Use marks or counters, or tell someone what to draw.</p>
+  <p class="answer">How many slices does each person get?</p>
+  <h3>2. Welcome another neighbour</h3>
+  <p>Now four people are at the picnic. Share the same twelve slices again. How could you check that everyone has an equal share?</p>
+  <p class="answer">Draw or explain your new arrangement.</p>
+  <h3>3. Talk together</h3>
+  <p class="answer">What could you say to help a new guest feel welcome?</p>
+  <a href="#top">Back to choices</a>
+</article>
+<aside aria-label="For the adult">
+  <details>
+    <summary>Adult notes and answers</summary>
+    <p>Spend two minutes counting, five sharing and three explaining. Three plates get four slices each. Four plates get three each. Ask the learner to count each group and then the total.</p>
+    <p>If the second arrangement is tricky, start again with twelve marks. Point to each plate in turn. For a stretch, ask how the same twelve slices could serve six people.</p>
+    <p>Invite a connection to Jesus’ teaching about caring for a neighbour in Luke 10. Keep the learner’s drawing if you want to compare it next week.</p>
+  </details>
+</aside>
+<section id="new" aria-labelledby="new-title">
+  <h2 id="new-title">Set up a new classroom</h2>
+  <p>Choose this when you want saved work and parent reports. If anyone has already started a classroom on this computer, <a href="#return">check it first</a>.</p>
+  <ol>
+    <li>Use a regular Linux account on an x86‑64 or ARM64 computer. Ask a helper to install Python 3.10 or later, rootless Podman, podman-compose 1.6.0 and curl if needed.</li>
+    <li>Open a terminal in the extracted project folder containing <b>classroom</b> and <b>docs</b>. Run <code>python3 classroom/start.py</code> and choose <b>2</b>.</li>
+    <li>Review the checks before confirming. Setup needs internet for downloads. Keep it on this computer and use the sample accounts first.</li>
+  </ol>
+  <p>Use the learner account for the lesson. Sign out before using the separate parent account to see results. Never send anyone your passwords or a screen capture of them.</p>
+  <a href="#top">Back to choices</a>
+</section>
+<section id="return" aria-labelledby="return-title">
+  <h2 id="return-title">Return or recover</h2>
+  <p>On the original computer, use the same Linux account and project folder. Run <code>python3 classroom/start.py</code> and choose <b>3</b>. Keep the existing classroom data and login file together. If the result is unclear, stop and use the <a href="first-run.md">recovery steps</a> with a trusted helper.</p>
+  <p>When the checks pass, open the address the guide shows. Sign in as <b>learner</b>, open <b>The Good Samaritan</b>, finish the activity and try the quiz. Sign out. As <b>parent</b>, open <b>Coach → Quizzes</b> and look for <b>Sample Learner</b>. Sign out again.</p>
+  <p>After the lesson downloads, try it again without internet while the classroom is running. Phone and router controls are optional. Choose <b>4</b> in the guide later if you want them.</p>
+</section>
+</main>
+<footer><a href="#top">Back to choices</a></footer>
+</body>
+</html>

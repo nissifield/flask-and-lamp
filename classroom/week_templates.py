@@ -7,7 +7,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 PLANNER = ROOT / "parent/learning.js"
-TERMS = ("term.html", "term-two.html", "term-three.html")
+TERMS = ("term.html", "term-two.html", "term-three.html", "term-four.html")
 
 
 def single(pattern, source):

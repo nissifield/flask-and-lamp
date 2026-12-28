@@ -76,6 +76,7 @@ summary { font-size:1.4rem }
 :root { --term-title:"Willow Bend" }
 :root[data-term="harbour"] { --term-title:"Harbour Lights" }
 :root[data-term="clockwork"] { --term-title:"The Clockwork Fair · CF1" }
+:root[data-term="mountain"] { --term-title:"Mountain Mail · MM1" }
 @page {
  @bottom-right { content:var(--term-title) "   ·   " counter(page) " / " counter(pages); font:9pt system-ui,sans-serif; color:#335749 }
 }

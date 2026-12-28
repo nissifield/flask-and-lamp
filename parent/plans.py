@@ -150,7 +150,7 @@ def validate(plan):
     for p in people:
         require(set(p) - {"hagezi", "social", "goals"} == {"name", "devices", "lists", "pauses"})
         goals = p.get("goals", [])
-        require(type(goals) is list and len(goals) <= 36, "Use up to 36 milestones per profile.")
+        require(type(goals) is list and len(goals) <= 46, "Use up to 46 milestones per profile.")
         for goal in goals:
             require(type(goal) is dict and set(goal) - {"records"} == {"task", "target", "stage"})
             task = goal["task"]

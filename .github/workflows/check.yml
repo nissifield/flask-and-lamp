@@ -68,6 +68,7 @@ jobs:
       - run: python3 tests/backup.py
       - run: python3 tests/setup_recovery.py
       - run: python3 tests/preflight.py
+      - run: python3 tests/start.py
       - run: python3 classroom/week_templates.py
       - run: python3 tests/weekly.py
       - run: python3 tests/filters.py

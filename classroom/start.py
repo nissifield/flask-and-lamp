@@ -1,0 +1,156 @@
+"""Guide a family through the default local classroom without handling passwords."""
+import os
+from pathlib import Path
+import shutil
+import stat
+import subprocess
+import sys
+
+import preflight
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PROJECT = "flask-and-lamp"
+COMPOSE = ("podman-compose", "-f", "compose.yaml", "-p", PROJECT)
+ACCOUNT = "~/.local/share/flask-and-lamp/accounts.json"
+RECOVERY = ("Keep the classroom and login file together. Follow Return or recover in "
+            "docs/first-run.md with the original owner.")
+# Inspect booleans only. Neither account names nor credentials leave the classroom.
+STATUS = """
+from kolibri.core.auth.models import Facility, FacilityUser
+from kolibri.core.device.utils import device_provisioned
+flags = (device_provisioned(), Facility.objects.exists(), FacilityUser.objects.exists())
+print('LAMP_READY' if all(flags) else 'LAMP_PARTIAL' if any(flags) else 'LAMP_EMPTY')
+"""
+
+
+def run(*command, data="", timeout=30, capture=False):
+    # Keep all child diagnostics private, including installer tracebacks and logs.
+    result = subprocess.run(command, cwd=ROOT, input=data, check=True, timeout=timeout,
+                            text=True, stdout=subprocess.PIPE if capture else subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL)
+    return result.stdout.strip() if capture else None
+
+
+def stop(message):
+    print(message)
+    return 1
+
+
+def login_file():
+    # lexists alone cannot distinguish missing files from unreadable paths.
+    try:
+        info = preflight.account_file().lstat()
+    except FileNotFoundError:
+        return False
+    if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077 or not info.st_size:
+        raise ValueError("Check file permissions")
+    return True
+
+
+def check_classroom():
+    # Never direct a parent to an unrelated service on these ports.
+    users = run("podman", "ps", "-a", "--filter", "volume=" + PROJECT + "_classroom",
+                "--format", "{{.Names}}", capture=True)
+    if users != PROJECT + "_kolibri_1":
+        raise ValueError("Unconfirmed classroom volume")
+    for port in (8080, 8081):
+        binding = run("podman", "port", PROJECT + "_portal_1", f"{port}/tcp", capture=True)
+        if binding != f"127.0.0.1:{port}":
+            raise ValueError("Unexpected address")
+    run("sh", "tests/smoke.sh", timeout=90)
+    reply = run(*COMPOSE, "exec", "-T", "kolibri", "kolibri", "manage", "shell",
+                data=STATUS, capture=True, timeout=90)
+    results = [line for line in reply.splitlines() if line.startswith("LAMP_")]
+    if len(results) != 1 or results[0] not in ("LAMP_READY", "LAMP_EMPTY"):
+        raise ValueError("Inconclusive classroom state")
+    return results[0]
+
+
+def first_report():
+    print("Open http://127.0.0.1:8080/ on this computer and choose Open classroom.")
+    print("Use your existing passwords. The starter’s initial logins are in", ACCOUNT)
+    print("Open this file privately. Never paste it into chat or a support ticket.")
+    print("1. As learner, open The Good Samaritan. Finish the activity, try the quiz and sign out.")
+    print("2. As parent, open Coach → Quizzes. Find Sample Learner’s result and sign out.")
+    print("3. Try the downloaded lesson offline while the classroom is running.")
+    print("Sign out before pausing with podman-compose stop. See docs/first-run.md to return.")
+    return 0
+
+
+def guide(returning):
+    if sys.version_info < (3, 10) or not all(shutil.which(tool) for tool in ("curl", "sh")):
+        return stop("Ask a helper for Python 3.10 or later, curl and a Linux shell. See docs/first-run.md.")
+    if preflight.main([], returning=returning):
+        return stop(RECOVERY if returning else "Use option 3 for an existing classroom. Otherwise see docs/first-run.md.")
+    if not returning:
+        print("This creates a classroom on this computer only. Internet is needed for the software and three books.")
+        print("It creates sample accounts and stores their initial passwords privately in", ACCOUNT)
+        print("Allow space for downloads and backups. Keep this terminal open until setup finishes.")
+        if input("Type START to continue, or press Enter to cancel. ").strip() != "START":
+            print("Cancelled before installation.")
+            return 0
+        # Repeat the gates after the user has had time to read the prompt.
+        if preflight.main([]) or login_file() or run(
+                "podman", "ps", "-a", "--filter", "label=io.podman.compose.project=" + PROJECT,
+                "--format", "{{.ID}}", capture=True):
+            return stop(RECOVERY)
+        print("Starting the classroom. Downloads may take several minutes.", flush=True)
+        run(*COMPOSE, "up", "-d", "--wait", "--wait-timeout", "180", timeout=1200)
+
+    print("Checking the local classroom and account setup.", flush=True)
+    if returning:
+        # A stopped classroom needs the original configuration. Do not recreate containers here.
+        services = run("podman", "ps", "--filter", "label=io.podman.compose.project=" + PROJECT,
+                       "--format", "{{.Names}}", capture=True)
+        if not services:
+            return stop("The default classroom is not running. See Return or recover in docs/first-run.md.")
+    state = check_classroom()
+    if state == "LAMP_READY":
+        if returning and login_file():
+            return first_report()
+        return stop("A classroom already exists. " + RECOVERY)
+    if login_file():
+        return stop("A login file exists but setup is incomplete. " + RECOVERY)
+    if returning:
+        print("This running classroom has no accounts or facility and no initial login file.")
+        print("Retry only if this is your interrupted starter. It downloads three books, creates")
+        print("sample accounts on this computer and stores the initial logins privately in", ACCOUNT)
+        if input("Type RETRY to finish, or press Enter to leave it untouched. ").strip() != "RETRY":
+            print("No changes made.")
+            return 0
+        if preflight.custom_config() or check_classroom() != "LAMP_EMPTY" or login_file():
+            return stop(RECOVERY)
+    print("Preparing lessons and initial accounts. Keep this terminal open.", flush=True)
+    run(sys.executable, "classroom/install.py", timeout=1800)
+    if not login_file() or check_classroom() != "LAMP_READY":
+        return stop(RECOVERY)
+    return first_report()
+
+
+def main():
+    print("Flask and Lamp")
+    print("1  Try a ten-minute paper lesson offline")
+    print("2  Set up a new local classroom")
+    print("3  Return to a classroom or check an interrupted setup")
+    print("4  Learn about optional phone and router controls")
+    try:
+        choice = input("Choose 1–4, or press Enter to stop. ").strip()
+        if choice == "1":
+            print("Open docs/start-here.html in your browser. Choose Try a lesson on paper.")
+            print("Use twelve marks to share a picnic between three people, then four.")
+        elif choice in ("2", "3"):
+            return guide(returning=choice == "3")
+        elif choice == "4":
+            print("Lessons work without device controls. Read Optional household controls in docs/first-run.md.")
+        elif choice:
+            return stop("Choose a number from 1 to 4 next time. No changes made.")
+        return 0
+    except (EOFError, KeyboardInterrupt):
+        return stop("Stopped. If setup started, use option 3 before retrying.")
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return stop("Setup could not be confirmed. " + RECOVERY)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

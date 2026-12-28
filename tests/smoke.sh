@@ -21,6 +21,7 @@ curl -fsS "$base/garden.html" | grep -F "Present your plan" >/dev/null
 curl -fsS "$base/term.html" | grep -F "Welcome to Willow Bend" >/dev/null
 curl -fsS "$base/term-two.html" | grep -F "Harbour Lights" >/dev/null
 curl -fsS "$base/term-three.html" | grep -F "The Clockwork Fair" >/dev/null
+curl -fsS "$base/term-four.html" | grep -F "Mountain Mail" >/dev/null
 curl -fsS "$base/term.css" | grep -F ".weeklinks" >/dev/null
 curl -fsS "$base/planning.html" | grep -F "Plan my week" >/dev/null
 curl -fsS "$base/coop.html" | grep -F "Start a Christian learning co-op" >/dev/null

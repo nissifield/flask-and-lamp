@@ -1,0 +1,49 @@
+# Pilot review worksheet
+
+Use a fresh copy for each candidate under [#67](https://github.com/nissifield/flask-and-lamp/issues/67). **No decision is recorded here.** Keep completed worksheets and supporting evidence private. Share only a reviewed, sanitised outcome. A passing test does not authorise recruitment, distribution or use of household devices.
+
+## Identify exactly what was reviewed
+
+| Record | Candidate details |
+| --- | --- |
+| Review ID, date and intended audience | Pending |
+| Source branch, target branch and full reviewed commit | Pending |
+| Candidate CI run, job results and unresolved failures | Pending |
+| Classroom version, portal version, image digests and configuration | Pending |
+| Parent and learner app versions, build codes, package types and verified artifact hashes | Pending |
+| PDF titles, edition IDs, source revision, paper sizes, learner and adult page counts, file hashes | Pending |
+| Included features, exclusions and previous known-good restore point | Pending |
+
+**Earlier evidence only.** The [CI run for e953841](https://github.com/nissifield/flask-and-lamp/actions/runs/52214611844) passed the Android build and Ubuntu 24.04 Podman jobs on x86-64 and ARM64. Its [classroom definition](https://github.com/nissifield/flask-and-lamp/blob/e953841ceecf05b4012c2847c72cb5a4d5533e5d/compose.yaml) pins Kolibri 0.19.5 and Caddy 2.11.9. The manifests record [parent 0.2.6-pilot, code 8](https://github.com/nissifield/flask-and-lamp/blob/e953841ceecf05b4012c2847c72cb5a4d5533e5d/android/AndroidManifest.xml) and [My Lamp 0.2.1, code 3](https://github.com/nissifield/flask-and-lamp/blob/e953841ceecf05b4012c2847c72cb5a4d5533e5d/child/AndroidManifest.xml). Verify the actual candidate independently. Use the source revision and file hash to distinguish PDFs without an edition code. Match the [CF1 learner and teaching pages](curriculum.md) before reprinting.
+
+## Assign checks and retain evidence
+
+Record an independent reviewer role for each check. The person who made a change can demonstrate it. Ask someone else to verify the result. Keep owner decisions separate from reviewer findings. Leave an unavailable check **untested**.
+
+| Review area and role | Evidence to request | Related issues |
+| --- | --- | --- |
+| Privacy and security reviewer | [Private review](review.md#private-review) for sibling isolation, shared screens, sign-out, stale sessions, revoked access, data flows, deletion and backups. Check the final files for secrets. | [#28](https://github.com/nissifield/flask-and-lamp/issues/28), [#29](https://github.com/nissifield/flask-and-lamp/issues/29) |
+| Safeguarding reviewer | Walk through optional parent questions, refusal, withdrawal, tutoring boundaries and an adult concern route. Check that private answers and identifying records stay out of shared sheets. | [#55](https://github.com/nissifield/flask-and-lamp/issues/55), [#58](https://github.com/nissifield/flask-and-lamp/issues/58) |
+| Rights reviewer and project owner | Check the [rights inventory](review.md#source-and-rights-inventory) against each edition, including code, lessons, book illustrations, translations, fonts, narration and other media. Obtain evidence of permission for printing, adaptation and redistribution separately. Record the owner’s licence choices and exclusions. | [#32](https://github.com/nissifield/flask-and-lamp/issues/32), [#39](https://github.com/nissifield/flask-and-lamp/issues/39) |
+| Educator and local adviser | Try the [teaching week](weekly-pilot.md), sample marking, correction, missed work and handover. Check objectives, age fit and equivalent paper tasks. Resolve [regional uncertainties](planning.md) before making local claims. | [#33](https://github.com/nissifield/flask-and-lamp/issues/33), [#49](https://github.com/nissifield/flask-and-lamp/issues/49) |
+| Independent theological reviewer | Compare Scripture references with retellings, check context and denominational assumptions, and try the alternative for a family that declines a devotional activity. Record suggested corrections by lesson and edition. | [#20](https://github.com/nissifield/flask-and-lamp/issues/20), [#33](https://github.com/nissifield/flask-and-lamp/issues/33) |
+| Accessibility reviewer and device operator | Complete the [physical and assistive technology checks](pilot-support.md#repeat-the-check-on-spare-equipment). Include keyboard, zoom, speech, touch, printer margins, page order, denied permissions, power restrictions and safe removal. | [#30](https://github.com/nissifield/flask-and-lamp/issues/30), [#66](https://github.com/nissifield/flask-and-lamp/issues/66) |
+| Release operator and owner | Rehearse [upgrade and reversal](review.md#upgrade-and-reversal). Verify signers, approved checksums, private package exclusions and a restored score. Record exactly which artifacts the owner permits to leave the test environment. | [#26](https://github.com/nissifield/flask-and-lamp/issues/26), [#67](https://github.com/nissifield/flask-and-lamp/issues/67) |
+
+Copy one row per finding. Use **pass**, **fail**, **untested** or **excluded with reason**. Record original failures even after a fix. Repeat affected checks when the commit, signer, content or deployment changes.
+
+| Review area, independent role and date | Evidence reference and result | Residual limit, issue link and owner | Fix revision, retest date, evidence and outcome |
+| --- | --- | --- | --- |
+| | | | |
+
+## Make three separate decisions
+
+For each stage record **hold**, **decline** or **approve for the stated scope**, with a decision-maker role, date, evidence reference, allowed artifacts, exclusions and next review. A blank row grants no permission. Stop on an unexplained data disclosure, unsafe activity, failed recovery or unverified permission affecting the proposed use.
+
+| Stage | Check before deciding | Decision, scope, evidence and date |
+| --- | --- | --- |
+| Internal rehearsal | Isolate fictional profiles, test equipment and rollback copies. Agree the test boundary and cleanup owner. | Pending |
+| External adult pilot | Obtain explicit permission to invite adults first. Define scope, accessibility support, stop and withdrawal routes, anonymous notes and a deletion date. Obtain individual consent before participation. Use the [pilot protocol](review.md#independent-family-pilot) and [scorecard](first-run.md#pilot-scorecard-for-a-facilitator). | Pending |
+| Release | Resolve or exclude affected findings, review the final package and support claims, confirm rights and signing authority, and record explicit owner approval for each distribution channel. | Pending |
+
+Permission to participate does not include permission to publish findings. Keep participant contact details, private notes, credentials, device identifiers, household builds and raw test logs out of the review pack.

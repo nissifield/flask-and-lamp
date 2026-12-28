@@ -2,11 +2,17 @@
 
 Use this exercise to compare a family's usual process with the working prototype. Use fictional work throughout. Save no account names, photos, contact details or copies of personal records. Arrange consent before involving independent adults. Leave participants free to stop or skip any step.
 
+## Gather the rehearsal kit
+
+Download the [offline bridge kit](../materials/pilot/bridge-kit.zip) and extract it before starting. The facilitator opens `docs/bridge-pilot.html`. Use the separate [participant sheet](../materials/pilot/participant-a4.pdf) to introduce the activity. The [facilitator pages](../materials/pilot/facilitator-a4.pdf) include private event cards, a comparison sheet and the reset instructions. Print single-sided to keep the pages separate. Both paper sizes are in the kit. Use the same task and paper size for both rounds.
+
+See [first use](first-run.md), the [equipment guide](pilot-support.md) and the [review worksheet](pilot-review.md). A rehearsal can use a disposable test copy and fictional profiles without inviting anyone. Obtain approval before recruiting independent adults. Do not use the public issue tracker for participant responses.
+
 ## Start with four days
 
 On the home page, choose **Plan my week**. For paper only, pick a format and print a blank sheet. Keep its heading general. Write personal details on the paper afterwards. For the private planner, add one profile per learner, open **Plan my week**, select a start date and tick the available days. Choose a review day and a starting plan. Select **Preview week** before saving. One working week holds up to 60 activities. Replacing it does not create a history. Keep your own copies.
 
-Choose any of the ten weeks from Willow Bend, Harbour Lights or The Clockwork Fair. Select **Today** to see one day, or **Next unfinished activity** to resume the first unfinished task on the selected learner’s sheet. If a learner needs to miss a day, choose that learner and date and open **Reschedule a learner’s day**. Check the destination, minutes and adult help before moving. The preview includes shared work in the new total but leaves it in place. Undo restores the previous week.
+Choose any of the ten weeks from Willow Bend, Harbour Lights, The Clockwork Fair or Mountain Mail. Select **Today** to see one day, or **Next unfinished activity** to resume the first unfinished task on the selected learner’s sheet. If a learner needs to miss a day, choose that learner and date and open **Reschedule a learner’s day**. Check the destination, minutes and adult help before moving. The preview includes shared work in the new total but leaves it in place. Undo restores the previous week.
 
 Choose **Shared only** for group activities. A learner's sheet adds their own activities to the shared ones. A shared activity has one completion mark for the group. Use individual tasks or milestone records when outcomes differ. **Adult help** flags days when more than one activity needs an adult. Allocate separate times yourself. The schedule has dates and durations, without appointment times. Record a fixed appointment time in its title. Save privately since the sheet includes the selected learner's name.
 

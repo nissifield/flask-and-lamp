@@ -210,12 +210,16 @@
 <p>Anyone with planner access can read these milestones. Save each change before editing another milestone. Choose one profile per learner. Record classroom work by hand after reviewing it together.</p>
 <details id="term-plan">
 <summary>Plan a term</summary>
-<p>Choose the first review date. Each week gets one editable milestone. Allow for school holidays by changing individual dates after saving.</p>
+<p>Choose the first review date. Each week gets one editable milestone. Set any holidays before saving. Existing review dates stay as they are.</p>
 <form id="add-term" autocomplete="off">
 <label for="review-term">Ten-week project</label>
 <select id="review-term"></select>
 <label for="first-review">Week one review date</label>
 <input id="first-review" required type="date" min="0001-01-01" max="9999-10-29">
+<details id="term-holidays"><summary>Allow for breaks</summary>
+<p>Enter the number of extra weeks off before a review. Later reviews move too. Leave zero for an ordinary week.</p>
+<div class="pair" id="term-breaks"></div>
+</details>
 <p role="status" id="term-status"></p>
 <ol id="term-preview"></ol>
 <button class="primary" disabled>Add ten milestones</button>
@@ -228,10 +232,50 @@
 <input id="target" required type="date" max="9999-12-31">
 <button class="primary">Add milestone</button>
 </form>
+<p id="goal-spaces"></p>
 <p id="progress-note" role="status"></p>
 <p id="progress-review" hidden></p>
 <details id="portfolio" hidden>
 <summary>Review work and prepare a handover</summary>
+<details id="coach-check">
+<summary>Compare a Kolibri quiz or lesson</summary>
+<p id="coach-learner"></p>
+<p>In your local classroom open <b>Coach → Quizzes</b> or <b>Coach → Lessons</b>. Choose the class and activity, then check the learner and work date. Compare one observation here. Keep both accounts private and sign out of both tools afterwards.</p>
+<form id="coach-form" autocomplete="off">
+<label>Milestone<select id="coach-goal" required></select></label>
+<label>Task or short title<input id="coach-task" required maxlength="48" spellcheck="false"></label>
+<p>Use the same task, edition and attempt as the paper record if known. Leave unavailable details blank.</p>
+<div class="pair">
+<label>Edition<input id="coach-edition" maxlength="12" placeholder="A"></label>
+<label>Attempt<input id="coach-attempt" maxlength="12" placeholder="First try"></label>
+<label>Coach report<select id="coach-source"><option>Quiz</option><option>Lesson</option></select></label>
+<label>What did you see?<select id="coach-result" required></select></label>
+<label>Work date, if known<input id="coach-date" type="date" min="0001-01-01" max="9999-12-31"></label>
+<label>Reported score %<input id="coach-score" type="number" min="0" max="100" step="1" disabled></label>
+</div>
+<p>Enter a whole percentage only if reported. A submitted zero counts. Leave unmarked work blank. Lesson completion alone says nothing about understanding.</p>
+<button id="coach-compare">Compare with saved work</button>
+<button id="coach-clear" type="button">Cancel comparison</button>
+</form>
+<p id="coach-message" tabindex="-1" role="status"></p>
+<div id="coach-preview" hidden>
+<h4>Observation to check</h4>
+<p id="coach-observation"></p>
+<p id="coach-match"></p>
+<div id="coach-candidates">
+<label>Inspect a saved record<select id="coach-existing"></select></label>
+<p id="coach-detail"></p>
+<button id="coach-inspect" type="button">Open existing record</button>
+<button id="coach-note" type="button">Draft private source note</button>
+<p id="coach-note-hint"></p>
+</div>
+<div id="coach-new">
+<label class="check"><input id="coach-distinct" type="checkbox">I checked this learner and the saved work. This is a separate attempt.</label>
+<button id="coach-prepare" type="button" disabled>Prepare separate attempt</button>
+</div>
+<p>Review the entry form before saving. A source note leaves the original evidence and score intact. Nothing is sent to Kolibri.</p>
+</div>
+</details>
 <div id="work-overview" hidden role="region" aria-labelledby="work-overview-title">
 <div class="spread"><h3 id="work-overview-title">Progress by work date</h3>
 <button type="button" id="work-entry-jump">Go to work entry</button></div>
@@ -255,7 +299,7 @@
 <button type="button" id="work-jump">Review matching records</button>
 </div>
 </div>
-<p>Record paper, spoken or practical work. For digital work, check the learner’s Kolibri coach report first. These are manual records and do not change Kolibri results or complete the milestone.</p>
+<p>Record paper, spoken or practical work. Compare classroom results above before recording them. These manual entries do not change Kolibri results or complete the milestone.</p>
 <form id="work-entry" autocomplete="off">
 <h3 id="work-heading">Record work</h3>
 <label for="work-goal">Milestone</label>

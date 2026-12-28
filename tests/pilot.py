@@ -129,6 +129,65 @@ def https_test(work, host, ca, credentials):
     print("HTTPS learner activity, book, quiz, coach report and sign-out passed")
 
 
+def review_quiz():
+    """An adult has checked the known fictional attempt in the coach report."""
+    from datetime import date
+
+    with sync_playwright() as pw, tempfile.TemporaryDirectory() as home:
+        browser = pw.chromium.launch()
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.set_default_timeout(8000)
+        server = subprocess.Popen([sys.executable, ROOT / "parent/dashboard.py", "--port", "0"],
+                                  env=dict(os.environ, HOME=home), stdout=subprocess.PIPE, text=True)
+        try:
+            server.stdout.readline()
+            link = server.stdout.readline().strip()
+            assert link.startswith("http://127.0.0.1:")
+            page.goto(link)
+            page.fill("#person", "Sample Learner")
+            page.press("#person", "Enter")
+            expect(page.locator("#heading")).to_have_text("Sample Learner")
+            page.press("#learning > summary", "Enter")
+            page.fill("#task", "Retell the story")
+            day = date.today().isoformat()
+            page.fill("#target", day)
+            page.press("#add-goal button", "Enter")
+            expect(page.locator("#portfolio")).to_be_visible()
+            page.press("#portfolio > summary", "Enter")
+            path = Path(home) / ".local/share/flask-and-lamp/parent/plan.json"
+            prior = path.read_bytes()
+            for attempt in range(2):
+                page.press("#coach-check > summary", "Enter")
+                page.fill("#coach-task", QUIZ)
+                page.fill("#coach-attempt", "First")
+                page.select_option("#coach-source", "Quiz")
+                page.select_option("#coach-result", "Submitted")
+                page.fill("#coach-date", day)
+                page.fill("#coach-score", "100")
+                page.press("#coach-compare", "Enter")
+                expect(page.locator("#coach-observation")).to_contain_text("100%")
+                if attempt:
+                    expect(page.locator("#coach-new")).to_be_hidden()
+                    expect(page.locator("#coach-match")).to_contain_text("matches saved work")
+                    break
+                page.check("#coach-distinct")
+                page.press("#coach-prepare", "Enter")
+                expect(page.locator("#work-score")).to_have_value("100")
+                assert prior == path.read_bytes()
+                page.press("#work-save", "Enter")
+                expect(page.locator("#work-list article")).to_have_count(1)
+            record, = json.loads(path.read_text())["people"][0]["goals"][0]["records"]
+            assert record["kind"] == "Kolibri" and record["score"] == 100
+            page.press("#logout", "Enter")
+            expect(page.locator("#locked")).to_be_visible()
+            assert QUIZ not in page.content()
+        finally:
+            server.terminate()
+            server.wait()
+            browser.close()
+    print("Coach observation confirmed once in an isolated planner and duplicate blocked", flush=True)
+
+
 def pilot(work):
     project = "lamp-pilot-" + secrets.token_hex(6)
     # Isolate Compose from household .env files and SELinux relabelling of the source tree.
@@ -196,6 +255,7 @@ networks:
         compose("down")
         up()
         browser_test(accounts, coach=True)
+        review_quiz()
         print("Coach verified the saved learner report after recreation and signed out", flush=True)
     finally:
         compose("down", "--volumes")

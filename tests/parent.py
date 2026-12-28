@@ -83,12 +83,12 @@ def plan_checks():
         dict(name="Games", kind="block", sites=["games.example", "GAMES.example."]),
         dict(name="Exceptions", kind="allow", sites=["read.games.example"])]))
 
-    goals = [dict(task="Read", target="2028-02-29", stage="Planned") for _ in range(36)]
+    goals = [dict(task="Read", target="2028-02-29", stage="Planned") for _ in range(46)]
     validate(dict(people=[dict(p, goals=goals)], lists=plan["lists"]))
     try:
         validate(dict(people=[dict(p, goals=goals + goals[:1])], lists=plan["lists"]))
     except ValueError as error:
-        assert "36 milestones" in str(error)
+        assert "46 milestones" in str(error)
     else:
         raise AssertionError("Too many milestones accepted")
 
@@ -604,7 +604,7 @@ def check(browser, directory):
         assert "Sam" in report and "Complete · Sketch three seedlings" in report
         assert mac not in report and "Recreation" not in report
         review_work(page)
-        page.press("#term-plan summary", "Enter")
+        page.press("#term-plan > summary", "Enter")
         page.fill("#first-review", "2028-02-25")
         expect(page.locator("#term-preview li")).to_have_count(10)
         expect(page.locator("#term-preview li").last).to_contain_text("2028-04-28")
@@ -613,8 +613,8 @@ def check(browser, directory):
         expect(page.locator("#goal-stage-0")).to_have_value("Complete")
         expect(page.locator("#goal-target-1")).to_have_value("2028-02-25")
         expect(page.locator("#goal-target-10")).to_have_value("2028-04-28")
-        expect(page.locator("#term-plan summary")).to_be_focused()
-        page.press("#term-plan summary", "Enter")
+        expect(page.locator("#term-plan > summary")).to_be_focused()
+        page.press("#term-plan > summary", "Enter")
         page.fill("#first-review", "2028-04-01")
         expect(page.locator("#add-term button")).to_be_disabled()
         expect(page.locator("#term-status")).to_contain_text("already")
@@ -627,7 +627,7 @@ def check(browser, directory):
             page.press("#add-term button", "Enter")
             expect(page.locator("#progress-note")).to_contain_text(f"1 of {count} complete")
             expect(page.locator(f"#goal-target-{count-10}")).to_have_value(due)
-            page.press("#term-plan summary", "Enter")
+            page.press("#term-plan > summary", "Enter")
             page.select_option("#review-term", term)
             expect(page.locator("#add-term button")).to_be_disabled()
             expect(page.locator("#term-status")).to_contain_text("already has " + term)
@@ -841,6 +841,173 @@ def overview(browser, home):
         page.close()
 
 
+def reconcile(browser, home):
+    """Compare only an adult's observations. Never connect to a classroom from this test."""
+    paper = dict(ref="Bridge · A · First", date="2027-03-10", kind="Paper", status="Reviewed",
+                 score=85, note="Folder 17", feedback="Explain one choice", next="Try a span",
+                 role="Parent", followup="2027-03-15")
+    goal = dict(task="Observe structures", stage="Practising", target="2027-03-17", records=[paper])
+    second = dict(task="Revisit a bridge", stage="Planned", target="2027-03-20")
+    sibling = dict(goal, records=[dict(paper, note="Sibling folder", score=92)])
+    group = [dict(name=name, devices=[], lists=[], pauses=[], goals=goals)
+             for name, goals in [("Lou", [goal, second]), ("Kai", [sibling])]]
+    path = Path(home) / ".local/share/flask-and-lamp/parent/plan.json"
+    path.parent.mkdir(parents=True, mode=0o700)
+    path.write_text(json.dumps(validate(dict(people=group, lists=[]))))
+    path.chmod(0o600)
+    before = path.read_bytes()
+    page = browser.new_page(viewport={"width": 320, "height": 740})
+    page.set_default_timeout(5000)
+    errors, requests = [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("request", lambda request: requests.append(request.url))
+
+    def open_coach():
+        for panel in ("learning", "portfolio", "coach-check"):
+            if not page.locator("#" + panel).evaluate("item => item.open"):
+                page.press("#" + panel + " > summary", "Enter")
+
+    def compare(task, attempt, date="2027-03-10", result="Submitted", score="", source="Quiz"):
+        open_coach()
+        page.select_option("#coach-goal", "1")
+        page.fill("#coach-task", task)
+        page.fill("#coach-edition", "A")
+        page.fill("#coach-attempt", attempt)
+        page.select_option("#coach-source", source)
+        page.select_option("#coach-result", result)
+        page.fill("#coach-date", date)
+        if result == "Submitted":
+            page.fill("#coach-score", score)
+        page.press("#coach-compare", "Enter")
+        expect(page.locator("#coach-message")).to_be_focused()
+        expect(page.locator("#coach-preview")).to_be_visible()
+
+    def separate():
+        expect(page.locator("#coach-prepare")).to_be_disabled()
+        page.check("#coach-distinct")
+        page.press("#coach-prepare", "Enter")
+        expect(page.locator("#work-ref")).to_be_focused()
+        expect(page.locator("#work-kind")).to_have_value("Kolibri")
+
+    server, link = start()
+    try:
+        page.goto(link)
+        expect(page.locator("#heading")).to_have_text("Lou")
+        page.wait_for_load_state("networkidle")
+        requests.clear()
+        for result in ("No attempt seen", "Unknown or stale"):
+            compare("Bridge", "First", result=result)
+            expect(page.locator("#coach-message")).to_contain_text("No confirmed attempt")
+            expect(page.locator("#coach-score")).to_be_disabled()
+            expect(page.locator("#coach-new")).to_be_hidden()
+            expect(page.locator("#coach-note")).to_be_hidden()
+        compare("Bridge", "First", date="")
+        expect(page.locator("#coach-message")).to_contain_text("Confirm the work date")
+        expect(page.locator("#coach-new")).to_be_hidden()
+        compare("Bridge", "First", score="0")
+        expect(page.locator("#coach-observation")).to_contain_text("Lou · Revisit a bridge")
+        expect(page.locator("#coach-observation")).to_contain_text("Submitted · 0%")
+        expect(page.locator("#coach-detail")).to_contain_text("Paper · Reviewed · 85%")
+        expect(page.locator("#coach-new")).to_be_hidden()
+        expect(page.locator("#coach-candidates")).not_to_contain_text("92%")
+        page.fill("#coach-task", "Reworded")
+        expect(page.locator("#coach-preview")).to_be_hidden()
+        expect(page.locator("#coach-observation")).to_have_text("")
+        page.click("#coach-clear")
+        expect(page.locator("#coach-task")).to_have_value("")
+        compare("Reworded", "First", score="0")
+        expect(page.locator("#coach-match")).to_contain_text("Possible match")
+        expect(page.locator("#coach-existing")).to_contain_text("Same date")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.emulate_media(media="print")
+        expect(page.locator("#coach-check")).to_be_hidden()
+        page.emulate_media(media="screen")
+        page.press("#coach-note", "Enter")
+        expect(page.locator("#work-score")).to_have_value("85")
+        expect(page.locator("#work-note")).to_have_value(re.compile(r"Folder 17 / .*Reworded.*Submitted · 0%"))
+        assert path.read_bytes() == before and not requests, requests
+        page.press("#work-save", "Enter")
+        expect(page.locator("#work-message")).to_have_text("Updated Bridge · A · First")
+        first = json.loads(path.read_text())["people"][0]["goals"][0]["records"]
+        assert len(first) == 1 and dict(first[0], note=paper["note"]) == paper
+        page.check("#work-list input")
+        copy = page.locator("#work-preview").text_content()
+        for private in ("Folder 17", "Bridge", "Reworded", "0%", "85%", "Kai"):
+            assert private not in copy
+        compare("REWORDED", "first")
+        expect(page.locator("#coach-existing")).to_contain_text("Source recorded")
+        expect(page.locator("#coach-note")).to_be_hidden()
+        expect(page.locator("#coach-new")).to_be_hidden()
+        page.press("#coach-inspect", "Enter")
+        page.fill("#work-feedback", "Explain both choices")
+        page.click("#work-save")
+        expect(page.locator("#work-list")).to_contain_text("Explain both choices")
+        compare("Bridge", "Revision", date="2027-03-11", score="0")
+        separate()
+        page.fill("#work-ref", "BRIDGE · A · first")
+        page.press("#work-save", "Enter")
+        expect(page.locator("#message")).to_contain_text("Already recorded")
+        page.fill("#work-ref", "Bridge · A · Revision")
+        page.press("#work-save", "Enter")
+        expect(page.locator("#work-list article")).to_have_count(2)
+        compare("Story quiz", "First", date="2027-03-12")
+        expect(page.locator("#coach-observation")).to_contain_text("No mark recorded")
+        separate()
+        expect(page.locator("#work-score")).to_have_value("")
+        page.press("#work-save", "Enter")
+        expect(page.locator("#work-list article")).to_have_count(3)
+        compare("Reading", "First", date="2027-03-13", source="Lesson", result="Completed")
+        expect(page.locator("#coach-score")).to_be_disabled()
+        separate()
+        expect(page.locator("#work-note")).to_have_value(re.compile(r"Kolibri Lesson.*Completed"))
+        page.press("#work-save", "Enter")
+        expect(page.locator("#work-list article")).to_have_count(4)
+        compare("Secret draft", "Third")
+        page.locator("#people button").last.click()
+        expect(page.locator("#heading")).to_have_text("Kai")
+        expect(page.locator("#coach-task")).to_have_value("")
+        expect(page.locator("#coach-preview")).to_be_hidden()
+        expect(page.locator("#work-list article")).to_have_count(1)
+        assert "Reworded" not in page.content() and "Secret draft" not in page.content()
+        page.press("#logout", "Enter")
+        expect(page.locator("#locked")).to_be_visible()
+        server.wait(timeout=5)
+        assert all(url.startswith(link.split("/#")[0] + "/") for url in requests)
+    finally:
+        server.terminate()
+        server.wait()
+
+    server, link = start()
+    try:
+        page.goto(link)
+        expect(page.locator("#heading")).to_have_text("Lou")
+        expect(page.locator("#work-count")).to_have_text("4 records shown")
+        expect(page.locator("#work-marks-summary")).to_contain_text(
+            "2 without a mark · 1 scored zero · 1 scored above zero")
+        expect(page.locator("#work-list")).to_contain_text("Explain both choices")
+        assert json.loads(path.read_text())["people"][1] == group[1]
+        compare("Pending draft", "Fourth")
+        separate()
+        pending = []
+        page.route("**/save", lambda route: pending.append(route))
+        with expect_held_route(page, "**/save", pending):
+            page.press("#work-save", "Enter")
+        page.press("#logout", "Enter")
+        expect(page.locator("#locked")).to_be_visible()
+        pending[0].fulfill(status=200, json=pending[0].request.post_data_json)
+        deadline = time.monotonic() + 5
+        while page.evaluate("busy") and time.monotonic() < deadline:
+            page.wait_for_timeout(10)
+        assert page.evaluate("!busy && plan === null")
+        assert "Pending draft" not in page.content() and "Reworded" not in page.content()
+        assert "Pending draft" not in path.read_text()
+        assert not errors, errors
+    finally:
+        server.terminate()
+        server.wait()
+        page.close()
+
+
 if __name__ == "__main__":
     plan_checks()
     with sync_playwright() as pw, tempfile.TemporaryDirectory() as directory:
@@ -849,5 +1016,7 @@ if __name__ == "__main__":
         check(browser, directory)
         with tempfile.TemporaryDirectory() as isolated, patch.dict(os.environ, HOME=isolated):
             overview(browser, isolated)
+        with tempfile.TemporaryDirectory() as isolated, patch.dict(os.environ, HOME=isolated):
+            reconcile(browser, isolated)
         browser.close()
     print("Private planner checks passed")

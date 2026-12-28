@@ -166,3 +166,14 @@ body.print-week :is(header,dialog,footer,#workspace > :not(#teach-week),#teach-w
 @media print {
   #work-overview,#progress-review { display:none !important }
 }
+
+#coach-check { border-bottom:1px solid #cad7ce; padding-bottom:.5rem; margin-bottom:.8rem }
+#coach-check button { margin:.3rem .25rem .3rem 0 }
+#coach-learner,#coach-message { font-weight:650 }
+#coach-message:empty { margin:0 }
+#coach-preview { background:#edf5f0; border-left:4px solid #518167; padding:.5rem .9rem }
+#coach-preview h4 { margin:.35rem 0 }
+#coach-check .pair { gap:0 .8rem }
+@media print {
+  #coach-check { display:none !important }
+}
