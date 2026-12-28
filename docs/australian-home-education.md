@@ -1,6 +1,6 @@
 # A week of home education in Australia
 
-[Download the offline teaching folder](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/materials/pilot/australia.zip). Extract the whole ZIP and open `docs/australia.html` in a browser. The seven tools work locally with JavaScript enabled. They need no account, classroom or internet connection. Official links open only when you choose them.
+[Download the offline teaching folder](../materials/pilot/australia.zip). Extract the whole ZIP and open `docs/australia.html` in a browser. The seven tools work locally with JavaScript enabled. They need no account, classroom or internet connection. Official links open only when you choose them.
 
 **Start with fictional work.** This is an early family planning tool. It cannot certify curriculum coverage, make registration decisions, book assessments or submit reports. Use the latest instructions from the relevant authority. Select your location in the folder. Victoria has a dedicated plan and review. For the other seven states and territories, open [the local worksheet](state-review.html). Keep the application draft separate from the progress draft. Check the official sources, select only the answers you want, then confirm the preview. To work on paper, select blank writing lines. Print before closing and reset both drafts before changing learners.
 

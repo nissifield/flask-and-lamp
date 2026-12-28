@@ -10,11 +10,11 @@ After the picnic, follow **Record the lesson and review it** on the [offline sta
 
 ## Choose a classroom path
 
-For the first trial use a regular 64-bit Linux computer. The [equipment table](pilot-support.md) distinguishes tested builds from provisional devices. Ubuntu 24.04 x86-64 is the initial rehearsal target. Use the capacity check below with your own allowance. The new-install guide stops below 1 GiB free on the volume drive. This catches an almost full disk. It does not establish that a larger drive can hold your library, updates and backups. Keep another protected copy off the host.
+**First time?** Start on this computer only. Follow the [Ubuntu 24.04 x86-64 checklist](ubuntu-setup.md) to check memory and disk space and install the tools. It uses a regular Linux account, Python 3.10 or newer, rootless Podman, podman-compose 1.6.0 and curl. See the [equipment table](pilot-support.md) for the results so far.
 
-Use **this computer only** first. For another device use the [home network guide](classroom-https.md), keep the same home address or local name, compare the public certificate fingerprint at the host and check both ports. Keep private keys on the host and in protected backups. Stop on any mismatch. Review renewal and removal before trusting a shared device.
+**Coming back?** Use the same Linux account and project folder. If you have used this classroom before, choose **3**. For another household device, first confirm a lesson works here, then follow the [home network guide](classroom-https.md).
 
-For progress reports, use a regular Linux account with Python 3.10 or later, rootless Podman, podman-compose 1.6.0, a shell and curl. See [installation](../README.md) or ask someone you trust to prepare those tools. From the extracted folder containing `classroom` and `docs`, open a terminal and run one command.
+Open Terminal in the extracted folder containing `classroom` and `docs`. Run this without `sudo`.
 
 ```sh
 python3 classroom/start.py
@@ -34,11 +34,13 @@ After confirmation, the guide starts the local classroom, checks that it respond
 
 ## Trust this classroom
 
-1. Look for **Verified both HTTPS ports**, the public certificate file and a SHA-256 fingerprint on the classroom computer. The guide checks the classroom and embedded lessons separately and leaves browser trust to you. [Caddy](https://caddyserver.com/docs/automatic-https#local-https) keeps the signing keys in the private `classroom_tls` volume.
-2. In a separate Firefox profile for schoolwork, open **Settings → Privacy & Security → Certificates → View Certificates → Authorities → Import**. Choose `~/.local/share/flask-and-lamp/classroom.crt`. Inspect the certificate and compare the whole SHA-256 fingerprint with the terminal before trusting it for websites. Cancel if you cannot verify it. A trusted root can issue certificates for other websites too. Remove it from **Authorities** when retiring this classroom.
-3. Open [the classroom](https://localhost:8080/) on the same computer. Stop on any certificate warning. Check the address, date, time and fingerprint. Keep the HTTPS address. A failed trust check needs investigation before you enter any password.
+1. Keep the terminal open at **Verified both HTTPS ports**. Find the public file `~/.local/share/flask-and-lamp/classroom.crt` and the SHA-256 fingerprint. The fingerprint is a long set of letters and numbers that identifies this classroom's public certificate.
+2. In Firefox, enter `about:profiles` in the address bar. [Create a profile](https://support.mozilla.org/en-US/kb/profile-manager-create-remove-switch-firefox-profiles) named **School**, then choose **Launch profile in new browser**. Keep your usual profile as the default. Use School only for this classroom. A trusted root can issue certificates for other sites too.
+3. In School, open **Settings → Privacy & Security → Certificates → View Certificates → Authorities → Import**. Select only `classroom.crt`. If the folder is hidden, [make a visible copy of the public certificate](classroom-https.md#check-the-public-certificate).
+4. View the certificate details **before** trusting it for websites. Compare every pair of SHA-256 characters with the terminal. If you cannot verify an exact match, cancel and [check the certificate](classroom-https.md#check-the-public-certificate). Accept website trust only after a match.
+5. Open [the classroom](https://localhost:8080/) in School. Stop on any warning before entering a password. Check the address, clock, profile and [saved certificate](classroom-https.md#recovery).
 
-Use [the home network guide](classroom-https.md) before connecting a second device. This requires a separate configuration change. Follow the separate pairing and certificate instructions for the [Android parent app](android.md#pair-one-parent-phone) and [My Lamp](my-lamp.md#set-up-a-home-build).
+For optional phone access, follow the separate pairing and certificate instructions for the [Android parent app](android.md#pair-one-parent-phone) and [My Lamp](my-lamp.md#set-up-a-home-build).
 
 ## See a first result
 
@@ -59,19 +61,37 @@ Keep the original classroom volume, certificate volume and login file together t
 | Login file exists but setup is incomplete, or accounts and storage disagree | Stop. With a trusted helper, inspect an isolated [recovery copy](recovery.md) before making changes. Keep private logs and credentials off support tickets. |
 | Setup stopped after accounts were created | Use option 3. If the classroom and login file are present, it directs you back to sign-in without reinstalling. |
 
-To rehearse an offline return, finish the first lesson online, sign out of both accounts and run `podman-compose -f compose.yaml -f compose.https.yaml stop`. Disconnect internet, start the existing containers as above and use option 3. Reopen the downloaded lesson and check the recorded result. Keep the classroom running while you use it.
+### Check the saved result after a restart
+
+Try this with fictional accounts on a spare computer. Save other work first. Automatic startup after a reboot is unverified.
+
+1. Note the sample quiz score, sign out of both accounts and stop the default local HTTPS classroom from its project folder.
+
+   ```sh
+   podman-compose -f compose.yaml -f compose.https.yaml stop
+   ```
+
+2. Disconnect the internet, restart the computer and sign in with the same Linux account. Open Terminal in the same folder. Start the existing containers and wait for the classroom to become ready.
+
+   ```sh
+   podman-compose -f compose.yaml -f compose.https.yaml start
+   python3 classroom/start.py
+   ```
+
+3. Choose **3**. Check both HTTPS ports and compare the fingerprint with the original. In the School profile, reopen the downloaded lesson as the learner. Sign out, then use the parent account to find the same score in **Coach → Quizzes**. Sign out again.
+4. If the classroom, certificate or score is missing, stop and use the table above. Keep the original volumes. Do not run a new installation.
 
 ## Manual checks for a helper
 
-Start on one Linux computer using a regular account, Python 3.10 or later, rootless Podman and podman-compose 1.6.0. See [installation](../README.md) for the prerequisites. Keep the classroom on this computer until accounts work. Run commands from the project directory.
+Start on one Linux computer using a regular account, Python 3.10 or later, rootless Podman and podman-compose 1.6.0. See [Ubuntu setup](ubuntu-setup.md) for the prerequisites. Keep the classroom on this computer until accounts work. Run commands from the project directory.
 
 ```sh
 python3 classroom/preflight.py
 ```
 
-This checks the default project only. Review the architecture, installed memory, available storage, both ports and any existing volume or account file. Allow space for selected materials, downloads and a separate recovery copy. There is no validated minimum for the full curriculum. The x86-64 rehearsal does not establish Raspberry Pi performance.
+This checks the default project only. Review the architecture, installed memory, available storage, both ports and any existing volume or account file. Allow space for selected materials, downloads and a separate recovery copy. A larger library needs its own capacity check. The x86-64 rehearsal does not establish Raspberry Pi performance.
 
-If you have a capacity plan, pass your own minimums with `--memory-mib` and `--storage-gib`. For example, `python3 classroom/preflight.py --memory-mib 2048 --storage-gib 20` checks for 2 GiB of installed memory and 20 GiB free on the volume filesystem. These example targets are illustrative. Include room for your own imports, updates and recovery workflow.
+Pass your own capacity targets with `--memory-mib` and `--storage-gib`. See the [trial budget](ubuntu-setup.md#check-the-space-and-start) for an example.
 
 **Existing installation or custom configuration** — find the original project name, volume, Compose files and owner account. Use the existing logins. Never run a second starter or remove a volume to clear an error. For lost storage, use [recovery](recovery.md). A missing account file does not mean the classroom is empty.
 

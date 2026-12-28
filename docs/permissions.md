@@ -1,47 +1,42 @@
 # Printing, sharing and contributing
 
-**Decision pending** · The project has no blanket licence for its original software or teaching materials. This page records what still needs a decision. It grants no new permissions. A public repository allows people to read and discuss the work. Check [GitHub’s licensing guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository) before assuming broader rights.
+## Owner decision record
 
-## Find a particular resource
+On 29 December 2026 the repository owner approved the following terms for the rights they hold in Flask and Lamp. They apply from the first revision carrying these notices, including later revisions that retain them. [Issue #29](https://github.com/nissifield/flask-and-lamp/issues/29) tracks the implementation. Copyright © 2026 Flask and Lamp contributors. Individual contributors retain their rights.
 
-1. Find the title, edition and paper size in the [materials list](../materials/README.md). Note the page or activity and whether you used the learner or adult copy.
-2. In either new offline kit, extract the folder and open **CREDITS.html**. Print that page as a cover sheet and record the source. Older kits and individual PDFs may lack the sheet. The current [source copy](../CREDITS.html) can also be saved and opened locally.
-3. Check the item’s notices and any permissions you already have. For an unclear case, [ask about the title and intended use](https://github.com/nissifield/flask-and-lamp/issues/29). Leave out names, learner work and private correspondence.
-
-| I want to… | What to check first |
+| What you have | Applicable terms |
 | --- | --- |
-| Print a worksheet at home | Find the edition’s printing terms. Ask the rights holder if permission for your use is unclear. |
-| Translate a lesson, send a pack to another family or use it in a paid class | Check permission to adapt, copy and distribute each part for that use. While waiting, point others to the public resource page. |
-| Share an authorised adaptation | Keep required credits, notices, source and licence links. Identify changes and any applicable sharing terms. Check separately supplied pictures, text and fonts. |
-| Offer a correction | Share the page reference and reasoning in your own words. For a patch, follow the contributor steps below. |
-| Supply an app, service or preloaded device | Review the exact build and distribution method separately. Include dependencies, notices and matching source where required. |
+| Original software, including the portal, planner, offline tools, Android clients, classroom helpers, scripts, tests and build configuration | [GNU Affero General Public License version 3 only](../LICENSE) (`AGPL-3.0-only`) |
+| Original documentation and teaching material, including lessons, questions, answer guides, worksheets, printables and original translations | [Creative Commons Attribution-ShareAlike 4.0 International](../LICENSES/CC-BY-SA-4.0.txt) (`CC-BY-SA-4.0`) |
+| Project name, logos, branding and artwork, photos, screenshots, video, narration and other media | No separate permission or trademark licence granted here. Check individual notices and ask about unclear uses. |
+| External software, books, fonts, scripture quotations, channels, images and other borrowed material | Each item keeps its own terms. A link, download or inclusion in a kit does not relicense it. |
+| Learner work, family notes, accounts, backups and credentials | Outside the project licences. Keep private. |
 
-A useful credit records **title and edition · creator and role · source · licence and link · changes**. Keep the full notice where required. A credit cannot replace permission.
+In mixed files, the program code, interface markup and styles follow the software terms. The original teaching or documentation text follows the content terms, including when embedded in HTML, a data file or a generated PDF. Keep third-party credits with the relevant parts. Neither licence offers a warranty. The two licences apply to different material. They do not give a choice of terms for the same work.
+
+## Print or adapt a lesson
+
+You can print, copy, translate, adapt and sell the covered teaching material. When sharing, credit the creators, retain supplied notices and source links, link to [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and identify changes, including previous changes. Share adaptations under CC BY-SA 4.0 or permitted compatible terms. Do not impose extra restrictions or technological barriers to the licensed rights. Do not imply endorsement.
+
+For example, a tutor who shortened a worksheet could include this credit.
+
+> Adapted from *A picnic for everyone* by Flask and Lamp contributors, [original worksheet](https://github.com/nissifield/flask-and-lamp/blob/main/materials/practice/picnic-for-everyone.pdf), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Shortened the instructions and added a drawing space.
+
+Find the edition in the [materials list](../materials/README.md). Keep the printable [credits sheet](../CREDITS.html) with individual pages that lack their own notice. Both updated kits include the sheet and both licence texts. Check the edition of any quoted text and embedded fonts separately. For uncertain items, [ask about the title, page and intended use](https://github.com/nissifield/flask-and-lamp/issues/116). Omit names and private records.
+
+## Use or provide the software
+
+You can run the original software privately, including on a family network. Get source from the [repository](https://github.com/nissifield/flask-and-lamp) at the exact revision used. In a checkout, run `git rev-parse HEAD` to identify it. Keep your own changes and build instructions with the source. A moving branch link alone cannot identify a modified build.
+
+- When sharing software, preserve the required notices and licence. Mark modifications and dates. License covered modifications under AGPLv3. When distributing binaries, provide Corresponding Source in a way allowed by section 6, including required scripts and, where applicable, installation information.
+- If you modify the program and users interact with it remotely over a network, prominently offer those users the Corresponding Source of your version over the network at no charge under section 13. Include a working source link for that version. Do not include private data, secrets or household settings in the source.
+- Paid support and hosting are possible. Check the [full terms](../LICENSE), including source obligations, before offering a service, app or appliance. Review other components separately.
 
 ## Before accepting a contribution
 
-Review and testing can continue while terms are pending. For work proposed for inclusion, record the following against the pull request. Keep contracts, legal names where sensitive and private permissions outside GitHub.
+Identify the contributor’s own parts, the applicable licence for each part and any employer, publisher or co-author approval needed. Contributions are welcome under the applicable project terms. No copyright assignment or additional commercial relicensing right is requested. See [GitHub’s contribution terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#6-contributions-under-repository-license).
 
-- Identify the files and the contributor’s own parts. Separate executable code from lesson text even in one HTML file. Identify any employer, co-author, publisher or other rights holder whose approval is needed.
-- For each borrowed part, record its source revision, creator, licence or permission evidence, changes and required credit. Record any AI assistance, the material reviewed and any uncertainty over rights.
-- Agree which uses are permitted, including modification, distribution and commercial use. Obtain confirmation from an authorised person for each scope before merging. Record a non-sensitive decision reference, reviewer and date. Hold or remove unresolved parts.
-- After a licence is adopted, check the notice applicable to that submission, any separate agreement and [GitHub’s contribution terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#6-contributions-under-repository-license). Reconcile earlier contributions separately.
-
-## Owner decision record
-
-| Scope | Proposed boundary | Owner decision and date |
-| --- | --- | --- |
-| Original software | Original executable code, tests, build scripts and technical instructions. Exclude third-party code and lesson content. | Pending |
-| Original teaching material | Original activities, worksheets, assessments, adult guides and translations with confirmed rights, in source and print. | Pending |
-| Other content | Branding, artwork, photos, demonstrations, narration, quotations, embedded fonts and downloaded resources. | Review individually |
-| Household records | Learner work, family evidence, accounts and backups. | Excluded from project distribution |
-
-The repository owner records the chosen terms and version, effective revision, authorised rights holder, contributor permissions, exceptions and date for each approved scope in [#29](https://github.com/nissifield/flask-and-lamp/issues/29). Git history helps locate contributions but cannot establish ownership. Get qualified advice where rights, mixed formats or conflicting conditions are unclear.
-
-### Choices for discussion
-
-- **Software.** [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) supports commercial redistribution, includes an express patent grant with conditions and requires preservation of relevant notices and marking changed files. [MIT](https://choosealicense.com/licenses/mit/) offers a shorter notice-based option. [GPLv3](https://choosealicense.com/licenses/gpl-3.0/) adds reciprocal licensing and corresponding-source requirements when covered software is distributed. All three allow commercial use.
-- **Teaching.** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) and [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en) allow printing, adaptation and commercial sharing with attribution, change notices and other conditions. ShareAlike adds compatible licensing requirements for shared adaptations. If paid reuse should require separate permission, review the [noncommercial definition](https://creativecommons.org/licenses/by-nc/4.0/legalcode.en) against tutoring and co-op examples first. [Creative Commons grants cannot simply be withdrawn](https://creativecommons.org/faq/) from compliant recipients.
+Record third-party creators, revisions, permissions, changes, attribution and any AI assistance on the pull request. Check older contributions separately. Keep sensitive documents private. Hold or omit material with unresolved rights and seek qualified advice for unclear combinations.
 
 ## Check a distribution
 
@@ -52,4 +47,4 @@ For [#116](https://github.com/nissifield/flask-and-lamp/issues/116), record the 
 - **Apps.** The parent build includes ZXing Core. Compare [its notice](../android/NOTICE) with the copy inside the actual APK and review the rest of the build separately.
 - **Hardware.** Review the exact OS, firmware, router, image, apps, preloaded content and supplier terms. Verify that offline recipients can access the necessary notices and source. No hardware package has been cleared.
 
-The [development rights register](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/rights-register.md) tracks that branch’s candidate. The Australian kit differs between branches. Repeat the review for each release.
+The [rights register](rights-register.md) tracks this candidate. The Australian kit differs between branches. Repeat the review for each release.

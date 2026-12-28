@@ -4,7 +4,7 @@
 
 The operator checked [development revision `afd4e7f86c20b57f7c1fa91f79f0236eb603639f`](https://github.com/nissifield/flask-and-lamp/tree/afd4e7f86c20b57f7c1fa91f79f0236eb603639f). At [main revision `a7418adce2a05b4abe20feb21110395048d5a186`](https://github.com/nissifield/flask-and-lamp/tree/a7418adce2a05b4abe20feb21110395048d5a186), the parent build omits `learning.js` and `providers.js`, and four HTML files differ inside `australia.zip`. Repeat the review on the actual candidate.
 
-The table describes the earlier revision above. In the updated kits, one printable `CREDITS.html` sheet brings the counts to 18 and 12 respectively. Compare every member with the matching branch, including the sheet. All pre-existing entries retain their original contents. The locator leaves the original PDF files and their unresolved notices unchanged.
+The table describes the earlier revision above. The candidate has 20 members in the Australian ZIP and 14 in the bridge ZIP. Each includes the updated printable `CREDITS.html`, `LICENSE` and `LICENSES/CC-BY-SA-4.0.txt`. Compare every member with the matching revision. The original PDFs are unchanged. Keep the sheet with printed copies and check embedded items separately.
 
 ## What to review before sharing
 

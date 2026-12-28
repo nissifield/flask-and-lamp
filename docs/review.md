@@ -34,7 +34,7 @@ Start with the [release rights register](rights-register.md) for the per-route d
 
 | Component | Evidence in this build | Remaining review |
 | --- | --- | --- |
-| Project code, SVG and lessons | No root project license. Original channel entries lack license metadata. | Owner to choose terms separately for software, educational work and artwork. Record authors and permissions before distribution. |
+| Project software, lessons and artwork | [AGPL-3.0-only and CC-BY-SA-4.0](permissions.md) apply to their respective original works. Art and branding are excluded. | Verify contributor and third-party rights, actual source delivery and item-level channel metadata. |
 | Classroom and web server | [Kolibri 0.19.5 MIT](https://github.com/learningequality/kolibri/blob/v0.19.5/LICENSE) and [Caddy 2.11.9 Apache 2.0](https://github.com/caddyserver/caddy/blob/v2.11.9/LICENSE) images fetched by digest | Inventory image layers, notices and dependencies before shipping an appliance image. |
 | Parent QR decoder | [ZXing Core 3.5.3 Apache 2.0](https://github.com/zxing/zxing/blob/zxing-3.5.3/LICENSE) and [bundled notice](../android/NOTICE) | Compare the packaged notice with the source on every build. |
 | Optional domain feeds | [HaGeZi upstream GPL v3](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE), fetched on the server | Keep feeds out of the APK. Check provenance, modifications and distribution obligations before packaging any feed. |

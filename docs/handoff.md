@@ -462,7 +462,7 @@ The portal, parent guide and three starter activities run with Kolibri 0.19.5. F
 ## Next session
 
 1. Repeat the family walkthrough on a physical phone. Check touch targets, sign-out, zoom, assistive technology and translated guidance. Verify importing through the administrator interface.
-2. Before using personal data, test encrypted access, protected backup storage and recovery on a separate host. Review privacy defaults. Confirm a license for the original project files before accepting contributions.
+2. Before using personal data, test encrypted access, protected backup storage and recovery on a separate host. Review privacy defaults. Check [project terms and contributor permissions](permissions.md) before accepting contributions.
 3. With families, decide which parental controls are useful, including resource approvals, schedules and individual guardian access. Keep learners informed about what adults see.
 4. For redundancy, define acceptable downtime and data loss. Test recovery to a replacement host before adding automatic failover. Simulate a failed primary and a network partition. Verify only one writer, content availability, progress integrity and safe return of the original host.
 

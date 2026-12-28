@@ -65,7 +65,7 @@ Before a pilot the operator must quote setup minutes, expected monthly support t
 
 ## Before distributing a kit
 
-[Open source licenses permit commercial use](https://opensource.org/faq). The original project still needs a [license decision](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository). Consider [GPLv3](https://choosealicense.com/licenses/gpl-3.0/) for original software if distributed derivatives should remain open, and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for the original lessons if attribution is the goal. These suggestions grant no rights by themselves.
+The [project terms](permissions.md) allow commercial use of covered software and lessons subject to their respective conditions. Review the actual hardware package, including AGPL section 6 source and installation requirements. Branding and third-party components need separate review.
 
 For each release, list the exact router revision, firmware, packages, OS, containers, assets and lessons. Keep license texts, notices, matching source and reproducible build instructions. Review [OpenWrt’s terms](https://git.cdn.openwrt.org/openwrt/openwrt/tree/COPYING) and [GPLv2 section 3](https://git.cdn.openwrt.org/openwrt/openwrt/tree/?path=LICENSES%2FGPL-2.0) before distributing binaries. Check vendor firmware and each content license separately. Publish model-specific recovery images and instructions. Confirm local product, radio, electrical, warranty and support requirements for the target market before sale.
 
