@@ -15,7 +15,7 @@ The approval holds below take precedence over the work order. Follow [#59](https
 | #65 | [Manual coach comparison](parent-planner.md) with explicit save, private source notes and duplicate checks | Check a wider sample of report types and ambiguous attempts with educators. |
 | #66, #67 | [Equipment table](pilot-support.md), [review worksheet](pilot-review.md) and internal test results | Separate hardware, independent safety, rights, teaching and accessibility reviews. No release decision. |
 | #70, #71 | [Two full teaching years](parent-planner.md#start-the-next-year), repeat choices, interrupted save, near-limit retry, earlier corrections, sibling isolation and dated exports | A simulated year does not measure daily effort. Approval and consent precede independent fieldwork and publication. |
-| #68, #69 | Existing [provider sample](provider-pilot.md) and [age progression](curriculum.md) | Use the first pilot feedback before trialling a two-unit collection and adjacent age bands. |
+| #68, #69 | Internal [two-unit correction](provider-pilot.md) and [three-level bridge week](mixed-age.md) using fictional work and observations from the #64 rehearsal | Wait for independent pilot feedback before external trials or more years. Review rights, safeguarding, teaching load and age suitability. |
 
 ## Classroom and controls
 
@@ -27,10 +27,10 @@ The approval holds below take precedence over the work order. Follow [#59](https
 | #19, #20, #33 | Four terms, 200 activities, mixed-age adaptations, four subjects, reviews and an [age progression](curriculum.md) | More age bands and terms, independent academic and theological review, access alternatives and local alignment. |
 | #21, #22 | Dated reviews across all four terms, private work history, filtered totals, follow-up reminders and coach verification after classroom recreation | Reconcile a wider selection of coach reports with the private records. Check the new separate counts for unreturned, unmarked and zero-scored work against those reports. |
 | #23, #24 | Optional RAM and disk targets, simulated ARM64 checks, interrupted import and retry on an isolated x86-64 installation | Physical Raspberry Pi, recovery after a power cut and first use by another adult. |
-| #25, #26 | [Scheduled status, failure notice and verified classroom restore](recovery.md), independent [planner snapshot](parent-planner.md#encrypted-planner-snapshot), [upgrade and rollback rehearsal](upgrade.md) | Observe timer and notification delivery, a real outage and device rollback on spare equipment. |
+| #25, #26 | [Scheduled status, failure notice and verified classroom restore](recovery.md), independent [planner snapshot](parent-planner.md#encrypted-planner-snapshot), [upgrade and rollback rehearsal](upgrade.md) | The isolated timer and notification receiver passed. Check visible notices, a real outage and device rollback on spare equipment. |
 | #27 | First-run instructions and checks for pairing, timeouts, extra time, pause removal and connection recovery | Check unsupported firmware and onboarding comprehension with a new operator. |
 | #28, #29, #32 | [Release review](review.md), parent package asset comparison, attribution and household-build rejection | Independent privacy and licensing review, owner’s licence choice and signing approval. |
-| #30, #31 | Keyboard, phone-width, offline and print exercises. [Pilot guide](weekly-pilot.md) uses fictional records. | Screen readers, physical printing and consent before any independent family trial. |
+| #30, #31 | [Keyboard shortcuts and print safeguards](parent-planner.md#move-around-a-long-plan), Orca spot checks and Pixel accessibility tree checks. [Pilot guide](weekly-pilot.md) uses fictional records. | Full screen reader journeys, physical printing and consent before any independent family trial. |
 
 ## Teaching week and collaboration
 
@@ -41,9 +41,9 @@ The approval holds below take precedence over the work order. Follow [#59](https
 | #39, #40, #41 | Matching starter items and private edition guide, book substitutes and A4 and Letter exports | Extend beyond the small starter set when print permissions are established. Test accessible printed output. |
 | #42, #45, #46, #47 | Manual returns, an unreturned state, printable selected portfolios and feedback slips, draft and reviewed handover, return date, reviewer note and revision | Verify with an independent reviewer using a school’s actual process. Sharing remains deliberate and offline. |
 | #43, #44 | Four indexed terms, a supply checklist with alternatives, four-day example, sibling isolation, selected-day preview, fixed events, optional work, resume and undo | Try substitutions with a second adult and test shared activities with several separate observations. |
-| #48 | Repeatable script and blank scorecard. Automated interruption, reprint, handover and next-week scenarios | Obtain consent before collecting anonymous timing and usability observations. No efficiency claim yet. |
+| #48 | Repeatable script and [offline comparison timer](pilot-scorecard.html). Automated interruption, reprint, handover and next-week scenarios | Obtain consent before collecting anonymous timing and usability observations. No efficiency claim yet. |
 | #49, #50, #51, #52 | Eleven optional editable formats, Singapore reminders, Philippine task and portfolio views. [Source notes](planning.md) include access limits. | Local review of dates and requirements. Validate language with families and advisers. |
-| #54 | [Provider sample](provider-pilot.md), correction and undo, consent-based import, separate marking guide, manual tutor enquiry | Publisher verification, print rights, safeguarding and actual provider interviews. No bookings or payments. |
+| #54 | [Two-unit provider sample](provider-pilot.md), correction and undo, consent-based import, separate marking guide, manual tutor enquiry | Publisher verification, print rights, safeguarding and actual provider interviews. No bookings or payments. |
 | #55, #58 | [Offline invitation builder](parent-invitation.html), [exchange guide](family-forms.md) and printable [co-op guide](../portal/coop.html) | Safeguarding review, real recipient settings and independent walkthrough. Neither host forms nor invite families automatically. |
 | #56 | Optional adult-entered declaration with private offline explanation and up to three inert HTTPS references. Print and export isolation checked. | Review the wording with educators. Keep all assessment human. Any future AI integration requires a separate explicit request. |
 

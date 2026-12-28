@@ -8,6 +8,8 @@ Download the [offline bridge kit](../materials/pilot/bridge-kit.zip) and extract
 
 See [first use](first-run.md), the [equipment guide](pilot-support.md) and the [review worksheet](pilot-review.md). A rehearsal can use a disposable test copy and fictional profiles without inviting anyone. Obtain approval before recruiting independent adults. Do not use the public issue tracker for participant responses.
 
+For a digital comparison, open [the scorecard](pilot-scorecard.html) locally from the extracted kit. Choose the adult role and order of the two rounds. Time one step at a time. Stop before changing to waiting time. Leave an unobserved step blank and enter zero only when observed. A total requires all six active times. Record any access or privacy problem separately and stop the exercise. Review the comparison privately, then choose **Clear both rounds** before handing over the device. Keep the paper sheet available as an alternative.
+
 ## Start with four days
 
 On the home page, choose **Plan my week**. For paper only, pick a format and print a blank sheet. Keep its heading general. Write personal details on the paper afterwards. For the private planner, add one profile per learner, open **Plan my week**, select a start date and tick the available days. Choose a review day and a starting plan. Select **Preview week** before saving. One working week holds up to 60 activities. Replacing it does not create a history. Keep your own copies.

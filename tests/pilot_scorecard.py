@@ -1,0 +1,94 @@
+"""Facilitator-only comparison, using synthetic intervals and a downloaded folder."""
+import os
+from pathlib import Path
+import re
+import tempfile
+import zipfile
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def check(page, folder):
+    requests, errors = [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("request", lambda request: requests.append(request.url))
+    page.goto((folder / "docs/bridge-pilot.html").as_uri())
+    page.get_by_role("link", name="Time and compare two rounds offline").press("Enter")
+    expect(page.locator("h1")).to_have_text("Compare two teaching weeks")
+    expect(page.locator("#metrics input")).to_have_count(24)
+    for zoom in ("100%", "200%"):
+        page.evaluate("z => document.documentElement.style.zoom = z", zoom)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.evaluate("""() => {
+      document.documentElement.style.zoom = '100%';
+      window.ticks = 0;
+      performance.now = () => ticks;
+      window.print = () => window.printed = document.querySelector('#sheet').textContent;
+    }""")
+    page.press("#print", "Enter")
+    expect(page.locator("#role")).to_be_focused()
+    page.select_option("#role", index=1)
+    page.select_option("#order", index=2)
+    for stage, duration in [(0, 12), (6, 80), (0, 4)]:
+        page.select_option("#stage", str(stage))
+        page.press("#start", "Enter")
+        expect(page.locator("#stop")).to_be_focused()
+        expect(page.locator("#print")).to_be_disabled()
+        expect(page.locator("#method")).to_be_disabled()
+        page.evaluate("s => ticks += s * 1000", duration)
+        page.press("#stop", "Enter")
+    expect(page.locator("#measure-0-0")).to_have_value("16")
+    expect(page.locator("#measure-6-0")).to_have_value("80")
+    for index in range(1,6):
+        page.fill(f"#measure-{index}-0", str(index))
+    expect(page.locator("#usual")).to_have_text("31")
+    expect(page.locator("#lamp")).to_have_text("Incomplete")
+    page.fill("#measure-7-1", "0")
+    page.select_option("#barriers select >> nth=0", label="Access")
+    page.press("#print", "Enter")
+    result = page.evaluate("window.printed")
+    assert "31" in result and "Incomplete" in result and "Barrier · Access" in result
+    assert result.count("—") == 16 and "count—0" in result
+    expect(page.locator("#sheet")).to_be_empty()
+    page.fill("#measure-0-1", "-3")
+    page.press("#print", "Enter")
+    expect(page.locator("#measure-0-1")).to_be_focused()
+    page.fill("#measure-0-1", "45")
+    if os.getenv("LAMP_BROWSER", "chromium") == "chromium":
+        page.evaluate("window.print = () => window.copy = document.querySelector('#sheet').cloneNode(true)")
+        page.press("#print", "Enter")
+        page.evaluate("""() => {document.querySelector('#sheet').replaceWith(copy);
+                                document.body.classList.add('ready')}""")
+        for paper in ("A4", "Letter"):
+            assert len(re.findall(rb"/Type\s*/Page\b", page.pdf(format=paper))) == 1
+        page.evaluate("clearSheet()")
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    page.press("#clear", "Enter")
+    expect(page.locator("#measure-0-0")).to_have_value("16")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.press("#clear", "Enter")
+    assert page.locator("input").evaluate_all("fields => fields.every(f => !f.value)")
+    expect(page.locator("#role")).to_have_value("")
+    expect(page.locator("#barriers select").first).to_have_value("Unobserved")
+    page.fill("#measure-1-1", "28")
+    page.get_by_role("link", name="paper bridge week").click()
+    page.go_back()
+    expect(page.locator("#measure-1-1")).to_have_value("")
+    assert not errors and all(url.startswith("file:") for url in requests), errors
+
+
+if __name__ == "__main__":
+    with sync_playwright() as pw, tempfile.TemporaryDirectory() as directory:
+        folder = Path(directory)
+        with zipfile.ZipFile(ROOT / "materials/pilot/bridge-kit.zip") as kit:
+            for entry in kit.namelist():
+                if entry != "START.txt":
+                    assert kit.read(entry) == (ROOT / entry).read_bytes()
+                if entry in ("docs/pilot-scorecard.html", "docs/bridge-pilot.html"):
+                    kit.extract(entry, folder)
+        browser = pw[os.getenv("LAMP_BROWSER", "chromium")].launch()
+        check(browser.new_page(viewport={"width":320,"height":750}, offline=True), folder)
+        browser.close()
+    print("Offline comparison, timer, incomplete totals, reset and print checks passed")

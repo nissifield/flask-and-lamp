@@ -1,5 +1,15 @@
 # Flask and Lamp pilot handoff
 
+## Shared lessons and private review · 28 December 2026
+
+These are internal rehearsals with fictional work. Keep #17, #18 and #57 on hold. No recruitment, release or efficiency claim follows from these results.
+
+- **One table, three tasks.** Use the [mixed-age bridge guide](mixed-age.md) with [individual planner records](../tests/mixed_week.py). The example covers one week. A temporary offline Pixel 6 Pro test app rendered all ten pages across four A4 and Letter PDFs. A 300 dpi Ghostscript check of all 336 pages across 51 PDFs found no blanks or marks within 14 points of the paper edge after correcting two starter sheets. Physical collation and independent teaching review remain open.
+- **Compare two methods.** The [offline scorecard](pilot-scorecard.html) separates active work from waiting. [Browser checks](../tests/pilot_scorecard.py) use simulated intervals. Use the [weekly protocol](weekly-pilot.md) before collecting any observations.
+- **Correct one edition.** The [publisher exercise](provider-pilot.md) covers selective import, correction, undo and a parent-led tutor question. Keep each original file and its matching private guide. [Upgrade every reader](upgrade.md) before saving a collection. The earlier reader at dbe6a96 rejected the new format. Check rights and publisher identity independently.
+- **Keyboard and print.** [Planner tests](../tests/planner_access.py) reached milestone 46, switched profiles, protected a draft and checked the default print view in Chromium, Firefox and WebKit. In a separate Fedora Firefox session Orca announced the three starting links and the last milestone. A temporary Pixel WebView exposed the shortcut and current milestone to Android accessibility services. Sign-out removed the task from the accessibility tree. Both temporary apps were removed. A scan of 19 starting views with axe-core 4.14.1 found no flagged WCAG A or AA violations. Test full journeys with assistive technology users, including TalkBack, before making accessibility claims.
+- **Recovery.** The [isolated timer rehearsal](recovery.md#rehearse-the-timer-without-a-household-installation) exercised accelerated systemd windows, encrypted backup, failure, a skipped window and recovery twice. A private notification receiver and a simulated volume kept the exercise isolated. Visible alerts and recovery on separate hardware still need verification.
+
 ## Teaching years and recovery · 28 December 2026
 
 **Owner holds.** Keep #17, #18 and #57 in the backlog until the owner explicitly authorises each item. The [work list](issue-review.md) distinguishes independent review and physical tests from work completed on fictional profiles.
