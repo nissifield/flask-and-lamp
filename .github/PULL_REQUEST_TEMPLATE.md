@@ -10,7 +10,7 @@
 
 ## Sources and permissions
 
-<!-- If applicable, list the creator, source, terms, changes and attribution. Mention any permissions still awaiting confirmation. -->
+<!-- Separate your own code and teaching material. List borrowed sources, creators, terms, changes and attribution. Flag pending permissions without posting private agreements. See docs/permissions.md. -->
 
 ## Before requesting review
 

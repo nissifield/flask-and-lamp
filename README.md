@@ -155,7 +155,7 @@ The classroom works without the phone apps or router controls. The options below
 - Keep the classroom private. The base Compose file alone allows an unencrypted loopback preview for fictional data. After enabling HTTPS, keep the HTTPS override and [back up both volumes](docs/classroom-https.md#recovery). Never forward these ports to the internet.
 - Exact local resource links may still provide access without sign-in. Keep confidential material out of the library. Coaches can see their class learners' progress; administrators have wider access. Use separate installations for independent household data.
 - **Do not remove the `classroom` volume.** Before updating, stop the stack and back up the entire volume, including hidden files. Follow the [backup and recovery guide](docs/recovery.md). Docker and Podman use separate storage; follow the migration guide before switching.
-- Update notices are disabled; check upstream releases manually. Original project files still need an open-source licence.
+- Update notices are disabled; check upstream releases manually. Licence decisions for original software and lessons are pending. See [printing, sharing and contributing](docs/permissions.md).
 
 [Detailed setup and privacy](docs/setup-reference.md) · [Family pilot](docs/family-appliance.md) · [Development handoff](docs/handoff.md) · [Platform comparison](docs/research.md)
 
