@@ -41,7 +41,7 @@ def check(page):
 
     def reply(route):
         path = urlsplit(route.request.url).path
-        if path in ("/", "/app.js", "/app.css"):
+        if path in ("/", "/app.js", "/learning.js", "/providers.js", "/app.css"):
             route.fulfill(path=PARENT / (path[1:] or "index.html"))
         elif path == "/open":
             route.fulfill(json=dict(key="fixture", plan=plan, pairings=pairs))

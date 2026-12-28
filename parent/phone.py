@@ -29,7 +29,7 @@ TAIL_HOME = HOME / "tailscale"
 TAIL_DEVICE = b"tailscale0\0"
 PORT = 8843
 LIMIT = 1024 * 1024
-ROUTES = re.compile(r"/(open|save|refresh|forget|preview|logout|pairings|"
+ROUTES = re.compile(r"/(open|save|bundle|refresh|forget|preview|logout|pairings|"
                     r"(weekly|sites)/(prepare|verify|enable|cancel|status|disable|disconnect)|"
                     r"weekly/(allow|pause|family)|time/(approve|decline)|trial/(prepare|check|start|status|close))")
 

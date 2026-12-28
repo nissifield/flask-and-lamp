@@ -82,7 +82,7 @@ footer { padding:1.5em 0 3em }
   <div class="actions"><a href="#overview">Write my own plan</a><button type="button" id="sample">Try the bird project</button><button type="button" id="reset">Clear and start again</button></div>
   <div id="announcement" role="status"></div>
 </div>
-<p><b>Keep a private copy.</b> This file sends and saves nothing. Print or save a PDF before leaving or reloading. Clear the draft before another child uses this device. Browser downloads and print jobs need separate care.</p>
+<p><b>Keep a private copy.</b> This page sends nothing and does not save automatically. Print or save a PDF before leaving or reloading. Clear the draft before another child uses this device. Browser downloads and print jobs need separate care.</p>
 <noscript>Enable JavaScript to prepare a draft or use the official templates linked below.</noscript>
 <div class="grid">
 <form id="editor" autocomplete="off" spellcheck="false">
@@ -199,6 +199,29 @@ topics.forEach(([name, hint], i) => {
   content.append(arrangement, make('p', hint), input('Teaching and activities across the year', 'detail-' + i,
     document.createElement('textarea')), input('Specific resources and materials', 'resource-' + i,
     document.createElement('textarea')));
+  const carry = make('button','Save this area for the evidence organiser');
+  carry.type = 'button';
+  const message = make('p','');
+  message.setAttribute('role','status');
+  message.className = 'transfer-message';
+  carry.onclick = () => {
+    const goal = read('detail-'+i), resources = read('resource-'+i).replace(/\s+/g,' ');
+    if (content.hidden || !goal || goal.length>1200 || resources.length>240) {
+      message.textContent = 'Enter the teaching plan in up to 1,200 characters and resources in up to 240 for a transfer.';
+      return;
+    }
+    if (!confirm('Save a readable private file for '+name+'? Check the teaching and resources for personal details. The file omits the child details and other areas.')) return;
+    const id = carry.dataset.id ||= Array.from(crypto.getRandomValues(new Uint8Array(16)),
+      b=>b.toString(16).padStart(2,'0')).join('');
+    const area = {schema:'lamp-victoria-area-v1',id,area:name,goal,resources};
+    const link = make('a','');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(area)],{type:'application/json'}));
+    link.download = 'private-planned-area.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+    message.textContent = 'Check Downloads. Open this file under Bring in a private plan or reviewed work. Confirm the learner yourself. This is a plan only.';
+  };
+  content.append(carry,message);
   const notice = make('p','Teaching details for this area are omitted from this copy. Confirm any decision directly with VRQA.');
   notice.id = 'omitted-' + i;
   notice.hidden = true;
@@ -297,6 +320,8 @@ function focusField(id) {
 }
 function clearDraft() {
   get('editor').reset();
+  for (const button of document.querySelectorAll('#areas button')) delete button.dataset.id;
+  for (const message of document.querySelectorAll('.transfer-message')) message.textContent = '';
   document.querySelectorAll('#areas details').forEach(panel => panel.open = false);
   get('identity').hidden = true;
   sampled = false;

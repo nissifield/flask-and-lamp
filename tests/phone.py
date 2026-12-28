@@ -261,6 +261,9 @@ class Phone(unittest.TestCase):
         key = start["key"]
         self.assertEqual(self.request("pairings", token, key)[1], {"weekly": [], "sites": []})
         draft = dict(people=[dict(name="Riley", devices=[], pauses=[], lists=[])], lists=[])
+        sample = {"text": (ROOT / "portal/sample-provider.json").read_text()}
+        self.assertEqual(self.request("bundle", token, "old", sample)[0], 401)
+        self.assertEqual(self.request("bundle", token, key, sample), (200, json.loads(sample["text"])))
         self.assertEqual(self.request("save", token, "old", draft)[0], 401)
         self.assertEqual(self.request("save", token, key, draft), (200, draft))
         self.assertEqual(self.request("logout", token, key)[0], 200)
@@ -274,6 +277,33 @@ class Phone(unittest.TestCase):
         self.assertEqual(self.request("pairings", token, reopened["key"])[0], 403)
         self.server.service_actions()
         self.assertIsNone(self.server.planner.child)
+
+    def test_teaching_year(self):
+        """A dropped response must not let an older draft discard a teaching year."""
+        path = self.phone.DATA / "plan.json"
+        self.addCleanup(path.unlink, missing_ok=True)
+        token = self.pair()
+        session = self.request("open", token)[1]["key"]
+        goal = dict(task="Model a roof", stage="Practising", target="2028-12-09")
+        learner = dict(name="Year check", devices=[], pauses=[], lists=[], goals=[goal])
+        old = dict(people=[learner], lists=[])
+        self.assertEqual(self.request("save", token, session, old), (200, old))
+        before = path.read_bytes()
+        history = [dict(period="2028-02-01", goals=[goal])]
+        new = dict(learner, history=history, period="2029-02-01", goals=[])
+        for change in (dict(goals=[goal]), dict(history=[dict(period="2028-02-01", goals=[])]),
+                       dict(period="2028-02-01")):
+            bad = dict(people=[dict(new, **change)], lists=[])
+            self.assertEqual(self.request("save", token, session, bad)[0], 400)
+            self.assertEqual(path.read_bytes(), before)
+        current = dict(people=[new], lists=[])
+        for attempt in range(2):
+            self.assertEqual(self.request("save", token, session, current), (200, current))
+        saved = path.read_bytes()
+        self.assertEqual(self.request("save", token, session, old)[0], 400)
+        self.assertEqual(path.read_bytes(), saved)
+        self.assertEqual(self.request("logout", token, session)[0], 200)
+        self.assertEqual(self.request("open", token)[1]["plan"], current)
 
     def test_preserve_active_laptop(self):
         token = self.pair()

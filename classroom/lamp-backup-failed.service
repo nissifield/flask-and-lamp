@@ -1,0 +1,8 @@
+[Unit]
+Description=Report a failed Flask and Lamp classroom backup
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/bin/printf 'Classroom backup failed. Check lamp-backup.service before the next outage.\n'
+ExecStart=-/usr/bin/notify-send --urgency=critical 'Classroom backup failed' 'Check the local backup service. Keep previous copies.'

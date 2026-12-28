@@ -43,12 +43,15 @@ public final class UsageDayTest {
     }
 
     static final class Fake implements SuspensionPlan.Device {
-        boolean owner, consent = true, releaseFails, writeFails;
+        boolean owner, consent = true, releaseFails, writeFails, queryFails, replyLost;
         long deadline;
         Set<String> paused = new HashSet<>(Set.of("external")), saved = Set.of();
         public boolean owner() { return owner; }
         public boolean eligible(String id) { return consent && !id.equals("critical"); }
-        public boolean suspended(String id) { return paused.contains(id); }
+        public boolean suspended(String id) {
+            if (queryFails) throw new IllegalStateException();
+            return paused.contains(id);
+        }
         public void save(Set<String> ids, long when) {
             if (writeFails) throw new IllegalStateException();
             saved = new HashSet<>(ids);
@@ -60,6 +63,7 @@ public final class UsageDayTest {
             if (!suspend && releaseFails) return ids;
             if (suspend) {
                 paused.addAll(ids);
+                if (replyLost) throw new IllegalStateException();
                 if (paused.remove("rejected")) return Set.of("rejected");
             } else paused.removeAll(ids);
             return Set.of();
@@ -68,6 +72,11 @@ public final class UsageDayTest {
     }
 
     static void suspensions() {
+        long now = 1_800_000_000L;
+        check(SuspensionPlan.current(now, now - 2699));
+        check(SuspensionPlan.current(now, now + 2699));
+        for (long value : new long[]{0, -1, Long.MIN_VALUE, Long.MAX_VALUE, now - 2700, now + 2700})
+            check(!SuspensionPlan.current(now, value));
         Fake device = new Fake();
         Set<String> all = Set.of("critical", "external", "game", "rejected");
         device.apply(all, 0);
@@ -89,6 +98,20 @@ public final class UsageDayTest {
         device.apply(all, minute(81));
         check(device.paused.equals(Set.of("external")) && device.saved.isEmpty());
         device.consent = true;
+        device.replyLost = true;
+        try {
+            device.apply(Set.of("game"), minute(82));
+            throw new AssertionError();
+        } catch (IllegalStateException expected) {
+            check(device.saved.equals(Set.of("game")) && device.deadline == minute(83));
+        }
+        // Elapsed time starts again at boot. The first package query fails.
+        device.queryFails = true;
+        device.apply(Set.of(), 0);
+        check(device.saved.equals(Set.of("game")) && device.deadline == minute(1));
+        device.queryFails = device.replyLost = false;
+        device.apply(Set.of(), device.deadline);
+        check(device.saved.isEmpty() && device.paused.equals(Set.of("external")));
         device.writeFails = true;
         try {
             device.apply(all, minute(82));

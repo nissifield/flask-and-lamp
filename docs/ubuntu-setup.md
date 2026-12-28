@@ -4,11 +4,13 @@ Use this checklist once, **before creating a classroom**. If a classroom may alr
 
 ## Get the project folder
 
-On the [project page](https://github.com/nissifield/flask-and-lamp), select the branch you are following. Choose **Code → Download ZIP**. In Files, extract the ZIP and open the folder containing both `classroom` and `docs`. Keep this folder for your next visit. The smaller activity kits contain teaching materials and do not include the classroom installer.
+**For paper or an offline lesson**, use the [materials](../materials/README.md) or extract a project ZIP. The activity kits omit the installer. A ZIP also lacks the revision history used by guided backup.
+
+**For this classroom trial**, install the tools below and use a Git checkout. Git records the source version needed for recovery. You can download the public repository without creating a GitHub account. Keep the same checkout for future sessions.
 
 ## Choose a trial computer
 
-- Start with Ubuntu Desktop 24.04 LTS on an x86-64 PC, a current Firefox and a regular local account with its own home folder. Keep the extracted project on local storage. Always use the same account and folder.
+- Start with Ubuntu Desktop 24.04 LTS on an x86-64 PC, a current Firefox and a regular local account with its own home folder. Keep the project folder on local storage. Always use the same account and folder.
 - For a small trial, budget **4 GiB of memory visible to Linux and 20 GiB free on the classroom storage drive** after installing Ubuntu and the tools. These are planning examples. Allow more for extra books, other running programs and updates. Keep space for a protected backup on another device. For a new installation the guide stops below 1 GiB free. That check only detects a nearly full disk.
 - Connect to the internet for Ubuntu packages, the Python tool, the [pinned Kolibri and Caddy images](../compose.yaml) and three books. Keep TCP ports 8080 and 8081 free on this computer. Local use needs no Wi-Fi sharing or router changes.
 
@@ -20,7 +22,7 @@ Open Terminal. Run one line at a time. Stop on an error. An administrator can ru
 
 ```sh
 sudo apt update
-sudo apt install python3 python3-venv pipx podman aardvark-dns uidmap slirp4netns curl ca-certificates openssl
+sudo apt install git gnupg python3 python3-venv pipx podman aardvark-dns uidmap slirp4netns curl ca-certificates openssl
 ```
 
 If packages are unavailable, ask the administrator to check that Ubuntu's **Universe** repository is enabled and repeat the package check. Use [Ubuntu's Podman package](https://packages.ubuntu.com/noble/podman) with its security updates. The [Ubuntu 24.04 Compose package](https://packages.ubuntu.com/noble/podman-compose) provides version 1.0.6. For this trial install [podman-compose 1.6.0](https://pypi.org/project/podman-compose/1.6.0/) with [pipx](https://pipx.pypa.io/stable/how-to/install-pipx.html).
@@ -32,7 +34,16 @@ pipx install podman-compose==1.6.0
 pipx ensurepath
 ```
 
-Close Terminal and open a new one in the extracted folder containing `classroom` and `docs`. Check the tools.
+Close Terminal and open a new one. If you already have this candidate’s checkout, open Terminal in that folder and skip the download. Otherwise use a new folder and run these commands once.
+
+```sh
+git clone --single-branch --branch release/family-preview-rc1 https://github.com/nissifield/flask-and-lamp.git lamp-rc1
+cd lamp-rc1
+```
+
+## Check the tools
+
+In the project folder containing `classroom` and `docs`, check the tools before starting services.
 
 ```sh
 python3 --version
@@ -40,9 +51,10 @@ podman --version
 command -v podman-compose
 podman-compose --version
 podman info --format '{{.Host.Security.Rootless}}'
+python3 -B classroom/family_restore.py check
 ```
 
-Expect Python 3.10 or newer, Ubuntu's Podman 4.9 series, the Compose executable installed by pipx (normally under `~/.local/bin`), **podman-compose version 1.6.0** and **true**. Rootless means the classroom runs under your own account.
+Expect Python 3.10 or newer, Ubuntu's Podman 4.9 series, the Compose executable installed by pipx (normally under `~/.local/bin`), **podman-compose version 1.6.0** and **true**. Rootless means the classroom runs under your own account. The last command checks Git and GnuPG and shows the project revision. Compare it with [#32](https://github.com/nissifield/flask-and-lamp/issues/32) and keep it with your installation notes. Stop if it differs. No backup has been made yet.
 
 - Wrong Compose version or missing command? Use `pipx list` to check which version was installed. Sign out of Ubuntu and back in, then check the path again. Stop if another copy still takes precedence.
 - Missing user mappings or a failed rootless check? Ask the administrator to check this account's [Podman user and group ranges](https://docs.podman.io/en/v4.9.3/markdown/podman.1.html#rootless-mode) in `/etc/subuid` and `/etc/subgid`. Keep the classroom under its original user.

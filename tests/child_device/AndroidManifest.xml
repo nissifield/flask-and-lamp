@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.flaskandlamp.test.childscreen">
+  <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
+  <!-- No network, usage access, service, boot or device management permissions. -->
+  <application android:allowBackup="false" android:testOnly="true" android:label="My Lamp rehearsal"
+      android:theme="@style/AppTheme">
+    <activity android:name="org.flaskandlamp.child.MainActivity" android:exported="false"/>
+    <provider android:name="org.flaskandlamp.child.ChildScreenTest$DayFiles"
+        android:authorities="org.flaskandlamp.test.childscreen.files" android:exported="false"/>
+    <activity android:name="org.flaskandlamp.child.ChildScreenTest$Cover" android:exported="false"/>
+    <activity android:name="org.flaskandlamp.child.TodayActivity" android:exported="false"/>
+    <activity android:name="org.flaskandlamp.child.ClassroomActivity" android:exported="false"/>
+  </application>
+  <instrumentation android:name="org.flaskandlamp.child.ChildScreenTest"
+      android:targetPackage="org.flaskandlamp.test.childscreen"/>
+</manifest>

@@ -61,14 +61,16 @@ if [ ! -f "$zxing" ] || ! verify_decoder >/dev/null 2>&1; then
     mv -f "$zxing" "$target"
   )
 fi
-cp ../parent/app.js ../parent/app.css ../portal/lamp.svg bridge.js NOTICE "$work/assets/"
+cp ../parent/providers.js ../parent/learning.js ../parent/app.js ../parent/app.css ../portal/lamp.svg bridge.js NOTICE "$work/assets/"
 sed 's|<script src="/app.js"|<script src="/bridge.js" defer></script><script src="/app.js"|' ../parent/index.html > "$work/assets/index.html"
 "$tools/aapt2" compile --dir res -o "$work/res.zip"
 "$tools/aapt2" link -o "$work/raw.apk" -I "$platform" --manifest "$manifest" "$@" --java "$work/java" -A "$work/assets" "$work/res.zip"
 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$platform:$tools/core-lambda-stubs.jar" -classpath "$zxing" -d "$work/classes" "$work"/java/org/flaskandlamp/parent/R.java src/org/flaskandlamp/parent/*.java
 jar cf "$work/app.jar" -C "$work/classes" .
 "$tools/d8" --min-api 28 --lib "$platform" --output "$work" "$work/app.jar" "$zxing"
-jar uf "$work/raw.apk" -C "$work" classes.dex
+# Keep the ZIP timestamp independent of the build time and local time zone.
+TZ=UTC touch -t 198001010000.02 "$work/classes.dex"
+TZ=UTC jar uf "$work/raw.apk" -C "$work" classes.dex
 "$tools/zipalign" -f 4 "$work/raw.apk" "$work/aligned.apk"
 # A workstation can compile here and leave signing to the original pilot host.
 if [ "${unsigned:-no}" = yes ]; then

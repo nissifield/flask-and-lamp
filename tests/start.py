@@ -126,10 +126,16 @@ class Guide(unittest.TestCase):
 
     def test_offline_and_optional(self):
         with patch('shutil.which', side_effect=AssertionError('should not need installed tools')):
-            self.assertIn('picnic-for-everyone.pdf', self.visit(['1']))
+            self.assertIn('start-here.html', self.visit(['1']))
             self.assertIn('Optional household', self.visit(['4']))
             self.visit([''])
         self.assertEqual(os.listdir(self.home), [])
+
+    def test_status_only(self):
+        with patch("start.family_status.main", return_value=0) as report:
+            self.visit(["5"])
+            report.assert_called_once_with([])
+        self.assertFalse(self.actions)
 
     def test_new_and_return(self):
         self.visit(['2', ''])

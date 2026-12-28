@@ -10,6 +10,211 @@ Use [the guided setup](first-run.md) for a new loopback classroom and [the LAN i
 
 Check real household Wi-Fi, family browser trust setup, Docker Compose and renewal of externally supplied certificates independently. No public certificate was ordered or DNS changed. Use the [name guide](classroom-names.md) before adopting a domain.
 
+## Partial days, independent practice and private evidence · 29 December 2026
+
+The [family planner](parent-planner.md#plan-a-family-week) can reserve half a teaching day and record how much help an individual learner needs. Keep fixed times, capacity and independent alternatives under adult review. In the [weekly review](parent-planner.md#choose-what-to-practise-next-week), only confirmed practice becomes a new goal. Check any Kolibri observation against the original report. Existing plans load. Update other planner copies before moving plans that use the new fields.
+
+The [Australian organiser](australian-home-education.md#keep-the-records-useful) can save an encrypted file for one learner with optional resized pictures. Store originals separately. Plain JSON still contains private text. Test reopening a copy before leaving the page. The A4 portfolio uses a fresh selection. The public kit includes the corrected Willow Bend question. The new practice examples and separate keys are in the development hub’s individual and custom sheets.
+
+- Chromium, Firefox and WebKit passed weekly planning, day transfer, marking, selected evidence and project print tests with fictional records. Backup checks covered the wrong passphrase, damaged files, cancelled operations, picture descriptions and exclusion from print. The two-year planner backup also passed.
+- Desktop Chromium and Firefox each produced 48 PDFs across four projects, two paper sizes and six layouts. All 2,200 pages per browser passed size, order, content and margin checks. The 51 published PDFs passed clearance checks across 336 pages. Check actual paper, browser headers, duplex ordering and large print with readers.
+- A disposable local classroom retained a zero score through restart. The unsigned parent package passed its asset checks. A signed upgrade, phone storage and recovery, independent privacy review and family and educator trials remain open.
+
+### Recovery across devices
+
+In an offline test on a Pixel 6 Pro, Android WebView opened the public organiser from the verified kit. A fictional Firefox file failed with the wrong passphrase and opened with the correct one. The test saved the encrypted bytes in temporary app storage. The picture and its description returned with a fresh print selection on the phone and in all three desktop browsers. The temporary app had no network permission and was removed. This test bypassed the system file picker and browser Downloads. Check both separately before relying on phone recovery.
+
+The [offline browser tests](../tests/evidence_review.py) now use a synthetic JPEG description, exercise 12 pictures, reject a thirteenth, keep the text-only option and check the file size before reading. Desktop text extraction also verified section order and found no local addresses or embedded links across the 96 test PDFs. Check the actual print dialog on each device.
+
+## Verify the selected paper size · 29 December 2026
+
+Firefox 162.0.2 on Linux produced A4 files for both paper choices in the four project packs. The page counts matched, so a count check missed the problem. The print styles now set the default page size from the selection as well as requesting a named page. This also applies to the optional planning sheet. The [size checks](../tests/paper_size.py) verify the selection in all three engines and measure the PDF page boxes in Chromium.
+
+To repeat on desktop Firefox, select a learner activity, choose US Letter and save a PDF. Repeat with A4, then repeat both choices on the editable planning page. Use the PDF properties or `pdfinfo` to verify the stored dimensions. Expect 612 × 792 points for Letter and approximately 595 × 842 for A4. Check mobile print dialog settings separately. A page count alone cannot confirm the paper size.
+
+## Android browser printing · 28 December 2026
+
+On a disposable Android 15 emulator, Firefox 133.0.3 loaded Willow Bend week three from a loopback server. The emulator had no internet connection. After disconnecting the server, we used the page’s print button and the system PDF service. Monday, Tuesday, Wednesday and Friday made a four-page A4 learner pack. Wednesday alone made a one-page Letter replacement. This result covers the tested browser version only. Chrome 124 crashed before loading the lesson scripts on the same image. The separate physical Pixel check used an offline reader.
+
+Firefox converted bold system labels to outlines. A font comparison reproduced the loss of searchable text. Selected handouts now use a serif face for those print labels in Firefox. The [browser regression](../tests/term_four.py) checks the print style and, with Chromium and Poppler, extracted content. For the Android retest, a temporary page script selected the same activities through the existing controls. We disconnected before saving each file. Text extraction recovered the codes in order, instructions, answer-space headings and return checklist. The two Wednesday tasks matched and teaching keys were absent.
+
+Android defaulted to Letter even when the page requested A4. Firefox inserted a URL, date and page numbers near the edge. Both exports failed the 14-point clearance check for these browser additions. Follow the [paper instructions](curriculum.md#choose-a-week-on-paper) before sharing. Physical printer margins, spoken reading order and the Chrome failure remain open under #40.
+
+The three desktop engines passed the offline exercises for marking, assessment, keyboard navigation, day sheets, regional drafts, reports, teaching weeks, term four and evidence transfer. A fresh isolated classroom also passed the interrupted import and duplicate setup checks. A 50% quiz result survived recreation and an adult could record the score once. The second matching observation was blocked.
+
+## Prepare, teach and review a mixed paper week · 28 December 2026
+
+- Use the [resource register](assessment.md#check-a-mixed-resource-pack-before-leaving) for a mix of original practice, manually confirmed attachments, alternatives and deferred work. Check the installed edition and rights before attaching anything. The pack does not retrieve the books. [Starter tests](../tests/assessment.py) exercise offline printing and incomplete matches.
+- Match selected activity codes to the [year map](year-map.html). Forty-eight Chromium PDF exports covered all 200 activities in learner and adult formats on A4 and Letter. Checking extracted text exposed spaces inside large-print references. Normal letter spacing restored all codes in order. [A regression test](../tests/term_four.py) checks the loose bridge and exhibition sheets with Poppler when installed.
+- The [week planner](parent-planner.md#plan-a-family-week) flags repeated supplies using the same label across separate sheets. Confirm quantities and times manually. The [regional planner](planning.md) compares edited headings against current prompts without replacing saved entries. Guidance still requires local verification.
+- [Sequential review](parent-planner.md#review-several-submissions) keeps one learner and teaching period in view. [Tests](../tests/marking.py) compare the 40 guides and exercise failed saves and explicit reuse of feedback. The adult chooses each response. No automated assessment. Automated accessibility scans at 320 pixels found no flagged WCAG A or AA violations in the four views for record selection, the guide, mixed resources and prompt comparison. Spoken and physical checks remain outstanding.
+
+## Check an unattempted quiz and a submitted zero · 28 December 2026
+
+Two separate disposable Kolibri 0.19.5 classrooms displayed **Has not started** with a dash before any attempt. After submission one showed 0% and the other 50%. The learner and coach saw the expected result across a restart. Manual entry retained the score and stopped a second identical observation. A separate full rehearsal used 100%. These are fictional examples, with no automatic marking of work by an AI service.
+
+Run `FLASK_LAMP_ENGINE=podman python3 tests/pilot.py --score 0` with the disposable pilot prerequisites. Repeat with `--score 50` for a partial result or omit the option for full marks. Each run creates a fresh isolated classroom. The score option changes the answers chosen in that test session. It cannot be used with the existing HTTPS classroom option.
+
+The automated accessibility scan found a scrollable region without keyboard access in the short day preview. The preview now expands to its contents. The [regression check](../tests/day_sheet.py) covers the three-activity layout. Follow-up automated checks of the day sheet, full report, family summary, evidence index and regional planning page found no flagged WCAG A or AA violations in those views. Manual spoken review remains open.
+
+## Teaching week, take-home pages and reusable reports · 28 December 2026
+
+Start with the [private week planner](parent-planner.md#plan-a-family-week). [Swap and short sheet checks](../tests/day_sheet.py) cover two learners, fixed work, competing adult support, optional printing and undo. Typical three-task output fits one A4 page. Check long labels in print preview. The [dated report checks](../tests/period_report.py) now cover a family summary and selected evidence index with an optional subject label. The detailed report still includes the profile name and scores. Check the chosen copy before saving.
+
+The [planning worksheet](planning.md#keep-an-editable-copy-for-later) has a separate private unencrypted working file. It includes all drafts and notes for the learner, even hidden fields. Start a new file for a sibling. [Recovery tests](../tests/planning.py) cover invalid files, cancellation and separate formats. The [take-home check](../tests/term_four.py) exercises the optional paper bridge observations, return checklist and print separation. Ask an independent adult to try an unbriefed paper day only after approval. No real contacts, data, release keys or household changes were involved.
+
+## One learner from plan to review · 28 December 2026
+
+Follow the [offline family guide](australian-home-education.md) with fictional work. The Australian ZIP has seven standalone pages, eight A4 term PDFs, a co-op guide and the year map. Rebuild it with `python3 tests/australia.py --refresh`. Run [the review inventory](pilot-review.md#check-the-candidate-files) after committing. The public branch carries the materials. The development branch also carries the planner, upgrade checker and automated tests.
+
+- [Day rehearsal](../tests/day_evidence.py) takes an actual export from an isolated planner through two attempts, a parent judgement, one approved printout and a learning map. The day file has no learner identity. The adult must check this and correct the date. The organiser accepts original compact planner files. A device tick never marks a sample complete. Working files are private and unencrypted.
+- [State and territory checks](../tests/state_review.py) cover seven registration and review pairs in addition to the Victorian tools. [The book rescue](learning-sequence.html) provides a five-day sample per group and includes adult answers in the HTML. Keep the parent guide private. Only share the intended printout. The [folder checks](../tests/australia.py) cover tutor print selection, clearing and assessment rescheduling. Confirm rights, consent, supervision and the current authority process independently.
+- [The isolated classroom rehearsal](../tests/pilot.py) used temporary accounts, an offline learner quiz, sign-out, a recreated classroom and a coach report. A second observation of the same result was blocked in the planner. [Two-device checks](../tests/multi_router.py) covered per-profile controls, restart, independent resume and disconnect. Printed margin checks covered 51 PDFs and 336 pages. Physical collation, spoken accessibility and an independent family trial remain outstanding.
+- The [Android comparison](android-upgrade.md) checks one signed candidate against one installed copy. Disposable package checks and simulated device reads are separate from the Pixel 6 Pro rehearsal of My Lamp with a test-only app. The latter passed and the test package was removed. The unsigned parent build passed the source asset check. No release signing, household upgrade or production pairing occurred. Verify compatibility and restoration on spare equipment before a live decision.
+
+## Australian teaching folder and dated reports · 28 December 2026
+
+For [#74](https://github.com/nissifield/flask-and-lamp/issues/74), extract the [offline kit](../materials/pilot/australia.zip) into a new directory. Follow the [two bridge trials](australian-home-education.md#follow-one-piece-of-work-from-plan-to-review). The kit now has five pages, the year map and eight A4 term PDFs including answers. Share only the intended pages. Rebuild with `python3 tests/australia.py --refresh`. The [card tests](../tests/teaching_links.py) check the lessons and page targets. Run with Poppler installed for title checks inside every PDF. Only 14 weeks have optional v9 examples. Educator review, physical printing and full curriculum alignment remain open.
+
+The [evidence organiser](evidence-review.html) reads v1 or v2 records and saves v2 with individual rubrics. A fresh attempt requires new judgements. The [map rehearsal](../tests/area_review.py) uses a real fictional export. After explicit confirmation the map retains only dates, areas and paper references for comparison in memory. Label matching helps prevent mix-ups but cannot authenticate a learner. Map files and working evidence files are separate unencrypted downloads. Clear the folder between children. No automatic grading or file sharing.
+
+The [private planner report](parent-planner.md#make-a-dated-progress-report) has [synthetic browser checks](../tests/period_report.py) for dates, selected follow-up, previous years, signed-out state and print privacy. Historical goals show the saved stage. Scheduled activities are only available from the current week. Check actual Android document saving, spoken accessibility and printer output separately. The unsigned parent build was checked locally. The dedicated My Lamp test app ran on a Pixel 6 Pro and was removed. No household pairing or deployment.
+
+## Australian family rehearsal and My Lamp 0.2.3 · 28 December 2026
+
+Start with [one fictional family week](australian-home-education.md) for [#74](https://github.com/nissifield/flask-and-lamp/issues/74). The public [offline folder](../materials/pilot/australia.zip) contains four standalone pages and the A4 year map. Extract it first. Use `python3 tests/australia.py --refresh` after editing a source file. Confirm every extracted file matches its source and repeat the [browser checks](../tests/browsers.sh). No network service receives these worksheets.
+
+- The [Victorian plan](victoria-plan.html) and [evidence organiser](evidence-review.html) support separate tasks. Check the [VRQA planning guidance](https://www2.vrqa.vic.gov.au/develop-home-education-learning-plan) and [review guidance](https://www2.vrqa.vic.gov.au/understand-home-education-reviews) before use. Other states and territories have prompts and official links. They still require local verification and testing. Neither the family map nor the [Foundation–Year 10 pilot](australian-progression.md) establishes complete curriculum coverage.
+- Test runs covered keyboard access, narrow screens, data separation, selections, date ranges, offline use and clearing drafts in Chromium, WebKit and Firefox. Chromium PDF checks covered page boundaries and private omissions. Save protected originals separately. JSON working copies include private text, exclude photos and are unencrypted. External review, physical printing and actual participation or reporting arrangements are outstanding.
+- The [one-day handover](parent-planner.md#give-one-learner-a-day-in-my-lamp) uses a local file and a parent preview. The [browser test](../tests/my_lamp_day.py) checks selection, shared work, optional tasks, re-confirmation and sibling isolation. Run [LearningDayTest](../tests/LearningDayTest.java) for malformed inputs. Parent 0.2.7-pilot and My Lamp 0.2.3 were built with test inputs. An isolated Pixel 6 Pro on Android 17 ran [the rehearsal](../tests/child_device/run.sh) with a simulated document picker and provider, exercising task checks, background clearing and close. No live pairing or real learner files were used. Verify actual file pickers, spoken TalkBack, shared-device handling and signed upgrades independently.
+- The roadmap keeps human assessment and deliberate sharing. No hosted service, network extension, managed-device enrolment or independent outreach was undertaken.
+
+## My Lamp 0.2.2 · 28 December 2026
+
+For #15 and #16, the child now sees an independent [request timer and sharing status](my-lamp.md), including when Android Usage access is missing. The gateway supplies only the remaining seconds for an active request. An older gateway keeps the original status behaviour. A new restriction requires a recent positive timestamp. Release still uses elapsed time.
+
+- A Pixel 6 Pro on Android 17 ran the [separate test app](../tests/child_device/run.sh) with fictional replies. Repeated status checks after a lost response sent one request. The interface showed delayed approval, active extra time and a declined request. Offline expiry cleared stale controls. Classroom retry and close returned to My Lamp. Relaunching with saved choices and no permission showed sharing paused. Stopping cleared the selection.
+- [Child gateway tests](../tests/child.py) check expiry, a scheduled approval and the absence of parent controls in the reply. [Timer tests](../tests/RequestClockTest.java) check minute boundaries and missing or invalid durations. [Policy tests](../tests/UsageDayTest.java) use simulated devices for clock skew and release recovery.
+- The household app was left unchanged. The new Android package was built unsigned with a disposable public certificate. Test a signed update, background delivery, spoken accessibility, actual loss of access and reboot on appropriate spare hardware before release. No production enrollment or managed-device changes took place.
+
+## Shared lessons and private review · 28 December 2026
+
+These are internal rehearsals with fictional work. Keep #17, #18 and #57 on hold. No recruitment, release or efficiency claim follows from these results.
+
+- **Starter review.** [Questions-only and 16-point printing](assessment.md#save-paper-or-enlarge-the-review) passed the offline browser checks. Chromium produced twelve A4 and Letter samples with backgrounds off. All 28 pages passed the [margin check](../tests/print_margins.py) and rendered on the Pixel in print mode. The temporary test app was removed.
+- **One table, three tasks.** Use the [mixed-age bridge guide](mixed-age.md) with [individual planner records](../tests/mixed_week.py). The example covers one week. A temporary offline Pixel 6 Pro test app rendered all ten pages across four A4 and Letter PDFs. A 300 dpi Ghostscript check of all 336 pages across 51 PDFs found no blanks or marks within 14 points of the paper edge after correcting two starter sheets. Physical collation and independent teaching review remain open.
+- **Compare two methods.** The [offline scorecard](pilot-scorecard.html) separates active work from waiting. [Browser checks](../tests/pilot_scorecard.py) use simulated intervals. Use the [weekly protocol](weekly-pilot.md) before collecting any observations.
+- **Correct one edition.** The [publisher exercise](provider-pilot.md) covers selective import, correction, undo and a parent-led tutor question. Keep each original file and its matching private guide. [Upgrade every reader](upgrade.md) before saving a collection. The earlier reader at dbe6a96 rejected the new format. Check rights and publisher identity independently.
+- **Keyboard and print.** [Planner tests](../tests/planner_access.py) reached milestone 46, switched profiles, protected a draft and checked the default print view in Chromium, Firefox and WebKit. In a separate Fedora Firefox session Orca announced the three starting links and the last milestone. A temporary Pixel WebView exposed the shortcut and current milestone to Android accessibility services. Sign-out removed the task from the accessibility tree. Both temporary apps were removed. A scan of 19 starting views with axe-core 4.14.1 found no flagged WCAG A or AA violations. Test full journeys with assistive technology users, including TalkBack, before making accessibility claims.
+- **Recovery.** The [isolated timer rehearsal](recovery.md#rehearse-the-timer-without-a-household-installation) exercised accelerated systemd windows, encrypted backup, failure, a skipped window and recovery twice. A private notification receiver and a simulated volume kept the exercise isolated. Visible alerts and recovery on separate hardware still need verification.
+
+## Teaching years and recovery · 28 December 2026
+
+**Owner holds.** Keep #17, #18 and #57 in the backlog until the owner explicitly authorises each item. The [work list](issue-review.md) distinguishes independent review and physical tests from work completed on fictional profiles.
+
+### Before changing years
+
+Back up the [private planner](parent-planner.md#encrypted-planner-snapshot) separately from the [classroom](recovery.md). Follow the [compatibility and rollback rehearsal](upgrade.md) before the first transition. All readers must understand teaching periods, including the dashboard, phone gateway, Android planner assets and renewal workers. A pre-transition copy of the old plan will open on the old version. A saved history will not.
+
+### Results and limits
+
+- For #70 and #71, the [teaching-year exercise](../tests/year_plan.py) fills two successive 46-milestone periods with a February start, keeps the sibling and working week unchanged, corrects an earlier mark and checks each export. Cancellation, lost responses, storage limits and sign-out are covered. The repeat check at 320 px passed in Chromium, WebKit and Firefox. A stale draft that would remove an earlier year was refused through the local TLS phone gateway.
+- A temporary, offline Pixel 6 Pro WebView using the packaged UI and a simulated save endpoint checked a 46-goal transition, interrupted save, retry, period switching and sign-out. The temporary app was removed. This exercise does not verify production device pairing. The unsigned parent package passed the asset check.
+- For #25, a temporary offline learner opened a book and submitted the six-question quiz. The manually invoked scheduled command encrypted the stopped classroom under a public key. An unrelated key failed before volume creation. With the independent recovery key, a separate offline project restored the volume. The coach saw the same 100% result. Both projects were removed. The planner snapshot recovered both periods byte for byte. Check real timer firing, desktop notices and separate hardware independently.
+- For #26, [the upgrade rehearsal](../tests/upgrade.py) checked a full disk, process exits around file replacement and the previous reader at `dbe6a96`. A rollback retained fictional records, approvals and shared key markers. Physical power loss, a signed device rollback and real household credentials were outside this test.
+- Two corrections from the family walkthrough were retested. A period change warns about unsaved milestone edits. Earlier records no longer offer a next-step action that would fill a hidden form. No participant timings, independent educator review or release decision were recorded.
+
+## Mountain Mail and first-use rehearsal · 28 December 2026
+
+The [work order and outstanding checks](issue-review.md) cover #59–#70. Candidate `14dfd46` combines the development source `ffa83c9` with the public material set `f944faf`. It is an internal rehearsal candidate. The [review worksheet](pilot-review.md) and [support table](pilot-support.md) distinguish current evidence from pending independent checks.
+
+### Start and upgrade
+
+- Try [a picnic for everyone](start-here.html) without an account. For a new or returning default Linux classroom follow [first run](first-run.md). The offline kit in [materials](../materials/README.md) includes a lost worksheet and separate participant and facilitator copies.
+- Update the portal, Caddy routes, planner validator, JavaScript and Android planner together. Back up the classroom and the private plan separately before upgrading. A previous planner may refuse plans with supply states or more than 36 goals. Restore the matching backup if reverting.
+- Use `python3 classroom/week_templates.py` after editing lessons and `--refresh` to rebuild the index. Run the [map checks](../tests/year_map.py) and the [four-term plan test](../tests/year_plan.py) before distributing a new edition. The 40-week map identifies supplementary teaching needs.
+
+### Internal checks with fictional data
+
+- Guided setup fixtures included blank, stopped, ambiguous and interrupted states. The return path on an isolated rootless Podman project used a temporary project name and account directory, completed an empty starter, reopened it and refused duplicate setup.
+- The independent disposable stack in `tests/pilot.py` repeated import after interruption. The offline learner opened a book and submitted the starter quiz. Two simulated clients checked local classroom access during a pause. After recreation the coach confirmed the score. The private comparison required explicit confirmation and blocked the duplicate. The planner never fetches a learner’s marks.
+- Two synthetic teaching-week walkthroughs used Sam and Robin. They exposed missing links, a missing work date and ambiguous shared-device instructions. Rechecking covered the fixed appointment, material substitute, Wednesday change, replacement sheet, reviewed revision, unreturned work versus zero, scoped tutor copy and carry-forward. These were browser rehearsals. No family timing data was collected.
+- A complete 36-milestone profile retained earlier reviews and evidence after a failed save, retry, two-week holiday and restart. A second learner started out of order and had 40 separate milestones. The year-end test kept an unreturned sheet and a draft private, exported one scored return and added a January milestone with no copied marks. At that revision a full profile could not take another term. The [new year workflow](parent-planner.md#start-the-next-year) now addresses this limit. Full-year teaching and real calendar changes still need observation.
+- A disposable reader without network permission rendered all 100 pages of the 12 new PDFs on a Pixel 6 Pro and was removed. A4 and Letter exports and the browser print selection are digital checks. A physical printer and live screen reader remain untested.
+
+## The Clockwork Fair and family review · 28 December 2026
+
+Families can now plan [three ten-week projects](curriculum.md), prepare supplies and choose a fallback in the [weekly planner](weekly-pilot.md). A single offline index supplies each week’s activities and review objectives. The private learner view can hold all 30 milestones plus six individual goals. Work totals separate missing submissions, attempts without a mark and scores of zero. Check Kolibri reports by hand. Print only the selected portfolio or feedback slips.
+
+Deploy the Caddy route and portal together. Refresh the index with `python3 classroom/week_templates.py --refresh` after editing weekly objectives, activity titles or supplies. Back up the private plan and update the validator, planner and Android assets together. Older validators can reject supply choices or more than 24 milestones. Keep the credentials and the plan outside the classroom volume.
+
+- The disposable classroom smoke test, simulated router and phone recovery, synthetic filter, archive, setup and preflight checks passed. The planner test saved three sets of weekly dates alongside existing work and reopened the profile. Equipment changes support undo. See the [issue review](issue-review.md) for outstanding trials.
+- A4 and US Letter workbooks each produced 21 pages. Each separate adult guide had 11 pages and ten worked examples. The 50 individual learner tasks matched their guides. A disposable reader without network permission rendered all 64 pages on a USB Pixel 6 Pro, decoded eight frames of the narrated walkthrough and detected the audio track. The reader was removed. Physical printing and independent classroom review are still outstanding.
+- Both Android clients built with temporary routes and certificates. The generic parent package matched its assets and the private package failed the public package check as intended. No production pairing or change to a family router was needed.
+
+## Harbour Lights and private review · 28 December 2026
+
+See the [open issue review](issue-review.md) for outstanding work, including the hold on #57. This development copy adds [Harbour Lights](curriculum.md), a second ten-week term for ages 7–10. Both printable terms feed the private planner. Run `python3 classroom/week_templates.py --refresh` after changing a lesson title, week or materials, and rebuild the parent app. Deploy the updated Caddy route and portal together.
+
+The planner can resume unfinished work and preview moving one learner’s flexible activities. Adult-entered references to AI use are private text only, with no external lookup or automatic assessment. Test a selected educator handover before sharing. Upgrade the validator, planner and gateway together. Back up the private planner independently before using declarations with existing records. Earlier builds may reject records with these fields.
+
+### Checks on this copy
+
+- All 39 runs of 13 browser suites in Chromium, Firefox and WebKit passed. The rehearsal included phone-width keyboard navigation, local-only invitations, separate regional drafts, isolated feedback, privacy on export and manual review. The Singapore and Philippine sources need direct confirmation. See [source notes](planning.md).
+- Both Android clients compiled and passed alignment checks with temporary certificates. Parent assets matched, and the generic package test rejected a household build. The Pixel 6 Pro rendered all 36 pages of six new PDFs with a disposable Android PDF reader without network permission. No production pairing or printing was attempted. The reader was removed.
+- The disposable x86-64 classroom stopped after import before generating logins, retried from the unconfigured state and refused a duplicate setup. The offline learner opened a book and submitted the quiz. A coach saw the saved result after recreation. Storage targets and ARM64 preflight behaviour used simulated data.
+- Synthetic OpenWrt checks, two-learner filter and pause recovery, simulated gateway lifecycle, setup interruption, archive history and offline verification passed. Archive checks use disposable keys, including a wrong key and a mismatched checksum. No scheduled backup was enabled on either machine.
+
+## Teaching week and provider pilot · 28 December 2026
+
+The development branch includes the [four-day teaching week and pilot scorecard](weekly-pilot.md), [private work review and selected handover](parent-planner.md#return-paper-review-and-hand-over), [starter paper assessment](assessment.md), [educator publishing tools](provider-format.md) and [provider demonstration](provider-pilot.md). Start from the portal for blank sheets. Use the separate private planner for family records. Portal practice notes are publicly readable. Keep private marking guides and completed work off the portal.
+
+The [co-op guide](../portal/coop.html) is served at `/coop.html`. For #55 use the [parent worksheet](family-conversation.html) and [invitation and forms guide](family-forms.md) privately. The final page records agreed actions only. The example forms require manual setup and a recipient check. No hosted forms, invitations, shared accounts or automatic contact were created.
+
+### Verification
+
+- All ten suites in `tests/browsers.sh` passed on Chromium, Firefox and WebKit. A fictional two-learner week covered four teaching days, a leap day, fixed events, movement, undo, filtered handouts and sign-out. During work review and export the browser test observed only requests to the local planner or local file data. Provider checks exercised invalid input, edition updates, undo and isolated print output.
+- The classroom smoke test passed on a disposable rootless Podman stack. All 11 blank planning sheets fit a single A4 or US Letter page in Chromium. A low-ink A4 export of Willow Bend week three produced two learner pages, a separate teaching page and a separate feedback page. The co-op PDF has four pages and the parent conversation has three. Use single-sided printing to separate private notes from shared decisions.
+- Unsigned parent and child Android builds with test certificates, dual-route builds, alignment and the Java checks passed. A separate offline WebView package without network permission on the Pixel 6 Pro exercised the Philippine planning example, provider worksheet, six questions and ten-week unit. It checked narrow layouts and was removed afterwards. This did not exercise the production pairing, biometric prompt or a physical printer.
+- Backup and restore, gateway lifecycle, classroom network rehearsal with lessons, simulated OpenWrt checks and the local Python suites passed using fictional inputs. See the earlier checks below for remaining hardware and review limits.
+
+### Before upgrading or inviting participants
+
+Back up planner data separately. Older readers may reject weeks, work records and provider packs. Ship the planner, workers, Android assets and gateway together, including `classroom/provider.py` for library validation. Update the Caddy routes with the portal. Keep a matching prior version and backup for rollback.
+
+The regional sheets need local review. The provider field is self-declared. No publisher verification, payment or booking system is included. No time savings have been measured with independent families. Obtain permission before recruiting participants. Review privacy, safeguarding, print rights, accessibility, hardware and the remaining curriculum gaps before wider release.
+
+Work review remains manual. #56 records an optional future reference feature. No AI integration, automated grading or detection is authorised. #57 is strictly on hold until the owner explicitly requests it. Exclude it from autonomous issue work.
+
+## Willow Bend and parent alerts · 28 December 2026
+
+This candidate adds [ten weeks for ages 7–10](curriculum.md#term-one-for-ages-710). The public term includes teaching notes. Printed learner sheets exclude the key. The private planner previews ten review dates before saving. Test each profile independently. Keep the prior classroom and planner recovery steps in place. Deploy the updated Caddyfile with the portal and rebuild parent assets for Android.
+
+### Checks completed
+
+- Six browser suites passed in Chromium, Firefox and WebKit. New checks cover all 50 activities, the three print modes, keyboard navigation, narrow screens and private weekly review dates spanning a leap day. In Chromium the A4 family, learner and parent PDFs had 31, 21 and 11 pages. Extracted lesson and answer text matched across editions.
+- A separate disposable Android test package on a Pixel 6 Pro used the parent connection and listener with its own key storage. An isolated HTTPS gateway accepted a single-use invitation, refused reuse, opened a saved pairing and signed out. A synthetic pending request produced a generic private notification. An interrupted connection removed it. The prior build failed to restore it. The updated listener restored the pending notification, cleared it after resolution and stopped after revocation. A JVM test separately covers dismissed alerts.
+- The Android test used a test activity, generated invitation, USB loopback and temporary notification permission. It did not exercise the production scan or authentication screens. Existing app pairings stayed separate. The simulated gateway lifecycle covered connection loss and recovery. The Pixel had no ready SIM for a genuine mobile-data rehearsal.
+- A fresh classroom with fictional accounts passed the simulated LAN and tailnet HTTPS rehearsal. Both certificates, an embedded activity, a book, quiz submission, coach report and sign-out were checked.
+
+### Still needed
+
+Use the [attended checks](android.md#attended-pixel-6-pro-check) for the actual parent unlock and QR flow. Verify an independent off-home network and a managed spare device before making enforcement claims. Seek educator and independent family review before treating the project as a complete curriculum. The new term does not automatically record scores in Kolibri.
+
+## Family roadmap candidate · 28 December 2026
+
+The candidate starts from public commit `d34c8e5`. The earlier Android working copy differs in the README and separate media. The older desktop checkout lacks dozens of newer files. Keep both intact. The candidate omits unpublished film sources, household routes, keys, device records and data. Review [upgrade, privacy, rights and independent pilot requirements](review.md) before release.
+
+| Open issues | Rehearsed with fictional data | Further checks |
+| --- | --- | --- |
+| #13–14 | Scoped custom, Social and NSFW lists, combined resolver, separate device approval, exceptions, unaffected clients, restart, extra time and removal on disposable OpenWrt. Separate Unbound listeners tested with synthetic feeds. | Review restricted keys and listener access on supported hardware. An older key can require re-pairing to use new modes. |
+| #15–18 | Separate Pixel 6 Pro test packages on Android 17. The learner saw pause, a single request and approval through a test gateway, signed into a restored HTTPS classroom and returned to a blank login after closing it. The parent rejected an invalid invite and returned from the Family Link guide. Java recovery fixtures cover lost replies and failed release queries. Simulated gateway and classroom network recovery passed. | No real parent credential or biometric unlock, managed enrollment or independent mobile-data route. IPv6 DNS and a separate resolver both answered a synthetic site the router blocked on IPv4. The planner checklist explains coverage. Encrypted DNS and real dual-stack enforcement remain open. |
+| #19–22 and #33 | [Five-day unit and learning progression](curriculum.md), private milestone revision, per-profile export, restart, sign-out and a coach review of a saved quiz. | Full year-by-year lessons, independent educator review, broader assessments and classroom report integration remain open. |
+| #23–27 | [First-run walkthrough](first-run.md), x86-64 rootless Podman install, second install refused, [encrypted recovery](recovery.md), wrong key, altered archive and existing volume rejection. The coach saw the same score on a restored copy through baseline, candidate and rollback. | This tested the portal with unchanged classroom image versions. Rehearse interrupted migrations, signing continuity and device rollback separately. Verify Raspberry Pi hardware and scheduled recovery in a real maintenance window. |
+| #28–32 | [Review worksheet](review.md), packaged Android notice comparison, planner keyboard and narrow view checks, enlarged text, browser sign-out and isolated learner checks. | Independent security and rights review, owner licensing decision, screen readers, family consent and a pilot remain outstanding. No distribution decision made. |
+
+For repeatable checks use `tests/browsers.sh` in the pinned image, `python3 tests/backup.py` with rootless Podman and GnuPG, and the network rehearsals below. Keep the gateway, browser assets and worker versions together. Run the classroom and the parent planner as separate services. The backup tool covers the classroom volume only.
+
 ## Parent 0.2.6 and My Lamp 0.2.1 · 28 December 2026
 
 [Dual access](android.md#enable-both-connections) preserves existing phone credentials. Home Wi-Fi works without Tailscale. The parent planner and alerts, enrolled child and [HTTPS classroom](classroom-https.md) can use Tailscale away from home. Build and distribute the household APKs privately. Keep enrollment of a new child on home Wi-Fi. Unlock the planner again or reopen the lesson if the network changes mid-session.

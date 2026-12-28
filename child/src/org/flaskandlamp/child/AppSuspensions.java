@@ -60,6 +60,21 @@ final class AppSuspensions implements SuspensionPlan.Device {
         return result;
     }
 
+    static synchronized String description(Context ctx) {
+        try {
+            if (!managed(ctx)) {
+                return "My Lamp can’t pause apps on this device. For app timers, open Android Settings and choose Digital Wellbeing and parental controls.";
+            }
+            int count = confirmed(ctx).size();
+            return "On this managed device, your parent can pause selected apps and hide their notifications. "
+                + (count == 0 ? "No My Lamp app pauses confirmed." :
+                    "Android confirms " + count + (count == 1 ? " app pause." : " app pauses.")
+                    + " Ask your parent to clear the limit, then refresh My Lamp.");
+        } catch (RuntimeException unavailable) {
+            return "Can’t check app pauses right now. Ask your parent for help if an app stays paused.";
+        }
+    }
+
     private static boolean safe(Context ctx, String id) {
         if (id.startsWith("org.flaskandlamp.") || id.equals(ctx.getPackageName())) return false;
         PackageManager pm = ctx.getPackageManager();

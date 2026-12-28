@@ -68,12 +68,17 @@ a,.area,.kicker{color:black}
 <p>Code links open official Queensland Curriculum and Assessment Authority (QCAA) alignment PDFs online. See the <a href="https://www.acara.edu.au/curriculum/foundation-year-10" target="_blank" rel="noopener noreferrer">ACARA F–10 overview</a> and check your state or territory guidance. The cards, filters and printing work offline. No learner details are needed.</p>
 </details>
 <form hidden autocomplete="off">
+<p><b>Short on time?</b> Try a first-week activity. The last four filters cover one activity per project. The other 36 weeks have no time or readiness estimate yet. Times are approximate and exclude preparation. The full books include Christian teaching. The quick activities below can be taught separately.</p>
 <div class="filters">
 <label>Project<select id="project"><option value="">All four projects</option></select></label>
 <label>Week in project<select id="week"><option value="">Any week</option></select></label>
 <label>Learning area<select id="area"><option value="">All areas</option></select></label>
 <label>Search the cards<input id="query" type="search" placeholder="Try sail or AC9S3I02"></label>
 <label>Curriculum examples<select id="codes"><option value="">All weeks</option><option value="yes">With v9 links</option><option value="no">Without v9 links</option></select></label>
+<label>Starting point<select id="readiness"><option value="">Any readiness</option><option value="talk">Tell or draw</option><option value="count">Count in groups</option><option value="compare">Compare quantities</option></select></label>
+<label>Time available<select id="minutes"><option value="">Any duration</option><option value="10">Up to 10 minutes</option><option value="15">Up to 15 minutes</option><option value="20">Up to 20 minutes</option></select></label>
+<label>Materials at hand<select id="supplies"><option value="">Any supplies</option><option value="voice">No supplies</option><option value="paper">Paper and pencil</option></select></label>
+<label>Teaching choice<select id="approach"><option value="">All activities</option><option value="general">General activity alone</option><option value="faith">Include optional Christian discussion</option></select></label>
 </div>
 <button type="button" id="print">Print results</button><button type="reset">Show all weeks</button>
 <p id="status" role="status"></p>
@@ -431,7 +436,41 @@ for (const card of cards.filter(c => c.dataset.week === "1")) {
 for (let i = 1; i <= 10; ++i) week.add(new Option("Week " + i, i));
 labels.forEach((label, i) => area.add(new Option(label.textContent, "EMSHALPT"[i])));
 const books = ["willow-bend", "harbour-lights", "clockwork-fair", "mountain-mail"];
+// Each short activity is an adaptation of the named lesson. Time estimates are for the family to try.
+const samples = [
+  {ready:"talk", time:10, supplies:"voice",
+   task:"Guide a partner from a pretend gate past a tree to a hall. Ask them to repeat the route. Which instruction needed changing?",
+   adapt:"Point and say each turn together. For a challenge, draw a map and reverse the route.",
+   faith:"Genesis 2:8–9, 15 · How could we care for a place on this route?"},
+  {ready:"count", time:15, supplies:"paper",
+   task:"Draw marks for 24 small boats and 18 large ones. A headline says 52 boats. Ask how the reporter could check the claim.",
+   adapt:"Start with four and three marks. For a challenge, group in tens and write a corrected headline.",
+   faith:"Proverbs 12:17 · How can a reporter be a truthful witness?"},
+  {ready:"compare", time:15, supplies:"paper",
+   task:"Sketch a line from 86 tickets counted to 120 expected. Ask where the learner would stop along the way and why.",
+   adapt:"Count from eight to twelve together. For a challenge, add the missing tickets back to check the inventory.",
+   faith:"Luke 15:8–10 · Why might someone celebrate finding one missing coin?"},
+  {ready:"count", time:20, supplies:"paper",
+   task:"Mark a six-step road and a second road with four steps then three more. Each step stands for two kilometres. Ask how the key helps compare the distances.",
+   adapt:"Tap out the steps with a partner. For a challenge, change the scale and explain which comparisons still hold.",
+   faith:"Habakkuk 2:1–3 · What makes a message clear for the next reader?"}
+];
 for (const card of cards) {
+  if (card.dataset.week === "1") {
+    const sample = samples[Number(card.dataset.term) - 1];
+    const prompts = [
+      ["General activity · about " + sample.time + " min", sample.supplies === "voice" ? "No supplies needed." : "Paper and pencil."],
+      ["Try together", sample.task], ["Mixed ages", sample.adapt], ["Optional Christian discussion", sample.faith]
+    ];
+    for (const [title, text] of prompts) {
+      const row = document.createElement("p");
+      const label = document.createElement("b");
+      label.textContent = title + " · ";
+      if (text === sample.faith) row.className = "faith";
+      row.append(label, text);
+      card.append(row);
+    }
+  }
   const weekNumber = Number(card.dataset.week);
   const book = books[Number(card.dataset.term) - 1];
   const links = document.createElement("p");
@@ -451,10 +490,21 @@ for (const card of cards) {
 }
 function filter() {
   const terms = query.value.trim().toLowerCase().split(/\s+/);
+  const ready = byId("readiness").value, minutes = byId("minutes").value;
+  const supplies = byId("supplies").value, approach = byId("approach").value;
+  const quick = ready || minutes || supplies || approach;
   let count = 0;
   for (const card of cards) {
-    const text = card.textContent.toLowerCase();
+    const sample = card.dataset.week === "1" && samples[Number(card.dataset.term) - 1];
+    const faith = card.querySelector(".faith");
+    if (faith) faith.hidden = approach === "general";
+    const text = Array.from(card.children).filter(item => !item.hidden)
+      .map(item => item.textContent).join(" ").toLowerCase();
     card.hidden = Boolean(
+      (quick && !sample) ||
+      (ready && ready !== sample.ready) ||
+      (minutes && sample.time > Number(minutes)) ||
+      (supplies === "voice" && sample.supplies !== "voice") ||
       (project.value && project.value !== card.dataset.term) ||
       (week.value && week.value !== card.dataset.week) ||
       !card.dataset.areas.includes(area.value) ||
@@ -468,9 +518,9 @@ function filter() {
   gap.textContent = label ? label.textContent + " · " + label.nextElementSibling.textContent : "";
   byId("print").disabled = !count && !label;
   byId("print").textContent = count || !label ? "Print results" : "Print area reminder";
-  byId("status").textContent = count ? count + " of 40 weeks · Only the weeks shown will print." :
+  byId("status").textContent = count ? count + (quick ? " of 4 quick activities" : " of 40 weeks") + " · Only the weeks shown will print." :
     area.value === "L" ? "No dedicated language weeks. Print the reminder below." :
-    "No matching weeks. Try a shorter search or clear the filters.";
+    quick ? "No matching quick activities. Allow more time or clear filters to browse all 40 weeks." : "No matching weeks. Try a shorter search or clear the filters.";
 }
 form.oninput = filter;
 form.onchange = filter;

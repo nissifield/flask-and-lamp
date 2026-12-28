@@ -78,12 +78,11 @@ public final class Alerts extends Service {
             });
             return;
         }
-        String cursor="{}";
-        Set<String> known=new HashSet<>();
+        RequestAlerts alerts=new RequestAlerts();
         boolean connected=false;
         while(!stopped){
             try {
-                Connection.Reply reply=limited.post("/alerts",cursor);
+                Connection.Reply reply=limited.post("/alerts",alerts.cursor());
                 if(stopped)return;
                 if(reply.status==403 || !manager.areNotificationsEnabled()){stopSelf();return;}
                 if(reply.status!=200)throw new java.io.IOException();
@@ -92,13 +91,16 @@ public final class Alerts extends Service {
                 for(int i=0;i<ids.length();i++)next.add(ids.getString(i));
                 if(!connected)manager.notify(WATCH,notice(SERVICE,"Listening for extra time requests"));
                 connected=true;
-                if(next.isEmpty())manager.cancel(REQUEST);
-                else if(!known.containsAll(next))
+                RequestAlerts.Action action=alerts.received(next,reply.text);
+                if(action==RequestAlerts.Action.CLEAR)manager.cancel(REQUEST);
+                else if(action==RequestAlerts.Action.SHOW)
                     manager.notify(REQUEST,notice(CHANNEL,"New request. Unlock the planner to review."));
-                known=next;
-                cursor=reply.text;
             } catch(Exception offline){
                 if(stopped)return;
+                boolean visible=false;
+                for(android.service.notification.StatusBarNotification entry:manager.getActiveNotifications())
+                    if(entry.getId()==REQUEST)visible=true;
+                alerts.offline(visible);
                 manager.cancel(REQUEST);
                 manager.notify(WATCH,notice(SERVICE,"Home server unavailable. Retrying…"));
                 connected=false;

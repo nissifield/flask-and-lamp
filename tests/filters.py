@@ -42,6 +42,21 @@ class FilterTest(unittest.TestCase):
             self.assertTrue(result.startswith(expected))
             self.assertNotIn("NextDNS", result)
 
+    def test_inherited_blocks_require_narrow_device_exceptions(self):
+        self.plan["lists"][0]["all"] = True
+        self.plan["people"][0]["lists"] = ["Reading"]
+        rules = rules_for(validate(self.plan), MAC)
+        self.assertEqual(rules["inherited"], ["Games"])
+        self.assertIn("news.example", rules["exceptions"])
+        self.assertIn("read.games.example", rules["broad"])
+        with self.assertRaisesRegex(ValueError, "wider"):
+            self.filters.prepare(self.plan, MAC)
+        self.plan["lists"][1]["sites"] = ["safe.games.example"]
+        self.assertEqual(rules_for(self.plan, MAC)["exceptions"], ["safe.games.example"])
+        self.plan["lists"][1]["all"] = True
+        with self.assertRaises(ValueError):
+            validate(self.plan)
+
     def test_key_size_and_scope(self):
         cmd = command_for(DEVICE, TAG)
         self.assertNotIn('"', cmd)

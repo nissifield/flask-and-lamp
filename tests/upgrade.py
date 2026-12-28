@@ -1,0 +1,236 @@
+"""Crash a planner writer on disposable files. No services, live homes or devices."""
+import argparse
+from copy import deepcopy
+import errno
+import json
+import multiprocessing
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+PARENT = ROOT / "parent"
+sys.path.insert(0, str(PARENT))
+MAC = "02:00:00:00:00:01"
+
+
+def fixture(folder):
+    from storage import save
+
+    folder.mkdir(mode=0o700)
+    router = folder / "router"
+    router.mkdir(mode=0o700)
+    device = dict(mac=MAC, name="Fictional tablet")
+    first = dict(ref="MM1-2-5", date="2028-02-01", kind="Paper", status="Reviewed", score=0,
+                 feedback="Retry", note="Fictional workbook", next="Use markers", role="Parent", followup="")
+    goal = dict(task="Check rainfall", target="2028-02-05", stage="Practising",
+                records=[first, dict(first, ref="Second attempt", status="Unreturned", score=None)])
+    person = dict(name="Fictional learner", devices=[device], lists=["Games"], goals=[goal],
+                  pauses=[dict(days="daily", start="20:00", end="07:00")])
+    other = dict(name="Second tablet", mac="02:00:00:00:00:02")
+    second = dict(name="Other learner", devices=[other], lists=[], pauses=[],
+                  goals=[dict(goal, task="Measure a stream", records=[dict(first, score=84)])])
+    task = dict(name=person["name"], task="Rain gauge", material="paper", day=0, mode="Together",
+                optional=False, done=True, minutes=20)
+    plan = dict(people=[person, second], lists=[dict(name="Games", kind="block", sites=["games.example"])],
+                week=dict(start="2028-01-31", days=[0], review=0, tasks=[task]))
+    save(folder / "plan.json", plan)
+    approval = dict(device=dict(device, ip="192.0.2.1", profile=person["name"]), enabled=True,
+                    paired=True, tag="0123456789ab", checked=0)
+    save(folder / "schedule.json", dict(approval, state="released", pauses=[], zone="Etc/UTC",
+                                        allow_until=0, pause_until=0))
+    save(folder / "filters.json", dict(approval, state="active", rules=dict(block=["other.example"], allow=[])))
+    # A separate, disabled approval must stay disabled for the other learner.
+    save(folder / "schedule-112233445566.json",
+         dict(device=dict(other, ip="192.0.2.2", profile=second["name"]), enabled=False,
+              paired=False, tag="112233445566", checked=0, state="disabled", pauses=[],
+              zone="Etc/UTC", allow_until=0, pause_until=0))
+    (router / "weekly-112233445566_ed25519").write_bytes(b"Fictional separate key marker")
+    # A combined control has two names for the same owner-only key. No usable credentials.
+    key = router / "weekly_ed25519"
+    key.write_bytes(b"Fictional shared key marker")
+    os.link(key, router / "sites_ed25519")
+    (router / "known_hosts").write_bytes(b"Fictional host pin marker")
+    return plan
+
+
+def snapshot(folder):
+    router = folder / "router"
+    assert (router / "weekly_ed25519").samefile(router / "sites_ed25519")
+    files = {}
+    for path in folder.rglob("*"):
+        assert not path.is_symlink()
+        assert path.stat().st_mode & 0o077 == 0
+        if path.is_file():
+            files[path.relative_to(folder)] = (path.stat().st_mode, path.read_bytes())
+    return files
+
+
+def restore(source, dest):
+    # A fresh destination each time. Preserve the link between the two key names,
+    # never a hard link between a backup and an active copy.
+    assert not dest.exists()
+    subprocess.run(["cp", "-a", source, dest], check=True)
+    assert snapshot(source) == snapshot(dest)
+    assert not (source / "router/weekly_ed25519").samefile(dest / "router/weekly_ed25519")
+
+
+def write_period(folder, candidate, stop):
+    """Run in a child so an abrupt exit cannot run the storage cleanup block."""
+    from pairings import Pairings
+    from plans import validate
+    from storage import save
+
+    plan = validate(candidate)
+    Pairings(folder, None).guard_edit(plan)
+    path = folder / "plan.json"
+    replace = os.replace
+
+    def interrupt(source, target):
+        assert target == path
+        if stop == "before":
+            os._exit(71)
+        replace(source, target)
+        os._exit(72)
+
+    if stop == "disk":
+        with patch("storage.os.fsync", side_effect=OSError(errno.ENOSPC, "Full")):
+            try:
+                save(path, plan)
+            except OSError as error:
+                assert error.errno == errno.ENOSPC
+                return
+        raise AssertionError("Expected a failed save")
+    with patch("storage.os.replace", interrupt):
+        save(path, plan)
+
+
+def inspect_copy(path, *args, expected=0):
+    result = subprocess.run([sys.executable, "-B", PARENT / "upgrade.py", *args, path],
+                            capture_output=True, timeout=10)
+    assert result.returncode == expected, (result.returncode, expected)
+    for private in (b"Fictional", b"MM1-2-5", b"games.example", os.fsencode(path)):
+        assert private not in result.stdout + result.stderr
+    assert bool(result.stderr) == bool(expected)
+
+
+def previous_reader(prior, path, *, rejected=False):
+    if prior is None:
+        return
+    script = """
+import json, sys
+from pathlib import Path
+from plans import validate
+data = json.loads(Path(sys.argv[1]).read_text())
+try:
+    validate(data)
+except ValueError:
+    sys.exit(3)
+"""
+    result = subprocess.run([sys.executable, "-B", "-c", script, path], cwd=prior / "parent",
+                            capture_output=True, timeout=10)
+    assert result.returncode == (3 if rejected else 0), "Previous reader compatibility changed"
+
+
+def rehearse(work, prior):
+    frozen = work / "frozen"
+    before = fixture(frozen)
+    baseline = snapshot(frozen)
+    original = frozen / "plan.json"
+    inspect_copy(original, "--previous")
+    previous_reader(prior, original)
+    linked = deepcopy(before)
+    linked["people"][0]["evidenceId"] = "ab" * 12
+    transfer = work / "linked.json"
+    transfer.write_text(json.dumps(linked))
+    inspect_copy(transfer)
+    inspect_copy(transfer, "--previous", expected=3)
+    previous_reader(prior, transfer, rejected=True)
+    assert snapshot(frozen) == baseline
+    collection = json.loads((ROOT / "portal/sample-collection.json").read_text())
+    with_units = work / "library.json"
+    with_units.write_text(json.dumps(dict(before, providers=collection["units"])))
+    inspect_copy(with_units)
+    inspect_copy(with_units, "--previous", expected=3)
+    previous_reader(prior, with_units, rejected=True)
+    # A standalone schema 1 sample still works in the earlier reader.
+    single = json.loads((ROOT / "portal/sample-provider.json").read_text())
+    with_units.write_text(json.dumps(dict(before, providers=[single])))
+    inspect_copy(with_units, "--previous")
+    previous_reader(prior, with_units)
+    candidate = deepcopy(before)
+    profile = candidate["people"][0]
+    profile.update(period="2029-02-01", history=[dict(period="2028-01-01", goals=profile["goals"])], goals=[])
+
+    for stop, code in (("disk", 0), ("before", 71), ("after", 72)):
+        folder = work / stop
+        restore(frozen, folder)
+        child = multiprocessing.get_context("fork").Process(target=write_period, args=(folder, candidate, stop))
+        child.start()
+        child.join(timeout=10)
+        if child.is_alive():
+            child.kill()
+            child.join()
+        assert child.exitcode == code, (stop, child.exitcode)
+        saved = snapshot(folder)
+        path = folder / "plan.json"
+        for filename in baseline.keys() - {Path("plan.json")}:
+            assert saved[filename] == baseline[filename], filename
+        if stop == "before":
+            # Only plan.json is authoritative, even if a complete temp file remains.
+            assert len(saved.keys() - baseline.keys()) == 1
+        else:
+            assert saved.keys() == baseline.keys()
+        if stop != "after":
+            inspect_copy(path, "--previous", "--same-as", original)
+            previous_reader(prior, path)
+            assert snapshot(folder) == saved
+            continue
+        assert json.loads(path.read_text()) == candidate
+        inspect_copy(path)
+        inspect_copy(path, "--previous", expected=3)
+        inspect_copy(path, "--same-as", original, expected=4)
+        previous_reader(prior, path, rejected=True)
+        # Preserve committed work in quarantine. Start a prior reader only on a clean restore.
+        rollback = work / "rollback"
+        restore(frozen, rollback)
+        inspect_copy(rollback / "plan.json", "--previous", "--same-as", original)
+        previous_reader(prior, rollback / "plan.json")
+        assert snapshot(rollback) == baseline
+        assert snapshot(folder) == saved
+    assert snapshot(frozen) == baseline
+
+
+def refuse_bad_copies(work):
+    path = work / "Fictional-invalid.json"
+    for raw in (b'{"people":', b'{"people":[],"people":[],"lists":[]}', b"null", b"\xff"):
+        path.write_bytes(raw)
+        inspect_copy(path, expected=1)
+        assert path.read_bytes() == raw
+    original = work / "frozen/plan.json"
+    data = json.loads(original.read_text())
+    data["people"][0]["history"] = []
+    path.write_text(json.dumps(data))
+    inspect_copy(path, expected=1)
+    path.write_bytes(original.read_bytes())
+    path.chmod(0o644)
+    inspect_copy(path, expected=1)
+    link = work / "symlink"
+    link.symlink_to(original)
+    inspect_copy(link, expected=1)
+    inspect_copy(work / "missing", expected=1)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--prior-checkout", type=Path, help="also run a trusted prior plans.py on fictional data")
+    args = parser.parse_args()
+    os.umask(0o077)
+    with tempfile.TemporaryDirectory() as folder:
+        os.environ["HOME"] = folder
+        rehearse(Path(folder), args.prior_checkout)
+        refuse_bad_copies(Path(folder))
+    print("Planner interrupted saves, compatibility and clean rollback passed")

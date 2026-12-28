@@ -4,6 +4,8 @@ The pilot app opens the private family planner on an adult’s Android phone ove
 
 ## Install the pilot
 
+For an existing installation, [compare the signed update with the installed APK](android-upgrade.md) before changing anything on the phone.
+
 Use Android 9 or newer with a current Android System WebView and a screen lock. The APK is locally signed and has no automatic updates. Use a build from your trusted server. From the laptop, replace the account and folder with yours.
 
 ```sh
@@ -41,7 +43,7 @@ The app PIN verifier is protected by Android Keystore and tied to the current pa
 
 Choose **Request notifications**, confirm the phone lock, select **Start** and grant [notification permission](https://developer.android.com/develop/ui/views/notifications/notification-permission). A visible [foreground service](https://developer.android.com/develop/background-work/services/fgs/service-types) listens for changes over a private HTTPS long poll. A separate, limited credential receives opaque markers only. Each new request prompts a generic notification. Open the app and unlock to review or decide. Ignore or deny permission to use the planner inbox alone.
 
-Keep the paired network route available. Android power saving and network outages can delay delivery or cause a request to expire before it arrives. The listener retries an interrupted connection. Starting needs a working connection. Choose **Request notifications → Stop** to end it. Start it again after a restart or process termination. Signing out closes the planner independently of the listener. Forgetting the phone stops both.
+Keep the paired network route available. Android power saving and network outages can delay delivery or cause a request to expire before it arrives. During an outage the listener withdraws its request notification and retries the connection. When the server responds again, the listener restores a withdrawn alert only if work is still pending. A dismissed alert stays dismissed unless a new request arrives. Starting needs a working connection. Choose **Request notifications → Stop** to end it. Start it again after a restart or process termination. Signing out closes the planner independently of the listener. Forgetting the phone stops both.
 
 ## Use Google Family Link alongside the planner
 

@@ -25,8 +25,16 @@ jobs:
           java -cp "$RUNNER_TEMP" org.flaskandlamp.parent.ParentPinTest
           javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/{UsageDay,SuspensionPlan}.java tests/UsageDayTest.java
           java -cp "$RUNNER_TEMP" org.flaskandlamp.child.UsageDayTest
+          javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/RequestClock.java tests/RequestClockTest.java
+          java -cp "$RUNNER_TEMP" org.flaskandlamp.child.RequestClockTest
+          javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/LearningDay.java tests/LearningDayTest.java
+          java -cp "$RUNNER_TEMP" org.flaskandlamp.child.LearningDayTest
+          tests/child_device/run.sh --build-only
+          python3 -B tests/android_upgrade.py
           javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/ChildRoutes.java tests/ChildRoutesTest.java
           java -cp "$RUNNER_TEMP" org.flaskandlamp.child.ChildRoutesTest
+          javac -d "$RUNNER_TEMP" android/src/org/flaskandlamp/parent/RequestAlerts.java tests/RequestAlertsTest.java
+          java -cp "$RUNNER_TEMP" org.flaskandlamp.parent.RequestAlertsTest
           python3 -B tests/android_download.py
           android/build.sh --unsigned
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 android/build/Flask-and-Lamp-unsigned.apk
@@ -42,6 +50,7 @@ jobs:
           android/build.sh --unsigned --routes 192.168.4.30 "$RUNNER_TEMP/test.crt" 100.64.1.2 "$RUNNER_TEMP/tail.crt"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 child/build/My-Lamp-unsigned.apk
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 android/build/household/Flask-and-Lamp-unsigned.apk
+          python3 tests/parent_package.py --household
   podman:
     strategy:
       fail-fast: false
@@ -56,17 +65,26 @@ jobs:
       - name: Prepare rootless Podman
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y podman aardvark-dns uidmap slirp4netns
+          sudo apt-get install -y podman aardvark-dns uidmap slirp4netns gnupg poppler-utils
           pipx install podman-compose==1.6.0
           podman info --format '{{.Host.Security.Rootless}}' | grep -x true
       - run: podman-compose up -d --wait --wait-timeout 180
       - run: sh tests/smoke.sh
       - run: python3 tests/https_guard.py
       - run: python3 tests/classroom_names.py --podman
+      - run: python3 tests/assessment.py
       - run: python3 tests/review_inventory.py
+      - run: python3 tests/rights_register.py
+      - run: python3 tests/provider.py
+      - run: python3 tests/backup.py
+      - run: python3 tests/plan_backup.py
+      - run: python3 tests/family_status.py
+      - run: python3 tests/family_restore.py
+      - run: python3 tests/upgrade.py
+      - run: python3 tests/setup_recovery.py
       - run: python3 tests/preflight.py
       - run: python3 tests/start.py
-      - run: python3 tests/setup_recovery.py
+      - run: python3 classroom/week_templates.py
       - run: python3 tests/weekly.py
       - run: python3 tests/filters.py
       - run: python3 tests/hagezi.py
@@ -79,7 +97,7 @@ jobs:
         if: runner.arch == 'X64'
         run: |
           # The matching browser image includes Linux libraries and all three engines.
-          # Only the family hub test connects to the runner's loopback classroom.
+          # The classroom page tests connect to the runner's loopback classroom.
           podman run --rm --network=host --shm-size=1g -v "$PWD:/project:ro" -w /project \
             mcr.microsoft.com/playwright/python@sha256:1d5f6a9023d01cfbde83df74ac04bd7993bdde2ca3533ae78d1d06db8a2bc9f2 \
             bash tests/browsers.sh

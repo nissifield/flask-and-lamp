@@ -80,7 +80,8 @@ def view(control, record, now, timer):
     state = ("paused" if paused else "available") if confirmed else "unknown"
     item = record.get("time_request", {})
     result = item["state"] if item.get("expires", 0) > now else "none"
-    extras = {}
+    # Keep the request ID, decision controls and device details in the parent view.
+    extras = {"request_seconds": item["expires"] - now} if result != "none" else {}
     if record["enabled"] and "family" in record:
         rules = record["family"]
         eligible = eligible_apps(record, now)

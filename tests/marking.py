@@ -1,0 +1,249 @@
+"""Review only explicitly selected outstanding attempts from one fictional learner."""
+import html
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import tempfile
+from unittest.mock import patch
+
+from playwright.sync_api import expect, sync_playwright
+from parent import ROOT, start, validate
+
+sys.path.insert(0, str(ROOT / "classroom"))
+from week_templates import TERMS, extract
+
+
+def guides():
+    result = {}
+    for filename in TERMS:
+        page = ROOT / "portal" / filename
+        notes = re.findall(r"<h3>Review and record</h3><p>([^<]+)</p>", page.read_text())
+        assert len(notes) == 10
+        for i, (week, note) in enumerate(zip(extract(page), notes), 1):
+            result[f"{week[4]} · Week {i} · {week[5]}"] = html.unescape(note)
+    assert len(result) == 40
+    return result
+
+
+def sample(task):
+    def record(day, ref, kind="Practical", status="Attempted", feedback="", score=None):
+        return dict(date="2028-04-0" + str(day), ref=ref, kind=kind, status=status, score=score,
+                    feedback=feedback, note="Private drawer", next="", role="Parent", followup="")
+
+    goal = dict(task=task, target="2028-04-08", stage="Practising", records=[
+        record(2, "Folded", feedback="Keep this draft"),
+        record(1, "Flat"),
+        record(3, "Missing", "Paper", "Unreturned"),
+        record(4, "Local quiz", "Kolibri", score=0),
+        record(5, "Already reviewed", status="Reviewed"),
+        record(6, "Paper reply", "Reviewer comment")])
+    goal["records"][0]["next"] = "Try a stronger fold"
+    custom = dict(goal, task=task + " Edited", records=[record(7, "New challenge", "Kolibri")])
+    sibling = dict(goal, records=[record(1, "Sibling model")])
+    earlier = dict(goal, records=[record(1, "Archived work")])
+    return validate(dict(week=dict(start="2028-04-01", days=[0, 2, 3], review=3, tasks=[
+        dict(task="Count books", name="Lou", day=0, mode="Independent", minutes=15,
+             material="", done=True, optional=False)]), people=[
+        dict(name="Ari", goals=[goal, custom], devices=[], lists=[], pauses=[], period="2028-01-01",
+             history=[dict(period="2027-01-01", goals=[earlier])]),
+        dict(name="Lou", goals=[sibling], devices=[], lists=[], pauses=[])], lists=[]))
+
+
+def exercise(page, home):
+    expected = guides()
+    task = list(expected)[2]
+    baseline = sample(task)
+    path = Path(home) / ".local/share/flask-and-lamp/parent/plan.json"
+    path.parent.mkdir(parents=True, mode=0o700)
+    path.write_text(json.dumps(baseline))
+    path.chmod(0o600)
+    server, link = start()
+    errors, requests = [], []
+    page.on("pageerror", lambda error: errors.append(error))
+    page.on("request", lambda req: requests.append(req.url) if not req.url.startswith(("http://127.0.0.1:", "blob:")) else None)
+
+    def jump():
+        page.select_option("#jump-to", "marking")
+        page.press("#planner-jump button", "Enter")
+        expect(page.locator("#marking > summary")).to_be_focused()
+
+    position = page.locator("#mark-position")
+    guide = page.locator("#mark-guide")
+    feedback = page.locator("#work-feedback")
+    score = page.locator("#work-score")
+    picks = page.locator("#mark-pick input")
+    try:
+        page.goto(link)
+        jump()
+        assert page.evaluate("Object.fromEntries(reviewGuides)") == expected
+        expect(page.locator("#mark-context")).to_contain_text("Ari · 5 outstanding records")
+        expect(picks).to_have_count(4)
+        expect(page.locator("#mark-start")).to_be_disabled()
+        for value in ("Already reviewed", "Sibling model", "Archived work", "Paper reply", "Private drawer"):
+            expect(page.locator("#mark-pick")).not_to_contain_text(value)
+        for field in picks.all():
+            field.press("Space")
+        page.press("#mark-start", "Enter")
+        expect(position).to_be_focused()
+        expect(position).to_contain_text("1 of 4 · Flat")
+        page.press("#mark-guide > summary", "Enter")
+        expect(guide).to_contain_text(expected[task])
+        page.select_option("#mark-choice", label="Evidence")
+        prompt = page.inner_text("#mark-preview")
+        assert prompt.startswith("Point to one detail")
+        expect(feedback).to_have_value("")
+        assert json.loads(path.read_text()) == baseline
+        page.press("#mark-use", "Enter")
+        expect(feedback).to_have_value(prompt)
+        feedback.fill("Flat paper needed a shorter span")
+        page.select_option("#work-status", "Reviewed")
+        # A failed save keeps the draft and never advances to another learner or attempt.
+        page.route("**/save", lambda route: route.fulfill(status=400, json={"error": "Retry this save"}), times=1)
+        page.press("#work-save", "Enter")
+        expect(page.locator("#message")).to_contain_text("Retry this save")
+        expect(position).to_contain_text("Flat")
+        assert json.loads(path.read_text()) == baseline
+        page.press("#work-save", "Enter")
+        expect(position).to_contain_text("2 of 4 · Folded")
+        expect(page.locator("#mark-criterion")).to_be_visible()
+        expect(feedback).to_have_value("Keep this draft")
+        expect(page.locator("#mark-preview")).to_have_text(prompt)
+        # Queue selection is independent of the printable slip. Even with a
+        # guide open and a prompt previewed, only an explicitly selected return leaves.
+        expect(page.locator("#work-export")).to_be_disabled()
+        page.select_option("#work-recipient", "Learner feedback")
+        page.check("#work-row-0-1 input")
+        with page.expect_download() as event:
+            page.press("#work-export", "Enter")
+        copy = event.value.path().read_text()
+        assert "Flat paper needed a shorter span" in copy
+        for secret in (expected[task], prompt, "Private drawer", "Keep this draft", "Sibling model", "Ari"):
+            assert secret not in copy
+        page.once("dialog", lambda dialog: dialog.dismiss())
+        page.press("#mark-use", "Enter")
+        expect(feedback).to_have_value("Keep this draft")
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.press("#mark-use", "Enter")
+        expect(feedback).to_have_value(prompt)
+        feedback.fill("Explain how the fold helped")
+        page.select_option("#work-status", "Needs revision")
+        page.press("#work-save", "Enter")
+        expect(position).to_contain_text("3 of 4 · Missing")
+        expect(score).to_be_disabled()
+        expect(feedback).to_have_value("")
+        page.press("#mark-skip", "Enter")
+        expect(position).to_contain_text("4 of 4 · Local quiz")
+        expect(guide).to_contain_text("may be stale")
+        expect(guide).to_contain_text("Recorded score 0%")
+        page.press("#mark-coach", "Enter")
+        expect(page.locator("#coach-check > summary")).to_be_focused()
+        coach = page.locator("#coach-local a")
+        expect(coach).to_be_visible()
+        expect(coach).to_have_attribute("href", "https://localhost:8080/en/coach/")
+        expect(coach).to_have_attribute("rel", "noopener noreferrer")
+        expect(coach).to_have_attribute("target", "_blank")
+        expect(page.locator("#work-kolibri")).to_contain_text("No score recorded")
+        page.select_option("#work-filter", "Unreturned")
+        expect(page.locator("#work-kolibri")).to_contain_text("Classroom progress is unknown")
+        expect(score).to_have_value("0")
+        page.select_option("#work-status", "Reviewed")
+        page.press("#work-save", "Enter")
+        expect(page.locator("#work-message")).to_contain_text("Last response saved")
+        expect(guide).to_be_hidden()
+        records = baseline["people"][0]["goals"][0]["records"]
+        records[1].update(status="Reviewed", feedback="Flat paper needed a shorter span")
+        records[0].update(status="Needs revision", feedback="Explain how the fold helped")
+        records[3].update(status="Reviewed")
+        assert json.loads(path.read_text()) == baseline
+        jump()
+        page.select_option("#mark-goal", "1")
+        picks.first.check()
+        page.press("#mark-start", "Enter")
+        page.press("#mark-guide > summary", "Enter")
+        expect(guide).to_contain_text("No exact weekly guide")
+        expect(guide).not_to_contain_text(expected[task])
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        feedback.fill("Temporary response")
+        page.once("dialog", lambda dialog: dialog.dismiss())
+        page.press("#mark-stop", "Enter")
+        expect(feedback).to_have_value("Temporary response")
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.press("#mark-stop", "Enter")
+        expect(feedback).to_have_value("")
+        page.select_option("#jump-to", "practice-review")
+        page.press("#planner-jump button", "Enter")
+        expect(page.locator("#practice-review > summary")).to_be_focused()
+        actions = page.locator("#practice-list select")
+        save = page.locator("#practice-save")
+        summary = page.locator("#practice-preview")
+        expect(actions).to_have_count(6)
+        expect(save).to_be_disabled()
+        expect(page.locator("#practice-context")).to_contain_text("Ari · 2028-04-01 to 2028-04-07")
+        for i, action in enumerate(("Keep", "Practise", "Defer", "Drop")):
+            actions.nth(i).select_option(action)
+            expect(summary).to_contain_text(action)
+        for secret in ("Private drawer", "Archived work", "Sibling model", "Paper reply", "New challenge"):
+            expect(summary).not_to_contain_text(secret)
+        expect(page.locator("#practice-list input:visible")).to_have_value("Try a stronger fold")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.fill("#practice-target", "2028-04-07")
+        expect(save).to_be_disabled()
+        page.fill("#practice-target", "2028-04-14")
+        page.fill("#goal-task-0", "Milestone draft")
+        save.press("Enter")
+        expect(page.locator("#practice-message")).to_contain_text("Finish your milestone edits")
+        expect(page.locator("#goal-task-0")).to_have_value("Milestone draft")
+        page.fill("#goal-task-0", task)
+        assert json.loads(path.read_text()) == baseline
+        page.route("**/save", lambda route: route.fulfill(status=400, json={"error": "Retry practice"}), times=1)
+        save.press("Enter")
+        expect(page.locator("#message")).to_contain_text("Retry practice")
+        expect(summary).to_contain_text("Try a stronger fold")
+        assert json.loads(path.read_text()) == baseline
+        save.press("Enter")
+        expect(page.locator("#practice-message")).to_contain_text("Added 1 practice milestone")
+        baseline["people"][0]["goals"].append(dict(task="Try a stronger fold", target="2028-04-14", stage="Planned"))
+        assert json.loads(path.read_text()) == baseline
+        expect(summary).to_be_empty()
+        actions.nth(1).select_option("Practise")
+        expect(save).to_be_disabled()
+        expect(page.locator("#practice-message")).to_contain_text("distinct wording")
+        page.fill("#practice-start", "2028-04-07")
+        expect(actions).to_have_count(1)
+        expect(summary).to_be_empty()
+        expect(page.locator("#practice-list")).to_contain_text("New challenge")
+        page.select_option("#period-view", "2027-01-01")
+        jump()
+        expect(page.locator("#practice-review")).to_be_hidden()
+        expect(actions).to_have_count(0)
+        expect(picks).to_have_count(1)
+        picks.first.check()
+        page.press("#mark-start", "Enter")
+        expect(position).to_contain_text("Archived work")
+        page.select_option("#mark-choice", label="Method")
+        page.locator("#people button").last.press("Enter")
+        jump()
+        expect(position).to_be_empty()
+        expect(page.locator("#mark-preview")).to_be_empty()
+        expect(page.locator("#mark-pick")).to_contain_text("Sibling model")
+        expect(page.locator("#mark-pick input:checked")).to_have_count(0)
+        page.press("#logout", "Enter")
+        expect(page.locator("#locked")).to_be_visible()
+        assert "Sibling model" not in page.content()
+        assert json.loads(path.read_text()) == baseline
+        assert not errors and not requests, (errors, requests)
+    finally:
+        server.terminate()
+        server.wait()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as pw, tempfile.TemporaryDirectory() as home, patch.dict(os.environ, HOME=home):
+        browser = pw[os.getenv("LAMP_BROWSER", "chromium")].launch()
+        page = browser.new_page(viewport={"width": 320, "height": 740})
+        page.set_default_timeout(4500)
+        exercise(page, home)
+        browser.close()
+    print("Matched guides, private queue, Coach link, selected practice, save retry and isolation passed")

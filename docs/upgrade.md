@@ -1,0 +1,93 @@
+# Upgrade a planner that already has learner work
+
+A family should be able to reopen last year’s work and keep the same device approvals. Rehearse on an isolated copy before starting another teaching year or importing a publisher collection. Schedule an outage with the family. Pausing the renewal worker can let temporary device rules expire.
+
+## Know the one-way step
+
+| State | Current planner | Planner at `dbe6a96` |
+| --- | --- | --- |
+| Existing profile with goals and records | Opens without a conversion | Opens its original plan |
+| First saved change to a new year | Keeps earlier goals and records under `history` and dates the current goals with `period` | Rejects the entire plan, even when only one learner changed |
+| Saved unit from a publisher collection | Checks the unit edition, rights and known publisher | Rejects the added publication fields. The same applies to the previous multi-year reader at `890ee26`. |
+| First confirmed adult evidence export | Retains private links on the selected learner and records | Older releases including `cbea6df` cannot read the added identifiers. Keep a snapshot from before the first transfer. |
+| Plan from a different release | Check it separately | Check that exact reader on a copy |
+
+An earlier period has a start date and its own goals. Start dates increase. A new current period may have no goals yet. Opening the dashboard alone does not add these fields. Once saved, use matching planner, client assets, gateway and worker versions together. An old reader that cannot validate the file may also interrupt scheduled renewals. Never strip history, merge the goals by hand or submit an older browser tab’s stale plan.
+
+## Decide whether to proceed
+
+Run option **5** in `python3 classroom/start.py` and check the [support record](pilot-support.md). Check available space for the previous installation, new images, archives and an isolated working copy. Download and verify the matching release before taking services offline. If the operating system, data reader, certificate or recovery key is uncertain, stop here. Never accept a changed certificate to make an update work.
+
+Confirm a [recovery rehearsal](recovery.md) first. Keep a copy of each learner’s offline files and the organiser version that opens them. Before switching, show the owner exactly which host, versions, outage and unsaved changes are involved. Wait for confirmation. After either update or rollback verify both HTTPS ports, reopen the same lesson and coach result, inspect the original and changed dates and reopen one picture and its private note. Keep the previous state until every comparison passes.
+
+## Before the outage
+
+1. Record the trusted current and proposed source revisions, classroom image digests, local configuration, package versions, service units and which timers are enabled. Keep the previous release available. Compare signing and distribution records using the [release review](review.md#upgrade-and-reversal).
+2. Choose a completed task, its score or unmarked status, an upcoming task and a second learner’s unchanged work. Note the saved teaching week and approved controls for two devices privately. Draft lists and approved rules can differ.
+3. Arrange encrypted storage and an independent recovery key. Run the [classroom backup and isolated restore](recovery.md#encrypted-podman-backups). Verify a coach can see the same assignment and result on the restored copy. Classroom backups exclude the private planner, account file and server credentials.
+4. Sign out and close open sessions. Stop the planner, gateway and all writers to the state, including renewal workers and their timers. Confirm none are still running. Keep the classroom copy isolated. Keep any service that can contact household devices disabled during rehearsal.
+
+## Freeze and check the planner
+
+The planner normally uses `~/.local/share/flask-and-lamp/parent/`. Preserve the entire directory under encryption, including `plan.json`, all numbered and unnumbered schedule and filter approvals, the router directory, host pins, paired keys and DNS links. Keep the surrounding server configuration, credentials and recovery material separately protected. Do not put copies, exports or private output in Git or issue attachments.
+
+On Linux, set `RECOVERY_DIR` to an existing private directory on encrypted storage outside the checkout. Use the same account as the planner. The following makes a **plaintext working copy on that storage**. Use only while writes are stopped. Preserve file owners, modes and hard links. A combined approval can have two names for one key.
+
+```sh
+set -eu
+umask 077
+: "${RECOVERY_DIR:?Choose private encrypted storage first}"
+snapshot=$(mktemp -d "$RECOVERY_DIR/planner.XXXXXXXX")
+cp -a "$HOME/.local/share/flask-and-lamp/parent" "$snapshot/frozen"
+cp -a "$snapshot/frozen" "$snapshot/rehearsal"
+python3 -B parent/upgrade.py --same-as "$snapshot/frozen/plan.json" "$snapshot/rehearsal/plan.json"
+```
+
+Retain the frozen copy unchanged. Record its location privately. Make an independent, tested recovery backup of it. The check opens only explicitly supplied files. It rejects unreadable, non-owner or group/world-accessible files, final symlinks, ambiguous JSON, files over 8 MiB and plans rejected by this checkout’s validator. A stored plan may include escaped characters. The existing 1 MiB request limit still applies to edits. A fresh installation may have no plan yet. Confirm the expected location before treating a missing file as a new installation.
+
+| Exit | Meaning and decision |
+| --- | --- |
+| 0 | Current validation passed, as did any requested comparisons. Verify the intended release separately. |
+| 1 | File or format check failed. Preserve the input and investigate on a separate copy. |
+| 2 | Command usage error. Check `--help`. |
+| 3 | `--previous` found teaching periods, evidence links or collection metadata. Keep the current reader or recover its predecessor’s matching snapshot. |
+| 4 | `--same-as` found different plan bytes. Save both versions and account for every change before proceeding. |
+
+The helper reports no plan values. It does not authenticate the backup or compare other files. Compare those separately. Never assume that a restored key or approval is still authorised.
+
+## Verify on the copy, then decide
+
+1. Use the candidate in a disposable account or isolated machine with a copy of the state at that account’s normal planner location. Keep production writers stopped for the cutover. Never start two renewal workers for one device.
+2. Before editing, compare both learners, the sample result and the teaching week. Reopen the planner and repeat the byte comparison against the frozen plan. On a disposable copy only, start a new year for one profile. Check the earlier goals, unreturned work and scores, the current year and the unaffected profile after a restart.
+3. Check that the plan is valid and the previous-reader guard returns **3** on the changed copy. Compare device assignments, approval files, host pins and key permissions privately. Verify that shared key names still refer to the same file within each copy and that disabled controls stay disabled.
+4. After the checks pass, deploy the matched release together. Reopen fresh sessions. Check the classroom score and plan again before admitting edits. Resume only the services the owner previously enabled. Check the approval status of each device with the owner.
+
+## If interrupted or reverting
+
+Stop writers and preserve the failed directory separately. The planner writes and flushes a temporary file in the same directory, then replaces `plan.json`. After a process interruption, check the named file. Never promote a leftover temporary file. If the named file is missing or invalid, do not start a blank planner. If the plan differs from the frozen copy, determine what was committed and preserve the later work for reconciliation with the owner.
+
+Restore into a **new destination**, keeping both the failed system and the frozen copy. For a return to the pre-period release, check a fresh restore while still running the candidate’s inspection tool.
+
+```sh
+restore=$(mktemp -d "$RECOVERY_DIR/rollback.XXXXXXXX")
+cp -a "$snapshot/frozen" "$restore/parent"
+python3 -B parent/upgrade.py --previous --same-as "$snapshot/frozen/plan.json" "$restore/parent/plan.json"
+```
+
+Use the prior release only with the matching restored state. Check any changes to credentials or approvals since the snapshot. Keep revoked credentials revoked. Keep any disputed control disabled pending the owner’s decision. Verify the earlier planner’s result, both profiles, the classroom login and score on the isolated restore. Reconcile later edits explicitly before returning to service. A rollback of the planner alone cannot recover a classroom volume. Follow [classroom recovery](recovery.md) for a separate volume change.
+
+## Reproduce with invented data
+
+From the candidate checkout on Linux, run the disposable rehearsal. It needs Python and GNU `cp`. It creates a private temporary home and uses no network, signed apps or genuine credentials.
+
+```sh
+python3 -B tests/upgrade.py
+```
+
+To exercise the actual previous validator too, supply an absolute path to a **trusted** local pre-period checkout such as `dbe6a96130453fc372e14914fcf16b48079de8cf`. This executes Python from that checkout against invented plans.
+
+```sh
+python3 -B tests/upgrade.py --prior-checkout "$PRIOR_CHECKOUT"
+```
+
+The test simulates a full disk on file flush and terminates a writer immediately before and after replacement. It checks the old or new plan on restart, the teaching week, a zero score versus an unreturned task, another learner’s result, unchanged approvals and key markers, and a clean recovery without overwriting the newer copy. It does not simulate power loss, validate real key material, migrate a classroom database or test a device installation. Those checks require separate evidence before release.

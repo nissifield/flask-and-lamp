@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en" data-term="mountain" data-edition="MM1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mountain Mail · A ten-week family term</title>
+<link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/term.css">
+<link rel="icon" href="/lamp.svg">
+<script src="/term.js" defer></script>
+</head>
+<body class="learner">
+<header><a class="brand" href="/"><img width="40" height="40" src="/lamp.svg" alt="">Flask and Lamp</a>
+<a href="/guide.html">Parent guide</a></header>
+<main>
+<div class="introduction">
+<strong>Family learning · Ages 7–10 · Term four</strong>
+<h1>Mountain Mail</h1>
+<p>A letter drops through the slot at Pine End. It has a stamp, a drawing of a lake and no street name. Help Tess and Arun find the keeper of the lake before the mountain mailbag leaves.</p>
+<svg class="river" viewBox="0 0 800 129" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<circle fill="#f0ba62" cx="348" cy="39" r="28"/>
+<path fill="#8db7ad" d="M0 87L112 27L176 56L269 5L392 93L481 34L559 76L677 9L800 78V129H0Z"/>
+<path fill="#fff8e6" d="M215 35L269 5L316 39L279 29L263 44L245 29ZM631 35L677 9L736 42L684 29L664 42L648 31Z"/>
+<path fill="#497665" d="M0 84L72 49L165 100L314 46L418 100L541 61L677 85L800 41V129H0Z"/>
+<path fill="#9bba85" d="M0 84Q121 59 262 90T539 88T800 75V129H0Z"/>
+<path fill="#548d98" d="M347 97Q397 89 481 94T642 96L710 114L569 117L531 129H235L419 112L313 106Z"/>
+<path fill="none" stroke="#e9f4da" stroke-width="3" stroke-linecap="round" d="M397 101h75m17 10h78m-169 10h51"/>
+<path fill="#285642" d="M14 100L42 38L70 100ZM52 105L78 56L104 105ZM675 97L698 49L721 97ZM716 102L748 31L782 102Z"/>
+<path fill="#fff1d7" d="M122 72H223V111H122Z"/>
+<path fill="#a34a2c" d="M103 74L146 39H199L239 74Z"/>
+<path fill="#26443e" d="M139 111V81H158V111ZM174 82H212V103H174Z"/>
+<path stroke="#fff1d7" stroke-width="2" fill="none" d="M174 82L193 96L212 82"/>
+<path fill="#285642" d="M0 107Q136 96 258 117T502 118T800 102V129H0Z"/>
+<path fill="none" stroke="#f3dca7" stroke-width="8" d="M147 111Q107 118 152 121T213 131"/>
+<path fill="#b5522f" d="M232 91A12 12 0 0 1 256 91V110H232Z"/>
+<path fill="#fff2d6" d="M236 91H252V95H236Z"/>
+</svg>
+</div>
+<div class="start">
+<h2>Build a post office on paper</h2>
+<p>Keep a Friday postcard each week. Try a parcel design in week five and deliver a final reply in week ten. Every clue, place, price and measurement is invented. Use made-up names and addresses.</p>
+<p>Allow 20–35 minutes each day. Use paper and a pencil. Marks can stand for counters. All maps and tests have a spoken or paper option. Draw, dictate, sign, speak or write.</p>
+<p>Choose a Monday Bible retelling or a daily-life question. An adult may read and set up. Try the task yourself. Return a piece of work or an explanation and a question for your teacher.</p>
+<p class="online">This is public practice. Anyone can open the teaching notes. Print the learner and adult editions separately for offline work. This page saves no names, answers or grades.</p>
+<p class="forprint" id="edition">Keep the answer pages separate. Match MM1, week and day before checking work. Keep completed sheets private.</p>
+</div>
+<div class="print-options online" id="print-options" hidden>
+<h2>Print for home or class</h2>
+<p>Start with learner copies. Teaching notes include answers to public practice tasks. Print them separately for adults.</p>
+<div class="print-grid">
+<label>Print edition
+<select id="pack">
+<option value="learner">Learner pack</option>
+<option value="parent">Teaching notes</option>
+<option value="family">Full family pack</option>
+<option value="feedback">Blank feedback slips</option>
+</select></label>
+<label>Include
+<select id="scope">
+<option value="all">Whole term</option>
+<option value="week">One week</option>
+<option value="day">One activity</option>
+<option value="custom">Custom activities</option>
+</select></label>
+<label id="week-label" hidden>Week
+<select id="week-choice"></select></label>
+<label id="day-label" hidden>Activity
+<select id="day-choice"></select></label>
+</div>
+<div id="custom" hidden>
+<button type="button" id="add-day">Add this activity</button>
+<ol id="selection" aria-label="Activities in print order"></ol>
+</div>
+<fieldset>
+<legend>Page options</legend>
+<label>Paper <select id="paper"><option value="a4">A4</option><option value="letter">US Letter</option></select></label>
+<label><input type="checkbox" id="low-ink"> Low ink</label>
+<label><input type="checkbox" id="large"> Large text</label>
+<label><input type="checkbox" id="compact"> Use a notebook instead of answer sheets</label>
+</fieldset>
+<p role="status" id="print-status"></p>
+<button class="button" id="print-pack" type="button">Print or save PDF</button>
+<p>Preview the pages and set copies in the print dialog. Match the paper size and turn off browser headers and footers. Check for private web addresses before sharing. If your app cannot print, open this page in a browser. Printing saves no scores.</p>
+</div>
+<nav class="online" aria-label="Choose a week" id="weeks"><h2>Choose a week</h2><ol class="weeks">
+<li><a href="#week-1">A letter without a street</a></li>
+<li><a href="#week-2">Rain at the ridge</a></li>
+<li><a href="#week-3">The frozen postbag</a></li>
+<li><a href="#week-4">The wandering stream</a></li>
+<li><a href="#week-5">A parcel for the pass</a></li>
+<li><a href="#week-6">Two names for a village</a></li>
+<li><a href="#week-7">A stamp for the valley</a></li>
+<li><a href="#week-8">Seats at the council</a></li>
+<li><a href="#week-9">The message relay</a></li>
+<li><a href="#week-10">The keepers of the lake</a></li>
+</ol></nav>
+<div class="parent-intro">
+<h2>For the parent</h2>
+<p>Model one step. Let a younger child point or direct a scribe. Invite an older child to test the stretch question. Switch roles between sender and reader. Welcome questions about Scripture and assess how each learner explains an idea.</p>
+<p>At weeks five and ten, record a date, sample and next step privately. Use “Unseen” for no sample, “With help” for a content prompt, “Independent” for a fresh example explained alone and “Revisit” for a recurring error.</p>
+</div>
+<section id="week-1" aria-labelledby="title-1">
+<div class="lesson">
+<div class="topline"><strong>Week 01 / 10 · MM1</strong><span>Use an address clue and a map scale to choose a route.</span></div>
+<h2 id="title-1">A letter without a street</h2>
+<p><b>Gather</b> · Paper, pencil and marks for map steps.</p>
+<div class="day"><strong>Monday</strong><div><h3>Leave a clear message</h3>
+<p class="story">In Habakkuk 2:1–3 the prophet waits for an answer. God tells him to put the vision in writing so that someone else can read it.</p>
+<p>Why might clear writing matter while people wait? Or explain how to leave directions for someone arriving after you.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Read the greeting</h3>
+<p class="story">The envelope at Pine End bore a drawing of two peaks. Across its face ran the words “Dear Keeper of Mirror Lake, above the last postbox”. Two villages used that lake. Only one had a high postbox.</p>
+<p>1. Who should receive the letter? 2. Explain which clue narrows the search and what is still missing.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Read a map scale</h3>
+<p>Each map step stands for two kilometres. The ridge road has six steps. The orchard road has four steps to the mill and three more to the lake. 1. Compare both lengths. 2. Show your counting method.</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Climb on paper</h3>
+<p>A route card gives heights above sea level in order. Pine End 120 m, mill 180 m, ridge 310 m, lake 270 m. 1. Draw the side view or say up and down between stops. 2. Where does the road drop?</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Post a route card</h3>
+<p>Two postboxes stand at 180 m and 250 m. A letter points to the higher box. Its road takes five map steps of three kilometres each. 1. Choose the box. 2. Save a postcard giving the clue and road length.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 01 · MM1</strong>
+<h2>A letter without a street</h2>
+<p><b>Monday</b> · Who will need the message later?</p><div class="lines"></div>
+<p><b>Tuesday</b> · Name the reader and a remaining question.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Label the shorter road and the difference.</p><div class="lines"></div>
+<p><b>Thursday</b> · Show the highest point and the descent.</p><div class="lines"></div>
+<p><b>Friday</b> · Keep your route, units and clue.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 1 · MM1</summary>
+<div class="guidebody">
+<h3>A letter without a street</h3><p>Use an address clue and a map scale to choose a route.</p>
+<p><b>Model together</b> · Draw two road sections. Say “Each section stands for three kilometres.” Mark three dots beside each one. Count six dots and stress that the marks represent a much longer road.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · A written message lets another person return to the words. A clear place name or landmark can help a late arrival.</li>
+<li><b>Tuesday</b> · The greeting addresses the keeper. The high postbox points to one village. We still need the keeper’s identity or a delivery point.</li>
+<li><b>Wednesday</b> · The ridge road measures 6 × 2 = 12 km. The orchard road takes seven steps, or 14 km. One extra step adds two kilometres.</li>
+<li><b>Thursday</b> · Up, up, down. The ridge is highest. The last stretch drops 40 m. These numbers give heights. The road length is a separate measure.</li>
+<li><b>Friday</b> · Choose the box at 250 m. Five threes make 15 km of road. “Higher” compares heights. It tells us nothing about which road is shorter.</li>
+</ol>
+<p><b>Extra support</b> · Tap each map step while someone else says two, four, six. A partner can draw a side view from spoken directions.</p>
+<p><b>Stretch</b> · A shortcut removes two map steps from the seven-step orchard road. Does it beat the original ridge road?</p>
+<p><b>Worked example</b> · At two kilometres a step the shortcut leaves five steps, or 10 km. It beats the 12 km ridge route by two kilometres.</p>
+<h3>Review and record</h3><p>Look for a named reader, a scale calculation and separate units for height and length. If steps become kilometres, draw a group of dots under each step and try again.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 1" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-2">Week 2 →</a></nav></section>
+<section id="week-2" aria-labelledby="title-2">
+<div class="lesson">
+<div class="topline"><strong>Week 02 / 10 · MM1</strong><span>Explain a rain record and trace a drop through the valley.</span></div>
+<h2 id="title-2">Rain at the ridge</h2>
+<p><b>Gather</b> · Paper and pencil. A square grid is optional.</p>
+<div class="day"><strong>Monday</strong><div><h3>Follow the rain</h3>
+<p class="story">Isaiah 55:10–11 compares God’s word with rain and snow that water the earth and help produce seeds and food.</p>
+<p>What does the comparison suggest about a message having an effect? Or trace one way rain could help a village.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Repair a wet note</h3>
+<p class="story">Arun found a damp note beside the mailbag. “The paper curled. Rain came through a tear. We moved the bag.” A sketch of the ridge shelter took up the rest of the page.</p>
+<p>1. Put the likely cause first. 2. Join the events with “because” and “so”. Did the note say who made the tear?</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Find each day’s rain</h3>
+<p>A rain gauge starts empty. No water leaves it. At the end of Monday it reads 6 mm, Tuesday 15 mm and Wednesday 19 mm. 1. Find each day’s new rain. 2. Check by adding.</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Travel as a drop</h3>
+<p>Water can evaporate into invisible vapour. Cooling vapour can form cloud droplets. Drops may fall as rain and flow downhill. 1. Start at a lake and tell a return journey. 2. Show where water changes from liquid to vapour.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Send a weather card</h3>
+<p>A gauge held 12 mm before rain and 20 mm afterwards. Nothing was lost. 1. Correct “20 mm fell today”. 2. Save a postcard giving the new amount, a check and one possible next stop for a drop.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 02 · MM1</strong>
+<h2>Rain at the ridge</h2>
+<p><b>Monday</b> · What happens after the rain falls?</p><div class="lines"></div>
+<p><b>Tuesday</b> · Give the cause, result and a mystery.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Record the daily rain and total.</p><div class="lines"></div>
+<p><b>Thursday</b> · Draw arrows or tell the steps in order.</p><div class="lines"></div>
+<p><b>Friday</b> · Keep the corrected message and check.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 2 · MM1</summary>
+<div class="guidebody">
+<h3>Rain at the ridge</h3><p>Explain a rain record and trace a drop through the valley.</p>
+<p><b>Model together</b> · Draw a container with three marks already filled. Add two. Ask which number tells how much arrived today and which gives the total. Count only the new marks together.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · The passage links a message with accomplishing a purpose. Rain can help a crop grow, providing food. Ask for a connection between two events.</li>
+<li><b>Tuesday</b> · “The paper curled because rain came through a tear, so we moved the bag.” The note leaves the origin of the tear unknown.</li>
+<li><b>Wednesday</b> · Monday adds six, Tuesday adds 15 less 6, or nine, and Wednesday adds four. Adding 6 + 9 + 4 gives 19 mm. Tuesday had the most new rain.</li>
+<li><b>Thursday</b> · A possible route goes from lake to vapour, cloud droplets, rain, stream and lake. Evaporation is the first change. Other routes might include soil or plants.</li>
+<li><b>Friday</b> · Eight millimetres fell. Adding eight to twelve restores twenty. A drop could evaporate or remain in the gauge. The day’s reading cannot tell us which will happen.</li>
+</ol>
+<p><b>Extra support</b> · Use one row of old marks and one of new marks. Read the water journey aloud and pause for the learner to name the next stage.</p>
+<p><b>Stretch</b> · A gauge reads 19 mm at night and 22 mm tomorrow. Two millimetres were lost before the next reading. How much rain arrived?</p>
+<p><b>Worked example</b> · Nineteen less two leaves seventeen. Five millimetres must have arrived to reach 22. Check that 19 + 5 less 2 gives 22.</p>
+<h3>Review and record</h3><p>Check that daily amounts add to the final reading when nothing leaves. Ask for one change of state. If the final level is counted twice, cover the earlier marks and count the new ones.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 2" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-3">Week 3 →</a></nav></section>
+<section id="week-3" aria-labelledby="title-3">
+<div class="lesson">
+<div class="topline"><strong>Week 03 / 10 · MM1</strong><span>Read temperatures across zero and describe a change of state.</span></div>
+<h2 id="title-3">The frozen postbag</h2>
+<p><b>Gather</b> · Paper, pencil and a number line or spoken counts.</p>
+<div class="day"><strong>Monday</strong><div><h3>Describe the thaw</h3>
+<p class="story">Psalm 147:16–18 pictures snow spreading like wool. In the poem God sends a word, the ice melts and water starts moving.</p>
+<p>Which image helps you imagine the change? Or describe the same place before and after a thaw in two short lines.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Replace a vague word</h3>
+<p class="story">“It changed,” wrote Tess. The night picture showed a stiff fringe of ice along the postbag. In the morning picture, three drops clung to the same seam.</p>
+<p>1. Replace “It changed” with a precise observation. 2. Add a sentence beginning “I think” that suggests why.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Count across zero</h3>
+<p>At dawn a thermometer shows −3°C, three degrees below zero. At noon it shows 4°C. 1. Count the steps to zero and then to four. 2. Name the rise. What would a fall of two degrees from noon give?</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Sort the changes</h3>
+<p>A tray of liquid water becomes ice in the cold. Later the ice becomes liquid again. A third tray warms but stays liquid. 1. Label freezing, melting and warming without a change of state. 2. Describe a sign for each.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Post a thaw report</h3>
+<p>At −2°C Tess saw ice on a tray. Later at 3°C she saw liquid water and a little ice. 1. Find the temperature rise. 2. Save a card describing the change. Did all the ice disappear?</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 03 · MM1</strong>
+<h2>The frozen postbag</h2>
+<p><b>Monday</b> · Show a change in the landscape.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Separate what you see from what you infer.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Mark the two parts of the rise.</p><div class="lines"></div>
+<p><b>Thursday</b> · Give the starting and finishing states.</p><div class="lines"></div>
+<p><b>Friday</b> · Keep readings, change and evidence.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 3 · MM1</summary>
+<div class="guidebody">
+<h3>The frozen postbag</h3><p>Read temperatures across zero and describe a change of state.</p>
+<p><b>Model together</b> · Write −2, −1, 0, 1, 2 in order. Point to each mark and say “two below, one below, zero, one above, two above”. Count the moves from −1 to 1.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · Snow like wool suggests a soft covering. Water running after ice melts gives movement. Accept spoken or drawn contrasts supported by a detail.</li>
+<li><b>Tuesday</b> · “Three drops now hang where a fringe of ice was.” “I think the ice melted.” A warmer morning is plausible but the pictures have no temperature readings.</li>
+<li><b>Wednesday</b> · Three steps to zero and four more give a rise of seven degrees. A fall of two from 4°C gives 2°C. Count the spaces between marks.</li>
+<li><b>Thursday</b> · Liquid to solid is freezing. Solid to liquid is melting. Warmer liquid is still liquid. A temperature rise alone does not establish that melting occurred.</li>
+<li><b>Friday</b> · The rise is five degrees. Liquid appeared and some ice remained. This suggests partial melting. “All the ice melted” goes beyond the observation.</li>
+</ol>
+<p><b>Extra support</b> · Put zero in the middle of a strip. Say “below” or “above” with each number. The learner may count jumps aloud as an adult points.</p>
+<p><b>Stretch</b> · Two shelters warm by six degrees. One starts at −4°C and the other at 1°C. How far apart are their readings after warming?</p>
+<p><b>Worked example</b> · The first finishes at 2°C and the second at 7°C. The difference stays at five degrees since both gained the same amount.</p>
+<h3>Review and record</h3><p>Listen for a start and finish in the correct order, the size of a change and a visible sign of melting. If the learner counts seven marks as seven moves, trace the gaps instead.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 3" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-4">Week 4 →</a></nav></section>
+<section id="week-4" aria-labelledby="title-4">
+<div class="lesson">
+<div class="topline"><strong>Week 04 / 10 · MM1</strong><span>Explain where a stream moved material and what the evidence supports.</span></div>
+<h2 id="title-4">The wandering stream</h2>
+<p><b>Gather</b> · Paper, pencil and marks for grains of sand.</p>
+<div class="day"><strong>Monday</strong><div><h3>Notice the furrows</h3>
+<p class="story">Psalm 65:9–10 describes God watering the land, softening the ground and helping crops grow. A furrow is a long groove in soil.</p>
+<p>Why might a farmer notice the rain in a furrow? Or describe two ways a dry patch of soil could look different after rain.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Put causes in order</h3>
+<p class="story">The low post stood crooked. Rain had filled the stream. Running water carried soil away from the bank. The post lost support on one side.</p>
+<p>1. Start with the rain. 2. Write a short paragraph explaining the crooked post. Include “as a result” once.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Measure a retreat</h3>
+<p>Two model banks were measured from fixed lines. Bank A was 38 cm wide and ended at 29 cm. Bank B went from 25 cm to 19 cm. 1. Find each loss. 2. Which lost more and by how much?</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Follow the sand</h3>
+<p>Moving water carrying grains away is erosion. Grains settling in a new place show deposition. A model loses eight marked grains at a bend. Five settle on a flat patch. 1. Label both events. 2. Account for any missing grains.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Send a stream card</h3>
+<p>A model stream carried 14 marked grains away from a bank. Eleven settled by a toy bridge. 1. Explain both processes. 2. Save a postcard with the missing count and a question for the next observer.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 04 · MM1</strong>
+<h2>The wandering stream</h2>
+<p><b>Monday</b> · Describe a change to the ground.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Build a chain from rain to post.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Record both losses and the gap.</p><div class="lines"></div>
+<p><b>Thursday</b> · Where might the other grains be?</p><div class="lines"></div>
+<p><b>Friday</b> · Keep two process words and a question.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 4 · MM1</summary>
+<div class="guidebody">
+<h3>The wandering stream</h3><p>Explain where a stream moved material and what the evidence supports.</p>
+<p><b>Model together</b> · Draw three dots on a bank. Cross out two and place two downstream. Use the words “moved from” and “settled at”. Ask whether the total changed in this drawing.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · Water can gather in a groove and wet the soil. A learner might describe darker earth, softened clumps or a puddle. Ask which details the poem supplies.</li>
+<li><b>Tuesday</b> · “Rain filled the stream. The water carried away soil from the bank. As a result, the post lost support and leaned.” Make sure each event helps explain the next.</li>
+<li><b>Wednesday</b> · A lost 9 cm. B lost 6 cm. A lost 3 cm more, even though it ended wider. A fair comparison uses both starting widths.</li>
+<li><b>Thursday</b> · Erosion removes eight grains. Deposition leaves five on the patch. Three are unlocated. They could still be moving or have settled elsewhere. Ask for another observation.</li>
+<li><b>Friday</b> · “Erosion moved fourteen grains. We saw deposition of eleven near the bridge. Are the other three farther downstream?” Accept any question that could help find the missing grains.</li>
+</ol>
+<p><b>Extra support</b> · Make fourteen dots. Let a partner move a finger along the stream while the learner says “away” or “settled”. A spoken count works too.</p>
+<p><b>Stretch</b> · Seven more grains arrive at the bend and four leave. How has the number there changed during this second period?</p>
+<p><b>Worked example</b> · The bend gained three grains in that period. Across both periods it first lost eight then gained three, leaving five fewer than at the start.</p>
+<h3>Review and record</h3><p>Check the order of events, a comparison of changes and a question about missing evidence. If erosion and deposition blur together, mark a departure point and an arrival point on one drawing.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 4" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-5">Week 5 →</a></nav></section>
+<section id="week-5" aria-labelledby="title-5">
+<div class="lesson">
+<div class="topline"><strong>Week 05 / 10 · MM1</strong><span>Choose a wrapper using trial results and a mass limit.</span></div>
+<h2 id="title-5">A parcel for the pass</h2>
+<p><b>Gather</b> · Paper and pencil. Earlier cards are optional.</p>
+<div class="day"><strong>Monday</strong><div><h3>Remember useful work</h3>
+<p class="story">Acts 9:36–39 introduces Tabitha, also called Dorcas. People remembered her generous work. Widows showed Peter clothing she had made.</p>
+<p>How could the clothing help someone tell her story? Or describe a useful object and the need it meets.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Repair the label</h3>
+<p class="story">“Please take this there. Keep it nice.” Arun turned the parcel over. A small drawing showed a paper map, the ridge shelter and drops of rain.</p>
+<p>1. Replace both vague requests. 2. Explain one word that will help the person carrying the parcel.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Weigh the whole parcel</h3>
+<p>A parcel can weigh up to one kilogram, or 1,000 grams. A book weighs 650 g and a map weighs 250 g. 1. How much can the wrapping weigh? 2. Compare a 90 g cover with a 120 g cover.</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Test a wrapper</h3>
+<p>Equal sheets each met ten drops for one minute. With wrapper A, 4, 3 and 5 wet marks appeared underneath. With B, 1, 0 and 1 appeared. 1. Which kept the paper drier? 2. Name one condition to keep fixed in a repeat.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Send a parcel proposal</h3>
+<p>Contents weigh 920 g. The limit is 1,000 g. A 60 g wrap left three wet marks. A 75 g wrap left one. 1. Choose the driest wrap that fits. 2. Revise “Always dry” using the results. Save the revised postcard.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 05 · MM1</strong>
+<h2>A parcel for the pass</h2>
+<p><b>Monday</b> · Connect an object to someone’s care.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Write a label that names the destination.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Show each total against 1,000 g.</p><div class="lines"></div>
+<p><b>Thursday</b> · Give a result for each material.</p><div class="lines"></div>
+<p><b>Friday</b> · Save your choice, check and revision.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 5 · MM1</summary>
+<div class="guidebody">
+<h3>A parcel for the pass</h3><p>Choose a wrapper using trial results and a mass limit.</p>
+<p><b>Model together</b> · Model a parcel with a paper label. Write separate amounts for contents and wrapper on two scraps. Combine them before comparing the parcel with a limit.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · The clothes make one person’s work visible to others. A cover that keeps a notebook dry is another specific example of useful work.</li>
+<li><b>Tuesday</b> · “Deliver the paper map to the ridge shelter. Keep the map dry.” The destination and handling request can both be checked.</li>
+<li><b>Wednesday</b> · Contents weigh 900 g, leaving 100 g. The lighter cover gives 990 g, ten grams under. The heavier gives 1,020 g, twenty over.</li>
+<li><b>Thursday</b> · B allowed fewer wet marks in every run. Keep drop size, number, time and paper type alike. A single dry result cannot guarantee a dry parcel every time.</li>
+<li><b>Friday</b> · Totals are 980 g and 995 g. Both fit. The 75 g wrapper left fewer marks. “One wet mark in our trial” is defensible. Ask for a repeat before advertising it.</li>
+</ol>
+<p><b>Extra support</b> · Mark ten boxes of 100 g. Shade nine for 900 g. Within the last box, use ten small marks of ten grams each. Read the test results aloud.</p>
+<p><b>Stretch</b> · The chosen 995 g parcel needs a 12 g label. How much mass must be removed to meet the limit?</p>
+<p><b>Worked example</b> · 995 plus 12 gives 1,007 g. Remove at least seven grams. Removing exactly seven brings it to the allowed 1,000 g.</p>
+<h3>Review and record</h3><p>Midpoint review. Keep a precise instruction, a checked total, an evidence-based choice and a revised claim. If the wrapper was forgotten, rebuild the sum with labelled pieces before trying a new parcel.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 5" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-6">Week 6 →</a></nav></section>
+<section id="week-6" aria-labelledby="title-6">
+<div class="lesson">
+<div class="topline"><strong>Week 06 / 10 · MM1</strong><span>Connect an old place name with a new one using independent clues.</span></div>
+<h2 id="title-6">Two names for a village</h2>
+<p><b>Gather</b> · Paper, pencil and three paper slips or marks.</p>
+<div class="day"><strong>Monday</strong><div><h3>Mark a memory</h3>
+<p class="story">In 1 Samuel 7:12 Samuel sets up a stone and names it Ebenezer. It reminds the people of help they have received from God.</p>
+<p>What job does the stone do for a storyteller? Or design a reminder of a day a community helped one another.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Compare two addresses</h3>
+<p class="story">An old envelope reads “High Nest, beside the twin pines”. A village notice says “From 1988 our village High Nest will be called Pine Crown.” A new map places Pine Crown beside two pines.</p>
+<p>1. Explain why the old and new names could refer to one village. 2. Which source gives the strongest link?</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Date the change</h3>
+<p>A postbox was installed in 1976. The village name changed in 1988. The box was moved in 2003. 1. Find each interval in years. 2. Check their sum against the whole period.</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Read layers of sand</h3>
+<p>A model lake bed has three undisturbed layers laid down one after another. Pale sand is at the bottom, dark mud in the middle and gravel on top. 1. Order them from oldest to newest. 2. Could the order alone tell the year?</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Write an archive card</h3>
+<p>A 1987 postcard says High Nest. A notice renames it Pine Crown in 1988. A 1990 map says Pine Crown. 1. Link the three records in a caption. 2. Save a question these records cannot settle.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 06 · MM1</strong>
+<h2>Two names for a village</h2>
+<p><b>Monday</b> · Give a marker and its meaning.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Use the notice and a second clue.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Show a split timeline and a total.</p><div class="lines"></div>
+<p><b>Thursday</b> · Show the order and one unknown.</p><div class="lines"></div>
+<p><b>Friday</b> · Keep the names, dates and an open question.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 6 · MM1</summary>
+<div class="guidebody">
+<h3>Two names for a village</h3><p>Connect an old place name with a new one using independent clues.</p>
+<p><b>Model together</b> · Label a paper building “Mill”. Add a later sign saying “Library” above the same door. Ask what changed and what else we would need to know about the site.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · The stone prompts a memory of help. A model of a repaired postbox might prompt a story about neighbours working together. Ask what a stranger would need explained.</li>
+<li><b>Tuesday</b> · The notice names both places and explicitly announces a change. The two trees support the match, though another place could have similar trees.</li>
+<li><b>Wednesday</b> · Count up 12 years to 1988 and 15 more to 2003. That gives 27 years. Check that 1976 plus 27 reaches 2003. Only years are supplied.</li>
+<li><b>Thursday</b> · Pale sand arrived first, then mud, then gravel. The order gives relative age. No layer carries a known calendar date. Mixing could make the sequence harder to read.</li>
+<li><b>Friday</b> · “High Nest appears in 1987. The 1988 notice gives its new name, Pine Crown, used on the 1990 map.” The records do not tell us why the change was chosen.</li>
+</ol>
+<p><b>Extra support</b> · Lay out three numbered scraps from earliest to latest. Read names aloud. The learner can ask a partner to move the scraps or list their order.</p>
+<p><b>Stretch</b> · A 1991 letter still uses High Nest. Does this prove the 1988 change failed? Give two possible explanations.</p>
+<p><b>Worked example</b> · A sender might prefer the older name or be using a preprinted envelope. Check records from several senders before making a wider claim.</p>
+<h3>Review and record</h3><p>Look for a link supported by a dated notice, an interval check and an honest unknown. If newer always seems more trustworthy, ask which record actually names both places.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 6" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-7">Week 7 →</a></nav></section>
+<section id="week-7" aria-labelledby="title-7">
+<div class="lesson">
+<div class="topline"><strong>Week 07 / 10 · MM1</strong><span>Design a stamp that tells a story and fits a budget.</span></div>
+<h2 id="title-7">A stamp for the valley</h2>
+<p><b>Gather</b> · Paper, pencil and a folded page or words.</p>
+<div class="day"><strong>Monday</strong><div><h3>Share what is available</h3>
+<p class="story">In 2 Corinthians 8:13–15 Paul writes about one group’s plenty helping another group’s need. He imagines a time when help could flow the other way.</p>
+<p>Why might the direction of help change? Or name two supplies that different village post offices could share.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Honour a small ferry</h3>
+<p class="story">The old ferry had carried letters across the lake for fifty years. On its final day, even the postmaster’s dog stood at the landing with a ribbon round its neck.</p>
+<p>1. Write a stamp caption of six words or fewer to honour the ferry. 2. Choose one symbol and explain it.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Compare two stamp offers</h3>
+<p>One stamp costs three tokens. A strip of five costs twelve. The village needs exactly twelve stamps and has 32 tokens. 1. Compare buying singles with two strips and two singles. 2. Find the saving and change.</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Test the print direction</h3>
+<p>A stamp block presses face down like a folded page. A dot on the block’s left prints on the right. A boat faces right on the block. 1. Predict the printed direction. 2. Plan a block that prints a boat facing right.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Post a stamp proposal</h3>
+<p>A strip of four costs ten tokens. Singles cost three. Buy exactly nine stamps with 25 tokens. 1. Give a plan and the change. 2. Keep a stamp design honouring the lake and explain one choice.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 07 · MM1</strong>
+<h2>A stamp for the valley</h2>
+<p><b>Monday</b> · Describe an exchange that meets a need.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Pair a short caption with an image.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Record both costs and remaining tokens.</p><div class="lines"></div>
+<p><b>Thursday</b> · Give the block and print directions.</p><div class="lines"></div>
+<p><b>Friday</b> · Save the budget and a readable design.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 7 · MM1</summary>
+<div class="guidebody">
+<h3>A stamp for the valley</h3><p>Design a stamp that tells a story and fits a budget.</p>
+<p><b>Model together</b> · Draw a tiny stamp with one thick shape and a short caption. Shrink it by drawing a second, smaller version. Ask a reader which details remain clear.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · A group’s resources can change over time. A branch with spare envelopes might later need labels from a neighbour. Accept a specific reason for sharing.</li>
+<li><b>Tuesday</b> · “Fifty years of lake mail” has five words. A boat carrying an envelope links the ferry to its work. A dog alone might leave the purpose unclear.</li>
+<li><b>Wednesday</b> · Twelve singles cost 36 tokens. Two strips cost 24 and two singles cost six, making 30. The saving is six. Two tokens remain from the budget.</li>
+<li><b>Thursday</b> · The right-facing boat prints facing left when flipped sideways. Draw it facing left on the block for a right-facing print. Test the reversal with a pretend side fold.</li>
+<li><b>Friday</b> · Two strips and one single cost 20 plus three, leaving two. A wave and the words “Lake mail” would make sense together. Check the design still works at a small size.</li>
+</ol>
+<p><b>Extra support</b> · Make paper groups of four or five dots and price each whole strip. A learner can direct the drawing or describe which way the boat faces.</p>
+<p><b>Stretch</b> · List every way to buy exactly nine stamps with strips of four and singles. Which plans fit 25 tokens?</p>
+<p><b>Worked example</b> · Nine singles cost 27. One strip and five singles cost 25. Two strips and one single cost 23. The last two plans fit and only the final plan leaves change.</p>
+<h3>Review and record</h3><p>Check the message, the difference between saving and change, and the predicted print direction. If strips are counted as one stamp, point to every stamp in a strip before pricing it.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 7" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-8">Week 8 →</a></nav></section>
+<section id="week-8" aria-labelledby="title-8">
+<div class="lesson">
+<div class="topline"><strong>Week 08 / 10 · MM1</strong><span>Use a vote and a test result to make a fair proposal.</span></div>
+<h2 id="title-8">Seats at the council</h2>
+<p><b>Gather</b> · Paper and pencil. Use marks for votes.</p>
+<div class="day"><strong>Monday</strong><div><h3>Hear the overlooked group</h3>
+<p class="story">Acts 6:1–6 tells of a complaint that some widows were being missed when food was shared. The community chose seven people to take responsibility for the task.</p>
+<p>How did the community respond to the complaint? Or suggest how a council could hear people who cannot attend a meeting.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Speak for a neighbour</h3>
+<p class="story">“Put the new letter box by the hall,” said Arun. “That’s where everyone gathers.” Tess unfolded a note. “Some of us only visit the clinic. A long walk separates the two.”</p>
+<p>1. Explain the note writer’s concern fairly. 2. Reply with one possible compromise. Begin by checking your understanding.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Check a majority</h3>
+<p>Twenty-four fictional voters chose one site each. Eleven chose the hall, eight the clinic and five the mill. 1. Check the total. 2. Did the leading site get more than half? How many votes make a majority of 24?</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Compare runoff</h3>
+<p>Runoff is water that flows over a surface. Two model slopes each received 100 mL. A tray caught 72 mL below paving and 38 mL below grass. 1. Compare the runoff caught. 2. Suggest where uncaught water might be.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Send a council motion</h3>
+<p>Sixteen people voted. Nine chose the hall and seven the clinic. A second collection costs six tokens and the council has eight. 1. Propose a plan using both records. 2. Save one concern the council should still hear.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 08 · MM1</strong>
+<h2>Seats at the council</h2>
+<p><b>Monday</b> · Name one action that includes others.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Keep the concern and a reply.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Show the total, halfway and majority.</p><div class="lines"></div>
+<p><b>Thursday</b> · Give the difference and one uncertainty.</p><div class="lines"></div>
+<p><b>Friday</b> · Keep a reason, cost and unanswered concern.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 8 · MM1</summary>
+<div class="guidebody">
+<h3>Seats at the council</h3><p>Use a vote and a test result to make a fair proposal.</p>
+<p><b>Model together</b> · Place three, two and two marks beside three plans. Ask which has the most and whether more than half chose it. Count all the other marks together to check.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · The community listened and chose people for the task. A council could invite paper responses or ask a representative to read them aloud.</li>
+<li><b>Tuesday</b> · “Have I understood that reaching the hall is difficult? Could we collect letters at the clinic once a week too?” The answer names the difficulty and offers a practical change.</li>
+<li><b>Wednesday</b> · 11 + 8 + 5 = 24. Half is twelve, so thirteen or more is a majority. The hall leads with eleven and falls short of a majority.</li>
+<li><b>Thursday</b> · The paved model produced 34 mL more collected runoff. Some water could remain on the model or soak in. Compare surfaces at the same slope and repeat before generalising.</li>
+<li><b>Friday</b> · Nine exceeds half of sixteen. A hall box with a second clinic collection fits the budget and leaves two tokens. Ask whether collection times work for clinic visitors. Accept other supported choices.</li>
+</ol>
+<p><b>Extra support</b> · Draw two equal rows to show halves. Point out the first vote beyond halfway. Read each speaker’s words separately and allow a signed reply.</p>
+<p><b>Stretch</b> · If two hall voters switch to the mill in the 24-person vote, which site leads and does it have a majority?</p>
+<p><b>Worked example</b> · The totals become nine for the hall, eight for the clinic and seven for the mill. The hall still leads. Thirteen votes are still needed for a majority.</p>
+<h3>Review and record</h3><p>Check that the learner states another view fairly, uses a strict majority and distinguishes a model from a real site. If the largest group is called a majority, compare it with all other groups together.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 8" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-9">Week 9 →</a></nav></section>
+<section id="week-9" aria-labelledby="title-9">
+<div class="lesson">
+<div class="topline"><strong>Week 09 / 10 · MM1</strong><span>Shorten a message and test whether a copy keeps its meaning.</span></div>
+<h2 id="title-9">The message relay</h2>
+<p><b>Gather</b> · Paper, pencil and two scraps to compare copies.</p>
+<div class="day"><strong>Monday</strong><div><h3>Carry the news</h3>
+<p class="story">Colossians 4:16 describes a letter meant to be read by more than one church. The readers are also asked to read a letter coming from another place.</p>
+<p>How might sharing letters connect two communities? Or explain why a message passed between two villages needs a careful copy.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Fit the message on a slip</h3>
+<p class="story">“May I please ask for three maps to reach Pine Crown hall by Friday?” The message slip held only seven words. Tess could already hear the mail cart.</p>
+<p>1. Keep the number, item, place and deadline. Use seven words or fewer. 2. Read your message back for a missing detail.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Count the spaces</h3>
+<p>A slip has four rows of eight spaces each. Every letter and every blank uses a space. 1. Count the spaces in “LAKE MAIL”. 2. Can three copies fit with one blank between copies? Explain.</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Check the copy</h3>
+<p>The original says “6 maps, mill, Friday”. A copy says “6 maps, hill, Friday”. A checker counts words only. 1. Show why this fails and improve the check. 2. In ten trips a reusable pouch needed two replacements. Compare it with ten single-use pouches.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Post a checked relay</h3>
+<p>The instruction says “Bring five lake maps to Pine Crown on Tuesday.” A copy says “Bring five lake maps to Pine Crown on Thursday.” 1. Test a word-count check. 2. Save a corrected copy and a stronger rule.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 09 · MM1</strong>
+<h2>The message relay</h2>
+<p><b>Monday</b> · Which detail must reach both places?</p><div class="lines"></div>
+<p><b>Tuesday</b> · Give the short message and a check.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Show capacity, used spaces and spare spaces.</p><div class="lines"></div>
+<p><b>Thursday</b> · Find the error and compare pouch counts.</p><div class="lines"></div>
+<p><b>Friday</b> · Keep both messages and the new rule.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 9 · MM1</summary>
+<div class="guidebody">
+<h3>The message relay</h3><p>Shorten a message and test whether a copy keeps its meaning.</p>
+<p><b>Model together</b> · Say “Four parcels reach the mill on Tuesday.” Ask for a shorter version. Cover the sentence, listen to the copy, then check amount, place and day against the original.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · Shared letters let groups hear each other’s news and guidance. In a delivery notice, a changed date could send both groups to the wrong meeting.</li>
+<li><b>Tuesday</b> · “Three maps, Pine Crown hall by Friday” uses seven words. “By” allows earlier delivery. Ask the learner to find all four details in the shortened message.</li>
+<li><b>Wednesday</b> · Four eights give 32 spaces. LAKE and MAIL use eight letters plus a blank. Three copies use 27 spaces. Two separating blanks bring the total to 29, leaving three.</li>
+<li><b>Thursday</b> · Each message has one number and three words. Compare each word against the original. The initial reusable pouch plus two replacements makes three, seven fewer than ten. Counts alone cannot compare every environmental cost.</li>
+<li><b>Friday</b> · Both have nine words. Restore Tuesday. Ask the receiver to repeat amount, item, destination and day, then check each against the original. A full word-by-word check also works.</li>
+</ol>
+<p><b>Extra support</b> · Use four boxes for amount, item, place and day. Dictate one box at a time. The learner can use symbols with a spoken key.</p>
+<p><b>Stretch</b> · How many copies of “LAKE MAIL” fit a continuous strip of 50 spaces with a blank between copies?</p>
+<p><b>Worked example</b> · Five copies use 45 spaces plus four separators, making 49. Six copies need 54 spaces even before separators. One space is unused.</p>
+<h3>Review and record</h3><p>Look for a concise message that keeps the facts, an accurate count including blanks and a check that catches a changed word. If two messages seem identical, compare one field at a time.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 9" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-10">Week 10 →</a></nav></section>
+<section id="week-10" aria-labelledby="title-10">
+<div class="lesson">
+<div class="topline"><strong>Week 10 / 10 · MM1</strong><span>Deliver a reply and compare the evidence for two decisions.</span></div>
+<h2 id="title-10">The keepers of the lake</h2>
+<p><b>Gather</b> · Paper and pencil. Earlier work is optional.</p>
+<div class="day"><strong>Monday</strong><div><h3>Name the team</h3>
+<p class="story">Romans 12:4–8 compares people with different gifts to parts of one body. Paul gives examples that include serving, teaching and encouraging.</p>
+<p>How could different gifts help one project? Or describe two jobs that depend on each other in a mountain post office.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Answer the letter</h3>
+<p class="story">The envelope read “Keeper of Mirror Lake, above the last postbox”. The high village used to be High Nest. A notice renamed it Pine Crown. There, a ledger recorded “Every household takes a turn as lake keeper.”</p>
+<p>1. Who could receive the letter now? 2. Write a greeting, a reply using two clues and a closing. Use invented names.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Plan the final trip</h3>
+<p>One map step means three kilometres. Road A has four steps and costs two tokens per kilometre. Road B has five steps and costs one token per kilometre. 1. Check both distances and prices. 2. Which fits 20 tokens?</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Defend a choice</h3>
+<p>Two covers faced equal rain for one minute each time. A let through 6, 4 and 5 drops. B let through 2, 3 and 2. 1. Choose a cover and justify it with both records. 2. Name a condition to test next.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Deliver and look back</h3>
+<p>Present a saved card or this case. “A letter for the lake keeper reaches a village where every household takes a turn.” 1. Give your reply and its evidence. 2. Compare an earlier idea with your view now. Save one skill to practise next year.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 10 · MM1</strong>
+<h2>The keepers of the lake</h2>
+<p><b>Monday</b> · Give a useful pair of roles.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Give the reader, evidence and closing.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Compare distances, charges and remaining tokens.</p><div class="lines"></div>
+<p><b>Thursday</b> · Keep the comparison and a new test.</p><div class="lines"></div>
+<p><b>Friday</b> · Keep a reply, a change and a next goal.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 10 · MM1</summary>
+<div class="guidebody">
+<h3>The keepers of the lake</h3><p>Deliver a reply and compare the evidence for two decisions.</p>
+<p><b>Model together</b> · Place two fictional records side by side. Point to one fact from each, then finish the sentence “Together they suggest…” Invite a visitor to ask what is still uncertain.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · A reader can explain a confusing address and a messenger can deliver the reply. The passage invites the community to put different gifts to work.</li>
+<li><b>Tuesday</b> · “Dear Pine Crown neighbours, the notice connects you to High Nest. Your ledger shows that every household shares the job. Please pass this letter to today’s keeper. From Tess.” Accept another supported reply.</li>
+<li><b>Wednesday</b> · A is twelve kilometres and costs 24 tokens. B is fifteen kilometres and costs fifteen. Only B fits and five tokens remain. The shorter trip costs more here.</li>
+<li><b>Thursday</b> · Even B’s highest count of three is below A’s lowest of four. B performed better in this test. Try a longer time with both covers under equal rain. Avoid promising that the letter will stay dry.</li>
+<li><b>Friday</b> · One response asks for the current household because the role rotates. A learner might revise the idea of one permanent keeper. A new goal could be to check a reply against two independent clues.</li>
+</ol>
+<p><b>Extra support</b> · Ask a partner to read the records again. Use two paper labels, “Then” and “Now”. Point, sign or dictate a change. An invented audience works for the presentation.</p>
+<p><b>Stretch</b> · A discount removes six tokens from A’s original 24-token price. Which road now costs less? Which is shorter?</p>
+<p><b>Worked example</b> · A now costs eighteen. B still costs fifteen and saves three. A remains three kilometres shorter. Ask which choice fits the sender’s priority.</p>
+<h3>Review and record</h3><p>Year review. Keep a revised inference, a calculation with units and a supported test result. Compare a first and recent sample. Record one change in independence, one unresolved question and a date to try a fresh example.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 10" class="weeklinks"><a href="#weeks">All weeks</a><a href="/guide.html">Review progress →</a></nav></section>
+</main>
+<div id="handouts"></div>
+<template id="slip">
+<div class="slip">
+<strong>Mountain Mail · MM1 · Feedback</strong>
+<p>Name _________________________ &nbsp; Date _____________</p>
+<p>Week _____ &nbsp; Activity __________________________________</p>
+<h3>What you showed</h3><div class="lines"></div>
+<h3>What to practise next</h3><div class="lines"></div>
+<p>Review on ________________________</p>
+</div>
+</template><footer><a href="/">Back to the classroom</a></footer>
+</body></html>

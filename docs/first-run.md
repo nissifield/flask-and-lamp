@@ -2,19 +2,19 @@
 
 ## Teach now, even offline
 
-From the extracted project folder, open [the offline picnic lesson](../materials/practice/picnic-for-everyone.pdf). Try **A picnic for everyone** with twelve marks, counters or a pencil. Print or save the page as a PDF for a learner. This path needs no terminal, internet or account and saves no progress.
+From the extracted project folder, double-click [start-here.html](start-here.html) inside **docs**. Open it in a browser. Try **A picnic for everyone** with twelve marks, counters or a pencil. Print or save the page as a PDF for a learner. The adult notes stay off the worksheet even when open. This path needs no terminal, internet or account and saves no progress.
 
 ## Decide where work belongs
 
-Keep the paper activity in a folder. For a saved digital lesson and a parent report, use the classroom below. The [private planner](parent-planner.md) has its own setup, login and storage. No cloud account, subscription, AI assistant or phone app is needed for the classroom.
+After the picnic, follow **Record the lesson and review it** on the [offline start page](start-here.html#record). The observation stays in that tab until you save a file. Reopen a test copy before closing the original. A printed sheet stays on paper. The classroom holds submitted digital lessons. The [private planner](parent-planner.md) has its own sign-in and storage. None requires a cloud account, subscription, AI assistant or household device controls.
 
 ## Choose a classroom path
 
-**First time?** Start on this computer only. Follow the [Ubuntu 24.04 x86-64 checklist](ubuntu-setup.md) to check memory and disk space and install the tools. It uses a regular Linux account, Python 3.10 or newer, rootless Podman, podman-compose 1.6.0 and curl.
+**First time?** Start on this computer only. For guided recovery, use the Git checkout described below. An extracted ZIP works for offline lessons but cannot identify the software revision. Follow the [Ubuntu 24.04 x86-64 checklist](ubuntu-setup.md) to check memory and disk space and install the tools. It uses a regular Linux account, Python 3.10 or newer, rootless Podman, podman-compose 1.6.0 and curl. See the [equipment table](pilot-support.md) for the results so far.
 
 **Coming back?** Use the same Linux account and project folder. If you have used this classroom before, choose **3**. For another household device, first confirm a lesson works here, then follow the [home network guide](classroom-https.md).
 
-Open Terminal in the extracted folder containing `classroom` and `docs`. Run this without `sudo`.
+Open Terminal in the Git checkout containing `classroom` and `docs`. Run this without `sudo`.
 
 ```sh
 python3 classroom/start.py
@@ -26,6 +26,7 @@ python3 classroom/start.py
 | 2 · New | Check the computer first. This starts an HTTPS classroom on this computer only. Only type `START` if this is a new classroom and there is room for the downloads and a backup. |
 | 3 · Return | Check the running default classroom before opening it. An interrupted download may qualify for an explicit retry. |
 | 4 · Devices | Find the optional setup guide. Device controls stay unchanged. |
+| 5 · Check | Review local services, storage and separate backups. Follow [recovery](recovery.md) for items that need your attention. |
 
 Press Enter at a choice or confirmation to cancel. Run only one setup at a time. Use this guide with the default local project only. For a custom server, use the original setup instructions and owner account.
 
@@ -108,7 +109,7 @@ Use these steps only if you have confirmed this is an empty installation and hav
 
 2. Save the initial logins from `~/.local/share/flask-and-lamp/accounts.json` privately. Keep administrator, coach and learner logins separate. Change passwords before real use. The file contains only the initial passwords.
 3. On the same computer, follow [Trust this classroom](#trust-this-classroom), open [the portal](https://localhost:8080/) and choose **Open classroom**. Sign in as the sample learner. Open **The Good Samaritan**, try a book and submit the review quiz. Sign out.
-4. Sign in as the parent. Open the quiz and find **Sample Learner**. Compare completion and the score with the attempt. Sign out. Try the downloaded lesson again with internet disconnected and the local server running. Public practice pages do not record progress.
+4. Sign in as the parent. Open the quiz and find **Sample Learner**. Compare completion and the score with the attempt. Sign out. Try the downloaded lesson again with internet disconnected and the local server running. Public practice pages, including [the garden unit](../portal/garden.html), do not record progress.
 5. Check the [parent guide](../portal/guide.html) before adding real accounts. Back up and test a restore before changing the network or upgrading.
 
 If download stops before accounts are created, check the internet connection and free space. Check for an existing facility or account file first. Retry the starter only on a confirmed unconfigured classroom. If account creation was interrupted or the state is unclear, keep the volume and account file together, stop changes and inspect a recovery copy. Do not paste logs or credentials into issues.

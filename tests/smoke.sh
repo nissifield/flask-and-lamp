@@ -30,6 +30,20 @@ fetch_local -fsS "$base/family/family.css" >/dev/null
 fetch_local -fsS "$base/preview/" >/dev/null
 fetch_local -fsS "$base/preview/tour.js" >/dev/null
 fetch_local -fsS "$base/preview/score.png" >/dev/null
+fetch_local -fsS "$base/garden.html" | grep -F "Present your plan" >/dev/null
+fetch_local -fsS "$base/providers.html" | grep -F "sample-collection-correction.json" >/dev/null
+for pack in sample-collection sample-collection-correction; do
+  fetch_local -fsS "$base/$pack.json" | grep -F "collection-1" >/dev/null
+done
+fetch_local -fsS "$base/term.html" | grep -F "Welcome to Willow Bend" >/dev/null
+fetch_local -fsS "$base/term-two.html" | grep -F "Harbour Lights" >/dev/null
+fetch_local -fsS "$base/term-three.html" | grep -F "The Clockwork Fair" >/dev/null
+fetch_local -fsS "$base/term-four.html" | grep -F "Mountain Mail" >/dev/null
+fetch_local -fsS "$base/term.css" | grep -F ".weeklinks" >/dev/null
+fetch_local -fsS "$base/planning.html" | grep -F "Plan my week" >/dev/null
+fetch_local -fsS "$base/coop.html" | grep -F "Start a Christian learning co-op" >/dev/null
+fetch_local -fsS "$base/coop.css" >/dev/null
+fetch_local -fsS "$base/assessment.html" | grep -F "Paper review" >/dev/null
 lessons=$(fetch_local -fsS "$base/lessons.html")
 printf '%s\n' "$lessons" | grep -F 'The Good Samaritan' >/dev/null
 fetch_local -fsS "$base/lessons.css" >/dev/null

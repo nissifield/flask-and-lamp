@@ -1,4 +1,5 @@
 """Validate a household plan and prepare offline previews. No router or DNS writes."""
+from datetime import date
 from ipaddress import IPv4Address
 import re
 import time
@@ -59,8 +60,100 @@ def clock(value):
     return value
 
 
+def calendar_date(value):
+    require(type(value) is str and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value),
+            "Choose a calendar date.")
+    date.fromisoformat(value)
+
+
+def validate_declaration(value):
+    """Keep adult-reviewed references as plain text. Never resolve or visit a URL."""
+    require(type(value) is dict and set(value) == {"use", "contribution", "description", "links"})
+    require(value["use"] in ("", "No AI used", "Used for ideas or editing",
+                             "AI generated part or all of the work", "Unsure"))
+    for field in ("contribution", "description"):
+        text = value[field]
+        require(type(text) is str and len(text) <= 400 and text.isprintable(),
+                "Keep each explanation to one line of up to 400 characters.")
+    links = value["links"]
+    require(type(links) is list and len(links) <= 3, "Use up to three references.")
+    for entry in links:
+        require(type(entry) is dict and set(entry) == {"label", "url"})
+        caption, url = entry["label"], entry["url"]
+        require(type(caption) is str and caption.strip() and len(caption) <= 80 and caption.isprintable(),
+                "Give each reference a short label of up to 80 characters.")
+        message = "Use an HTTPS reference with a domain, no login details and up to 512 characters."
+        require(type(url) is str and len(url) <= 512, message)
+        # Only a domain and optional port are allowed in the authority. Reject user info,
+        # backslashes and ambiguous or malformed escapes without echoing the private URL.
+        match = re.fullmatch(r"https://([a-z0-9.-]+)(?::([0-9]{1,5}))?"
+                             r"(?:[/?#](?:[a-z0-9._~:/?#@!$&'()*+,;=-]|%[0-9a-f]{2})*)?",
+                             url, re.ASCII | re.IGNORECASE)
+        require(match and len(match[1]) <= 253 and DOMAIN.fullmatch(match[1].lower())
+                and (not match[2] or 1 <= int(match[2]) <= 65535), message)
+
+
+def validate_records(records):
+    require(type(records) is list and len(records) <= 24, "Use up to 24 records per milestone.")
+    references = set()
+    limits = {"ref": 80, "note": 240, "feedback": 240, "next": 120}
+    for record in records:
+        require(type(record) is dict and set(record) - {"declaration", "evidenceId"} == {
+            "date", "kind", "status", "score", "role", "followup", *limits})
+        if "declaration" in record:
+            validate_declaration(record["declaration"])
+        for field, maximum in limits.items():
+            value = record[field]
+            require(type(value) is str and len(value) <= maximum and value.isprintable(),
+                    "Use a short single line for each field.")
+            record[field] = value.strip()
+        ref = record["ref"].casefold()
+        require(ref, "Give the task and edition a reference.")
+        require(ref not in references,
+                "Already recorded for this milestone. Edit the existing entry or give a revision a new reference.")
+        references.add(ref)
+        calendar_date(record["date"])
+        if record["followup"] != "":
+            calendar_date(record["followup"])
+            require(record["followup"] >= record["date"], "Choose a follow-up on or after the work date.")
+        require(record["kind"] in ("Paper", "Oral", "Practical", "Kolibri", "Reviewer comment"))
+        require(record["status"] in ("Assigned", "Unreturned", "Attempted", "Needs revision", "Reviewed"))
+        require(record["role"] in ("Parent", "Learner", "Educator"))
+        score = record["score"]
+        require(score is None or (type(score) is int and 0 <= score <= 100
+                                  and record["status"] not in ("Assigned", "Unreturned")
+                                  and record["kind"] != "Reviewer comment"),
+                "Use a whole percentage from 0 to 100 only for attempted work.")
+
+
+def validate_goals(goals):
+    require(type(goals) is list and len(goals) <= 46, "Use up to 46 milestones per teaching period.")
+    for goal in goals:
+        require(type(goal) is dict and set(goal) - {"records", "evidenceId"} == {"task", "target", "stage"})
+        task = goal["task"]
+        require(isinstance(task, str) and task.strip() and len(task) <= 120 and task.isprintable(),
+                "Describe a milestone in 1 to 120 characters.")
+        goal["task"] = task.strip()
+        require(goal["stage"] in ("Planned", "Practising", "Complete"))
+        calendar_date(goal["target"])
+        validate_records(goal.get("records", []))
+
+
+def evidence_sources(plan):
+    """Only these saved objects can acquire a private transfer identifier."""
+    yield from plan.get("week", {}).get("tasks", [])
+    for person in plan["people"]:
+        yield person
+        for period in [person, *person.get("history", [])]:
+            for goal in period.get("goals", []):
+                yield goal
+                yield from goal.get("records", [])
+
+
 def validate(plan):
-    require(set(plan) == {"people", "lists"})
+    require(set(plan) - {"household", "week", "providers"} == {"people", "lists"})
+    scope = plan.get("household", [])
+    require(type(scope) is list and len(set(scope)) == len(scope) and set(scope) <= {"hagezi", "social"})
     people, lists = plan["people"], plan["lists"]
     require(type(people) is list and type(lists) is list)
     require(len(people) <= 50 and len(lists) <= 100, "Use up to 50 profiles and 100 lists.")
@@ -72,14 +165,29 @@ def validate(plan):
             require(name not in names, "Choose a different name. This one is already in use.")
             names.add(name)
     for item in lists:
-        require(set(item) == {"name", "kind", "sites"} and item["kind"] in ("allow", "block"))
+        require(type(item.get("all", False)) is bool and ("all" not in item or item.get("kind") == "block"))
+        require(set(item) - {"all"} == {"name", "kind", "sites"} and item["kind"] in ("allow", "block"))
         require(isinstance(item["sites"], list))
         item["sites"] = sorted(set(map(domain, item["sites"])))
         require(1 <= len(item["sites"]) <= 5000, "Use 1 to 5,000 different domains per list.")
     assigned = set()
     for p in people:
-        require(set(p) - {"hagezi"} == {"name", "devices", "lists", "pauses"})
-        require(type(p.get("hagezi", False)) is bool)
+        require(set(p) - {"hagezi", "social", "goals", "history", "period", "evidenceId"} == {"name", "devices", "lists", "pauses"})
+        validate_goals(p.get("goals", []))
+        if "history" in p or "period" in p:
+            history = p.get("history")
+            require(type(history) is list and history and "goals" in p,
+                    "Keep the earlier teaching periods with this plan.")
+            previous = ""
+            for earlier in history:
+                require(type(earlier) is dict and set(earlier) == {"period", "goals"})
+                calendar_date(earlier["period"])
+                require(earlier["period"] > previous, "Use distinct teaching periods in date order.")
+                previous = earlier["period"]
+                validate_goals(earlier["goals"])
+            calendar_date(p.get("period"))
+            require(p["period"] > previous, "The new period must start after the previous one.")
+        require(all(type(p.get(key, False)) is bool for key in ("hagezi", "social")))
         require(type(p["devices"]) is list and type(p["pauses"]) is list and type(p["lists"]) is list)
         require(len(p["devices"]) <= 32 and len(p["pauses"]) <= 24,
                 "Use up to 32 devices and 24 schedules per profile.")
@@ -96,7 +204,41 @@ def validate(plan):
             require(set(pause) == {"days", "start", "end"})
             require(pause["days"] in ("weekdays", "weekends", "daily"))
             require(clock(pause["start"]) != clock(pause["end"]), "Choose two different times.")
+    if "providers" in plan:
+        from provider_library import validate_library
+        validate_library(plan["providers"])
+    if "week" in plan:
+        from learning import validate_week
+        validate_week(plan["week"], people)
+    identifiers = set()
+    for item in evidence_sources(plan):
+        if "evidenceId" in item:
+            value = item["evidenceId"]
+            require(type(value) is str and re.fullmatch("[0-9a-f]{24}", value)
+                    and value not in identifiers, "Check the private evidence links in this plan.")
+            identifiers.add(value)
     return plan
+
+
+def guard_periods(saved, draft):
+    """Reject a stale retry that would drop or replace an existing year."""
+    prior = {p["name"]: p for p in saved["people"]}
+    message = "Teaching years changed. Reopen the planner and check saved work before retrying."
+    for person in draft["people"]:
+        old = prior.get(person["name"])
+        if not old:
+            continue  # Separate profile creation, removal and rename actions.
+        history = person.get("history", [])
+        earlier = old.get("history", [])
+        if old.get("period") == person.get("period"):
+            # Corrections within a period are allowed. Its identity stays fixed.
+            require([h["period"] for h in history] == [h["period"] for h in earlier], message)
+            continue
+        require(len(history) == len(earlier) + 1 and history[:-1] == earlier, message)
+        require(old.get("period", history[-1]["period"]) == history[-1]["period"], message)
+        require(history[-1]["goals"] == old.get("goals", []), message)
+        require(all(g["stage"] == "Planned" and not g.get("records") for g in person["goals"]),
+                "Start the new year with fresh milestones and no saved attempts.")
 
 
 def windows(pause):
@@ -110,6 +252,15 @@ def windows(pause):
         if end != "00:00":
             following = [DAYS[(DAYS.index(d) + 1) % 7] for d in days]
             yield following, "00:00", end
+
+
+def managed(plan, person):
+    return {name: True for name in ("hagezi", "social")
+            if person.get(name) or name in plan.get("household", [])}
+
+
+def groups_for(person, lists):
+    return [g for g in lists if g.get("all") or g["name"] in person["lists"]]
 
 
 def preview(plan, index, day, at, host, data=None):
@@ -135,7 +286,7 @@ def preview(plan, index, day, at, host, data=None):
                 *(f"    list src_mac '{d['mac']}'" for d in person["devices"]),
                 f"    option weekdays '{' '.join(days)}'", f"    option start_time '{start}:00'",
                 f"    option stop_time '{stop}'", "    option target 'REJECT'"]))
-    groups = [g for g in plan["lists"] if g["name"] in person["lists"]]
+    groups = groups_for(person, plan["lists"])
     matches = [g for g in groups if any(site == s or site.endswith("." + s) for s in g["sites"])]
     allowed = [g for g in matches if g["kind"] == "allow"]
     if paused:
@@ -144,10 +295,15 @@ def preview(plan, index, day, at, host, data=None):
         result = "Allowed by " + ", ".join(g["name"] for g in allowed) + "."
     elif matches:
         result = "Blocked by " + ", ".join(g["name"] for g in matches) + "."
-    elif person.get("hagezi"):
+    elif feeds := managed(plan, person):
         import hagezi
         from storage import DATA
-        result = ("Blocked by HaGeZi NSFW." if hagezi.matches(data or DATA, site)
+        hits = []
+        if feeds.get("hagezi") and hagezi.matches(data or DATA, site):
+            hits.append("NSFW")
+        if feeds.get("social") and hagezi.matches(data or DATA, site, "both" if feeds.get("hagezi") else "social"):
+            hits.append("Social")
+        result = ("Blocked by HaGeZi " + " and ".join(hits) + "." if hits
                   else "No matching list. Your usual DNS settings would still apply.")
     else:
         result = "No matching list. Your usual DNS settings would still apply."

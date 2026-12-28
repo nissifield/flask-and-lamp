@@ -1,6 +1,6 @@
 # A week of home education in Australia
 
-[Download the offline teaching folder](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/materials/pilot/australia.zip). Extract the whole ZIP and open `docs/australia.html` in a browser. The seven tools work locally with JavaScript enabled. They need no account, classroom or internet connection. Official links open only when you choose them.
+[Download the offline teaching folder](../materials/pilot/australia.zip). Extract the whole ZIP and open `docs/australia.html` in a browser. The seven tools work locally with JavaScript enabled. They need no account, classroom or internet connection. Official links open only when you choose them.
 
 **Start with fictional work.** This is an early family planning tool. It cannot certify curriculum coverage, make registration decisions, book assessments or submit reports. Use the latest instructions from the relevant authority. Select your location in the folder. Victoria has a dedicated plan and review. For the other seven states and territories, open [the local worksheet](state-review.html). Keep the application draft separate from the progress draft. Check the official sources, select only the answers you want, then confirm the preview. To work on paper, select blank writing lines. Print before closing and reset both drafts before changing learners.
 
@@ -28,6 +28,31 @@
 4. Decide whether to change the map. A count cannot say how much help the learner needed. Add a short reference or plan another lesson. Save the map and register together if needed. They exclude the comparison, local application and review notes, and optional assessment arrangements. Print any of those working notes separately before replacing or clearing a folder.
 
 The cards suggest something to keep and a next lesson for each week. Fourteen weeks include 16 optional Australian Curriculum v9 examples in Years 3 and 4. Check the extra teaching each requires. Use separate sequences for gaps such as Languages. These projects alone cannot cover an entire program.
+
+## A Victorian week with a change of plan
+
+Use invented learners Alex and Sam. Plan a paper bridge for Tuesday. Alex will measure a span. Sam will draw two different designs. Leave an optional reading task undone. Keep separate goals for the shared activity.
+
+| Starting point | What needs to run | What you bring into [Learning in practice](evidence-review.html) |
+| --- | --- | --- |
+| Paper or a spontaneous lesson | Just the downloaded organiser in a browser | Enter the actual date and observation. **Keep private draft** lets you return later. Save a private file before closing. |
+| [Victorian plan](victoria-plan.html) | Local files only | Under Mathematics, describe the measurement goal and materials. **Save this area for the evidence organiser** exports those two fields and the area, leaving child details out. Repeat separately for another area if useful. |
+| [Weekly plan or recorded attempts](parent-planner.md#transfer-to-offline-evidence) | The development planner on the family host through download | Choose one learner, period and records. Check the goal and any related plan in the preview. The resulting adult JSON can be opened offline. |
+| Kolibri result | The classroom and a coach sign-in to check the result, then the planner to export | Confirm the result manually and record when you checked it. Skip anything stale or uncertain. A saved zero is a result. An unreturned task stays out. |
+| Review or restore | The current local organiser, with browser support for protected files when restoring | No live classroom, planner, account or internet connection is needed for the selected copy. Official guidance links need internet. |
+
+1. In **Learning in practice**, choose the intended learner. Open **Bring in a private plan or reviewed work**, choose the original file, preview one record and confirm the match. Check the original source even when names match. For an existing private draft, edit it first, then choose the plan and **Link plan to this draft**.
+2. Keep Tuesday as the planned date. Enter Thursday as the actual date, check the title and area, and describe the folding and measurement. For activity-led teaching include both Mathematics and Sciences if relevant. For a subject-led plan start with Mathematics. No curriculum codes are needed. Record a first attempt and a later improvement separately. Add an unexpected discussion as a fresh observation. The undone reading task contributes no evidence.
+3. Add Sam as a learner and return to Alex. From a completed group activity open **Start private drafts for other learners**. The option stays hidden on imported attempts, app extracts, parent observations and project photos to protect personal details and marks. Read the displayed common text, remove any identifying details first, select Sam and confirm. Sam receives an unfinished copy of the date, type, title, teaching, resources and areas. Add Sam’s own drawing observation and relevant areas. No photograph, file reference, individual goal or feedback travels with this action. Check pictures and wording separately.
+4. Save each learner’s file independently. The tab is the only place holding new work until you download it. A full destination blocks the draft copies. If a download is interrupted, keep the tab open, check the records and save again. A later correction or removal only changes the selected learner’s copy.
+5. Return to Alex. Select inclusive dates, activities and individual observations. Choose one picture and check its description. Withhold one observation. Review the private summary and compare the activity and learning-area layouts. In area order, a sample appears once, grouped by its first listed area. Check the instructions, frequency and resources. Correct anything missing and review again before printing.
+6. Inspect the finished A4 copy for Sam’s details, hidden notes and out-of-range work. Turn off browser headers and footers. Retain originals. The application draft stays separate from the review copy.
+
+**Private files.** An area transfer and an adult planner transfer are readable JSON. Keep these away from shared folders and remove unwanted copies from Downloads after checking recovery. Reopening a transfer shows the saved version of a recognised record for comparison. You can skip it, edit the existing entry deliberately or record another attempt. A matching name cannot override a different saved planner identifier. Identifiers help recognise records from the same source but cannot authenticate a file. A standalone area transfer carries no learner identity. Check that match yourself.
+
+The organiser still opens version 1 and 2 working files. Drafts and links use `flask-lamp-evidence-3` in working files and protected backups. Each sample adds a draft flag, an optional shared activity identifier and optional private source, learner, activity, record, goal, planned date and check date details. The local map excludes drafts from counts. Use the current kit to reopen these files. Keep each private file separate from the print copy.
+
+Checked the [VRQA learning plan guidance](https://www2.vrqa.vic.gov.au/develop-home-education-learning-plan) and [VRQA review guidance](https://www2.vrqa.vic.gov.au/understand-home-education-reviews) on 29 December 2026. The official pages displayed updates of 8 September 2026 and 27 October 2025 respectively. The example supports both activity and subject descriptions and a single learner’s selected evidence. Check the current notice and templates for your circumstances. The organiser makes no submission or compliance decision.
 
 ## Keep the records useful
 
