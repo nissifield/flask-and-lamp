@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>State and territory worksheets · Flask and Lamp</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#173e38;--green:#145c50;--clay:#853d1d;--border:#b0c8bc}
+html{font:17px/1.5 system-ui,sans-serif;color:var(--ink);background:#f4f2e9;overflow-wrap:anywhere}
+body{max-width:70rem;margin:auto;padding:1.2rem}
+h1,h2,h3{font:700 2rem/1.1 Georgia,serif;margin:0 0 .45em}
+h1{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.02em}
+h3{font-size:1.36rem}
+p{margin:.55em 0}
+a{color:var(--green);text-underline-offset:.18em}
+nav,.row,.check{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1rem}
+nav{justify-content:space-between;margin-bottom:1rem}
+nav b{font:700 1.3rem Georgia,serif}
+header,section,aside{background:#fffef9;border:1px solid #d5ded5;border-radius:1rem;padding:clamp(.9rem,3vw,1.65rem);margin-bottom:1rem}
+header{background:#dcece1}
+header p{max-width:56rem}
+.split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1.2rem;align-items:center}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:1rem;align-items:start}
+.kicker{font-size:.82rem;font-weight:750;letter-spacing:.075em;text-transform:uppercase;color:var(--clay);margin:0 0 .5rem}
+label,legend{font-weight:650;display:block}
+button,input,textarea,select{font:inherit;color:inherit;background:white;border:1px solid #608379;border-radius:.5rem;padding:.58rem;max-width:100%}
+input,textarea,select{width:100%;min-width:0;display:block;font-weight:400;margin-top:.35rem}
+textarea{resize:vertical}
+input[type=radio],input[type=checkbox]{width:1.23rem;height:1.23rem;flex:none;margin:0;accent-color:var(--green)}
+button,.check{cursor:pointer;font-weight:650}
+.check{align-items:flex-start;gap:.6rem;flex-wrap:nowrap;padding:.5rem 0;line-height:1.35}
+.check input{margin-top:.1rem}
+button{min-height:2.65rem}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button:disabled{background:#eee;color:#53605c;border-color:var(--border);cursor:default}
+button.warn{color:var(--clay)}
+:focus-visible{outline:3px solid #b8490f;outline-offset:3px}
+fieldset{min-width:0;border:1px solid var(--border);padding:.5rem .9rem;border-radius:.65rem;margin:0}
+legend{padding:0 .35rem}
+.muted,small{font-size:.92rem;color:#465f55;font-weight:400;display:block}
+aside label{margin:.75rem 0}
+#sources{padding-left:1.35rem}
+#sources li{margin:.6rem 0}
+.notice{border-left:4px solid var(--green);background:#eaf3ee;padding:.6rem .9rem}
+#private{background:#ffefd8}
+#status{margin:0 0 1rem}
+#editor article{padding:1rem 0;border-top:1px solid var(--border)}
+#editor label:has(textarea){font-weight:400}
+#editor textarea{margin-top:.7rem}
+#preview{max-width:46rem;background:white;margin:1rem auto;border:1px solid var(--border);padding:clamp(.9rem,3vw,2rem)}
+#preview article{border-top:1px solid #7b9389;padding-top:1rem;margin-top:1.3rem}
+#preview article p{white-space:pre-wrap}
+.line{border-bottom:1px dotted currentColor;height:1.7em}
+#cover{display:none}
+[hidden]{display:none!important}
+@media(max-width:52rem){.layout,.split{grid-template-columns:1fr}body{padding:.7rem}}
+@page{size:A4;margin:16mm}
+@media print{
+ html,body,section,#preview{color:black;background:white;padding:0;margin:0;border:none;max-width:none;font:11.5pt/1.32 Arial,sans-serif}
+ .screen,body:not(.approved) #preview{display:none!important}
+ body:not(.approved) #cover{display:block}
+ #preview article{break-inside:avoid;margin-top:4mm;padding-top:3mm;border-color:black}
+ #preview .kicker{color:black;font-size:10pt}
+ #preview h2{font-size:19pt}
+ #preview h3{font-size:13pt;break-after:avoid}
+ #preview p{margin:1.5mm 0}
+ .line{height:8mm}
+}
+</style>
+</head>
+<body>
+<nav class="screen" aria-label="On this page"><b>Flask and Lamp</b><div class="row"><a href="#editor">Write notes</a><a href="#review">Preview</a><a href="#clear">Reset</a></div></nav>
+<header class="screen">
+<p class="kicker">Home education in Australia · One child</p>
+<h1>Prepare for your next conversation</h1>
+<p>Organise a proposed program or look back at what your child learned. These optional family worksheets cannot establish compliance, grant approval or submit records. Complete the authority’s own process separately.</p>
+<p><b>Private to this tab.</b> Anyone with access can see both drafts. Nothing is uploaded or saved automatically. Print what you need before reloading or closing. Leave out names, case numbers, private links and sensitive details.</p>
+</header>
+<noscript>Enable JavaScript in your browser to open the worksheets offline.</noscript>
+<main>
+<section class="screen">
+<p class="kicker">01 · Choose a task</p>
+<div class="split">
+<div>
+<label for="region">State or territory</label>
+<select id="region" autocomplete="off"></select>
+<p class="muted">Changing jurisdiction clears both drafts after confirmation. For Victoria use the separate Victoria plan and evidence worksheets.</p>
+</div>
+<fieldset><legend>Worksheet</legend>
+<label class="check"><input id="plan" type="radio" name="path" checked autocomplete="off">Application or registration</label>
+<label class="check"><input id="progress" type="radio" name="path" autocomplete="off">Progress or review</label>
+</fieldset>
+</div>
+<p class="notice">Switch worksheets to keep both drafts for this child. All print selections clear when you switch. <b>Reset both drafts before starting another child.</b></p>
+<div class="row"><button id="clear" class="warn">Reset both drafts</button><a href="#review">Go to print preview</a></div>
+</section>
+<p id="status" class="screen" role="status"></p>
+<div class="layout screen">
+<div>
+<aside>
+<p class="kicker">Official guidance</p>
+<h2 id="place"></h2>
+<p id="guidance"></p>
+<p id="timing" class="notice"></p>
+<p id="contact"></p>
+<ul id="sources"></ul>
+<p class="muted">Sources checked 28 December 2026. Links need internet access. Recheck before each application, visit or renewal. Confirm current forms, dates and any individual arrangements directly with the authority, especially after a change of rules or a broken link.</p>
+</aside>
+<aside id="private">
+<p class="kicker">For me only · never printed</p>
+<h3>Follow up</h3>
+<label>Child’s private alias<input id="alias" maxlength="35" autocomplete="off" placeholder="Optional short label"></label>
+<label>Next date to check<input id="date" type="date" min="0001-01-01" max="9999-12-31" autocomplete="off"></label>
+<label>Who to ask and what to confirm<textarea id="todo" rows="3" maxlength="400" autocomplete="off" placeholder="Check the date on the letter and ask about access."></textarea></label>
+<p class="muted">These reminders are shared between your two drafts in this tab. This page does not schedule reminders.</p>
+</aside>
+</div>
+<section id="editor" tabindex="-1">
+<p class="kicker">02 · Optional family notes</p>
+<h2 id="task"></h2>
+<p id="instructions">Write in your own words. Tick only the sections you want on paper. For a blank worksheet, choose writing lines in step 3. Keep original work and files separately.</p>
+<div id="fields"></div>
+<a href="#review">Check this copy</a>
+</section>
+</div>
+<section id="review" tabindex="-1">
+<div class="screen">
+<p class="kicker">03 · Inspect the selected copy</p>
+<h2>Print preview</h2>
+<label class="check"><input type="checkbox" id="blank" autocomplete="off">Print questions and writing lines instead of my answers</label>
+<div class="row"><button id="all">Select all questions</button><button id="none">Clear print choices</button></div>
+<p id="count" role="status"></p>
+</div>
+<div id="preview"></div>
+<p id="cover">No worksheet selected for printing. Preview your choices and confirm the privacy check.</p>
+<div class="screen">
+<label class="check notice"><input type="checkbox" id="ack" autocomplete="off">I checked this preview for the correct child, private details and anything I do not want to share.</label>
+<div class="row"><button class="primary" id="print" disabled>Print or save PDF</button><a href="#editor">Return to notes</a></div>
+<p class="muted">Use A4 and turn off browser headers and footers to hide local paths. Keep paper, PDFs and print queues secure. Resetting this tab cannot remove saved copies.</p>
+</div>
+</section>
+</main>
+<script>
+'use strict';
+// Keep each authority’s guidance and prompts together for the next source check.
+const regions = {
+  nsw: {
+    name:'New South Wales',
+    contact:'Ask the Home Schooling Directorate at homeschooling@det.nsw.edu.au.',
+    sources:[
+      ['NSW Government · How to apply','https://www.nsw.gov.au/education-and-training/home-schooling/how-to-apply-0'],
+      ['NSW Government · Guidelines and transition to the Requirements','https://www.nsw.gov.au/education-and-training/home-schooling/requirements-home-schooling']
+    ],
+    plan:{
+      title:'Program for registration',
+      guidance:'Use the NSW Home Schooling Platform instructions. Prepare a program based on the applicable NESA syllabuses and tailored to this learner.',
+      timing:'Check the submission date. NSW directs families to the Guidelines through 31 December 2026 and the new Requirements for applications from 1 January 2027.',
+      fields:[
+        ['Stage and syllabus','Which stage, learning area and syllabus content fit this child’s present skills? Repeat for each area involved.'],
+        ['Learning in practice','How will you teach that content at home? Include time, equipment and adjustments.'],
+        ['Recording progress','How will you record what you taught and tell whether the child can apply it independently?']
+      ]
+    },
+    progress:{
+      title:'Renewal and Authorised Person visit',
+      guidance:'Prepare to discuss the program delivered, records of learning and what comes next with the Authorised Person. Use the application instructions to check the renewal route.',
+      timing:'Check the certificate expiry and allow time for assessment. For applications from 1 January 2027 use the new Requirements. Recheck the transition page before renewing.',
+      fields:[
+        ['Syllabus connections','Which NSW stage and syllabus content did the actual work address? What changed from the plan?'],
+        ['Evidence of progress','What could the child do at the start and now? Refer to dated records and note the support given.'],
+        ['Next program and visit','Which content will come next? What records can you show and what do you need to ask the Authorised Person?']
+      ]
+    }
+  },
+  qld: {
+    name:'Queensland',
+    contact:'Queensland Home Education · homeeducation@qed.qld.gov.au',
+    sources:[
+      ['Queensland Education · Registration options and forms','https://education.qld.gov.au/schools-educators/other-education/home-education/registration'],
+      ['Queensland Education · Annual reporting and approved form','https://education.qld.gov.au/schools-and-educators/other-education/Pages/reporting.aspx']
+    ],
+    plan:{
+      title:'Ongoing registration program summary',
+      guidance:'For ongoing registration, check the approved application, educational program summary and supporting documents. Keep identity records outside this worksheet.',
+      timing:'Discuss timing with the school and QHE before changing enrolment. A child cannot hold school enrolment and home education registration at the same time.',
+      fields:[
+        ['Learner and goals','How do the goals fit the learner’s age, abilities and interests? Which strengths will help?'],
+        ['Program summary','What learning will happen across the year? Include teaching approaches, activities, resources and access.'],
+        ['Monitoring development','Which work or observations could you compare over time? What would prompt a change of approach?']
+      ]
+    },
+    progress:{
+      title:'Annual progress report preparation',
+      guidance:'Check the approved reporting form, written progress report and, if continuing, an updated summary for next year. The parent submits. Keep each child’s online invitation link private.',
+      timing:'Use the due date on the registration letter. QHE describes an invitation in month nine and a deadline in month ten. Check the alternative email or post instructions if needed.',
+      fields:[
+        ['Earlier work','What skill did the child start with? Note a date, the task and the kind of help given.'],
+        ['Later work and progress','Compare a later attempt. What changed in accuracy, independence or explanation, and how did your teaching help?'],
+        ['Updated program','If continuing, what will you teach next year? Connect the changes in goals, resources and activities to what you observed.']
+      ]
+    }
+  },
+  wa: {
+    name:'Western Australia',
+    contact:'Request the form from your local education regional office via the registration page. Once assigned, discuss evaluation with your moderator.',
+    sources:[
+      ['WA Education · Registration and regional offices','https://www.education.wa.edu.au/register-for-home-education'],
+      ['WA Education · Evaluation meetings','https://www.education.wa.edu.au/evaluation-meetings'],
+      ['WA Education · Home educator responsibilities','https://www.education.wa.edu.au/home-educator-responsibilities-and-registration']
+    ],
+    plan:{
+      title:'Regional registration and first program',
+      guidance:'Check the regional form, administrative year level and supporting records separately. Prepare to explain the link between your home program and the Western Australian Curriculum.',
+      timing:'The registration page specifies 14 days after leaving a WA school or the last Friday in February for a new school year start. Confirm your own timeframe with the regional office before withdrawal.',
+      fields:[
+        ['Year level and starting point','What year level will the office use? How does that compare with the level of teaching the child needs?'],
+        ['Western Australian Curriculum','Which curriculum areas, skills and activities will you cover? Include the places and resources used.'],
+        ['First evaluation','What can you show about the planned program at an initial meeting? What guidance would you value?']
+      ]
+    },
+    progress:{
+      title:'Moderator meeting notes',
+      guidance:'Use the department’s meeting guidance to prepare the program and examples of learning. The moderator records the evaluation. Check the meeting arrangements directly.',
+      timing:'The first evaluation is within three months of registration and the annual one within twelve months, then yearly. Arrange each annual meeting at least 21 days before it falls due.',
+      fields:[
+        ['Program outline','How has teaching reflected the Western Australian Curriculum since registration or the last meeting?'],
+        ['Progress to demonstrate','Select dated work or a demonstration. Which skills have improved, and what needs more support?'],
+        ['Moderator discussion','Which questions, requested changes or next steps need discussion? How will you follow them up?']
+      ]
+    }
+  },
+  sa: {
+    name:'South Australia',
+    contact:'Department for Education · Education.HomeEducation@sa.gov.au',
+    sources:[
+      ['SA Government · Initial request and contact','https://www.sa.gov.au/topics/education-and-learning/schools/alternative-schooling/home-education'],
+      ['Department for Education · Exemption and review guide (PDF)','https://www.education.sa.gov.au/docs/curriculum/guide-to-home-education-in-south-australia.pdf']
+    ],
+    plan:{
+      title:'Attendance exemption application',
+      guidance:'Start with the initial request for an application. Home education involves an attendance exemption. The child remains enrolled at a South Australian school.',
+      timing:'Confirm enrolment, attendance while awaiting a decision and the proposed start with the school and department. An application alone does not grant an exemption.',
+      fields:[
+        ['Enrolment and preparation','What arrangements need confirming with the school? Which learning spaces and resources are available?'],
+        ['Program and monitoring','How will teaching meet Australian Curriculum goals or similar goals? How will you monitor learning?'],
+        ['Social opportunities','Where will the learner cooperate with others and develop relationships? How will activities be accessible?']
+      ]
+    },
+    progress:{
+      title:'Exemption renewal and home review',
+      guidance:'Check the home education review form, the conditions on the exemption and the arrangements for a review meeting at home. Prepare future goals for each child.',
+      timing:'Check the expiry date now. Allow time before expiry for the department to receive the review form and arrange the meeting.',
+      fields:[
+        ['Exemption period','How did the environment, resources and social opportunities work? What evidence addresses any specific conditions?'],
+        ['Monitoring learning','What did your records show across the program? How did the learner respond to changes you made?'],
+        ['Next twelve months','What are the next learning goals, supports and opportunities for contact with peers?']
+      ]
+    }
+  },
+  tas: {
+    name:'Tasmania',
+    contact:'Confirm the current pack with the Office of the Education Registrar at home.education@oer.tas.gov.au. Use the guide for your stage of registration.',
+    sources:[
+      ['OER · New registration guide, program and visit (PDF)','https://oer.tas.gov.au/wp-content/uploads/2025/07/VD4228-Office-of-the-Education-Registrar_NEW-Registration_FINAL.pdf#page=6'],
+      ['OER · Renewing registration and preparing the HESP (PDF)','https://publicdocumentcentre.education.tas.gov.au/library/Shared%20Documents/Guide-for-Renewing-Home-Education-Registrations.pdf#page=8']
+    ],
+    plan:{
+      title:'Home Education Program preparation',
+      guidance:'Consult the current application pack and its Standards. Develop your child’s Home Education Program (HEP) in your own words. Keep supporting documents separately.',
+      timing:'Confirm when to apply and when provisional approval takes effect directly with OER. Check for a revised guide before using the 2025 edition.',
+      fields:[
+        ['Learning approach','How will this child’s strengths, interests and learning needs shape the style of home education?'],
+        ['Literacy and numeracy','How will the child practise communication and mathematical thinking? Which activities and resources will you use?'],
+        ['Breadth and reflection','Check each current Standard. What opportunities beyond these skills will you offer? How will you record and evaluate the program?']
+      ]
+    },
+    progress:{
+      title:'Registration visit and program reflection',
+      guidance:'Arrange for the child to be present at the first visit. For annual renewal, prepare an application and a fresh Home Education Summary and Program (HESP) for this child.',
+      timing:'The first visit usually falls six to eight weeks after provisional approval. For renewal, check the three-week application window and deadline in your OER notice.',
+      fields:[
+        ['From HEP to practice','Which activities from your program did you try? What changed as the child became involved?'],
+        ['Evidence against Standards','Which examples show learning in literacy, numeracy and other relevant Standards? What did you notice?'],
+        ['Reflection for the visit','What question will you ask the officer? For renewal, evaluate the last twelve months against each Standard and describe your next program.']
+      ]
+    }
+  },
+  act: {
+    name:'Australian Capital Territory',
+    contact:'ACT Home Education team · HomeEd@act.gov.au',
+    sources:[
+      ['ACT Government · Application, statements, annual report and renewal','https://www.act.gov.au/education-and-training/find-a-school-and-enrol/home-education-home-schooling']
+    ],
+    plan:{
+      title:'Registration and Statement of Intent',
+      guidance:'Check the online application and certified documents first. The initial Statement of Intent describes the education you will provide. Renewal uses a separate Written Statement.',
+      timing:'The Statement of Intent is due within three months of the start date on the registration certificate. Check the invitation to the online meeting.',
+      fields:[
+        ['Learning opportunities','How will opportunities address intellectual, physical, emotional, social and spiritual development?'],
+        ['Individual engagement','Which interests, needs and aptitudes will shape the learning? What will encourage participation?'],
+        ['Independence and citizenship','How will the child practise making decisions and participating in local and global communities?']
+      ]
+    },
+    progress:{
+      title:'Home Education Report and renewal',
+      guidance:'Prepare a separate Home Education Report for each child. For renewal, also check the online renewal form and the forward-looking Written Statement.',
+      timing:'The annual report is due by 31 December. Apply for renewal at least three months before registration expires. Check these dates separately.',
+      fields:[
+        ['Intellectual development','Compare starting skills and current skills, including literacy and numeracy. What can the learner now explain?'],
+        ['Social, emotional and physical progress','What changes did you observe in cooperation, handling challenges and movement? Include examples over time.'],
+        ['Renewal only · Written Statement','What opportunities and strategies will meet individual needs and support independence and citizenship next? Omit from a progress-only copy.']
+      ]
+    }
+  },
+  nt: {
+    name:'Northern Territory',
+    contact:'Home Education Unit · 08 8901 4902. Confirm late or continuing applications directly with the unit.',
+    sources:[
+      ['NT Government · Application, approved planning documents and evidence','https://nt.gov.au/learning/primary-and-secondary-students/home-education']
+    ],
+    plan:{
+      title:'Teaching and learning program for approval',
+      guidance:'Check the Australian Curriculum expectations, who may deliver the program and the application checklist. Self-developed programs must use the department’s applicable plan. Keep workspace photos and identity records separate.',
+      timing:'New families may apply during the year. The NT directs families to maintain school enrolment and attendance until approval. Confirm timing with the unit.',
+      fields:[
+        ['Instructor and setting','Which eligible adult role will teach or supervise? How will the workspace and adjustments support this learner?'],
+        ['Program route','Which year band and department plan or curriculum-aligned commercial program apply? What subjects and content will you teach?'],
+        ['Assessment and resources','For each subject, which task will reveal learning? Which materials will you need and how will evidence be kept?']
+      ]
+    },
+    progress:{
+      title:'Evidence and annual reapplication',
+      guidance:'Keep evidence for each learning area that relates to approved topics and assessments. The unit can request samples. Approval covers one school year and families reapply each year.',
+      timing:'Check the published continuing application date each year. The advance date for a 2027 start was 27 November 2026. If it has passed, ask the unit about your situation.',
+      fields:[
+        ['Approved program link','Which subject, approved topic and assessment task does each example relate to? Where is evidence missing?'],
+        ['Evidence on request','What did your child produce or explain? How do dated observations show progress and support needed?'],
+        ['Next application','What will you retain or adapt? Confirm the current year band, planning document and supporting records for the next application.']
+      ]
+    }
+  }
+};
+const by = id => document.getElementById(id);
+const node = (tag,text) => {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  return el;
+};
+let region = Object.hasOwn(regions,location.hash.slice(1)) ? location.hash.slice(1) : 'nsw';
+let path = 'plan';
+let fields = [];
+const privateFields = ['alias','date','todo'].map(by);
+const drafts = {plan:[],progress:[]};
+const hasNotes = () => privateFields.some(input=>input.value || input.validity.badInput) ||
+  Object.values(drafts).some(draft=>draft.some(Boolean));
+
+function permission() {
+  const allowed = by('ack').checked && !by('ack').disabled;
+  document.body.classList.toggle('approved',allowed);
+  by('print').disabled = !allowed;
+}
+function revoke() {
+  by('ack').checked = false;
+  permission();
+}
+function preview() {
+  revoke();
+  const sheet = by('preview');
+  sheet.replaceChildren();
+  const printed = fields.filter(row => row.choice.checked && (by('blank').checked || row.input.value.trim()));
+  const empty = fields.filter(row=>row.choice.checked).length - printed.length;
+  by('ack').disabled = !printed.length;
+  by('count').textContent = printed.length + ' of ' + fields.length + ' sections ready.' +
+    (empty ? ' Skipped ' + empty + ' unanswered. Choose writing lines to include blank questions.' : '');
+  if (!printed.length) {
+    sheet.append(node('p','Choose a section with notes or select writing lines and a question.'));
+    return;
+  }
+  const title = node('p',regions[region].name + ' · Family worksheet');
+  title.className = 'kicker';
+  sheet.append(title,node('h2',regions[region][path].title),node('p','For discussion only. Use the current authority forms separately.'));
+  for (const row of printed) {
+    const section = node('article');
+    section.append(node('h3',row.heading));
+    if (by('blank').checked) {
+      section.append(node('p',row.question));
+      for (let i=0;i<3;i++) {
+        const line = node('div');
+        line.className = 'line';
+        section.append(line);
+      }
+    } else {
+      section.append(node('p',row.input.value.trim()));
+    }
+    sheet.append(section);
+  }
+}
+function render() {
+  const area = regions[region], current = area[path];
+  by('region').value = region;
+  by(path).checked = true;
+  by('place').textContent = area.name;
+  by('task').textContent = current.title;
+  by('guidance').textContent = current.guidance;
+  by('timing').textContent = current.timing;
+  by('contact').textContent = area.contact;
+  by('sources').replaceChildren();
+  for (const [caption,url] of area.sources) {
+    const li = node('li'), link = node('a',caption+' ↗');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    li.append(link);
+    by('sources').append(li);
+  }
+  const support = path === 'plan' ?
+    ['Teaching materials','Which paper and digital resources will you use? Include a way to keep learning without internet access.'] :
+    ['Where to find the work','List safe references such as “Notebook page 4, 6 May” and “Drawing B, 24 May”. Keep originals separately.'];
+  by('fields').replaceChildren();
+  fields = [...current.fields,support].map(([heading,question],i)=>{
+    const article = node('article'), label = node('label',question), input = node('textarea');
+    const title = node('h3',heading), pick = node('label'), choice = node('input');
+    title.id = 'heading'+i;
+    label.id = 'prompt'+i;
+    input.setAttribute('aria-labelledby',title.id+' '+label.id);
+    input.id = 'note'+i;
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.rows = 4;
+    input.maxLength = 1200;
+    input.value = drafts[path][i] || '';
+    input.oninput = () => {
+      drafts[path][i] = input.value;
+      preview();
+    };
+    label.append(input);
+    choice.type = 'checkbox';
+    choice.autocomplete = 'off';
+    choice.onchange = preview;
+    choice.setAttribute('aria-label','Include on paper · '+heading);
+    pick.className = 'check';
+    pick.append(choice,document.createTextNode('Include on paper'));
+    article.append(title,label,pick);
+    by('fields').append(article);
+    return {heading,question,input,choice};
+  });
+  by('blank').checked = false;
+  preview();
+}
+function reset(next) {
+  if (hasNotes() && !confirm('Clear this child’s two drafts and private reminders? This cannot be undone.')) {
+    by('region').value = region;
+    return;
+  }
+  for (const input of privateFields) input.value = '';
+  drafts.plan = [];
+  drafts.progress = [];
+  region = next;
+  path = 'plan';
+  render();
+  by('status').textContent = 'Both drafts and private reminders cleared. Check any saved copies separately.';
+  by('region').focus();
+}
+for (const [key,area] of Object.entries(regions)) by('region').add(new Option(area.name,key));
+by('region').onchange = e=>reset(e.target.value);
+by('clear').onclick = ()=>reset(region);
+for (const mode of ['plan','progress']) by(mode).onchange = ()=>{
+  path = mode;
+  render();
+  by('status').textContent = 'Opened '+regions[region][path].title+'. Both drafts stay in this tab. Print choices cleared.';
+};
+for (const input of privateFields) input.oninput = revoke;
+by('blank').onchange = preview;
+by('ack').onchange = permission;
+by('all').onclick = ()=>{
+  for (const row of fields) row.choice.checked = true;
+  preview();
+};
+by('none').onclick = ()=>{
+  for (const row of fields) row.choice.checked = false;
+  preview();
+};
+by('print').onclick = ()=>{if (!by('print').disabled) window.print();};
+window.addEventListener('afterprint',revoke);
+render();
+</script>
+</body>
+</html>

@@ -20,6 +20,7 @@ article{background:#f1f6ef;margin:.5rem 0}article p{margin:.4rem 0}
 label{display:block;margin:.7em 0;font-weight:650}
 button,input,textarea,select{display:block;border:1px solid #62776a;border-radius:.5rem;max-width:100%;color:inherit;background:white;font:inherit;padding:.6rem}
 input,textarea,select{width:100%;font-weight:400;margin-top:.25rem}
+.tick{display:inline;width:auto;vertical-align:middle}button:disabled{background:#5a6966;cursor:default}#outgoing{white-space:pre-wrap}
 select{white-space:normal}textarea{min-height:5.6rem}button{cursor:pointer;margin:.6rem 0;background:#184b40;color:white;font-weight:bold}
 :focus-visible{outline:3px solid #b8491a;outline-offset:3px}
 .banner{background:#fff0c8;border-left:5px solid #ab5a23;padding:.8em}
@@ -42,17 +43,20 @@ h2,h3{break-after:avoid}#paper p{break-inside:avoid;margin:.5em 0}h2{font-size:1
 <a href="creek-study.html" target="_blank" rel="noopener"><strong>Teach a creek study ↗</strong>Print tasks at three levels and a separate guide.</a>
 <a href="evidence-review.html" target="_blank" rel="noopener"><strong>Review one child’s work ↗</strong>Compare samples and make a selected portfolio.</a>
 <a href="teaching-links.html" target="_blank" rel="noopener"><strong>Explore 40 weeks ↗</strong>Find a curriculum link or a follow-up lesson.</a>
+<a href="state-review.html" target="_blank" rel="noopener"><strong>Prepare a local review ↗</strong>Work on registration and progress separately outside Victoria.</a>
+<a href="learning-sequence.html" target="_blank" rel="noopener"><strong>The book rescue ↗</strong>Choose five days of lessons for three readiness levels.</a>
 </nav>
 <p>These files work separately. Extract the whole kit first. Use the same short paper reference across tools. No records move between them automatically.</p>
 <div class="banner">Keep names and confidential details off this worksheet. No upload or auto-save. Save your map or print each part you want to keep before closing or refreshing. Use fictional work for this preview. Store copies and print jobs privately.</div>
-<div class="line"><a href="#local">Local guidance</a><a href="#areas">Learning areas</a><a href="#books">Resources</a><a href="#tests">Assessment</a><button id="reset" class="secondary">Clear this folder</button></div>
+<div class="line"><a href="#local">Local guidance</a><a href="#areas">Learning areas</a><a href="#books">Resources</a><a href="#tutor">Tutor</a><a href="#tests">Assessment</a><button id="reset" class="secondary">Clear this folder</button></div>
 <noscript>Enable JavaScript for the worksheets or use the printable lesson above.</noscript>
 <main>
 <form id="folder" autocomplete="off" spellcheck="false">
 <section id="local">
 <h2>What does my state or territory ask for?</h2>
-<p>These are working notes for a parent. Check the current official forms and requirements before acting. Only Victoria has a dedicated plan editor here. Official links need internet access.</p>
+<p>These are working notes for a parent. Check the current official forms and requirements before acting. Choose your location to open its detailed worksheet. Official links need internet access.</p>
 <label>Where do you home educate?<select id="region"></select></label>
+<a id="worksheet" href="victoria-plan.html" target="_blank" rel="noopener">Open the local worksheet</a>
 <article aria-live="polite"><h3 id="aim"></h3><p id="prompt"></p>
 <a target="_blank" rel="noopener noreferrer" id="official">Open the official guidance</a> · <small>Checked 28 December 2026</small></article>
 <p>Changing the location clears the two local notes below. The other worksheets stay in this tab.</p>
@@ -98,9 +102,28 @@ h2,h3{break-after:avoid}#paper p{break-inside:avoid;margin:.5em 0}h2{font-size:1
 <section id="books">
 <h2>Which resources will we use?</h2>
 <p>Make a register for one topic. Reference a purchased chapter instead of copying it. Keep earlier editions as separate rows. Include a co-op activity, tutor, library loan or a Kolibri resource where useful.</p>
+<p>Sharing books or planning an outing? Try the <a href="../materials/families/learning-coop.pdf" target="_blank" rel="noopener">four-week family co-op guide</a>. Keep the offer sheet on page 3 private. Use the blank group rota on page 4.</p>
 <div id="resources"></div>
 <div class="line"><button type="button" id="add" class="secondary">Add another resource</button>
 <button type="button" data-print="resources">Print resource register</button></div>
+</section>
+<section id="tutor">
+<h2>What would I like to ask a tutor?</h2>
+<p>Write one anonymous question. No names, contact details, private links or copies of purchased work. Only the topic and question appear on the enquiry. Nothing is sent. Print any private follow-up separately before leaving. Tutor notes stay out of saved maps.</p>
+<label>Topic<input id="topic" maxlength="100" placeholder="Graphing creek observations"></label>
+<label>Question<textarea id="question" maxlength="500" placeholder="How can I teach an even scale using counters?"></textarea></label>
+<div class="banner"><strong>Enquiry preview</strong><p id="outgoing"></p></div>
+<label><input class="tick" type="checkbox" id="consent"> I checked the wording, permission to share it, adult recipient and supervision arrangements.</label>
+<button type="button" id="enquire" data-print="enquiry" disabled>Print this enquiry only</button>
+<details><summary>Private follow-up for the parent</summary>
+<p>Use a code from your register. Check the edition and who may use or print it. Ask separately before copying a tutor’s reply. Summarise the advice in your own words.</p>
+<label>Resource reference, permitted users and reprint terms<input id="rights" maxlength="180"></label>
+<label>My summary of the tutor’s suggestion<textarea id="advice" maxlength="400"></textarea></label>
+<label>My own observation and judgement<textarea id="own" maxlength="400"></textarea></label>
+<label>Next activity and review date<input id="revisit" maxlength="180"></label>
+<button type="button" data-print="follow" class="secondary">Print private follow-up</button>
+</details>
+<button type="button" id="clearTutor" class="secondary">Clear tutor notes</button>
 </section>
 <section id="tests">
 <h2>Optional NAPLAN planning</h2>
@@ -156,6 +179,8 @@ regions.forEach(([name],i)=>$('region').add(new Option(name,i)));
 function local(){
   const i=$('region').selectedIndex;
   const [name,aim,prompt,url]=regions[i];
+  $('worksheet').href=i?'state-review.html#'+['','nsw','qld','wa','sa','tas','act','nt'][i]:'victoria-plan.html';
+  $('worksheet').textContent='Open the '+name+' worksheet ↗';
   $('aim').textContent=aim;$('prompt').textContent=prompt;$('official').href=url;
   $('official').textContent=name+' · Official guidance';
   ['application','report'].forEach((id,k)=>{$(id).value='';$(id).placeholder=prompts[i][k];});
@@ -323,6 +348,25 @@ async function openFile(input,map){
 }
 $('loadMap').onchange=()=>openFile($('loadMap'),true);
 $('compare').onchange=()=>openFile($('compare'),false);
+function enquiry(){
+  const topic=$('topic').value.trim(),question=$('question').value.trim();
+  return topic && question ? topic+'\n'+question : '';
+}
+function previewEnquiry(){
+  $('outgoing').textContent=enquiry() || 'Enter both a topic and a question.';
+  $('consent').checked=false;
+  $('enquire').disabled=true;
+}
+function clearedForPrint(){
+  return !!enquiry() && $('consent').checked && $('outgoing').textContent===enquiry();
+}
+$('topic').oninput=$('question').oninput=previewEnquiry;
+$('consent').onchange=()=>{$('enquire').disabled=!clearedForPrint();};
+$('clearTutor').onclick=()=>{
+  if(!confirm('Clear this question and all private follow-up notes?'))return;
+  for(const field of $('tutor').querySelectorAll('input,textarea'))field.value='';
+  previewEnquiry();$('topic').focus();
+};
 function option(){
   const choice=$('choice').selectedIndex;
   $('optional').hidden=!choice;$('confirmed').hidden=choice!==3;
@@ -331,7 +375,7 @@ function option(){
 }
 $('choice').onchange=option;
 function reset(){
-  $('folder').reset();$('resources').replaceChildren();add();local();option();gaps();forget();
+  $('folder').reset();$('resources').replaceChildren();add();local();option();gaps();forget();previewEnquiry();
 }
 $('reset').onclick=()=>{if(confirm('Clear all notes, choices and resources in this folder? Saved files and other tabs stay separate.')){reset();$('region').focus();}};
 const paper=$('paper');
@@ -341,9 +385,17 @@ function row(title,body){
 function printSheet(kind){
   const i=$('region').selectedIndex;
   const name=regions[i][0];
-  const titles={application:'Application notes',report:'Review notes',map:'Learning map',resources:'Resource register',practice:'Practice plan'};
+  const titles={application:'Application notes',report:'Review notes',map:'Learning map',resources:'Resource register',practice:'Practice plan',enquiry:'Question for a tutor',follow:'Private parent follow-up'};
   paper.replaceChildren(make('h2',titles[kind]),make('p','Flask and Lamp · Family working copy'));
-  if(kind==='map'){
+  if(kind==='enquiry'){
+    if(!clearedForPrint()){paper.replaceChildren();return;}
+    paper.append(make('p',enquiry()));
+    previewEnquiry();
+  }else if(kind==='follow'){
+    row('Topic',$('topic').value);row('Resource and rights',$('rights').value);
+    row('My summary of advice',$('advice').value);row('My own judgement',$('own').value);
+    row('Next activity',$('revisit').value);
+  }else if(kind==='map'){
     row('Period',$('period').value);
     entries.forEach(e=>row(e.title,e.status.value+' · '+e.note.value));
     paper.append(make('p',$('gaps').textContent));
