@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Teaching links for 40 weeks · Flask and Lamp</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:56rem;padding:1rem;color:#203832;background:#faf8f0;font:1.05rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.13;margin:.45em 0}
+h1{font-size:clamp(2rem,6vw,3.4rem)}
+p{margin:.5em 0}
+a{color:#11557a;text-underline-offset:.2em}
+.kicker{color:#795013;font-weight:700;letter-spacing:.04em}
+details,article,form{border:1px solid #a1b3a6;border-radius:.7rem;background:white;padding:1rem;margin:1rem 0}
+summary,button,select{cursor:pointer}
+summary,label,button{font-weight:bold}
+.filters{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr))}
+label{min-width:0}
+input,select,button{font:inherit;color:inherit;min-height:2.8rem;padding:.5rem;background:white;border:1px solid #48655d;border-radius:.4rem}
+input,select{display:block;width:100%;margin-top:.25rem}
+button{margin:.7rem .4rem 0 0}
+button:first-of-type{background:#175547;color:white}
+button:disabled{background:#626866}
+:focus-visible{outline:3px solid #b74c00;outline-offset:3px}
+#status{font-weight:bold}
+article{border-left:.35rem solid #23614e}
+.area{color:#195744;font-weight:600}
+.extra{background:#faf5df;padding:.55em}
+#gap{background:#f2e6c8;padding:.65rem}
+dt{margin-top:.75em;font-weight:bold}dd{margin:0}
+@page{size:A4;margin:14mm}
+@media print{
+body{font-size:11pt;line-height:1.35;background:white;color:black;padding:0;max-width:none}
+.screen,form,details{display:none}
+h1{font-size:17pt;margin:0}
+article{border:0;border-top:1pt solid;padding:2mm 0;margin:2mm 0;break-inside:avoid}
+header,#gap{break-after:avoid}
+p{margin:.3em 0}
+.extra,#gap{padding:0;background:none}
+a,.area,.kicker{color:black}
+}
+</style>
+<header>
+<p class="screen kicker">FLASK AND LAMP · AUSTRALIA</p>
+<h1>What can we teach this week?</h1>
+<p class="screen">Choose a project and week, then follow the link to the learner book. Print only the two pages shown on the card. Open the separate guide privately for answers. Each link opens a whole term PDF. If it opens at the cover, enter the page number shown. Try the lesson together. Keep one dated piece of work and jot down how much help the learner needed. “Teach next” gives a separate activity to plan.</p>
+<p>These links show opportunities across a week. They cannot establish mastery, a complete program or registration approval.</p>
+</header>
+<main>
+<details>
+<summary>What else will we need across the eight areas?</summary>
+<p>Look for one gap to work on this fortnight. Choose an area in the filters to print its reminder with the matching weeks.</p>
+<dl id="needs">
+<dt>English</dt><dd>Plan regular reading at the learner’s level, explicit sound and spelling work and sustained writing with feedback.</dd>
+<dt>Mathematics</dt><dd>Check number facts and place value separately. Practise calculation methods and revisit fractions with new examples.</dd>
+<dt>Science</dt><dd>Several tasks use invented data. Schedule safe, supervised investigations and let the learner plan, measure and repeat.</dd>
+<dt>Humanities and Social Sciences</dt><dd>The story towns are fictional. Study real places, local histories and community decisions using reliable sources, including First Nations voices.</dd>
+<dt>The Arts</dt><dd>Go beyond illustrations. Listen to music, respond to a performance and develop a piece through rehearsal and feedback.</dd>
+<dt>Languages</dt><dd>No dedicated sequence here. Choose a language and a trusted speaker or course. Practise a greeting, a question and a reply, then revisit them in a new situation.</dd>
+<dt>Health and Physical Education</dt><dd>Listening to others offers a starting point for relationships. Plan explicit health lessons and regular accessible movement, games and skill practice separately.</dd>
+<dt>Technologies</dt><dd>Follow paper designs with building, testing and revision. Teach digital systems and programming through a separate sequence.</dd>
+</dl>
+</details>
+<details>
+<summary>How to read the optional Australian Curriculum v9 links</summary>
+<p>These are a few Year 3 and Year 4 starting points chosen for particular activities. The explanation beside each code identifies extra work to try. Choose by readiness. A week number does not indicate a year level. Other years and subjects need separate planning.</p>
+<p>Code links open official Queensland Curriculum and Assessment Authority (QCAA) alignment PDFs online. See the <a href="https://www.acara.edu.au/curriculum/foundation-year-10" target="_blank" rel="noopener noreferrer">ACARA F–10 overview</a> and check your state or territory guidance. The cards, filters and printing work offline. No learner details are needed.</p>
+</details>
+<form hidden autocomplete="off">
+<div class="filters">
+<label>Project<select id="project"><option value="">All four projects</option></select></label>
+<label>Week in project<select id="week"><option value="">Any week</option></select></label>
+<label>Learning area<select id="area"><option value="">All areas</option></select></label>
+<label>Search the cards<input id="query" type="search" placeholder="Try sail or AC9S3I02"></label>
+<label>Curriculum examples<select id="codes"><option value="">All weeks</option><option value="yes">With v9 links</option><option value="no">Without v9 links</option></select></label>
+</div>
+<button type="button" id="print">Print results</button><button type="reset">Show all weeks</button>
+<p id="status" role="status"></p>
+</form>
+<p id="gap" hidden></p>
+<noscript>All 40 weeks are below. Use Find in your browser to locate a lesson. Enable JavaScript for filters and printing a selection.</noscript>
+<article data-term="1" data-week="1" data-areas="EMH">
+<div class="kicker">Term 1 · Willow Bend · Week 1</div>
+<h2>A place at the bend</h2><p class="objective">Draw a map that someone else can use.</p>
+<p class="area">English · Mathematics · Humanities and Social Sciences</p>
+<p class="lesson">Friday · <strong>Guide a visitor</strong></p>
+<p><b>Keep</b> · A route map with one arrow moved after the visitor tried it.</p>
+<p><b>Teach next</b> · Compare a plan of a familiar room with the view from its doorway.</p>
+<p class="extra">Optional v9 · Year 3 Mathematics · <a target="_blank" rel="noopener noreferrer" href="https://www.qcaa.qld.edu.au/downloads/aciqv9/mathematics/curriculum/ac9_maths_yr3_as_cd_alignment.pdf">AC9M3SP02 (QCAA PDF)</a> · The route uses relative positions. Have the learner map a familiar space and locate landmarks on another person’s plan.</p>
+</article>
+<article data-term="1" data-week="2" data-areas="EMT">
+<div class="kicker">Term 1 · Willow Bend · Week 2</div>
+<h2>The basket on the step</h2><p class="objective">Use clues and equal groups to plan a welcome.</p>
+<p class="area">English · Mathematics · Technologies</p>
+<p class="lesson">Wednesday · <strong>Make equal packs</strong></p>
+<p><b>Keep</b> · A drawing of the two guest arrangements with the leftovers circled.</p>
+<p><b>Teach next</b> · Use a different total and let the learner decide what to do with a remainder.</p>
+</article>
+<article data-term="1" data-week="3" data-areas="EMST">
+<div class="kicker">Term 1 · Willow Bend · Week 3</div>
+<h2>A bridge made of paper</h2><p class="objective">Compare two designs using a fair test.</p>
+<p class="area">English · Mathematics · Science · Technologies</p>
+<p class="lesson">Thursday · <strong>Test a fold</strong></p>
+<p><b>Keep</b> · A sketch of each fold and a pencil tally. Label which counts came from the book.</p>
+<p><b>Teach next</b> · Try another paper type while holding the design constant.</p>
+<p class="extra">Optional v9 · Year 3 Mathematics · <a target="_blank" rel="noopener noreferrer" href="https://www.qcaa.qld.edu.au/downloads/aciqv9/mathematics/curriculum/ac9_maths_yr3_as_cd_alignment.pdf">AC9M3M02 (QCAA PDF)</a> · Measure a span uses a marked ruler. Compare other lengths, then practise mass and capacity with suitable scales.</p>
+<p class="extra">Optional v9 · Year 3 Science · <a target="_blank" rel="noopener noreferrer" href="https://www.qcaa.qld.edu.au/downloads/aciqv9/science/curriculum/ac9_science_yr3_as_cd_alignment.pdf">AC9S3I02 (QCAA PDF)</a> · Test a fold holds the gap fixed. Before testing, agree on safe handling, predict the effect and prepare a recording table.</p>
+<p class="extra">Optional v9 · Year 3 English · <a target="_blank" rel="noopener noreferrer" href="https://www.qcaa.qld.edu.au/downloads/aciqv9/english/curriculum/ac9_english_yr3_as_cd_alignment.pdf">AC9E3LY06 (QCAA PDF)</a> · Extend Report the result into an illustrated report. Plan paragraphs, draft and edit the wording and spelling for a visitor.</p>
+</article>
+<article data-term="1" data-week="4" data-areas="EMS">
+<div class="kicker">Term 1 · Willow Bend · Week 4</div>
+<h2>The willow nursery</h2><p class="objective">Use a table to explain changes over time.</p>
+<p class="area">English · Mathematics · Science</p>
+<p class="lesson">Thursday · <strong>Turn numbers into a picture</strong></p>
+<p><b>Keep</b> · A growth chart and two values a partner read back correctly.</p>
+<p><b>Teach next</b> · Compare two graph styles and ask which shows change more clearly.</p>
+<p class="extra">Optional v9 · Year 3 Mathematics · <a target="_blank" rel="noopener noreferrer" href="https://www.qcaa.qld.edu.au/downloads/aciqv9/mathematics/curriculum/ac9_maths_yr3_as_cd_alignment.pdf">AC9M3ST02 (QCAA PDF)</a> · The paired bars show plant growth. Make a second graph of the same data and compare what each reveals.</p>
+</article>
+<article data-term="1" data-week="5" data-areas="EM">
+<div class="kicker">Term 1 · Willow Bend · Week 5</div>
+<h2>The halfway picnic</h2><p class="objective">Explain equal fractions and review the first four weeks.</p>
+<p class="area">English · Mathematics</p>
+<p class="lesson">Thursday · <strong>Check a claim</strong></p>
+<p><b>Keep</b> · Two drawings with the original groups outlined before sharing.</p>
+<p><b>Teach next</b> · Use the same whole to order a half, a quarter and an eighth.</p>
+</article>
+<article data-term="1" data-week="6" data-areas="EMT">
+<div class="kicker">Term 1 · Willow Bend · Week 6</div>
+<h2>The market purse</h2><p class="objective">Plan within a budget and check change.</p>
+<p class="area">English · Mathematics · Technologies</p>
+<p class="lesson">Thursday · <strong>Write a checking routine</strong></p>
+<p><b>Keep</b> · The ordered slips and the point where the buyer stops if short of money.</p>
+<p><b>Teach next</b> · Practise exchanging coins and checking change in a new transaction.</p>
+</article>
+<article data-term="1" data-week="7" data-areas="EMH">
+<div class="kicker">Term 1 · Willow Bend · Week 7</div>
+<h2>A tale of two notices</h2><p class="objective">Compare sources and build a timeline.</p>
+<p class="area">English · Mathematics · Humanities and Social Sciences</p>
+<p class="lesson">Thursday · <strong>Curate an object</strong></p>
+<p><b>Keep</b> · A ticket label with one observation and one unanswered question.</p>
+<p><b>Teach next</b> · Compare two local accounts of an event and ask who wrote each one.</p>
+</article>
+<article data-term="1" data-week="8" data-areas="EMHP">
+<div class="kicker">Term 1 · Willow Bend · Week 8</div>
+<h2>A quiet corner</h2><p class="objective">Use a survey to make a decision that includes others.</p>
+<p class="area">English · Mathematics · Humanities and Social Sciences · Health and Physical Education</p>
+<p class="lesson">Friday · <strong>Hold a council</strong></p>
+<p><b>Keep</b> · A revised floor plan and an explanation of whose needs changed it.</p>
+<p><b>Teach next</b> · Practise asking a partner for consent before changing a shared space.</p>
+</article>
+<article data-term="1" data-week="9" data-areas="EMSA">
+<div class="kicker">Term 1 · Willow Bend · Week 9</div>
+<h2>A lantern for the hall</h2><p class="objective">Describe a repeating pattern and test a shadow prediction.</p>
+<p class="area">English · Mathematics · Science · The Arts</p>
+<p class="lesson">Friday · <strong>Make an exhibition panel</strong></p>
+<p><b>Keep</b> · A bird panel with the factual and imaginative captions marked differently.</p>
+<p><b>Teach next</b> · Try charcoal and pencil shading and describe the different effects.</p>
+</article>
+<article data-term="1" data-week="10" data-areas="EMS">
+<div class="kicker">Term 1 · Willow Bend · Week 10</div>
+<h2>Welcome to Willow Bend</h2><p class="objective">Present evidence, respond to questions and revise a design.</p>
+<p class="area">English · Mathematics · Science</p>
+<p class="lesson">Thursday · <strong>Check your evidence</strong></p>
+<p><b>Keep</b> · An exhibition label before and after a visitor tried to read it.</p>
+<p><b>Teach next</b> · Practise answering a new question without relying on the display.</p>
+</article>
+<article data-term="2" data-week="1" data-areas="EM">
+<div class="kicker">Term 2 · Harbour Lights · Week 1</div>
+<h2>A harbour newspaper</h2><p class="objective">Separate a count from a guess in a newspaper report.</p>
+<p class="area">English · Mathematics</p>
+<p class="lesson">Friday · <strong>Check the front page</strong></p>
+<p><b>Keep</b> · A corrected headline with the count checked in two ways.</p>
+<p><b>Teach next</b> · Use a different picture to compare an estimate with a careful count.</p>
+</article>
+<article data-term="2" data-week="2" data-areas="EMS">
+<div class="kicker">Term 2 · Harbour Lights · Week 2</div>
+<h2>The wind desk</h2><p class="objective">Compare observations and choose a fair headline.</p>
+<p class="area">English · Mathematics · Science</p>
+<p class="lesson">Wednesday · <strong>Compare the observations</strong></p>
+<p><b>Keep</b> · Three labelled bars and a sentence comparing two observation times.</p>
+<p><b>Teach next</b> · Collect several days of observations before making a weather claim.</p>
+<p class="extra">Optional v9 · Year 3 Science · <a target="_blank" rel="noopener noreferrer" href="https://www.qcaa.qld.edu.au/downloads/aciqv9/science/curriculum/ac9_science_yr3_as_cd_alignment.pdf">AC9S3I04 (QCAA PDF)</a> · The bars organise flag counts. Explain the pattern and what three observations cannot tell us about wind.</p>
+</article>
+<article data-term="2" data-week="3" data-areas="EST">
+<div class="kicker">Term 2 · Harbour Lights · Week 3</div>
+<h2>Postcards from the shore</h2><p class="objective">Build a picture key using features that a reader can check.</p>
+<p class="area">English · Science · Technologies</p>
+<p class="lesson">Friday · <strong>Design a picture key</strong></p>
+<p><b>Keep</b> · A shell key with a reader’s wrong turn marked and repaired.</p>
+<p><b>Teach next</b> · Compare observable features of living things and objects that were once living.</p>
+</article>
+<article data-term="2" data-week="4" data-areas="EMST">
+<div class="kicker">Term 2 · Harbour Lights · Week 4</div>
+<h2>The delivery boat</h2><p class="objective">Explain a packing decision using equal groups and repeated trials.</p>
+<p class="area">English · Mathematics · Science · Technologies</p>
+<p class="lesson">Thursday · <strong>Test a paper hull</strong></p>
+<p><b>Keep</b> · A sketch of two hulls with the smallest load for each and one control.</p>
+<p><b>Teach next</b> · Build both models and agree on a stopping rule before testing.</p>
+</article>
+<article data-term="2" data-week="5" data-areas="EMS">
+<div class="kicker">Term 2 · Harbour Lights · Week 5</div>
+<h2>The first edition</h2><p class="objective">Publish a correction supported by a count and a fair comparison.</p>
+<p class="area">English · Mathematics · Science</p>
+<p class="lesson">Thursday · <strong>Challenge a test</strong></p>
+<p><b>Keep</b> · A correction explaining why different observation lengths matter.</p>
+<p><b>Teach next</b> · Rehearse comparing equal intervals before working with rates.</p>
+<p class="extra">Optional v9 · Year 3 Science · <a target="_blank" rel="noopener noreferrer" href="https://www.qcaa.qld.edu.au/downloads/aciqv9/science/curriculum/ac9_science_yr3_as_cd_alignment.pdf">AC9S3I05 (QCAA PDF)</a> · The flag observations use unequal times. Repeat with a partner, compare both sets of counts and agree on a conclusion and a new question.</p>
+</article>
+<article data-term="2" data-week="6" data-areas="EMS">
+<div class="kicker">Term 2 · Harbour Lights · Week 6</div>
+<h2>The missing bell</h2><p class="objective">Use timing and vibration clues to explain a missing sound.</p>
+<p class="area">English · Mathematics · Science</p>
+<p class="lesson">Thursday · <strong>Investigate a vibration</strong></p>
+<p><b>Keep</b> · A two-frame strip showing what moved and what could be heard or felt.</p>
+<p><b>Teach next</b> · Compare two strip lengths while keeping the material and flick similar.</p>
+</article>
+<article data-term="2" data-week="7" data-areas="EMST">
+<div class="kicker">Term 2 · Harbour Lights · Week 7</div>
+<h2>A patchwork sail</h2><p class="objective">Show equivalent fractions and recommend a material for a model sail.</p>
+<p class="area">English · Mathematics · Science · Technologies</p>
+<p class="lesson">Thursday · <strong>Compare two fabrics</strong></p>
+<p><b>Keep</b> · A sail recommendation with a measurement and a question about the fabric.</p>
+<p><b>Teach next</b> · Compare equal samples for another property, such as water absorption.</p>
+<p class="extra">Optional v9 · Year 4 Science · <a target="_blank" rel="noopener noreferrer" href="https://www.qcaa.qld.edu.au/downloads/aciqv9/science/curriculum/ac9_science_yr4_as_cd_alignment.pdf">AC9S4U04 (QCAA PDF)</a> · The strips differ in stretch. Investigate how fibre properties influence sail choice and compare other materials for other uses.</p>
+</article>
+<article data-term="2" data-week="8" data-areas="EMH">
+<div class="kicker">Term 2 · Harbour Lights · Week 8</div>
+<h2>Yesterday at the quay</h2><p class="objective">Use dates and measurements to tell a careful story about change.</p>
+<p class="area">English · Mathematics · Humanities and Social Sciences</p>
+<p class="lesson">Tuesday · <strong>Compare two sources</strong></p>
+<p><b>Keep</b> · Two dated captions distinguishing a promise from a reported delivery.</p>
+<p><b>Teach next</b> · Find an independent source and check what it adds to the timeline.</p>
+</article>
+<article data-term="2" data-week="9" data-areas="EMT">
+<div class="kicker">Term 2 · Harbour Lights · Week 9</div>
+<h2>The travelling press</h2><p class="objective">Write and test a delivery rule that reaches every reader.</p>
+<p class="area">English · Mathematics · Technologies</p>
+<p class="lesson">Thursday · <strong>Debug a delivery rule</strong></p>
+<p><b>Keep</b> · Four delivery cards showing one rule that failed and the repaired version.</p>
+<p><b>Teach next</b> · Run a two-condition instruction in a simple block program.</p>
+</article>
+<article data-term="2" data-week="10" data-areas="EM">
+<div class="kicker">Term 2 · Harbour Lights · Week 10</div>
+<h2>Harbour Lights goes to print</h2><p class="objective">Present an edited newspaper and defend its evidence.</p>
+<p class="area">English · Mathematics</p>
+<p class="lesson">Friday · <strong>Present the special edition</strong></p>
+<p><b>Keep</b> · A front page with the old claim crossed out and a reason for changing it.</p>
+<p><b>Teach next</b> · Write a second edition for a younger reader and compare the layout.</p>
+<p class="extra">Optional v9 · Year 3 English · <a target="_blank" rel="noopener noreferrer" href="https://www.qcaa.qld.edu.au/downloads/aciqv9/english/curriculum/ac9_english_yr3_as_cd_alignment.pdf">AC9E3LY06 (QCAA PDF)</a> · The newspaper needs a correction. Draft and revise the whole article with a headline, paragraphs and a captioned picture.</p>
+</article>
+<article data-term="3" data-week="1" data-areas="EM">
+<div class="kicker">Term 3 · The Clockwork Fair · Week 1</div>
+<h2>The trunk of wonders</h2><p class="objective">Separate a promise from a clue and check an inventory.</p>
+<p class="area">English · Mathematics</p>
+<p class="lesson">Wednesday · <strong>Count the missing tickets</strong></p>
+<p><b>Keep</b> · A number line with each jump and an addition check.</p>
+<p><b>Teach next</b> · Repeat with a missing starting quantity instead of a missing difference.</p>
+</article>
+<article data-term="3" data-week="2" data-areas="EMS">
+<div class="kicker">Term 3 · The Clockwork Fair · Week 2</div>
+<h2>The painted roundabout</h2><p class="objective">Describe a turn from a fixed starting point.</p>
+<p class="area">English · Mathematics · Science</p>
+<p class="lesson">Friday · <strong>Send a turning ticket</strong></p>
+<p><b>Keep</b> · A pointer sketch with the starting point and the short route to the finish.</p>
+<p><b>Teach next</b> · Find a right angle at home and compare smaller and larger turns with it.</p>
+<p class="extra">Optional v9 · Year 3 Mathematics · <a target="_blank" rel="noopener noreferrer" href="https://www.qcaa.qld.edu.au/downloads/aciqv9/mathematics/curriculum/ac9_maths_yr3_as_cd_alignment.pdf">AC9M3M05 (QCAA PDF)</a> · The pointer makes quarter turns. Measure familiar turns against a right angle and explain the comparison.</p>
+</article>
+<article data-term="3" data-week="3" data-areas="EMS">
+<div class="kicker">Term 3 · The Clockwork Fair · Week 3</div>
+<h2>The runaway wagon</h2><p class="objective">Compare distances using a common start and finish rule.</p>
+<p class="area">English · Mathematics · Science</p>
+<p class="lesson">Thursday · <strong>Compare two tracks</strong></p>
+<p><b>Keep</b> · A comparison of the shortest runs and a sketch of the shared start.</p>
+<p><b>Teach next</b> · Repeat from a marked release point and discuss other possible causes.</p>
+<p class="extra">Optional v9 · Year 4 Science · <a target="_blank" rel="noopener noreferrer" href="https://www.qcaa.qld.edu.au/downloads/aciqv9/science/curriculum/ac9_science_yr4_as_cd_alignment.pdf">AC9S4U03 (QCAA PDF)</a> · Track distances prompt a question about friction. Investigate surface effects directly and study gravity and magnetism separately.</p>
+</article>
+<article data-term="3" data-week="4" data-areas="EMT">
+<div class="kicker">Term 3 · The Clockwork Fair · Week 4</div>
+<h2>The fox with two wheels</h2><p class="objective">Predict linked movements and test a repeating rule.</p>
+<p class="area">English · Mathematics · Technologies</p>
+<p class="lesson">Thursday · <strong>Trace the middle wheel</strong></p>
+<p><b>Keep</b> · A diagram with direction arrows before and after removing a wheel.</p>
+<p><b>Teach next</b> · Build a working model and check how the number of teeth affects the turns.</p>
+</article>
+<article data-term="3" data-week="5" data-areas="EMS">
+<div class="kicker">Term 3 · The Clockwork Fair · Week 5</div>
+<h2>A rehearsal behind the curtain</h2><p class="objective">Teach a visitor how a toy moves and check their prediction.</p>
+<p class="area">English · Mathematics · Science</p>
+<p class="lesson">Thursday · <strong>Test a confident claim</strong></p>
+<p><b>Keep</b> · One counterexample to the wagon claim and a proposed repeat.</p>
+<p><b>Teach next</b> · Practise using “sometimes”, “always” and “never” with other sets of results.</p>
+</article>
+<article data-term="3" data-week="6" data-areas="EM">
+<div class="kicker">Term 3 · The Clockwork Fair · Week 6</div>
+<h2>The folded butterfly</h2><p class="objective">Reflect a design across a line and check matching pairs.</p>
+<p class="area">English · Mathematics</p>
+<p class="lesson">Thursday · <strong>Try a folding test</strong></p>
+<p><b>Keep</b> · A folded page with the missed dot moved and the reason explained.</p>
+<p><b>Teach next</b> · Turn the paper and try a diagonal mirror line.</p>
+<p class="extra">Optional v9 · Year 4 Mathematics · <a target="_blank" rel="noopener noreferrer" href="https://www.qcaa.qld.edu.au/downloads/aciqv9/mathematics/curriculum/ac9_maths_yr4_as_cd_alignment.pdf">AC9M4SP03 (QCAA PDF)</a> · The fold checks line symmetry. Create a matching pattern and separately test which turns leave a design unchanged.</p>
+</article>
+<article data-term="3" data-week="7" data-areas="EMS">
+<div class="kicker">Term 3 · The Clockwork Fair · Week 7</div>
+<h2>The balancing bear</h2><p class="objective">Find an unknown weight using equal groups on a level balance.</p>
+<p class="area">English · Mathematics · Science</p>
+<p class="lesson">Wednesday · <strong>Weigh a mystery parcel</strong></p>
+<p><b>Keep</b> · A balance drawing showing the same removal on each side.</p>
+<p><b>Teach next</b> · Write an equation with a box for the parcel and test a new value.</p>
+</article>
+<article data-term="3" data-week="8" data-areas="EM">
+<div class="kicker">Term 3 · The Clockwork Fair · Week 8</div>
+<h2>The wheel of surprises</h2><p class="objective">Compare possible outcomes with the results of a small trial.</p>
+<p class="area">English · Mathematics</p>
+<p class="lesson">Thursday · <strong>Read a surprising trial</strong></p>
+<p><b>Keep</b> · A prediction for the next ten spins and one reason results could differ.</p>
+<p><b>Teach next</b> · Compare two different wheels after several batches of trials.</p>
+<p class="extra">Optional v9 · Year 3 Mathematics · <a target="_blank" rel="noopener noreferrer" href="https://www.qcaa.qld.edu.au/downloads/aciqv9/mathematics/curriculum/ac9_maths_yr3_as_cd_alignment.pdf">AC9M3P02 (QCAA PDF)</a> · The learner reads spin results. Run repeated sets, record possible outcomes and compare how the counts vary.</p>
+</article>
+<article data-term="3" data-week="9" data-areas="EMSA">
+<div class="kicker">Term 3 · The Clockwork Fair · Week 9</div>
+<h2>The silent performance</h2><p class="objective">Design a show that a visitor can follow in more than one way.</p>
+<p class="area">English · Mathematics · Science · The Arts</p>
+<p class="lesson">Friday · <strong>Make a rehearsal ticket</strong></p>
+<p><b>Keep</b> · A timed cue sheet with a visible signal and feedback from a viewer.</p>
+<p><b>Teach next</b> · Rehearse a scene using gesture and ask how the audience interpreted it.</p>
+</article>
+<article data-term="3" data-week="10" data-areas="EMST">
+<div class="kicker">Term 3 · The Clockwork Fair · Week 10</div>
+<h2>The smallest performer</h2><p class="objective">Solve the key mystery and defend a toy demonstration with evidence.</p>
+<p class="area">English · Mathematics · Science · Technologies</p>
+<p class="lesson">Thursday · <strong>Give the mouse a landing</strong></p>
+<p><b>Keep</b> · A landing target with all runs marked and a note on uncertainty.</p>
+<p><b>Teach next</b> · Change one surface property and check whether the chosen design still works.</p>
+</article>
+<article data-term="4" data-week="1" data-areas="EMH">
+<div class="kicker">Term 4 · Mountain Mail · Week 1</div>
+<h2>A letter without a street</h2><p class="objective">Use an address clue and a map scale to choose a route.</p>
+<p class="area">English · Mathematics · Humanities and Social Sciences</p>
+<p class="lesson">Wednesday · <strong>Read a map scale</strong></p>
+<p><b>Keep</b> · Two route lengths with the key and one conversion shown.</p>
+<p><b>Teach next</b> · Trace a route on a real local map using a different scale.</p>
+</article>
+<article data-term="4" data-week="2" data-areas="EMS">
+<div class="kicker">Term 4 · Mountain Mail · Week 2</div>
+<h2>Rain at the ridge</h2><p class="objective">Explain a rain record and trace a drop through the valley.</p>
+<p class="area">English · Mathematics · Science</p>
+<p class="lesson">Thursday · <strong>Travel as a drop</strong></p>
+<p><b>Keep</b> · An arrow diagram of a drop’s journey with one change of state marked.</p>
+<p><b>Teach next</b> · Connect an inland journey to a coastal one and compare their water sources.</p>
+<p class="extra">Optional v9 · Year 4 Science · <a target="_blank" rel="noopener noreferrer" href="https://www.qcaa.qld.edu.au/downloads/aciqv9/science/curriculum/ac9_science_yr4_as_cd_alignment.pdf">AC9S4U02 (QCAA PDF)</a> · The lake journey models part of the water cycle. Add an ocean route, labelling evaporation, condensation and precipitation.</p>
+</article>
+<article data-term="4" data-week="3" data-areas="EMS">
+<div class="kicker">Term 4 · Mountain Mail · Week 3</div>
+<h2>The frozen postbag</h2><p class="objective">Read temperatures across zero and describe a change of state.</p>
+<p class="area">English · Mathematics · Science</p>
+<p class="lesson">Thursday · <strong>Sort the changes</strong></p>
+<p><b>Keep</b> · Three tray sketches with a sign of change for each.</p>
+<p><b>Teach next</b> · Observe melting ice in a bowl and compare its shape with the liquid.</p>
+<p class="extra">Optional v9 · Year 3 Science · <a target="_blank" rel="noopener noreferrer" href="https://www.qcaa.qld.edu.au/downloads/aciqv9/science/curriculum/ac9_science_yr3_as_cd_alignment.pdf">AC9S3U04 (QCAA PDF)</a> · The tray stories distinguish melting from warming. Observe how adding or removing heat affects ice and liquid water.</p>
+</article>
+<article data-term="4" data-week="4" data-areas="EMSH">
+<div class="kicker">Term 4 · Mountain Mail · Week 4</div>
+<h2>The wandering stream</h2><p class="objective">Explain where a stream moved material and what the evidence supports.</p>
+<p class="area">English · Mathematics · Science · Humanities and Social Sciences</p>
+<p class="lesson">Thursday · <strong>Follow the sand</strong></p>
+<p><b>Keep</b> · A stream sketch marking loss, settling and grains still unaccounted for.</p>
+<p><b>Teach next</b> · Use two dated pictures of a real place to distinguish observation from inference.</p>
+</article>
+<article data-term="4" data-week="5" data-areas="EMST">
+<div class="kicker">Term 4 · Mountain Mail · Week 5</div>
+<h2>A parcel for the pass</h2><p class="objective">Choose a wrapper using trial results and a mass limit.</p>
+<p class="area">English · Mathematics · Science · Technologies</p>
+<p class="lesson">Thursday · <strong>Test a wrapper</strong></p>
+<p><b>Keep</b> · A wrapper choice citing two trials and a condition to keep fixed.</p>
+<p><b>Teach next</b> · Weigh a real model parcel and retest a wrapper after folding.</p>
+<p class="extra">Optional v9 · Year 4 Science · <a target="_blank" rel="noopener noreferrer" href="https://www.qcaa.qld.edu.au/downloads/aciqv9/science/curriculum/ac9_science_yr4_as_cd_alignment.pdf">AC9S4U04 (QCAA PDF)</a> · Wet marks suggest a possible use. Identify the actual materials in a fresh comparison and relate their properties to the parcel’s needs.</p>
+</article>
+<article data-term="4" data-week="6" data-areas="EMHS">
+<div class="kicker">Term 4 · Mountain Mail · Week 6</div>
+<h2>Two names for a village</h2><p class="objective">Connect an old place name with a new one using independent clues.</p>
+<p class="area">English · Mathematics · Humanities and Social Sciences · Science</p>
+<p class="lesson">Tuesday · <strong>Compare two addresses</strong></p>
+<p><b>Keep</b> · An archive note connecting two names and explaining why one clue alone is weak.</p>
+<p><b>Teach next</b> · Trace a documented local place name using appropriate community sources.</p>
+</article>
+<article data-term="4" data-week="7" data-areas="EMA">
+<div class="kicker">Term 4 · Mountain Mail · Week 7</div>
+<h2>A stamp for the valley</h2><p class="objective">Design a stamp that tells a story and fits a budget.</p>
+<p class="area">English · Mathematics · The Arts</p>
+<p class="lesson">Friday · <strong>Post a stamp proposal</strong></p>
+<p><b>Keep</b> · A stamp sketch with a design decision and a checked price.</p>
+<p><b>Teach next</b> · Compare two printmakers’ approaches and revise the image at stamp size.</p>
+</article>
+<article data-term="4" data-week="8" data-areas="EMSH">
+<div class="kicker">Term 4 · Mountain Mail · Week 8</div>
+<h2>Seats at the council</h2><p class="objective">Use a vote and a test result to make a fair proposal.</p>
+<p class="area">English · Mathematics · Science · Humanities and Social Sciences</p>
+<p class="lesson">Friday · <strong>Send a council motion</strong></p>
+<p><b>Keep</b> · A proposal with the vote, the cost and one concern left unresolved.</p>
+<p><b>Teach next</b> · Find out which local body actually makes a similar decision and how residents contribute.</p>
+</article>
+<article data-term="4" data-week="9" data-areas="EMT">
+<div class="kicker">Term 4 · Mountain Mail · Week 9</div>
+<h2>The message relay</h2><p class="objective">Shorten a message and test whether a copy keeps its meaning.</p>
+<p class="area">English · Mathematics · Technologies</p>
+<p class="lesson">Thursday · <strong>Check the copy</strong></p>
+<p><b>Keep</b> · A marked copy showing the word that passed a length check but changed meaning.</p>
+<p><b>Teach next</b> · Design a second check and try a swapped date and a missing quantity.</p>
+</article>
+<article data-term="4" data-week="10" data-areas="EMS">
+<div class="kicker">Term 4 · Mountain Mail · Week 10</div>
+<h2>The keepers of the lake</h2><p class="objective">Deliver a reply and compare the evidence for two decisions.</p>
+<p class="area">English · Mathematics · Science</p>
+<p class="lesson">Thursday · <strong>Defend a choice</strong></p>
+<p><b>Keep</b> · A cover recommendation that cites the weaker result as well as the stronger one.</p>
+<p><b>Teach next</b> · Compare evidence from a fresh task and decide what would change the recommendation.</p>
+</article>
+</main>
+<footer class="screen"><a href="#project">Back to filters</a></footer>
+<script>
+const byId = id => document.getElementById(id);
+const cards = [...document.querySelectorAll("article")];
+const labels = [...document.querySelectorAll("dt")];
+const form = document.querySelector("form");
+const project = byId("project"), week = byId("week"), area = byId("area");
+const query = byId("query"), codes = byId("codes"), gap = byId("gap");
+for (const card of cards.filter(c => c.dataset.week === "1")) {
+  project.add(new Option(card.firstElementChild.textContent.split(" · ")[1], card.dataset.term));
+}
+for (let i = 1; i <= 10; ++i) week.add(new Option("Week " + i, i));
+labels.forEach((label, i) => area.add(new Option(label.textContent, "EMSHALPT"[i])));
+const books = ["willow-bend", "harbour-lights", "clockwork-fair", "mountain-mail"];
+for (const card of cards) {
+  const weekNumber = Number(card.dataset.week);
+  const book = books[Number(card.dataset.term) - 1];
+  const links = document.createElement("p");
+  links.className = "books screen";
+  function addLink(kind, page, caption) {
+    const link = document.createElement("a");
+    link.href = "../materials/terms/" + book + "-" + kind + "-a4.pdf#page=" + page;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = caption;
+    links.append(link);
+  }
+  addLink("learner", weekNumber * 2, "Learner PDF · pp. " + (weekNumber * 2) + "–" + (weekNumber * 2 + 1));
+  links.append(document.createElement("br"));
+  addLink("teaching-guide", weekNumber + 1, "Adult answers PDF · p. " + (weekNumber + 1));
+  card.append(links);
+}
+function filter() {
+  const terms = query.value.trim().toLowerCase().split(/\s+/);
+  let count = 0;
+  for (const card of cards) {
+    const text = card.textContent.toLowerCase();
+    card.hidden = Boolean(
+      (project.value && project.value !== card.dataset.term) ||
+      (week.value && week.value !== card.dataset.week) ||
+      !card.dataset.areas.includes(area.value) ||
+      (codes.value && (codes.value === "yes") !== Boolean(card.querySelector(".extra"))) ||
+      !terms.every(term => text.includes(term))
+    );
+    if (!card.hidden) ++count;
+  }
+  const label = labels[area.selectedIndex - 1];
+  gap.hidden = !label;
+  gap.textContent = label ? label.textContent + " · " + label.nextElementSibling.textContent : "";
+  byId("print").disabled = !count && !label;
+  byId("print").textContent = count || !label ? "Print results" : "Print area reminder";
+  byId("status").textContent = count ? count + " of 40 weeks · Only the weeks shown will print." :
+    area.value === "L" ? "No dedicated language weeks. Print the reminder below." :
+    "No matching weeks. Try a shorter search or clear the filters.";
+}
+form.oninput = filter;
+form.onchange = filter;
+form.onreset = () => { project.focus(); setTimeout(filter, 0); };
+form.onsubmit = event => event.preventDefault();
+byId("print").onclick = () => window.print();
+form.hidden = false;
+filter();
+</script>
+</html>

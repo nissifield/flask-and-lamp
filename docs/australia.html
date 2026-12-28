@@ -41,9 +41,10 @@ h2,h3{break-after:avoid}#paper p{break-inside:avoid;margin:.5em 0}h2{font-size:1
 <a href="victoria-plan.html" target="_blank" rel="noopener"><strong>Plan a year in Victoria ↗</strong>Draft each learning area or try the bird project.</a>
 <a href="creek-study.html" target="_blank" rel="noopener"><strong>Teach a creek study ↗</strong>Print tasks at three levels and a separate guide.</a>
 <a href="evidence-review.html" target="_blank" rel="noopener"><strong>Review one child’s work ↗</strong>Compare samples and make a selected portfolio.</a>
+<a href="teaching-links.html" target="_blank" rel="noopener"><strong>Explore 40 weeks ↗</strong>Find a curriculum link or a follow-up lesson.</a>
 </nav>
 <p>These files work separately. Extract the whole kit first. Use the same short paper reference across tools. No records move between them automatically.</p>
-<div class="banner">Keep names and confidential details off this worksheet. No upload or auto-save. Print each part you want to keep before closing or refreshing. Use fictional work for this preview. Store copies and print jobs privately.</div>
+<div class="banner">Keep names and confidential details off this worksheet. No upload or auto-save. Save your map or print each part you want to keep before closing or refreshing. Use fictional work for this preview. Store copies and print jobs privately.</div>
 <div class="line"><a href="#local">Local guidance</a><a href="#areas">Learning areas</a><a href="#books">Resources</a><a href="#tests">Assessment</a><button id="reset" class="secondary">Clear this folder</button></div>
 <noscript>Enable JavaScript for the worksheets or use the printable lesson above.</noscript>
 <main>
@@ -62,7 +63,25 @@ h2,h3{break-after:avoid}#paper p{break-inside:avoid;margin:.5em 0}h2{font-size:1
 </section>
 <section id="areas">
 <h2>What needs more teaching?</h2>
+<label>Private learner label<input id="learner" maxlength="45" placeholder="Example · Finch"></label>
 <p>Look back at the <a href="../materials/planning/teaching-year-a4.pdf" target="_blank" rel="noopener">40-week map</a>, especially sheet 11. Choose a status yourself for each area. For ongoing learning, record one dated example and the next step. A completed activity alone cannot show mastery.</p>
+<details>
+<summary>Keep a private map and resource register</summary>
+<p>Use the same short label as in Learning in practice. Save the label, period, area choices, notes and register together. This unencrypted JSON file excludes local guidance notes, assessment arrangements and the comparison below. Keep it somewhere private. Opening a map clears the current folder after confirmation.</p>
+<button type="button" id="saveMap">Save map and resources</button>
+<label>Open a saved map<input type="file" id="loadMap" accept=".json,application/json"></label>
+</details>
+<details>
+<summary>Compare this map with dated samples</summary>
+<p>Save one learner’s working file in <a href="evidence-review.html" target="_blank" rel="noopener">Learning in practice</a>. Enter the matching label above. This tab uses dates, learning areas and paper references to count samples. One sample can appear in several areas. No counts go on printed sheets or change your choices.</p>
+<label>Choose a private evidence file<input type="file" id="compare" accept=".json,application/json"></label>
+<div id="range" hidden>
+<div class="line"><label>From, inclusive<input type="date" id="from"></label><label>To, inclusive<input type="date" id="to"></label>
+<button type="button" id="forget" class="secondary">Clear comparison</button></div>
+</div>
+</details>
+<p id="message" role="status"></p>
+<p id="total" role="status"></p>
 <label>Period or topic<input id="period" maxlength="80" placeholder="Term 1 · Paper bridges"></label>
 <p>These eight planning prompts use Victoria’s categories. Check local terminology elsewhere. A requested exemption stays open until the authority grants it. Bible study and discipleship can accompany the subjects. Plan language learning separately.</p>
 <div id="coverage" class="grid"></div>
@@ -147,25 +166,163 @@ const entries=areas.map(([title,hint])=>{
   const box=make('article');box.append(make('h3',title),make('p',hint));
   const status=field(box,title+' status',stages), note=field(box,'Activity, evidence reference or next step');
   $('coverage').append(box);
-  return {title,status,note};
+  const count=make('strong');box.append(count);
+  return {title,status,note,count};
 });
 function gaps(){
   const missing=entries.filter(e=>e.status.selectedIndex!==5 && (e.status.selectedIndex!==3||!e.note.value.trim()));
   $('gaps').textContent=missing.length?'Follow up · '+missing.map(e=>e.title).join(', '):'Every area has a note marked as evidence or a granted exemption. Check the actual work and decisions separately.';
 }
 $('coverage').oninput=gaps;$('coverage').onchange=gaps;
-function add(){
+const permission=['Check first','Reference only','Print permitted for this use','Ask the provider'];
+const resourceFields=[
+  ['title','Title, provider and edition'],['lesson','Chapter, lesson or event'],
+  ['use','Use permitted',permission],['activity','Planned activity'],
+  ['reference','Paper reference from Learning in practice'],['reminder','Return date or reminder']
+];
+const resourceKeys=resourceFields.map(([key])=>key);
+function add(values={}){
   const box=make('article');
-  field(box,'Title, provider and edition');
-  field(box,'Chapter, lesson or event');
-  field(box,'Use permitted',['Check first','Reference only','Print permitted for this use','Ask the provider']);
-  field(box,'Activity and evidence reference');
-  field(box,'Return date or reminder');
+  for(const [key,title,options] of resourceFields){
+    const input=field(box,title,options);
+    input.name=key;
+    if(Object.hasOwn(values,key))input.value=values[key];
+  }
   const remove=make('button','Remove this entry');remove.type='button';remove.className='secondary';
   remove.onclick=()=>{if(confirm('Remove this resource from the draft?')){box.remove();$('add').focus();}};
-  box.append(remove);$('resources').append(box);return box;
+  box.append(make('p'),remove);$('resources').append(box);return box;
 }
-$('add').onclick=()=>add().querySelector('input').focus();
+$('add').onclick=()=>{
+  if($('resources').children.length>=100){alert('Use another map for more than 100 resources.');return;}
+  add().querySelector('input').focus();
+};
+function check(ok){if(!ok)throw Error();}
+function shape(obj,keys){
+  check(obj && typeof obj==='object' && !Array.isArray(obj) &&
+    Object.keys(obj).length===keys.length && keys.every(k=>Object.hasOwn(obj,k)));
+}
+function line(value,max){
+  check(typeof value==='string' && value.length<=max && !/[\x00-\x1f]/.test(value));
+}
+const mapSchema='flask-lamp-map-1';
+function validateMap(data){
+  shape(data,['schema','label','period','map','resources']);
+  check(data.schema===mapSchema);
+  line(data.period,80);
+  check(Array.isArray(data.map) && data.map.length===entries.length);
+  data.map.forEach((row,i)=>{
+    shape(row,['area','stage','note']);
+    check(row.area===entries[i].title && stages.includes(row.stage));
+    line(row.note,180);
+  });
+  check(Array.isArray(data.resources) && data.resources.length<=100);
+  for(const item of data.resources){
+    shape(item,resourceKeys);
+    resourceKeys.forEach(k=>line(item[k],180));
+    check(permission.includes(item.use));
+  }
+}
+$('saveMap').onclick=()=>{
+  const label=$('learner').value.trim();
+  if(!label){$('message').textContent='Choose a short learner label before saving.';$('learner').focus();return;}
+  const map=entries.map(e=>({area:e.title,stage:e.status.value,note:e.note.value}));
+  const resources=[...$('resources').children].map(box=>Object.fromEntries(
+    [...box.querySelectorAll('input,select')].map(input=>[input.name,input.value])));
+  const data={schema:mapSchema,label,period:$('period').value,map,resources};
+  try{line(label,45);validateMap(data);}catch{$('message').textContent='Check the label and fields for unsupported characters.';return;}
+  const link=make('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  link.download='private-learning-map.json';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+  $('message').textContent='Check your downloads. Store the map privately.';
+};
+let comparison=null, reading=0;
+const evidenceAreas=areas.map(([name])=>({
+  Science:'Sciences',Technologies:'Information and Communication Technology and Design and Technology'
+}[name]||name));
+function extractSamples(data){
+  shape(data,['schema','label','context','samples']);
+  const fields=['date','kind','title','activity','resources','observation','reference','judgement','next','note'];
+  const v2=data.schema==='flask-lamp-evidence-2';
+  check((v2||data.schema==='flask-lamp-evidence-1') && typeof data.context==='string' &&
+    Array.isArray(data.samples) && data.samples.length<=200);
+  return data.samples.map(sample=>{
+    shape(sample,v2?[...fields,'areas','criteria']:[...fields,'areas']);
+    check(fields.every(key=>typeof sample[key]==='string'));
+    const {date,areas,reference}=sample;
+    check(/^\d{4}-\d\d-\d\d$/.test(date) && !date.startsWith('0000') &&
+      new Date(date+'T00:00:00Z').toISOString().slice(0,10)===date);
+    check(Array.isArray(areas) && areas.length && areas.length===new Set(areas).size &&
+      areas.every(name=>evidenceAreas.includes(name)));
+    line(reference,120);
+    if(v2){
+      check(Array.isArray(sample.criteria) && sample.criteria.length<=8);
+      for(const row of sample.criteria){
+        shape(row,['criterion','judgement','feedback']);
+        line(row.criterion,120);
+        check(row.criterion.trim() && typeof row.judgement==='string' && typeof row.feedback==='string');
+      }
+    }
+    return {date,areas,reference:reference.trim()};
+  });
+}
+function recount(){
+  const start=$('from'),end=$('to');
+  const invalid=!start.validity.valid||!end.validity.valid||
+    (start.value && end.value && start.value>end.value);
+  const samples=comparison && !invalid ? comparison.filter(s=>
+    (!start.value||s.date>=start.value) && (!end.value||s.date<=end.value)) : null;
+  const count=n=>n===1?'1 dated sample':n+' dated samples';
+  $('total').textContent=!comparison?'':invalid?'Check the start and end dates. Counts are hidden.':
+    $('learner').value+' · '+count(samples.length)+' in this period. Check the work before changing a status.';
+  entries.forEach((e,i)=>{
+    const n=samples?.filter(s=>s.areas.includes(evidenceAreas[i])).length;
+    e.count.textContent=!samples?'':n===0?'No sample in this period':count(n);
+  });
+  for(const box of $('resources').children){
+    const ref=box.querySelector('[name=reference]').value.trim();
+    box.querySelector('p').textContent=samples && ref?
+      count(samples.filter(s=>s.reference===ref).length)+' with this reference':'';
+  }
+}
+function forget(){
+  reading++;comparison=null;$('learner').readOnly=false;
+  $('from').value=$('to').value=$('message').textContent='';
+  $('range').hidden=true;recount();
+}
+$('forget').onclick=forget;
+for(const id of ['from','to','resources'])$(id).oninput=recount;
+async function openFile(input,map){
+  const file=input.files[0];input.value='';
+  if(!file)return;
+  const token=++reading;
+  try{
+    check(file.size<=4*1024*1024);
+    const data=JSON.parse(await file.text());
+    if(token!==reading)return;
+    line(data.label,45);check(data.label.trim());
+    if(map){
+      validateMap(data);
+      if(!confirm('Replace the entire folder with the map for “'+data.label+'”? Local notes, practice plans and comparisons will clear.'))return;
+      reset();
+      $('learner').value=data.label.trim();$('period').value=data.period;
+      data.map.forEach((r,i)=>{entries[i].status.value=r.stage;entries[i].note.value=r.note;});
+      $('resources').replaceChildren();data.resources.forEach(add);gaps();
+      $('message').textContent='Opened the map for '+data.label+'.';
+    }else{
+      const samples=extractSamples(data);
+      if(data.label.trim()!==$('learner').value.trim()){
+        $('message').textContent='Use the same learner label in both files. Clear the folder before switching learners.';return;
+      }
+      if(!confirm('Compare this map with '+samples.length+' samples for “'+data.label+'”? Any previous comparison will clear.'))return;
+      forget();comparison=samples;$('learner').readOnly=true;$('range').hidden=false;recount();
+    }
+  }catch{
+    if(token===reading)$('message').textContent='Cannot open this '+(map?'map':'evidence file')+'. Check the file type and 4 MiB limit. Nothing changed.';
+  }
+}
+$('loadMap').onchange=()=>openFile($('loadMap'),true);
+$('compare').onchange=()=>openFile($('compare'),false);
 function option(){
   const choice=$('choice').selectedIndex;
   $('optional').hidden=!choice;$('confirmed').hidden=choice!==3;
@@ -174,7 +331,7 @@ function option(){
 }
 $('choice').onchange=option;
 function reset(){
-  $('folder').reset();$('resources').replaceChildren();add();local();option();gaps();
+  $('folder').reset();$('resources').replaceChildren();add();local();option();gaps();forget();
 }
 $('reset').onclick=()=>{if(confirm('Clear all notes, choices and resources in this folder? Saved files and other tabs stay separate.')){reset();$('region').focus();}};
 const paper=$('paper');
