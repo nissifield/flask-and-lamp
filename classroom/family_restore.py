@@ -71,19 +71,49 @@ def receipts(folder, receipt):
     return files
 
 
+def checked_folder(args):
+    folder = backup.private(args.folder)
+    if args.mount and (not args.mount.is_mount() or not folder.is_relative_to(args.mount.resolve())):
+        raise ValueError
+    if args.action == "save" and shutil.disk_usage(folder).free < args.required_gib * 2**30:
+        raise ValueError
+    return folder
+
+
 def save(args, folder, volume):
+    destination = folder.stat()
     print("Stop both services and planner writers first. Keep older copies. Save each receipt separately.")
     print("This copies the classroom, private certificate volume and planner only.")
     print("Check the public recipient against the independent key record.", args.fingerprint)
     if input("After checking the drive, space, outage and recipient, type SAVE or Enter to cancel. ") != "SAVE":
         return 1
-    backup.stopped(volume)
-    backup.stopped(volume + "_tls")
+    # The planner helper runs from the checkout. Preserve the caller's path and reject symlinks there.
+    plan = str(args.plan.absolute())
+    try:
+        certificate.run(sys.executable, "-B", str(PLANNER), "check", "--plan", plan)
+    except (OSError, subprocess.SubprocessError):
+        print("No copies made. Check the saved planner, its private permissions and format. See docs/recovery.md.")
+        return 1
+    for name, label in ((volume, "classroom volume"), (volume + "_tls", "certificate volume")):
+        try:
+            certificate.run("podman", "volume", "exists", name)
+            backup.stopped(name)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            print(f"No copies made. Check the original {label} exists and the classroom is stopped.")
+            return 1
+    # The selected drive and available space may have changed during confirmation.
+    try:
+        folder = checked_folder(args)
+        if not os.path.samestat(destination, folder.stat()):
+            raise ValueError
+    except (OSError, ValueError):
+        print("No copies made. Check the original backup drive, private folder and available space.")
+        return 1
     print("revision", revision(), flush=True)
     for name in (volume, volume + "_tls"):
         backup.backup(name, folder, args.fingerprint, create=False)
     print(certificate.run(sys.executable, "-B", str(PLANNER), "backup", str(folder), args.fingerprint,
-                          "--plan", str(args.plan), capture=True))
+                          "--plan", plan, capture=True))
     print("Keep these four lines independently. Still copy offline evidence, originals and settings separately.")
     return 0
 
@@ -171,12 +201,9 @@ def main():
         if preflight.custom_config():
             print("This guide requires the default local configuration. Use manual recovery for custom setups.")
             return 1
-        folder = backup.private(args.folder)
-        if args.mount and (not args.mount.is_mount() or not folder.is_relative_to(args.mount.resolve())):
-            raise ValueError
+        folder = checked_folder(args)
         if args.action == "save":
-            if (shutil.disk_usage(folder).free < args.required_gib * 2**30
-                    or not re.fullmatch("[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", args.fingerprint)):
+            if not re.fullmatch("[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", args.fingerprint):
                 raise ValueError
             return save(args, folder, args.project + "_classroom")
         return stage(args, folder, args.project + "_classroom")

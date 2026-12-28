@@ -54,19 +54,34 @@ def check(folder):
              "--root", root, "--receipt", receipt)
     confirm = (new + "\n").encode()
     try:
-        for name, records in ((volume, lesson), (volume + "_tls", ca)):
+        for name, records, label in ((volume, lesson, b"classroom volume"), (volume + "_tls", ca, b"certificate volume")):
+            result = run(*save, data=b"SAVE\n", success=False)
+            assert label in result and b"revision " not in result and not list(copies.iterdir())
             run("podman", "volume", "create", name)
             run("podman", "volume", "import", name, "-", data=payload(records))
         run(*save, data=b"\n", success=False)
         run(*save, "--required-gib", "99999999", data=b"SAVE\n", success=False)
         run(*save, "--mount", copies, data=b"SAVE\n", success=False)
         assert not list(copies.iterdir())
-        output = run(*save, data=b"SAVE\n").decode()
+        # A relative --plan belongs to the caller, even when the helper runs from the checkout.
+        output = subprocess.run([*save[:-1], planner.relative_to(folder)], cwd=folder, input=b"SAVE\n",
+                                capture_output=True, check=True).stdout.decode()
         lines = output[output.index("revision "):].splitlines()[:4]
         assert len(list(copies.iterdir())) == 3
         tls = copies / lines[2].split()[1]
         initial = {path: path.read_bytes() for path in copies.iterdir()}
         assert not any(b"Fictional" in data for data in initial.values())
+        bad = folder / "private-marker"
+        bad.mkdir()
+        (bad / "invalid").write_bytes(b'{"private-marker": true}')
+        (bad / "permissions").write_bytes(planner.read_bytes())
+        (bad / "permissions").chmod(0o644)
+        (bad / "link").symlink_to(planner)
+        for problem in ("missing", "invalid", "permissions", "link"):
+            result = run(*save[:-1], bad / problem, data=b"SAVE\n", success=False)
+            assert b"Check the saved planner" in result and b"revision " not in result
+            assert b"private-marker" not in result and b"Fictional" not in result
+            assert initial == {path: path.read_bytes() for path in copies.iterdir()}
         receipt.write_text("\n".join(lines).replace("revision ", "revision old"))
         run(*stage, data=confirm, success=False)
         receipt.write_text("\n".join(lines))

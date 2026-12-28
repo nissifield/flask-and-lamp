@@ -46,14 +46,17 @@ The check reads local file dates and, for scheduled classroom copies, checks the
 
 1. Use the same host account. Keep the [recovery key](#encrypted-podman-backups) and its passphrase off the backup host. Independently verify the full public fingerprint with the key holder. Secure a second copy of the original **public** `classroom.crt` and note the source revision and image versions. Keep a known good older set.
 2. Set `BACKUP_DIR` to an existing private folder (mode 0700) outside Git on mounted storage and `RECOVERY_FINGERPRINT` to that public fingerprint. Allow enough space for all copies, growth and previous versions. The example stops below 8 GiB free. Choose your own threshold after checking the actual size. Add `--mount "$DRIVE"` for a removable disk.
-3. Agree downtime. Sign out, stop [planner writers](upgrade.md#before-the-outage) and keep the whole project stopped until copying ends. Do not allow edits or automatic restarts. For the default project, run the stop command, check that it succeeded, then run the save command.
+3. Before arranging downtime, save the current plan and run `python3 -B parent/plan_backup.py check`. This reads the saved planner and checks its private permissions and format. If you keep the file elsewhere, add `--plan "$PLAN"` to both the check and save commands. Relative paths start from the directory where you run the command. Choose the original file directly. A shortcut or symbolic link will fail the check. If you have no planner, use the individual [classroom](#encrypted-podman-backups) and [certificate](classroom-https.md#recovery) instructions.
+4. Agree downtime. Sign out, stop [planner writers](upgrade.md#before-the-outage) and keep the whole project stopped until copying ends. Do not allow edits or automatic restarts. For the default project, run the stop command, check that it succeeded, then run the save command.
 
 ```sh
 podman-compose -p flask-and-lamp -f compose.yaml -f compose.https.yaml stop
 python3 -B classroom/family_restore.py save "$BACKUP_DIR" "$RECOVERY_FINGERPRINT" --required-gib 8
 ```
 
-Check the fingerprint before typing **SAVE**. Enter cancels. Save the four receipt lines beginning with `revision` and ending with the planner filename in a separate trusted text file, mode 0600. Protect the receipt independently of the backup drive. Keep terminal output private. Check all three encrypted files and retain another copy away from the server. If interrupted or any step fails, treat the set as incomplete. Keep older copies, check the drive, space, key and service state, then repeat during a new outage. No older generation is deleted automatically.
+Check the fingerprint before typing **SAVE**. Enter cancels. Before the first export the guide checks the saved planner, confirms both volumes exist and are stopped, and checks the backup folder, requested mount and free space again. Keep the drive connected and the source files unchanged throughout copying. These checks cannot prevent an interruption later.
+
+Save the four receipt lines beginning with `revision` and ending with the planner filename in a separate trusted text file, mode 0600. Protect the receipt independently of the backup drive. Keep terminal output private. Check all three encrypted files and retain another copy away from the server. If interrupted or any step fails, treat the set as incomplete. Keep older copies, check the drive, space, key and service state, then repeat during a new outage. No older generation is deleted automatically.
 
 After the attempt, restart the original project with `podman-compose -p flask-and-lamp -f compose.yaml -f compose.https.yaml start`. Check it with option 3 in the startup guide. Restore only previously enabled writers. Arrange a separate outage before rehearsing a restore.
 
