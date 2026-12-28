@@ -175,8 +175,7 @@ networks:
 
     try:
         up()
-        run(sys.executable, "-c", "import sys,pathlib; sys.path.insert(0,'classroom'); "
-            "import install; install.install(pathlib.Path(sys.argv[1]))", str(work))
+        run(sys.executable, ROOT / "tests/setup_recovery.py", str(work))
         credentials = work / "accounts.json"
         assert credentials.stat().st_mode & 0o777 == 0o600
         accounts = json.loads(credentials.read_text())

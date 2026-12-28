@@ -10,6 +10,12 @@ This worksheet covers issues #26 and #28–32. It records the boundaries of a pi
 4. Upgrade planner, gateway and timer workers together before enabling new controls. Older validators cannot read goals, household scope or Social. Test with matching parent assets. Existing restricted router keys may lack the new commands. Re-pair only on a spare device after documenting and removing its prior rules. Check a second device, ordinary DNS, exceptions, local lessons, approval status and disconnect. Never let two active workers renew one device.
 5. If any check fails, keep writes stopped. Stop the candidate without deleting its volumes, retain a protected failure snapshot, then use the prior checkout and its matching pre-upgrade data and keys. Avoid opening migrated data with older binaries. Recheck the score, planner, both devices and credentials before resuming. Resolve changes since the snapshot with the owner. Restoring stale keys can undo revocations. Do not assume Android permits a downgrade or erase app data to force one.
 
+### Check the unsigned parent package
+
+After `android/build.sh --unsigned`, run `python3 tests/parent_package.py` on the reviewed checkout. It compares the packaged planner, bridge, branding and QR decoder notice byte for byte with source. It rejects unexpected entries, including household routes. CI also exercises this rejection on a disposable household build. The printed digest identifies the unsigned input for independent comparison before signing. Keep household Android packages private, including the child build with its certificates.
+
+This check does not verify compiled code, establish copyright permissions or approve a signer. Recheck the signed file separately against the approved certificate and the final distribution checksum. Never publish a household build as the generic pilot.
+
 ## Private review
 
 | Boundary | Review with invented data | Retention and recovery |

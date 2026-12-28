@@ -83,6 +83,8 @@ let plan, leases, selected = 0, editing, busy = false, revision = 0;
 
 function lock() {
   if (!el('workspace')) return;
+  fillDeclaration();
+  referenceRows.length = 0;
   providerLibrary.clear();
   learningWeek.clear();
   key = '';
@@ -484,6 +486,61 @@ function updateScore() {
 }
 el('work-status').onchange = el('work-kind').onchange = updateScore;
 
+// A declaration belongs to one entry. Keep it separate from shareable feedback.
+const referenceRows = Array.from({length: 3}, (_, i) => {
+  const row = node('fieldset');
+  row.append(node('legend', 'Reference ' + (i + 1)));
+  function input(title, limit) {
+    const label = node('label', title);
+    const field = node('input');
+    field.maxLength = limit;
+    field.spellcheck = false;
+    field.autocapitalize = 'off';
+    label.append(field);
+    row.append(label);
+    return field;
+  }
+  const label = input('Label', 80);
+  const url = input('HTTPS address', 512);
+  url.inputMode = 'url';
+  el('declaration-links').append(row);
+  return {label, url};
+});
+
+function fillDeclaration(value) {
+  for (const field of ['use', 'contribution', 'description']) {
+    el('declaration-' + field).value = value?.[field] || '';
+  }
+  referenceRows.forEach((row, i) => {
+    row.label.value = value?.links[i]?.label || '';
+    row.url.value = value?.links[i]?.url || '';
+  });
+}
+el('declaration-clear').onclick = () => {
+  fillDeclaration();
+  el('declaration-use').focus();
+};
+
+function readDeclaration() {
+  const use = el('declaration-use').value;
+  const contribution = el('declaration-contribution').value.trim();
+  const description = el('declaration-description').value.trim();
+  const links = referenceRows.map(row => ({label: row.label.value.trim(), url: row.url.value.trim()}))
+    .filter(link => link.label || link.url);
+  if (use || contribution || description || links.length) return {use, contribution, description, links};
+}
+
+function privateDeclaration(value) {
+  const detail = node('details');
+  detail.className = 'private-declaration';
+  detail.append(node('summary', 'Private declaration'));
+  if (value.use) detail.append(node('p', value.use));
+  if (value.contribution) detail.append(node('p', 'Learner contribution · ' + value.contribution));
+  if (value.description) detail.append(node('p', 'Source or help · ' + value.description));
+  for (const link of value.links) detail.append(node('p', link.label + ' · ' + link.url));
+  return detail;
+}
+
 function workForm(goalIndex = 0, index = -1, record = null) {
   const form = el('work-entry');
   form.reset();
@@ -492,8 +549,12 @@ function workForm(goalIndex = 0, index = -1, record = null) {
   el('work-goal').disabled = !!record;
   el('work-heading').textContent = record ? 'Edit saved work' : 'Record work';
   el('work-save').textContent = record ? 'Save correction' : 'Save record';
+  el('declaration').open = !!record?.declaration;
+  fillDeclaration(record?.declaration);
   if (record) {
-    for (const [field, value] of Object.entries(record)) el('work-' + field).value = value ?? '';
+    for (const [field, value] of Object.entries(record)) {
+      if (field !== 'declaration') el('work-' + field).value = value ?? '';
+    }
   } else {
     const now = new Date();
     el('work-date').value = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -513,6 +574,8 @@ submit('work-entry', () => {
   for (const field of ['date','kind','ref','status','note','feedback','next','role','followup']) {
     record[field] = el('work-' + field).value.trim();
   }
+  const declaration = readDeclaration();
+  if (declaration) record.declaration = declaration;
   const score = el('work-score');
   record.score = score.disabled || !score.value ? null : score.valueAsNumber;
   update((_, person) => {
@@ -537,23 +600,69 @@ function describeWork(record, marks) {
   return lines;
 }
 
+function resetRecipient() {
+  const educator = el('work-recipient').value === 'Educator handover';
+  el('handover').hidden = !educator;
+  for (const field of el('handover').querySelectorAll('input')) field.value = '';
+  el('work-print').hidden = !educator || !!window.LampNative;
+  el('work-phase').selectedIndex = 0;
+  el('work-marks').checked = el('work-tasks').checked = false;
+}
+
 function previewWork() {
   const goals = plan.people[selected]?.goals || [];
-  const lines = [];
+  const lines = [], dates = [];
   for (const check of el('work-list').querySelectorAll('input:checked')) {
     const goal = goals[check.dataset.goal];
     const record = goal.records[check.dataset.record];
+    dates.push(record.date);
     if (el('work-tasks').checked) lines.push(goal.task, record.ref);
     lines.push(...describeWork(record, el('work-marks').checked), '');
   }
-  el('work-export').disabled = !lines.length;
+  const heading = [el('work-recipient').value + ' · ' + el('work-phase').value];
+  if (!el('handover').hidden && dates.length) {
+    dates.sort();
+    const from = el('work-from').value || dates[0];
+    const through = el('work-through').value || dates.at(-1);
+    heading.push('Review period · ' + from + ' to ' + through);
+    for (const [id, label] of [['role','For'], ['goals','Agreed goals'], ['responsibility','Responsibilities'],
+                               ['return','Return by'], ['questions','Questions']]) {
+      const text = el('handover-' + id).value.trim();
+      if (text) heading.push(label + ' · ' + text);
+    }
+    heading.push('', 'Selected work');
+    lines.push('Reviewer comments', '', '________________________________________', '',
+      'Next step and check-in', '', '________________________________________');
+  }
+  el('work-export').disabled = el('work-print').disabled = !lines.length;
   el('work-preview').textContent = lines.length ?
-    [el('work-recipient').value + ' · ' + el('work-phase').value, '', ...lines].join('\n').trimEnd() : 'Select work to preview a copy.';
+    [...heading, '', ...lines].join('\n').trimEnd() : 'Select work to preview a copy.';
 }
-el('work-phase').onchange = el('work-list').onchange = el('work-recipient').onchange =
+el('work-recipient').onchange = () => {
+  resetRecipient();
+  previewWork();
+};
+el('work-phase').onchange = el('work-list').onchange = el('handover').oninput =
   el('work-tasks').onchange = el('work-marks').onchange = previewWork;
+function validHandoverDate() {
+  const field = el('handover-return');
+  return el('handover').hidden || !field.value || field.reportValidity();
+}
 el('work-export').onclick = () => {
-  if (!el('work-export').disabled) download('family-portfolio.txt', el('work-preview').textContent);
+  if (!el('work-export').disabled && validHandoverDate())
+    download('family-portfolio.txt', el('work-preview').textContent);
+};
+el('work-print').onclick = () => {
+  if (el('work-print').hidden || el('work-print').disabled || !validHandoverDate()) return;
+  const output = node('pre', el('work-preview').textContent);
+  output.id = 'handover-print';
+  document.body.append(output);
+  document.body.classList.add('print-handover');
+  try { window.print(); }
+  finally {
+    output.remove();
+    document.body.classList.remove('print-handover');
+  }
 };
 
 function listWork() {
@@ -580,7 +689,12 @@ function listWork() {
     label.append(check, node('span', 'Select ' + record.ref + ' · ' + goal.task));
     row.append(label);
     for (const line of describeWork(record, true)) row.append(node('p', line));
-    if (record.note) row.append(node('p', 'Planner only · ' + record.note));
+    if (record.note) {
+      const note = node('p', 'Planner only · ' + record.note);
+      note.className = 'private-note';
+      row.append(note);
+    }
+    if (record.declaration) row.append(privateDeclaration(record.declaration));
     row.append(button('Edit record', () => {
       workForm(i, j, record);
       el('work-ref').focus();
@@ -615,8 +729,8 @@ function showPortfolio(goals) {
     ...goals.map((g, i) => new Option(g.task, i)));
   workForm();
   el('work-from').value = el('work-through').value = '';
-  el('work-phase').selectedIndex = el('work-filter').selectedIndex = el('work-recipient').selectedIndex = 0;
-  el('work-tasks').checked = el('work-marks').checked = false;
+  el('work-filter').selectedIndex = el('work-recipient').selectedIndex = 0;
+  resetRecipient();
   listWork();
 }
 

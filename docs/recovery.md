@@ -29,6 +29,22 @@ RECOVERY_FINGERPRINT=replace-with-full-fingerprint
 
 After a successful manual run, use `systemctl --user daemon-reload` and `systemctl --user enable --now lamp-backup.timer`. Check the next event with `systemctl --user list-timers lamp-backup.timer`. Check the exit status and record the receipt from `journalctl --user -u lamp-backup.service` after every run. There is no external alert. Disable with `systemctl --user disable --now lamp-backup.timer`.
 
+### Review freshness and recoverability
+
+Keep each classroom in a separate archive directory. To flag a missed weekly backup and review the latest four copies, run the following on the server. Pick the count and interval for your actual schedule.
+
+```sh
+python3 classroom/backup.py history "$HOME/private-backups" --keep 4 --max-age-days 8
+```
+
+This read-only check returns a failure if there is no recent file, a future date or an empty archive. It ignores symlinks and unrelated filenames. Filename dates cannot prove integrity. A retention review is a reminder to check older copies. No files are deleted. Keep a known-good recovery copy until a newer generation has passed an isolated restore.
+
+On a separate recovery machine with the private key and sufficient protected temporary storage, set `ARCHIVE` and `SHA256` using your independent record. The following checks the encrypted file, decryption, archive paths, database and device identity entries without creating a Podman volume. Like restore, it stages a temporary plaintext file under `TMPDIR`. Follow with an actual login and report check on a restored copy.
+
+```sh
+python3 classroom/backup.py verify "$ARCHIVE" "$SHA256"
+```
+
 ### Restore a trusted copy
 
 On an isolated recovery machine, prepare an empty destination, the private key and a private encrypted temporary filesystem with room for the uncompressed archive. Set `TMPDIR` to that filesystem. Decryption stages plaintext in a temporary file. Set `ARCHIVE` to the encrypted file path and `SHA256` from your independent record. Use a fresh project name. The helper checks the digest, GPG result, archive paths and presence of the database and identity before creating a volume. If import fails, quarantine that volume. Start again under a new name.

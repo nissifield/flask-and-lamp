@@ -64,6 +64,17 @@
 <label>Sheet for<select id="teach-person"></select></label>
 </div>
 <label class="check"><input type="checkbox" id="teach-short">Essentials only</label>
+<div class="line">
+<button id="teach-today" type="button">Today</button>
+<button id="teach-next" type="button">Next unfinished activity</button>
+</div>
+<details id="teach-shift">
+<summary>Reschedule a learner’s day</summary>
+<p>Choose a learner and a single day above. Move their unfinished, flexible activities to another teaching day. Shared work, fixed events, completed work and other learners stay in place. Essentials only leaves optional work where it is.</p>
+<label>Move to<select id="teach-target"></select></label>
+<div id="teach-changes" role="status"></div>
+<button id="teach-move-day" type="button" disabled>Move these activities</button>
+</details>
 <p>Check the selected sheet before sharing it. Only the activities shown below are included.</p>
 <button id="teach-save" type="button">Save sheet as text</button>
 <button id="teach-print" type="button">Print this sheet</button>
@@ -224,12 +235,30 @@
 <label>Review status<select id="work-status"><option>Attempted</option><option>Assigned</option><option>Unreturned</option><option>Needs revision</option><option>Reviewed</option></select></label>
 <label>Score % (optional)<input id="work-score" type="number" min="0" max="100" step="1"></label>
 </div>
-<label for="work-note">Planner only · evidence, folder location, reflection or help given</label>
-<input id="work-note" maxlength="240">
+<label for="work-note" class="private-note">Planner only · evidence, folder location, reflection or help given</label>
+<input id="work-note" class="private-note" maxlength="240">
+<details id="declaration" class="private-declaration">
+<summary>How the work was made · optional AI declaration</summary>
+<p>Ask the learner what they did. Blank means no declaration. Only adults with access to this planner can review it. This section is left out of reports, prints and exports. It never changes a mark.</p>
+<label>AI assistance<select id="declaration-use">
+<option value="">Leave blank</option>
+<option>No AI used</option>
+<option>Used for ideas or editing</option>
+<option>AI generated part or all of the work</option>
+<option>Unsure</option>
+</select></label>
+<label>What did the learner do, check or change?<input id="declaration-contribution" maxlength="400" spellcheck="false"></label>
+<label>Offline description of the help or source<input id="declaration-description" maxlength="400" spellcheck="false"></label>
+<p>A paper description or an excerpt reviewed by an adult is enough. No account or public link is needed. Shared transcripts may expose names, prompts and other conversations. Leave out private chats, passwords and access tokens.</p>
+<p>Optional HTTPS references are stored as text. The planner never opens or checks them. Leave both fields blank to remove a reference.</p>
+<div id="declaration-links"></div>
+<button type="button" id="declaration-clear">Clear declaration and references</button>
+<p>Save the record to apply these changes.</p>
+</details>
 <label for="work-feedback">Feedback for the learner or reviewer (optional)</label>
 <input id="work-feedback" maxlength="240">
 <label for="work-next">Agreed next step (optional)</label>
-<input id="work-next" maxlength="120">
+<input id="work-next" maxlength="120" placeholder="Show how you did it or revise one step">
 <div class="pair">
 <label>Who will follow up?<select id="work-role"><option>Parent</option><option>Learner</option><option>Educator</option></select></label>
 <label>Follow-up date (optional)<input type="date" max="9999-12-31" id="work-followup"></label>
@@ -251,12 +280,23 @@
 <h3>Prepare a private copy</h3>
 <p>Select individual records above. The profile name and planner-only notes are omitted. Check all free text before sharing. Changing a filter or saving the plan clears the selection.</p>
 <label>Prepare for<select id="work-recipient"><option>Family portfolio</option><option>Learner feedback</option><option>Educator handover</option></select></label>
+<fieldset id="handover" hidden>
+<legend>Educator handover · optional details</legend>
+<p>These details appear only in the selected handover. They clear when you change recipient or profile, or save the plan. Use a role instead of personal contact details.</p>
+<label>Recipient role<input id="handover-role" autocomplete="off" maxlength="80" placeholder="School coordinator"></label>
+<label>Agreed goals<input id="handover-goals" autocomplete="off" maxlength="240"></label>
+<label>Who does what?<input id="handover-responsibility" autocomplete="off" maxlength="240"></label>
+<label>Return by<input id="handover-return" autocomplete="off" type="date" min="0001-01-01" max="9999-12-31"></label>
+<label>Questions for the reviewer<input id="handover-questions" autocomplete="off" maxlength="240"></label>
+</fieldset>
 <label>Copy status<select id="work-phase"><option>Draft</option><option>Ready for review</option><option>Reviewed</option></select></label>
 <label class="check"><input id="work-tasks" type="checkbox">Include milestone text and task references</label>
 <label class="check"><input id="work-marks" type="checkbox">Include recorded scores</label>
 <pre id="work-preview" aria-label="Copy preview" tabindex="0"></pre>
 <button type="button" id="work-export" disabled>Save selected text</button>
-<p>Nothing is sent. Print the text file from a trusted device. Protect or delete copies separately.</p>
+<button type="button" id="work-print" hidden disabled>Print selected handover</button>
+<p>Nothing is sent. Give the copy directly to your chosen recipient. Keep your planner login private. Protect or delete copies separately.</p>
+<p>When comments come back, choose <b>Reviewer comment</b> under Evidence. Record the response, next step, responsible person and follow-up date.</p>
 </div>
 </details>
 <div id="milestones"></div>

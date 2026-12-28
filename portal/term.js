@@ -7,10 +7,11 @@ const day = byId('day-choice');
 const compact = byId('compact');
 const weeks = Array.from(document.querySelectorAll('main section'));
 const selection = [];
+const term = document.querySelector('h1').textContent;
 const descriptions = {
   family: byId('edition').textContent,
   learner: 'Learner pack · Use the field notes or a notebook. Speak, sign, write or draw.',
-  parent: 'Teaching companion · Use with the Willow Bend learner pack. Each week includes worked examples and a space for a review note.'
+  parent: 'Teaching companion · Use with the ' + term + ' learner pack. Each week includes worked examples and a space for a review note.'
 };
 
 function element(tag, text) {
@@ -27,7 +28,7 @@ function button(label, action) {
 }
 
 // Supply missing context when an activity travels home without the rest of the week.
-const context = {
+const context = term === 'Willow Bend' ? {
   '1-3': 'From the gate, take two steps east and one north to the willow.',
   '1-4': 'Draw a four-by-four grid. From the bottom left, plot the gate, a willow two east and one north, and the hall three east and three north from the gate.',
   '1-5': 'First draw this map. From the gate go two steps east and one north to the willow. Continue two north and one east to the hall. Cover these directions.',
@@ -43,7 +44,7 @@ const context = {
   '10-2': 'Gather three earlier pieces, such as a map, a graph and a story.',
   '10-4': 'A card shaped like a bird cast a 5 cm shadow near the wall and a 15 cm shadow near the lamp. Make a chart of these results if you need a display.',
   '10-5': 'Prepare three exhibits from your earlier work. Include evidence from a reading, a maths problem and an investigation.'
-};
+} : {};
 const familyNote = 'An adult may read aloud or help set up. Try the task yourself. Return your work or explain it aloud. Add a question for your teacher.';
 const days = new Map();
 
@@ -115,7 +116,7 @@ function handout(id, adult) {
   const {section, item, title, number, i} = days.get(id);
   const page = document.createElement('article');
   page.className = adult ? 'teaching' : 'task';
-  const heading = 'Willow Bend · Week ' + number + (adult ? ' · Teaching notes' : ' · 20–35 min');
+  const heading = term + ' · Week ' + number + (adult ? ' · Teaching notes' : ' · 20–35 min');
   page.append(element('strong', heading), element('h2', title),
     element('p', section.querySelector('.topline span').textContent));
   if (adult) {

@@ -37,14 +37,27 @@ def check(folder):
     run("podman", "volume", "create", original)
     try:
         run("podman", "volume", "import", original, "-", data=fixture.getvalue())
+        review = (sys.executable, TOOL, "history", folder, "--keep", "1", "--max-age-days", "8")
+        run(*review, success=False)
         command = (sys.executable, TOOL, "backup", original, folder)
         run(*command, "short", success=False)
         digest, filename = run(*command, key).decode().split()
         archive = folder / filename
         assert archive.stat().st_mode & 0o777 == 0o600
+        verify = (sys.executable, TOOL, "verify", archive, digest)
+        assert b"No volume created" in run(*verify)
+        run(sys.executable, TOOL, "verify", archive, "a" * 64, success=False)
+        assert b"Keep " + filename.encode() in run(*review)
+        old = folder / "classroom-20200101T120000123456Z.tar.gpg"
+        archive.rename(old)
+        run(*review, success=False)
+        archive.write_bytes(old.read_bytes())
+        assert b"Review retention " + old.name.encode() in run(*review)
+        assert archive.read_bytes() == old.read_bytes()
         restore = (sys.executable, TOOL, "restore", copy, archive)
         run(*restore, "0" * 64, success=False)
         os.environ["GNUPGHOME"] = str(folder / "empty")
+        run(*verify, success=False)
         run(*restore, digest, success=False)
         run("podman", "volume", "exists", copy, success=False)
         os.environ["GNUPGHOME"] = str(folder / "keys")
@@ -68,4 +81,4 @@ if __name__ == "__main__":
         finally:
             for home in ("keys", "empty"):
                 subprocess.run(["gpgconf", "--homedir", str(Path(directory) / home), "--kill", "gpg-agent"])
-    print("Encrypted restore, wrong key, integrity and existing-volume checks passed")
+    print("History, offline verification, encrypted restore, wrong key, integrity and existing-volume checks passed")

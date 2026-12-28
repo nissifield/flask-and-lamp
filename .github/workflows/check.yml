@@ -43,6 +43,7 @@ jobs:
           android/build.sh --unsigned --routes 192.168.4.30 "$RUNNER_TEMP/test.crt" 100.64.1.2 "$RUNNER_TEMP/tail.crt"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 child/build/My-Lamp-unsigned.apk
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 android/build/household/Flask-and-Lamp-unsigned.apk
+          python3 tests/parent_package.py --household
   podman:
     strategy:
       fail-fast: false
@@ -65,6 +66,9 @@ jobs:
       - run: python3 tests/assessment.py
       - run: python3 tests/provider.py
       - run: python3 tests/backup.py
+      - run: python3 tests/setup_recovery.py
+      - run: python3 tests/preflight.py
+      - run: python3 classroom/week_templates.py
       - run: python3 tests/weekly.py
       - run: python3 tests/filters.py
       - run: python3 tests/hagezi.py

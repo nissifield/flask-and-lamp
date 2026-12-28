@@ -66,13 +66,42 @@ def calendar_date(value):
     date.fromisoformat(value)
 
 
+def validate_declaration(value):
+    """Keep adult-reviewed references as plain text. Never resolve or visit a URL."""
+    require(type(value) is dict and set(value) == {"use", "contribution", "description", "links"})
+    require(value["use"] in ("", "No AI used", "Used for ideas or editing",
+                             "AI generated part or all of the work", "Unsure"))
+    for field in ("contribution", "description"):
+        text = value[field]
+        require(type(text) is str and len(text) <= 400 and text.isprintable(),
+                "Keep each explanation to one line of up to 400 characters.")
+    links = value["links"]
+    require(type(links) is list and len(links) <= 3, "Use up to three references.")
+    for entry in links:
+        require(type(entry) is dict and set(entry) == {"label", "url"})
+        caption, url = entry["label"], entry["url"]
+        require(type(caption) is str and caption.strip() and len(caption) <= 80 and caption.isprintable(),
+                "Give each reference a short label of up to 80 characters.")
+        message = "Use an HTTPS reference with a domain, no login details and up to 512 characters."
+        require(type(url) is str and len(url) <= 512, message)
+        # Only a domain and optional port are allowed in the authority. Reject user info,
+        # backslashes and ambiguous or malformed escapes without echoing the private URL.
+        match = re.fullmatch(r"https://([a-z0-9.-]+)(?::([0-9]{1,5}))?"
+                             r"(?:[/?#](?:[a-z0-9._~:/?#@!$&'()*+,;=-]|%[0-9a-f]{2})*)?",
+                             url, re.ASCII | re.IGNORECASE)
+        require(match and len(match[1]) <= 253 and DOMAIN.fullmatch(match[1].lower())
+                and (not match[2] or 1 <= int(match[2]) <= 65535), message)
+
+
 def validate_records(records):
     require(type(records) is list and len(records) <= 24, "Use up to 24 records per milestone.")
     references = set()
     limits = {"ref": 80, "note": 240, "feedback": 240, "next": 120}
     for record in records:
-        require(type(record) is dict and set(record) == {
+        require(type(record) is dict and set(record) - {"declaration"} == {
             "date", "kind", "status", "score", "role", "followup", *limits})
+        if "declaration" in record:
+            validate_declaration(record["declaration"])
         for field, maximum in limits.items():
             value = record[field]
             require(type(value) is str and len(value) <= maximum and value.isprintable(),

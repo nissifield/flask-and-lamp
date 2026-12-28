@@ -6,6 +6,8 @@ These are editable templates. Nothing here creates a form, uploads contacts or s
 
 ## Email or paper
 
+Open the [offline invitation builder](parent-invitation.html) to choose an occasion, age range and optional prompts. Select text to copy the preview into your own message or form, or print a copy. The editor never asks for responses. Keep it on an adult device.
+
 1. Copy [the invitation and inline reply](family-invitation.txt) into a new message. Replace every bracketed instruction, list the actual adult readers and services, and choose a deletion date you can meet. Remove the two optional form references if using email alone. Keep the call and paper alternatives in the message.
 2. Preview the text as the other parent will see it. Remove unwanted topics and matching reply lines. Check the recipient. Use a trusted direct channel. An email reply reveals the sender’s address and may include a signature or quoted thread.
 3. For paper, print [the worksheet](family-conversation.html) single-sided or save it as a PDF. Give each adult a blank copy. Page 1 works on its own. Page 2 adds optional Christian education questions. Use page 3 together for decisions only. Keep private notes at home.

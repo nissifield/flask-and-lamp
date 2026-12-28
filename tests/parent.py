@@ -66,6 +66,15 @@ def rejected(base, status, **headers):
         raise AssertionError("Unexpected access")
 
 
+EXPIRED = "https://expired.invalid/reference?part=1#example"
+PRIVATE = ("expired.invalid", "Private reference", "Private explanation", "Checked the private draft",
+           "Used for ideas or editing", "AI generated part or all of the work")
+
+
+def no_declaration(text):
+    assert all(value not in text for value in PRIVATE)
+
+
 def plan_checks():
     p = dict(name="Learner", devices=[dict(mac=mac, name="Tablet")], pauses=[
         dict(days="weekdays", start="20:00", end="07:00")], lists=["Games", "Exceptions"])
@@ -85,6 +94,32 @@ def plan_checks():
     entry = dict(ref="Quiz A", date="2028-02-29", kind="Paper", status="Reviewed", score=0,
                  feedback="", note="", next="", role="Learner", followup="2028-03-01")
     validate_records([entry])
+    link = dict(label="Private reference", url=EXPIRED)
+    statement = dict(use="Unsure", contribution="", description="Private explanation", links=[link])
+    for use in ("", "No AI used", "Used for ideas or editing", "AI generated part or all of the work", "Unsure"):
+        validate_records([dict(entry, declaration=dict(statement, use=use))])
+    invalid = [None, {}, dict(statement, use="assessed"), dict(statement, score=100),
+               dict(statement, contribution="x" * 401), dict(statement, description="two\nlines"),
+               dict(statement, links=[link] * 4), dict(statement, links=[dict(link, label=" ")]),
+               dict(statement, links=[dict(link, label="x" * 81)])]
+    for url in ("javascript:void(0)", "data:text/plain,abc", "http://expired.invalid", "file:///tmp",
+                "https://user:password@expired.invalid/leaf", "https://@expired.invalid",
+                "https://expired.invalid/path with spaces", "https://expired.invalid:99999/",
+                "https:///no-host", "https://bad%20host.invalid/", EXPIRED + "x" * 513):
+        invalid.append(dict(statement, links=[dict(link, url=url)]))
+    for declaration in invalid:
+        try:
+            validate_records([dict(entry, declaration=declaration)])
+        except ValueError as error:
+            assert "expired.invalid" not in str(error)
+        else:
+            raise AssertionError("Accepted unsafe declaration")
+    p["goals"] = [dict(task="Read", target="2028-02-29", stage="Planned",
+                       records=[dict(entry, declaration=statement)])]
+    files = preview(plan, 0, "Tue", "21:00", "games.example")["exports"]
+    assert set(files) == {"router", "block", "allow"}
+    no_declaration(json.dumps(files))
+    del p["goals"]
     for bad in [dict(score=False), dict(score=101), dict(score=-1), dict(score="0"),
                 dict(kind="Reviewer comment"), dict(status="Assigned"), dict(status="Unreturned"),
                 dict(note="hidden\nline"), dict(feedback="x"*241), dict(next="x"*121),
@@ -128,6 +163,43 @@ def plan_checks():
         raise AssertionError("Invalid device accepted")
 
 
+def check_sheet_privacy(page):
+    # Add throwaway sheets to this tab only, with a private declaration still open.
+    page.evaluate("""pack => {
+        plan.providers = [pack];
+        plan.week = {start:'2027-02-22', days:[0], review:0, tasks:[]};
+        providerLibrary.render();
+        learningWeek.render();
+        el('provider-library').open = true;
+        el('week-panel').open = true;
+        window.print = () => { window.printText = document.body.innerText; };
+    }""", json.loads((ROOT / "portal/sample-provider.json").read_text()))
+    saved = page.locator("#provider-saved")
+    saved.locator(":scope > details > summary").click()
+    saved.locator("summary", has_text="Which bridge").click()
+    for button, printable, expected in [
+        (page.locator("#teach-save"), page.locator("#teach-print"), "2027-02-22"),
+        (saved.get_by_text("Save learner sheet").first, saved.get_by_text("Print learner sheet").first,
+         "Which bridge holds more?"),
+    ]:
+        with page.expect_download() as event:
+            button.click()
+        sheet = event.value.path().read_text()
+        assert expected in sheet
+        no_declaration(sheet)
+        printable.click()
+        printed = page.evaluate("window.printText")
+        assert expected in printed
+        no_declaration(printed)
+    page.evaluate("""() => {
+        delete plan.providers;
+        delete plan.week;
+        el('provider-library').open = el('week-panel').open = false;
+        providerLibrary.render();
+        learningWeek.render();
+    }""")
+
+
 def review_work(page):
     # A manual review and its export must stay on the private planner.
     origin = page.evaluate('location.origin')
@@ -142,6 +214,21 @@ def review_work(page):
     page.fill("#work-date", "2027-02-23")
     page.fill("#work-score", "0")
     page.fill("#work-note", "Private folder seven https://reference.invalid/private")
+    page.press("#declaration summary", "Enter")
+    expect(page.locator("#declaration-use")).to_have_value("")
+    page.select_option("#declaration-use", "Used for ideas or editing")
+    page.fill("#declaration-contribution", "Checked the private draft")
+    page.fill("#declaration-description", "Private explanation")
+    fields = page.locator("#declaration-links input")
+    fields.nth(0).fill("Private reference")
+    fields.nth(1).fill("javascript:void(0)")
+    page.press("#work-save", "Enter")
+    expect(page.locator("#message")).to_contain_text("HTTPS reference")
+    expect(page.locator("#work-list article")).to_have_count(0)
+    expect(page.locator("#work-score")).to_have_value("0")
+    fields.nth(1).fill(EXPIRED)
+    fields.nth(2).fill("Second source")
+    fields.nth(3).fill("https://second.invalid/notes")
     page.fill("#work-feedback", "Explain leaf shape")
     page.fill("#work-next", "Draw a leaf")
     page.fill("#work-followup", "2027-02-27")
@@ -149,6 +236,17 @@ def review_work(page):
     page.press("#work-save", "Enter")
     expect(page.locator("#work-message")).to_have_text("Saved Seed quiz A")
     expect(page.locator("#work-list")).to_contain_text("Attempted · 0%")
+    expect(page.locator("#work-list a")).to_have_count(0)
+    page.click("#work-list .private-declaration summary")
+    expect(page.locator("#work-list")).to_contain_text(EXPIRED)
+    expect(page.locator("#work-list")).to_contain_text("Second source")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    check_sheet_privacy(page)
+    page.emulate_media(media="print")
+    expect(page.locator("#declaration")).to_be_hidden()
+    expect(page.locator("#work-list .private-note")).to_be_hidden()
+    expect(page.locator("#work-list .private-declaration")).to_be_hidden()
+    page.emulate_media(media="screen")
     page.fill("#work-ref", "seed QUIZ a")
     page.select_option("#work-kind", "Kolibri")
     page.click("#work-save")
@@ -170,17 +268,32 @@ def review_work(page):
     page.select_option("#work-filter", "Attempted")
     page.get_by_role("button", name="Edit record").click()
     expect(page.locator("#work-score")).to_have_value("0")
+    expect(fields.nth(1)).to_have_value(EXPIRED)
+    page.select_option("#declaration-use", "AI generated part or all of the work")
+    fields.nth(2).fill("")
+    fields.nth(3).fill("")
+    expect(page.locator("#work-score")).to_have_value("0")
     page.select_option("#work-status", "Needs revision")
     page.press("#work-save", "Enter")
     expect(page.locator("#work-list")).to_contain_text("Needs revision · 0%")
+    expect(page.locator("#work-list")).not_to_contain_text("Second source")
+    expect(page.locator("#work-list")).to_contain_text("AI generated part or all")
     page.fill("#work-through", "2027-02-24")
     expect(page.locator("#work-list article")).to_have_count(1)
     page.select_option("#work-recipient", "Educator handover")
+    expect(page.locator("#work-print")).to_be_disabled()
     page.select_option("#work-phase", "Ready for review")
+    page.fill("#handover-role", "School coordinator")
+    page.fill("#handover-goals", "Write a clear comparison")
+    page.fill("#handover-responsibility", "Reviewer checks the conclusion")
+    page.fill("#handover-return", "2027-03-01")
+    page.fill("#handover-questions", "Which example needs detail?")
     page.check("#work-list input")
     preview = page.locator("#work-preview").text_content()
     for included in ("Educator handover · Ready for review", "Explain leaf shape",
-                     "Learner · 2027-02-27 · Draw a leaf"):
+                     "Learner · 2027-02-27 · Draw a leaf", "Review period · 2027-02-23 to 2027-02-24",
+                     "School coordinator", "Write a clear comparison", "Reviewer checks the conclusion",
+                     "Return by · 2027-03-01", "Which example needs detail?", "Reviewer comments"):
         assert included in preview
     for excluded in ("Sam", "Seed quiz A", "Private folder", "Leaf ID B", "0%", "seedlings", mac):
         assert excluded not in preview
@@ -188,18 +301,51 @@ def review_work(page):
         page.click("#work-export")
     assert event.value.suggested_filename == "family-portfolio.txt"
     assert event.value.path().read_text().strip() == preview
+    no_declaration(preview)
+    page.click("#work-print")
+    assert page.evaluate("window.printText").strip() == preview
+    assert not page.locator("#handover-print").count()
+    assert not page.evaluate("document.body.classList.contains('print-handover')")
+    with page.expect_download() as report:
+        page.click("#progress-export")
+    assert "School coordinator" not in report.value.path().read_text()
+    no_declaration(report.value.path().read_text())
     page.check("#work-marks")
     page.check("#work-tasks")
     expect(page.locator("#work-preview")).to_contain_text("Seed quiz A")
     expect(page.locator("#work-preview")).to_contain_text("0%")
     expect(page.locator("#work-preview")).not_to_contain_text("Private folder")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    no_declaration(page.locator("#work-preview").text_content())
+    # Inspect each mobile save payload as well as the browser downloads above.
+    page.evaluate("""() => {
+        window.LampNative = {save: (name, text) => { window.savedCopy = {name, text}; }};
+    }""")
+    for recipient in ("Family portfolio", "Learner feedback", "Educator handover"):
+        page.select_option("#work-recipient", recipient)
+        page.click("#work-export")
+        copy = page.evaluate("window.savedCopy")
+        assert copy and copy["name"] == "family-portfolio.txt", recipient
+        assert copy["text"].startswith(recipient + " · Draft")
+        no_declaration(copy["text"])
+        for excluded in ("School coordinator", "Reviewer checks", "Which example", "0%", "Seed quiz A"):
+            assert excluded not in copy["text"]
+        expect(page.locator("#work-phase")).to_have_value("Draft")
+        expect(page.locator("#handover-role")).to_have_value("")
+        expect(page.locator("#work-print")).to_be_hidden()
+        if recipient != "Educator handover":
+            expect(page.locator("#handover")).to_be_hidden()
+    page.evaluate("() => { delete window.LampNative; delete window.savedCopy; }")
     page.get_by_role("button", name="Plan next step").click()
     expect(page.locator("#task")).to_have_value("Draw a leaf")
     expect(page.locator("#target")).to_have_value("2027-02-27")
     page.get_by_role("button", name="Reuse feedback").click()
     expect(page.locator("#work-note")).to_have_value("")
     expect(page.locator("#work-feedback")).to_have_value("Explain leaf shape")
+    expect(fields.nth(1)).to_have_value("")
+    expect(page.locator("#declaration-description")).to_have_value("")
+    page.press("#declaration summary", "Enter")
+    page.select_option("#declaration-use", "No AI used")
     page.fill("#work-ref", "Seed quiz A revision")
     page.fill("#work-date", "2027-02-27")
     page.select_option("#work-kind", "Oral")
@@ -208,6 +354,37 @@ def review_work(page):
     expect(page.locator("#work-list article")).to_have_count(3)
     expect(page.locator("#work-export")).to_be_disabled()
     expect(page.locator("#work-preview")).not_to_contain_text("Seed quiz")
+    revision = page.locator("#work-list article").first
+    expect(revision).to_contain_text("No AI used")
+    revision.get_by_role("button", name="Edit record").click()
+    page.click("#declaration-clear")
+    page.click("#work-save")
+    expect(revision.locator(".private-declaration")).to_have_count(0)
+    assert page.evaluate("!('declaration' in plan.people[0].goals[0].records[2])")
+    # Transcribe a returned paper review and schedule a follow-up. Never create a reviewer account.
+    page.fill("#work-ref", "Coordinator return")
+    page.fill("#work-date", "2027-03-01")
+    page.select_option("#work-kind", "Reviewer comment")
+    expect(page.locator("#work-score")).to_be_disabled()
+    page.select_option("#work-status", "Needs revision")
+    page.fill("#work-feedback", "Add one comparison in the conclusion")
+    page.fill("#work-next", "Revise the comparison")
+    page.fill("#work-followup", "2027-03-04")
+    page.select_option("#work-role", "Learner")
+    page.click("#work-save")
+    returned = page.locator("#work-list article").first
+    expect(returned).to_contain_text("Learner · 2027-03-04 · Revise the comparison")
+    returned.get_by_role("button", name="Plan next step").click()
+    expect(page.locator("#target")).to_have_value("2027-03-04")
+    expect(page.locator("#task")).to_have_value("Revise the comparison")
+    page.press("#add-goal button", "Enter")
+    expect(page.locator("#goal-task-1")).to_have_value("Revise the comparison")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.locator("#milestones form").last.get_by_text("Remove milestone").click()
+    expect(page.locator("#goal-task-1")).to_have_count(0)
+    page.once("dialog", lambda dialog: dialog.accept())
+    returned.get_by_text("Remove record").click()
+    expect(page.locator("#work-list article")).to_have_count(3)
     # Saving the milestone again must preserve its history.
     page.press("#milestones button:first-of-type", "Enter")
     expect(page.locator("#goal-stage-0")).to_be_focused()
@@ -431,14 +608,28 @@ def check(browser, directory):
         page.fill("#first-review", "2028-04-01")
         expect(page.locator("#add-term button")).to_be_disabled()
         expect(page.locator("#term-status")).to_contain_text("already")
+        page.select_option("#work-recipient", "Educator handover")
+        page.fill("#handover-role", "School coordinator")
+        page.fill("#handover-questions", "Private question")
         page.fill("#work-note", "Private draft")
+        page.press("#declaration summary", "Enter")
+        page.fill("#declaration-description", "Private explanation")
+        page.locator("#declaration-links input").nth(1).fill(EXPIRED)
         page.check("#work-list article:first-child input")
         page.fill("#task", "Private draft")
         page.fill("#person", "Adult")
         page.click("#add-person button")
         expect(page.locator("#heading")).to_have_text("Adult")
         expect(page.locator("#work-note")).to_have_value("")
+        expect(page.locator("#handover-role")).to_have_value("")
+        expect(page.locator("#handover-questions")).to_have_value("")
+        assert "School coordinator" not in page.locator("#work-preview").text_content()
+        expect(page.locator("#work-print")).to_be_disabled()
         expect(page.locator("#work-list article")).to_have_count(0)
+        expect(page.locator("#declaration-description")).to_have_value("")
+        expect(page.locator("#declaration-links input").nth(1)).to_have_value("")
+        no_declaration(page.locator("#work-list").text_content())
+        assert "expired.invalid" not in page.content()
         expect(page.locator("#work-export")).to_be_disabled()
         assert "Seed quiz A" not in page.content() and "Private folder" not in page.content()
         expect(page.locator("#task")).to_have_value("")
@@ -462,13 +653,15 @@ def check(browser, directory):
         page.press("#logout", "Enter")
         expect(page.get_by_role("heading", name="Planner locked")).to_be_focused()
         assert mac not in page.content() and "seedlings" not in page.content()
-        assert "Private folder" not in page.content()
+        assert "Private folder" not in page.content() and "expired.invalid" not in page.content()
+        assert page.evaluate("referenceRows.length === 0")
         server.wait(timeout=5)
         assert not errors, errors
     finally:
         server.terminate()
         server.wait()
     assert (private / "plan.json").stat().st_mode & 0o777 == 0o600
+    assert "School coordinator" not in (private / "plan.json").read_text()
     snapshot.write_text(json.dumps(dict(taken=int(time.time()) - 86500, devices={})))
     server, link = start()
     try:
@@ -482,6 +675,8 @@ def check(browser, directory):
             "Willow Bend · Week 10 · Present evidence, respond to questions and revise a design.")
         expect(page.locator("#work-list article")).to_have_count(3)
         expect(page.locator("#work-list")).to_contain_text("Private folder seven")
+        expect(page.locator("#work-list")).to_contain_text(EXPIRED)
+        expect(page.locator("#work-list")).to_contain_text("AI generated part or all of the work")
         # Hold a fictional save response until after the owner signs out.
         pending = []
         page.route("**/save", lambda route: pending.append(route))
@@ -498,7 +693,8 @@ def check(browser, directory):
         assert not page.evaluate("busy")
         assert page.evaluate("plan === null && leases === null && pairings === null")
         assert mac not in page.content() and "seedlings" not in page.content()
-        assert "Private folder" not in page.content()
+        assert "Private folder" not in page.content() and "expired.invalid" not in page.content()
+        assert page.evaluate("referenceRows.length === 0")
         assert not errors, errors
     finally:
         server.terminate()

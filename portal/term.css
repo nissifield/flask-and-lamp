@@ -73,8 +73,10 @@ summary { font-size:1.4rem }
 #selection li { padding:.45rem 0 }
 #selection { padding-left:1.4rem }
 #handouts { display:none }
+:root { --term-title:"Willow Bend" }
+:root[data-term="harbour"] { --term-title:"Harbour Lights" }
 @page {
- @bottom-right { content:"Willow Bend   ·   " counter(page) " / " counter(pages); font:9pt system-ui,sans-serif; color:#335749 }
+ @bottom-right { content:var(--term-title) "   ·   " counter(page) " / " counter(pages); font:9pt system-ui,sans-serif; color:#335749 }
 }
 @page letter-paper { size:letter }
 @media print {
@@ -98,7 +100,7 @@ summary { font-size:1.4rem }
  .single-week .introduction,.single-week .start,.single-week .parent-intro,.single-week section:not(.chosen),
  .notebook .sheet,.selected-pages main { display:none }
  .single-week section.chosen { break-before:auto }
- .single-week .lesson::before { content:"Willow Bend · 20–35 minutes each day"; font-weight:700 }
+ .single-week .lesson::before { content:var(--term-title) " · 20–35 minutes each day"; font-weight:700 }
  .single-week .lesson::after { content:"An adult can help read and set up. Try each task yourself. Return your work or explain it aloud. Include a question for your teacher."; display:block; border-top:1px solid; padding-top:2mm }
  .selected-pages #handouts { display:block }
  #handouts article + article { break-before:page }

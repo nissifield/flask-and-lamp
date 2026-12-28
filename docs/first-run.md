@@ -10,6 +10,8 @@ python3 classroom/preflight.py
 
 This checks the default project only. Review the architecture, installed memory, available storage, both ports and any existing volume or account file. Allow space for selected materials, downloads and a separate recovery copy. There is no validated minimum for the full curriculum. The x86-64 rehearsal does not establish Raspberry Pi performance.
 
+If you have a capacity plan, pass your own minimums with `--memory-mib` and `--storage-gib`. For example, `python3 classroom/preflight.py --memory-mib 2048 --storage-gib 20` checks for 2 GiB of installed memory and 20 GiB free on the volume filesystem. These example targets are illustrative. Include room for your own imports, updates and recovery workflow.
+
 **Existing installation or custom configuration** — find the original project name, volume, Compose files and owner account. Use the existing logins. Never run a second starter or remove a volume to clear an error. For lost storage, use [recovery](recovery.md). A missing account file does not mean the classroom is empty.
 
 ## New installation

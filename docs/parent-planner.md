@@ -283,6 +283,22 @@ Use the planner-only note for a filing reminder. Add learner feedback, a next st
 
 Filter by milestone, date or status, then select individual records. Choose a family portfolio, learner feedback or educator handover, and mark the copy's review stage. The preview omits the profile name, device details and planner-only notes. Task text, references and scores are optional. Read the preview for personal details in free text before choosing **Save selected text**. This saves a separate file named `family-portfolio.txt`. Arrange delivery with the recipient yourself. Nothing is submitted to a school or written to Kolibri. The full progress report is a different file that includes the profile name.
 
+### Prepare an educator handover without sharing a login
+
+Select one learner, set the date filters and choose individual records. Under **Prepare for**, choose **Educator handover**. The preview uses the selected records’ earliest and latest dates wherever a filter is blank. Add a recipient role, agreed goals, responsibilities, return date and questions if useful. For example, ask a school coordinator to check a written comparison and return one suggestion on Friday. Use short task references only if the reviewer needs them. Check all feedback for private details.
+
+Mark the copy **Draft**, **Ready for review** or **Reviewed**. These labels record your own assessment of the copy. They do not confirm delivery or approval. **Print selected handover** in a browser prints just the preview, including space for the reviewer to write back. On a phone, use **Save selected text** and print the file from a trusted device. The role and questions live only in the current tab until you print or save a copy. Changing the recipient, switching profiles or saving the plan clears these details, the review stage and the optional sharing choices.
+
+Use **Reviewer comment** to record a response from paper, conversation or your existing school channel. Enter the feedback, agreed next step, responsible role and check-in date. Use **Plan next step**, check the new milestone and choose **Add milestone** to schedule it. A family working independently can use **Family portfolio** throughout. No account, invitation, Kolibri coach access or shared planner credentials are needed.
+
+### Record an optional declaration about assistance
+
+In **Record work**, open **How the work was made**. Ask what the learner did, checked or changed. Choose **No AI used**, **Used for ideas or editing**, **AI generated part or all of the work**, **Unsure**, or leave it blank. A missing declaration says nothing about how the learner worked. Agree on permitted help yourself. To request a demonstration or revision, use the ordinary feedback and next-step fields. Only the adult sets marks. There is no AI connection, detector or automatic grading.
+
+An offline description, a paper note or a short excerpt checked by an adult is sufficient. Never require an account or public transcript. A shared chat can expose names, prompts or other conversations. Keep private chats, passwords and access tokens out. If useful, add up to three labels and HTTPS addresses with domain names. Labels allow 80 characters, addresses 512 and each explanation 400. The planner stores them as plain text and never visits them. An expired reference can stay beside the offline explanation.
+
+The declaration stays with one work record in the private planner and protected backups. All adults with planner access can read it. Keep it out of the feedback field if it should remain private. Declarations are excluded from printouts, reports, learner views and exported files. Use **Edit record** to correct an entry. Empty both reference fields to remove one link, or choose **Clear declaration and references**, then **Save correction** to remove the whole declaration. Existing backups remain separate.
+
 ### Use a provider pack
 
 Open **Provider library** in the private planner. Try the [fictional bridge pack](../portal/sample-provider.json) or a [compatible pack](provider-format.md) from a trusted educator. Select a JSON file or paste its contents. Choose **Preview pack**, check the publisher, edition, permissions, lessons and questions, then confirm and choose **Save pack locally**. Preview checks the format. It cannot authenticate the publisher or decide if content suits your learner. Leave private answer guides out of the library.

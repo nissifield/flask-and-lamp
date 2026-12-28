@@ -31,7 +31,10 @@ class Child(unittest.TestCase):
                            checked=NOW, state="released", pause_until=0, allow_until=0)
         sample = dict(date="2027-01-02", kind="Paper", ref="Private edition", status="Reviewed", score=0,
                       note="Private note", feedback="Private feedback", next="Redo the map",
-                      role="Parent", followup="2027-01-06")
+                      role="Parent", followup="2027-01-06",
+                      declaration=dict(use="Unsure", contribution="Private contribution",
+                                       description="Private source", links=[
+                                           dict(label="Private citation", url="https://expired.invalid/brief")]))
         goal = dict(task="Private goal", target="2027-01-02", stage="Practising", records=[sample])
         activity = dict(name="Reader", task="Private outing", material="Private item", day=0, mode="Outing",
                         optional=False, done=False, minutes=30)
@@ -74,6 +77,7 @@ class Child(unittest.TestCase):
         result = self.call("request")
         self.assertEqual(result, dict(now=NOW, state="available", next=None, request="none", can_request=False))
         for key in (MAC, IP, "Reader", "Private goal", "Private note", "Private edition", "Private feedback",
+                    "Private contribution", "Private source", "Private citation", "expired.invalid", "Unsure",
                     "Private outing", "Private item", "paper-bridges", "Example Learning Club", "games.example", self.token, TAG):
             self.assertNotIn(key, json.dumps(result))
         self.assertNotIn(self.token, self.week.with_suffix(".child").read_text())

@@ -2,118 +2,29 @@
 // The teaching week is a private working sheet. It never modifies network schedules.
 const learningWeek = (() => {
   const get = id => document.getElementById('teach-' + id);
+  // Refresh from both terms with python3 classroom/week_templates.py --refresh.
   const templates = [
-  [
-    "A place at the bend",
-    "Grid paper, pencil, counters.",
-    [
-      "Notice a place",
-      "Read for direction",
-      "Count the spaces",
-      "Invent map symbols",
-      "Guide a visitor"
-    ]
-  ],
-  [
-    "The basket on the step",
-    "Eighteen counters, three paper circles.",
-    [
-      "Who stopped to help?",
-      "Find the missing guest",
-      "Make equal packs",
-      "Design for everyone",
-      "Host a small gathering"
-    ]
-  ],
-  [
-    "A bridge made of paper",
-    "Two identical paper sheets, two books of equal height, pencils.",
-    [
-      "A strong foundation",
-      "Choose precise verbs",
-      "Measure a span",
-      "Test a fold",
-      "Report the result"
-    ]
-  ],
-  [
-    "The willow nursery",
-    "Grid paper, pencil, two colours or patterns.",
-    [
-      "A tiny beginning",
-      "Read a field notebook",
-      "Track growth",
-      "Turn numbers into a picture",
-      "Write to the gardener"
-    ]
-  ],
-  [
-    "The halfway picnic",
-    "Two equal paper rectangles, twelve counters, previous work.",
-    [
-      "Share a meal",
-      "Edit a muddled note",
-      "Compare shares",
-      "Check a claim",
-      "Take stock"
-    ]
-  ],
-  [
-    "The market purse",
-    "Paper coins worth one dollar each, pencil, scrap paper.",
-    [
-      "Count the cost",
-      "Read a persuasive sign",
-      "Budget for supplies",
-      "Write a checking routine",
-      "Open a pretend stall"
-    ]
-  ],
-  [
-    "A tale of two notices",
-    "Paper strips, pencil, coloured pencils.",
-    [
-      "Remember the crossing",
-      "Compare two sources",
-      "Make a timeline",
-      "Curate an object",
-      "Record an interview"
-    ]
-  ],
-  [
-    "A quiet corner",
-    "Grid paper, sixteen paper squares, pencil.",
-    [
-      "Make room to listen",
-      "Hear two voices",
-      "Read a survey",
-      "Design the room",
-      "Hold a council"
-    ]
-  ],
-  [
-    "A lantern for the hall",
-    "Paper, pencil, a card, desk lamp or supplied observations.",
-    [
-      "Where does light go?",
-      "Paint with words",
-      "Make a border",
-      "Test a shadow",
-      "Make an exhibition panel"
-    ]
-  ],
-  [
-    "Welcome to Willow Bend",
-    "Earlier work, three sheets of paper, counters.",
-    [
-      "Many parts, one exhibition",
-      "Write the opening speech",
-      "Solve the last order",
-      "Check your evidence",
-      "Open the doors"
-    ]
-  ]
-];
+    ["Willow Bend 1", "A place at the bend", "Grid paper, pencil, counters.", ["Notice a place", "Read for direction", "Count the spaces", "Invent map symbols", "Guide a visitor"]],
+    ["Willow Bend 2", "The basket on the step", "Eighteen counters, three paper circles.", ["Who stopped to help?", "Find the missing guest", "Make equal packs", "Design for everyone", "Host a small gathering"]],
+    ["Willow Bend 3", "A bridge made of paper", "Two identical paper sheets, two books of equal height, pencils.", ["A strong foundation", "Choose precise verbs", "Measure a span", "Test a fold", "Report the result"]],
+    ["Willow Bend 4", "The willow nursery", "Grid paper, pencil, two colours or patterns.", ["A tiny beginning", "Read a field notebook", "Track growth", "Turn numbers into a picture", "Write to the gardener"]],
+    ["Willow Bend 5", "The halfway picnic", "Two equal paper rectangles, twelve counters, previous work.", ["Share a meal", "Edit a muddled note", "Compare shares", "Check a claim", "Take stock"]],
+    ["Willow Bend 6", "The market purse", "Paper coins worth one dollar each, pencil, scrap paper.", ["Count the cost", "Read a persuasive sign", "Budget for supplies", "Write a checking routine", "Open a pretend stall"]],
+    ["Willow Bend 7", "A tale of two notices", "Paper strips, pencil, coloured pencils.", ["Remember the crossing", "Compare two sources", "Make a timeline", "Curate an object", "Record an interview"]],
+    ["Willow Bend 8", "A quiet corner", "Grid paper, sixteen paper squares, pencil.", ["Make room to listen", "Hear two voices", "Read a survey", "Design the room", "Hold a council"]],
+    ["Willow Bend 9", "A lantern for the hall", "Paper, pencil, a card, desk lamp or supplied observations.", ["Where does light go?", "Paint with words", "Make a border", "Test a shadow", "Make an exhibition panel"]],
+    ["Willow Bend 10", "Welcome to Willow Bend", "Earlier work, three sheets of paper, counters.", ["Many parts, one exhibition", "Write the opening speech", "Solve the last order", "Check your evidence", "Open the doors"]],
+    ["Harbour Lights 1", "A harbour newspaper", "Paper, pencil, counters or marks.", ["Keep an honest record", "Listen to the lookout", "Count in groups of ten", "Test a counting method", "Check the front page"]],
+    ["Harbour Lights 2", "The wind desk", "Paper, pencil, two paper strips.", ["Listen in a storm", "Find the hidden wind", "Compare the observations", "Make a tiny wind flag", "Choose a headline"]],
+    ["Harbour Lights 3", "Postcards from the shore", "Paper, pencil, ruler or square grid.", ["Notice a living world", "Match a mystery animal", "Enlarge a sketch", "Sort by a feature", "Design a picture key"]],
+    ["Harbour Lights 4", "The delivery boat", "Paper, pencil, counters or marks.", ["Share a task", "Edit a muddled message", "Pack every copy", "Test a paper hull", "Tell the boat crew"]],
+    ["Harbour Lights 5", "The first edition", "Paper and pencil. Earlier work optional.", ["Ask for advice", "Correct a report", "Check the print run", "Challenge a test", "Publish a correction"]],
+    ["Harbour Lights 6", "The missing bell", "Paper, pencil, ruler or paper strip.", ["Hear a quiet call", "Build suspense", "Measure gaps in time", "Investigate a vibration", "Write a sound puzzle"]],
+    ["Harbour Lights 7", "A patchwork sail", "Paper, pencil, square grid or folded paper.", ["Offer a skill", "Give a clear instruction", "Find equivalent parts", "Compare two fabrics", "Defend a design"]],
+    ["Harbour Lights 8", "Yesterday at the quay", "Paper, pencil, counters or marks.", ["Pass on a memory", "Compare two sources", "Build a time line", "Read the changing shore", "Label a museum piece"]],
+    ["Harbour Lights 9", "The travelling press", "Paper, pencil, twelve paper squares or marks.", ["Welcome a stranger", "Invite a new reader", "Compare two routes", "Debug a delivery rule", "Send a test copy"]],
+    ["Harbour Lights 10", "Harbour Lights goes to print", "Paper and pencil. Earlier work optional.", ["Choose a helpful word", "Rewrite for a reader", "Plan a final run", "Review the evidence", "Present the special edition"]]
+  ];
   let preview, undo, roster, offered, initialised = false;
   const iso = (start, offset) => {
     const value = new Date(start + 'T00:00:00Z');
@@ -170,9 +81,9 @@ const learningWeek = (() => {
         }
       }
     } else if (choice !== 'blank') {
-      const [title, materials, activities] = templates[+choice];
+      const [label, , materials, activities] = templates[+choice];
       activities.forEach((task,i) => tasks.push({
-        name:'', task:'Willow Bend ' + (+choice+1) + ' · ' + task, material:materials,
+        name:'', task:label + ' · ' + task, material:materials,
         mode:'Together', minutes:25, day:days[Math.floor(i * days.length / activities.length)],
         optional:false, done:false
       }));
@@ -215,13 +126,51 @@ const learningWeek = (() => {
     options(get('goal'), [['','Write an activity'], ...choices]);
     get('goal').disabled = !choices.length;
   }
+  function visible(t) {
+    return (!t.name || t.name === get('person').value) && (!get('short').checked || !t.optional);
+  }
+  function resume() {
+    const sheet = plan.week;
+    const task = sheet.days.map(d => sheet.tasks.find(t => t.day === d && visible(t) && !t.done)).find(Boolean);
+    if (!task) return note('No unfinished activities on this sheet. Check Essentials only if you expected more.');
+    get('view').value = task.day;
+    draw();
+    note('Next · ' + task.task);
+    get('output').querySelector('[data-next]')?.focus();
+  }
+  function previewMove() {
+    const sheet = plan.week, who = get('person').value, view = get('view').value;
+    const target = get('target').value, box = get('changes');
+    get('move-day').disabled = true;
+    box.replaceChildren();
+    const warn = text => { box.append(node('p',text)); return []; };
+    if (!who || view === 'week') return warn('Choose one learner and one day above.');
+    if (!target) return warn('Choose another available day.');
+    const moved = sheet.tasks.filter(t => t.name === who && t.day === +view &&
+      t.mode !== 'Fixed' && !t.done && visible(t));
+    if (!moved.length) return warn('No unfinished flexible work for this learner on this day.');
+    const tasks = sheet.tasks.filter(t => t.day === +target && (!t.name || t.name === who));
+    const minutes = [...tasks, ...moved].reduce((sum,t) => sum + t.minutes, 0);
+    box.append(node('p', who + ' · ' + dayName(sheet.start,+view) + ' → ' + dayName(sheet.start,+target)));
+    for (const t of moved) box.append(node('p', t.task + ' · ' + t.minutes + ' min'));
+    box.append(node('p', 'New total for that day including shared and optional work · ' + minutes + ' min'));
+    if (tasks.some(t => t.mode === 'Fixed')) box.append(node('p','A fixed event is already scheduled that day.'));
+    if (sheet.tasks.filter(t => (t.day === +target || moved.includes(t)) &&
+        t.mode === 'Adult help' && !t.done).length > 1) box.append(node('p','Plan separate adult help times.'));
+    get('move-day').disabled = false;
+    return moved;
+  }
   function draw() {
     const sheet = plan.week;
     if (!sheet) return;
     const view = get('view').value, who = get('person').value;
     const days = sheet.days.filter(d => view === 'week' || +view === d);
-    const tasks = sheet.tasks.filter(t => days.includes(t.day) && (!t.name || t.name === who)
-        && (!get('short').checked || !t.optional));
+    const tasks = sheet.tasks.filter(t => days.includes(t.day) && visible(t));
+    const targets = sheet.days.filter(d => view !== 'week' && d !== +view);
+    options(get('target'), [['','Choose a day'], ...targets.map(d=>[d,dayName(sheet.start,d)])]);
+    get('target').value = '';
+    get('target').disabled = !who || !targets.length;
+    previewMove();
     const output = get('output');
     const materials = [...new Set(tasks.map(t=>t.material).filter(Boolean))];
     output.replaceChildren(node('h3', (who || 'Shared activities') + ' · ' + sheet.start),
@@ -238,6 +187,10 @@ const learningWeek = (() => {
         const row = node('article');
         row.append(node('b', (task.done ? 'Done · ' : '') + task.task),
           node('p', [task.mode, task.minutes + ' min',task.optional ? 'Optional' : 'Essential'].join(' · ')));
+        if (!task.done && !output.querySelector('[data-next]')) {
+          row.dataset.next = '';
+          row.tabIndex = -1;
+        }
         const tools = node('div');
         tools.append(button(task.done ? 'Reopen' : 'Finish', () =>
           change(index,t=>{ t.done=!t.done; }, 'Activity updated. Record evidence separately in the learner’s profile.')));
@@ -280,7 +233,7 @@ const learningWeek = (() => {
       box.type='checkbox'; box.value=i; label.className='check';
       label.append(box,node('span')); get('days').append(label);
     }
-    templates.forEach(([title],i)=>get('template').add(new Option('Willow Bend ' + (i+1) + ' · ' + title,String(i))));
+    templates.forEach(([label,title],i)=>get('template').add(new Option(label + ' · ' + title,String(i))));
     el('week-settings').oninput = showDays;
     submit('week-settings',prepare);
     get('apply').onclick = () => {
@@ -309,6 +262,28 @@ const learningWeek = (() => {
         draw(); get('name').focus();
       });
     });
+    get('today').onclick = () => {
+      const day = plan.week.days.find(d=>iso(plan.week.start,d) === today());
+      if (day === undefined) return note('Today is outside the selected teaching days. Try Next unfinished activity.');
+      get('view').value = day;
+      draw();
+      get('view').focus();
+    };
+    get('next').onclick = resume;
+    get('target').onchange = previewMove;
+    get('move-day').onclick = () => {
+      const selectedTasks = previewMove();
+      if (!selectedTasks.length) return;
+      const destination = +get('target').value;
+      const next = structuredClone(plan.week);
+      for (const task of selectedTasks) next.tasks[plan.week.tasks.indexOf(task)].day = destination;
+      save(next, 'Day rescheduled. Shared and fixed work stayed in place.', () => {
+        get('view').value = destination;
+        el('teach-shift').open = false;
+        draw();
+        get('view').focus();
+      });
+    };
     for (const id of ['view','person','short']) get(id).onchange = draw;
     get('save').onclick = () => download('family-week.txt',
       [...get('output').querySelectorAll('h3,h4,p,b')].map(n=>n.textContent).join('\n'));
@@ -336,6 +311,9 @@ const learningWeek = (() => {
       get('name').value=get('material').value='';
     }
     get('live').hidden = !plan.week;
+    get('changes').replaceChildren();
+    get('target').replaceChildren();
+    get('move-day').disabled = true;
     el('teach-setup').open = !plan.week;
     get('template').options[1].disabled = get('template').options[2].disabled = !plan.week;
     if (!plan.week) get('template').value='blank';

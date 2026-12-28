@@ -1,5 +1,18 @@
 # Flask and Lamp pilot handoff
 
+## Harbour Lights and private review · 28 December 2026
+
+See the [open issue review](issue-review.md) for outstanding work, including the hold on #57. This development copy adds [Harbour Lights](curriculum.md), a second ten-week term for ages 7–10. Both printable terms feed the private planner. Run `python3 classroom/week_templates.py --refresh` after changing a lesson title, week or materials, and rebuild the parent app. Deploy the updated Caddy route and portal together.
+
+The planner can resume unfinished work and preview moving one learner’s flexible activities. Adult-entered references to AI use are private text only, with no external lookup or automatic assessment. Test a selected educator handover before sharing. Upgrade the validator, planner and gateway together. Back up the private planner independently before using declarations with existing records. Earlier builds may reject records with these fields.
+
+### Checks on this copy
+
+- All 39 runs of 13 browser suites in Chromium, Firefox and WebKit passed. The rehearsal included phone-width keyboard navigation, local-only invitations, separate regional drafts, isolated feedback, privacy on export and manual review. The Singapore and Philippine sources need direct confirmation. See [source notes](planning.md).
+- Both Android clients compiled and passed alignment checks with temporary certificates. Parent assets matched, and the generic package test rejected a household build. The Pixel 6 Pro rendered all 36 pages of six new PDFs with a disposable Android PDF reader without network permission. No production pairing or printing was attempted. The reader was removed.
+- The disposable x86-64 classroom stopped after import before generating logins, retried from the unconfigured state and refused a duplicate setup. The offline learner opened a book and submitted the quiz. A coach saw the saved result after recreation. Storage targets and ARM64 preflight behaviour used simulated data.
+- Synthetic OpenWrt checks, two-learner filter and pause recovery, simulated gateway lifecycle, setup interruption, archive history and offline verification passed. Archive checks use disposable keys, including a wrong key and a mismatched checksum. No scheduled backup was enabled on either machine.
+
 ## Teaching week and provider pilot · 28 December 2026
 
 The development branch includes the [four-day teaching week and pilot scorecard](weekly-pilot.md), [private work review and selected handover](parent-planner.md#return-paper-review-and-hand-over), [starter paper assessment](assessment.md), [educator publishing tools](provider-format.md) and [provider demonstration](provider-pilot.md). Start from the portal for blank sheets. Use the separate private planner for family records. Portal practice notes are publicly readable. Keep private marking guides and completed work off the portal.

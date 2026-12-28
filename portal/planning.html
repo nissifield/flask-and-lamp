@@ -20,7 +20,10 @@
 <p>Open the separate parent planner on your trusted computer or paired parent phone. Add a profile, then open <b>Plan my week</b>. Choose days, preview the plan and save. Use <b>Shared only</b> for group work. Choose one learner to include their own activities. Keep feedback under <b>Learning plan and progress</b>.</p>
 <p>If you host the planner, run <code>python3 parent/dashboard.py</code> from the project folder on that computer. Open the private link there. Never send that link to an educator or learner.</p>
 </details>
-<h2>Print a planning sheet</h2>
+<h2>Prepare a planning sheet</h2>
+<p>Edit the headings, topics and reminders here. Write personal answers on paper. Leave out names, grades, private feedback and contact details. This page does not load your records or send or save your entries. Reloading or leaving clears the draft.</p>
+<noscript>Print the blank family sheet below. To change the prompts in this browser, enable JavaScript.</noscript>
+<form id="editor" autocomplete="off" hidden>
 <p>Use one copy per learner for personal notes. These optional examples are planning aids. Confirm local requirements, assessment arrangements and dates with the relevant school or authority.</p>
 <label for="model">Planning format</label>
 <select id="model">
@@ -37,16 +40,77 @@
 <option value="tutor">Ask an educator about tutoring</option>
 </select>
 <p id="context" role="status"></p>
-<label for="sheet-name">Your heading, such as “Week 3 · Science”</label>
-<input type="text" id="sheet-name" autocomplete="off" maxlength="80" placeholder="Optional">
-<p>Use a topic or week only. Fill in private details on paper. This page sends no requests to educators and saves no entries.</p>
-<button type="button" id="planning-print" class="button">Print or save PDF</button>
+<aside id="sources" aria-label="Check this example" hidden>
+  <b>Official sources to check</b>
+  <ul id="source-links"></ul>
+  <p id="source-date"></p>
+  <p id="uncertainty"></p>
+  <p>External links require internet access. Check your current instructions before relying on a draft. These prompts are family choices. A school or provider may prefer a different format.</p>
+</aside>
+<div class="pair">
+  <label>Topic or week heading<input type="text" id="sheet-name" maxlength="70" placeholder="Week 3 · Science"></label>
+  <label>Paper size<select id="size"><option value="a4">A4</option><option value="letter">US Letter</option></select></label>
 </div>
-<section id="paper" aria-labelledby="paper-name">
+<details id="common">
+<summary>Reuse a topic and week across plans</summary>
+<p>Only these four entries follow you between planning examples in this tab. Tutoring enquiries stay separate. Clear everything before starting another learner.</p>
+<label>Learning area and goal<input id="goal" maxlength="100" placeholder="Compare the strength of two paper bridges"></label>
+<label>Materials or shared task<input id="materials" maxlength="100" placeholder="Folded paper, books and pencils"></label>
+<div class="pair">
+<label>Calendar or teaching days<input id="calendar" maxlength="60" placeholder="Term 1 · Tuesday and Thursday"></label>
+<label>Language and local year level<input id="language" maxlength="55" placeholder="Teaching language · Year level"></label>
+</div>
+</details>
+<details id="settings">
+<summary>Set this sheet’s schedule and labels</summary>
+<div class="pair">
+<label>Programme or arrangement<input id="programme" maxlength="60" placeholder="Independent, school or co-op"></label>
+<label>Country, state or province<input id="region" maxlength="45" placeholder="Optional local label"></label>
+<label>Review period<select id="period"><option value="">Choose later</option><option>Weekly</option><option>Monthly</option><option>Quarterly</option><option>Term</option><option>Other</option></select></label>
+<label>Reviewer role<input id="reviewer" maxlength="45" placeholder="Parent or adviser"></label>
+<label>Review date<input id="review" type="date"></label>
+<label>Date format<select id="date-format"><option value="dmy">DD/MM/YYYY</option><option value="mdy">MM/DD/YYYY</option><option value="ymd">YYYY-MM-DD</option></select></label>
+</div>
+</details>
+<fieldset id="sg-options" hidden>
+<legend>Singapore · Optional preparation dates</legend>
+<p>Tick only the checkpoints that apply. Enter a date only after confirming it for this learner. Each date stays separate from changes to teaching days. No reminders are sent.</p>
+<div id="checkpoints"></div>
+</fieldset>
+<fieldset id="ph-options" hidden>
+<legend>Philippines · School review</legend>
+<label>Copy to prepare<select id="ph-copy"><option value="tasks">Take-home checklist</option><option value="index">Portfolio index</option></select></label>
+<label>Competency from your outline<input id="competency" maxlength="100" placeholder="Compare two designs using a fair test"></label>
+<label>School-confirmed assessment arrangement<input id="school" maxlength="100" placeholder="Leave blank until confirmed"></label>
+<p>Practice at home is separate. Check with the school who will arrange and assess each task. Keep original and revised work in your own folder.</p>
+</fieldset>
+<details id="custom">
+<summary>Edit or omit prompts</summary>
+<p>Use the checkboxes to choose what prints. Edit the wording to fit your language or school outline. Leave space for handwriting.</p>
+<div id="prompts"></div>
+</details>
+<div class="actions">
+<a href="#paper">Preview below</a>
+<button type="button" id="reset-sheet">Reset this example</button>
+<button type="button" id="clear-all">Clear all drafts</button>
+</div>
+<p id="notice" role="status"></p>
+<p>Print a blank copy first, or save a PDF for offline use. Check page breaks and paper size in the print dialog. Keep the PDF private.</p>
+<button type="button" id="planning-print" class="button">Print or save PDF</button>
+</form>
+</div>
+<section id="paper" aria-labelledby="paper-name" tabindex="-1">
 <strong id="sheet-kind">Family week</strong>
 <h2 id="paper-name">Our plan</h2>
-<div id="blanks"></div>
+<div id="overview"></div>
+<div id="blanks">
+<p>Shared goal</p><p>Days and time to keep free</p><p>Activity and materials</p>
+<p>Practice and adult support</p><p>Work sample</p><p>Review and next step</p>
+</div>
+<div id="dates"></div>
+<small id="sheet-note">Family planning draft · Check local arrangements before use.</small>
 </section>
+<a href="#editor" class="back">Back to planning options</a>
 </main>
 <footer><a href="/">Back to the classroom</a> · <a href="/providers.html">Explore a provider sample</a></footer>
 </body></html>
