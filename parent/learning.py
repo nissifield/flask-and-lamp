@@ -30,7 +30,7 @@ def validate_week(week, people):
     check(isinstance(week["tasks"], list) and len(week["tasks"]) <= 60)
     names = {p["name"] for p in people}
     for task in week["tasks"]:
-        check(isinstance(task, dict) and set(task) - {"supplies", "support", "alternative"} == {
+        check(isinstance(task, dict) and set(task) - {"supplies", "support", "alternative", "evidenceId"} == {
             "name", "task", "material", "day", "mode", "optional", "done", "minutes"})
         text(task["name"], 48)
         check(not task["name"] or task["name"] in names)

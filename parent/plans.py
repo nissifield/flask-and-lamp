@@ -98,7 +98,7 @@ def validate_records(records):
     references = set()
     limits = {"ref": 80, "note": 240, "feedback": 240, "next": 120}
     for record in records:
-        require(type(record) is dict and set(record) - {"declaration"} == {
+        require(type(record) is dict and set(record) - {"declaration", "evidenceId"} == {
             "date", "kind", "status", "score", "role", "followup", *limits})
         if "declaration" in record:
             validate_declaration(record["declaration"])
@@ -129,7 +129,7 @@ def validate_records(records):
 def validate_goals(goals):
     require(type(goals) is list and len(goals) <= 46, "Use up to 46 milestones per teaching period.")
     for goal in goals:
-        require(type(goal) is dict and set(goal) - {"records"} == {"task", "target", "stage"})
+        require(type(goal) is dict and set(goal) - {"records", "evidenceId"} == {"task", "target", "stage"})
         task = goal["task"]
         require(isinstance(task, str) and task.strip() and len(task) <= 120 and task.isprintable(),
                 "Describe a milestone in 1 to 120 characters.")
@@ -137,6 +137,17 @@ def validate_goals(goals):
         require(goal["stage"] in ("Planned", "Practising", "Complete"))
         calendar_date(goal["target"])
         validate_records(goal.get("records", []))
+
+
+def evidence_sources(plan):
+    """Only these saved objects can acquire a private transfer identifier."""
+    yield from plan.get("week", {}).get("tasks", [])
+    for person in plan["people"]:
+        yield person
+        for period in [person, *person.get("history", [])]:
+            for goal in period.get("goals", []):
+                yield goal
+                yield from goal.get("records", [])
 
 
 def validate(plan):
@@ -161,7 +172,7 @@ def validate(plan):
         require(1 <= len(item["sites"]) <= 5000, "Use 1 to 5,000 different domains per list.")
     assigned = set()
     for p in people:
-        require(set(p) - {"hagezi", "social", "goals", "history", "period"} == {"name", "devices", "lists", "pauses"})
+        require(set(p) - {"hagezi", "social", "goals", "history", "period", "evidenceId"} == {"name", "devices", "lists", "pauses"})
         validate_goals(p.get("goals", []))
         if "history" in p or "period" in p:
             history = p.get("history")
@@ -199,6 +210,13 @@ def validate(plan):
     if "week" in plan:
         from learning import validate_week
         validate_week(plan["week"], people)
+    identifiers = set()
+    for item in evidence_sources(plan):
+        if "evidenceId" in item:
+            value = item["evidenceId"]
+            require(type(value) is str and re.fullmatch("[0-9a-f]{24}", value)
+                    and value not in identifiers, "Check the private evidence links in this plan.")
+            identifiers.add(value)
     return plan
 
 

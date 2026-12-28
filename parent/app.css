@@ -199,7 +199,7 @@ body.print-week :is(header,dialog,footer,#workspace > :not(#teach-week),#teach-w
 #report-extras h4 { margin:.85rem 0 .2rem }
 #report-clear { margin:.8rem 0 }
 .report-copy { background:white; line-height:1.5; overflow-wrap:anywhere }
-#report-preview { border-left:4px solid #518167; padding:.3rem .9rem; background:#f3f6ef }
+#transfer-preview,#report-preview { border-left:4px solid #518167; padding:.3rem .9rem; background:#f3f6ef }
 .report-copy h4 { margin:.85rem 0 .35rem; font-size:1.1rem }
 .report-copy p { margin:.25rem 0 }
 .report-copy article { margin:.55rem 0; padding-left:.65rem; border-left:2px solid #cad7ce }

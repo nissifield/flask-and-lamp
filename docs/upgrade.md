@@ -9,9 +9,16 @@ A family should be able to reopen last year’s work and keep the same device ap
 | Existing profile with goals and records | Opens without a conversion | Opens its original plan |
 | First saved change to a new year | Keeps earlier goals and records under `history` and dates the current goals with `period` | Rejects the entire plan, even when only one learner changed |
 | Saved unit from a publisher collection | Checks the unit edition, rights and known publisher | Rejects the added publication fields. The same applies to the previous multi-year reader at `890ee26`. |
+| First confirmed adult evidence export | Retains private links on the selected learner and records | Older releases including `cbea6df` cannot read the added identifiers. Keep a snapshot from before the first transfer. |
 | Plan from a different release | Check it separately | Check that exact reader on a copy |
 
 An earlier period has a start date and its own goals. Start dates increase. A new current period may have no goals yet. Opening the dashboard alone does not add these fields. Once saved, use matching planner, client assets, gateway and worker versions together. An old reader that cannot validate the file may also interrupt scheduled renewals. Never strip history, merge the goals by hand or submit an older browser tab’s stale plan.
+
+## Decide whether to proceed
+
+Run option **5** in `python3 classroom/start.py` and check the [support record](pilot-support.md). Check available space for the previous installation, new images, archives and an isolated working copy. Download and verify the matching release before taking services offline. If the operating system, data reader, certificate or recovery key is uncertain, stop here. Never accept a changed certificate to make an update work.
+
+Confirm a [recovery rehearsal](recovery.md) first. Keep a copy of each learner’s offline files and the organiser version that opens them. Before switching, show the owner exactly which host, versions, outage and unsaved changes are involved. Wait for confirmation. After either update or rollback verify both HTTPS ports, reopen the same lesson and coach result, inspect the original and changed dates and reopen one picture and its private note. Keep the previous state until every comparison passes.
 
 ## Before the outage
 
@@ -43,7 +50,7 @@ Retain the frozen copy unchanged. Record its location privately. Make an indepen
 | 0 | Current validation passed, as did any requested comparisons. Verify the intended release separately. |
 | 1 | File or format check failed. Preserve the input and investigate on a separate copy. |
 | 2 | Command usage error. Check `--help`. |
-| 3 | `--previous` found teaching periods or collection metadata. Keep the current reader or recover its predecessor’s matching snapshot. |
+| 3 | `--previous` found teaching periods, evidence links or collection metadata. Keep the current reader or recover its predecessor’s matching snapshot. |
 | 4 | `--same-as` found different plan bytes. Save both versions and account for every change before proceeding. |
 
 The helper reports no plan values. It does not authenticate the backup or compare other files. Compare those separately. Never assume that a restored key or approval is still authorised.

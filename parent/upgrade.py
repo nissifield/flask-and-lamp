@@ -5,7 +5,7 @@ import os
 import stat
 import sys
 
-from plans import validate
+from plans import evidence_sources, validate
 
 
 def private_copy(path):
@@ -33,7 +33,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", help="an explicit owner-only copy of plan.json")
     parser.add_argument("--previous", action="store_true",
-                        help="stop on teaching periods or collection metadata")
+                        help="stop on teaching periods, private evidence links or collection metadata")
     parser.add_argument("--same-as", metavar="FROZEN", help="also require an exact byte match")
     args = parser.parse_args()
     try:
@@ -52,7 +52,8 @@ def main():
 
     periods = any("period" in person or "history" in person for person in plan["people"])
     collections = any("publication" in unit for unit in plan.get("providers", []))
-    if (periods or collections) and args.previous:
+    linked = any("evidenceId" in item for item in evidence_sources(plan))
+    if (periods or collections or linked) and args.previous:
         print("STOP. An earlier reader can reject this plan. Use a matching snapshot.", file=sys.stderr)
         return 3
     print("Current planner accepts this copy.")
@@ -60,7 +61,9 @@ def main():
         print("Teaching periods present. Keep all readers on the updated version.")
     if collections:
         print("Collection units present. Update all readers before importing.")
-    if not periods and not collections:
+    if linked:
+        print("Private evidence links present. Keep a matching planner and snapshot.")
+    if not periods and not collections and not linked:
         print("No teaching periods or collection units. Check the intended reader separately.")
     if args.same_as is not None:
         print("The plan files match byte for byte.")

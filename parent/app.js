@@ -1007,6 +1007,7 @@ el('mark-use').onclick = () => {
   field.focus();
 };
 
+const workFields = ['date','kind','ref','status','note','feedback','next','role','followup'];
 function workForm(goalIndex = 0, index = -1, record = null) {
   resetMarking();
   clearComparison();
@@ -1021,9 +1022,7 @@ function workForm(goalIndex = 0, index = -1, record = null) {
   el('declaration').open = !!record?.declaration;
   fillDeclaration(record?.declaration);
   if (record) {
-    for (const [field, value] of Object.entries(record)) {
-      if (field !== 'declaration') el('work-' + field).value = value ?? '';
-    }
+    for (const field of [...workFields, 'score']) el('work-' + field).value = record[field] ?? '';
   } else {
     el('work-date').value = workDay();
   }
@@ -1039,7 +1038,7 @@ submit('work-entry', () => {
   const goal = el('work-goal').selectedIndex;
   const index = Number(el('work-entry').dataset.edit);
   const record = {};
-  for (const field of ['date','kind','ref','status','note','feedback','next','role','followup']) {
+  for (const field of workFields) {
     record[field] = el('work-' + field).value.trim();
   }
   const goals = learningPeriod().goals;
@@ -1055,7 +1054,10 @@ submit('work-entry', () => {
   update((_, person) => {
     const records = learningPeriod(person).goals[goal].records ||= [];
     if (index < 0) records.push(record);
-    else records[index] = record;
+    else {
+      if (records[index].evidenceId) record.evidenceId = records[index].evidenceId;
+      records[index] = record;
+    }
   }, selected, () => {
     if (queue) return advanceReview(queue, true);
     el('work-goal').selectedIndex = goal;
@@ -1639,6 +1641,194 @@ const datedReport = (() => {
   return {reset};
 })();
 
+// Only the reviewed projection can leave the planner. Identifiers are random,
+// stable across corrections and never derived from names, dates or list positions.
+const adultTransfer = (() => {
+  const get = id => el('transfer-' + id);
+  const panel = el('adult-transfer'), options = get('options'), message = get('message');
+  const from = get('from'), through = get('through'), check = get('check'), save = get('save');
+  function invalidate() {
+    save.disabled = check.disabled = true;
+    check.checked = false;
+    get('preview').replaceChildren();
+    get('file').textContent = get('state').textContent = '';
+  }
+  function clear() {
+    invalidate();
+    message.textContent = '';
+    get('results').hidden = true;
+    options.replaceChildren();
+    options.oninput = save.onclick = null;
+  }
+  function reset(person, period) {
+    clear();
+    panel.open = false;
+    panel.hidden = !!window.LampNative || !person;
+    get('context').textContent = person ? person.name + ' · ' +
+      (period.period ? 'Teaching year starting ' + period.period : 'Current teaching period') : '';
+    from.value = earlierPeriod || plan.week?.start || workDay(6);
+    through.value = dateOffset(from.value, 6);
+  }
+  get('clear').onclick = () => { clear(); from.focus(); };
+  from.oninput = through.oninput = clear;
+  check.onchange = () => { save.disabled = !check.checked || check.disabled; };
+
+  submit('transfer-form', () => {
+    clear();
+    if (busy || panel.hidden) return;
+    const start = from.value, end = through.value;
+    const person = plan.people[selected], period = learningPeriod(), goals = period.goals || [];
+    const inside = value => start <= value && value <= end;
+    if (start > end) {
+      message.textContent = 'Check that the last date follows or matches the first.';
+      return message.focus();
+    }
+    const activities = (earlierPeriod ? [] : plan.week?.tasks || [])
+      .map(task => ({task, day:dateOffset(plan.week.start, task.day)}))
+      .filter(({task, day}) => (!task.name || task.name === person.name) &&
+        inside(day) && (!period.period || day >= period.period));
+    const rows = workRows(goals).filter(({record}) => inside(record.date) && record.kind !== 'Reviewer comment');
+    const entries = [];
+    function choice(caption) {
+      const label = node('label'), box = node('input'), fields = node('div');
+      box.type = 'checkbox';
+      label.className = 'check';
+      label.append(box, node('span', caption));
+      fields.hidden = true;
+      options.append(label, fields);
+      box.oninput = () => { fields.hidden = !box.checked; };
+      return {box, fields};
+    }
+    function match(fields, title, items, empty) {
+      const label = node('label', title), list = node('select');
+      list.add(new Option(empty, ''));
+      items.forEach((text, i) => list.add(new Option(text, String(i))));
+      label.append(list);
+      if (items.length) fields.append(label);
+      return list;
+    }
+    if (activities.length) options.append(node('h4', 'Plans only · current working week'));
+    const names = activities.map(({task, day}) => [day, task.name ? '' : 'Shared', task.task].filter(Boolean).join(' · '));
+    activities.forEach(({task, day}, index) => {
+      const {box, fields} = choice(names[index]);
+      const goal = match(fields, 'Goal for this learner', goals.map(g => g.task), 'No saved goal');
+      entries.push({box, read:link => ({
+        id:link(task), activityId:link(task), type:'plan', title:task.task.trim(),
+        goal:goals[goal.value]?.task || '', plannedDate:day, date:'', areas:[], resources:task.material.trim(),
+        activity:'', observation:'', source:'Weekly planner', checkedDate:''
+      })});
+    });
+    if (rows.length) options.append(node('h4', 'Saved attempts · review each before including it'));
+    let missing = 0;
+    for (const {goal, record:r} of rows) {
+      if (['Assigned', 'Unreturned'].includes(r.status)) { missing++; continue; }
+      const mark = r.score === null ? 'No mark recorded' : r.score + '%';
+      const {box, fields} = choice([r.date, r.ref, goal.task, r.kind, r.status, mark].join(' · '));
+      const task = match(fields, 'Related plan for this copy', names, 'Use the milestone only');
+      let checked;
+      if (r.kind === 'Kolibri') {
+        const label = node('label', 'Last checked against the Kolibri coach report');
+        checked = node('input');
+        checked.type = 'date';
+        checked.min = r.date;
+        checked.max = workDay();
+        label.append(checked);
+        fields.append(label, node('p', 'Manual results may be stale. If uncertain, leave this attempt out.'));
+      }
+      entries.push({box, read:link => {
+        if (checked && (!checked.value || !checked.validity.valid))
+          throw Error('Enter the confirmed Kolibri check date between the attempt and today, or deselect the attempt.');
+        const related = activities[task.value];
+        return {
+          id:link(r), activityId:link(related?.task || goal), type:'actual', title:r.ref,
+          goal:goal.task, plannedDate:related?.day || '', date:r.date, areas:[],
+          resources:related?.task.material.trim() || '',
+          activity:[related?.task.task.trim(), r.ref, r.status, mark].filter(Boolean).join(' · '),
+          observation:r.feedback, source:r.kind, checkedDate:checked?.value || ''
+        };
+      }});
+    }
+    message.textContent = entries.length + ' choices. ' + missing + ' assigned or unreturned items excluded. ' +
+      (rows.some(row => row.record.kind === 'Kolibri') ? 'Check digital results separately.' : digitalEvidence());
+    message.focus();
+    if (!entries.length) return;
+    get('results').hidden = false;
+    const proposed = new Map();
+    let pending;
+    function link(source) {
+      if (source.evidenceId) return source.evidenceId;
+      if (!proposed.has(source)) proposed.set(source, Array.from(crypto.getRandomValues(new Uint8Array(12)),
+        n => n.toString(16).padStart(2, '0')).join(''));
+      pending.set(source, proposed.get(source));
+      return proposed.get(source);
+    }
+    function project() {
+      pending = new Map();
+      const chosen = entries.filter(entry => entry.box.checked);
+      if (!chosen.length || chosen.length > 200) throw Error('Choose 1 to 200 items for one learner.');
+      const records = chosen.map(entry => entry.read(link));
+      if (records.some(row => row.resources.length > 240))
+        throw Error('Shorten the material list for a selected activity to 240 characters or leave it out.');
+      return {schema:'lamp-adult-evidence-v1', learnerId:link(person), learner:person.name, records};
+    }
+    function draw() {
+      invalidate();
+      try {
+        const data = project(), json = JSON.stringify(data);
+        if (new TextEncoder().encode(json).length > 1024 * 1024)
+          throw Error('Choose fewer items to keep the file within 1 MiB.');
+        get('state').textContent = data.learner + ' · ' + data.records.length + ' selected';
+        for (const r of data.records) {
+          const item = node('article');
+          item.append(node('h4', r.title + ' · ' + r.source));
+          for (const [title,value] of [['Goal',r.goal],['Planned',r.plannedDate],['Work date',r.date],
+            ['Checked',r.checkedDate],['Materials',r.resources],['Activity',r.activity],['Feedback',r.observation]])
+            if (value) item.append(node('p', title + ' · ' + value));
+          get('preview').append(item);
+        }
+        get('file').textContent = json;
+        check.disabled = false;
+      } catch (error) {
+        get('state').textContent = error.message;
+      }
+    }
+    options.oninput = draw;
+    draw();
+    save.onclick = () => {
+      if (busy || save.disabled || !check.checked || person !== plan.people[selected] || period !== learningPeriod()) return;
+      const copy = get('file').textContent;
+      try {
+        if (from.value !== start || through.value !== end || JSON.stringify(project()) !== copy) return clear();
+      } catch { return draw(); }
+      function finish() {
+        clear();
+        panel.open = true;
+        download('adult-evidence.json', copy);
+        message.textContent = 'Download requested. Check the saved file before closing the planner.';
+        message.focus();
+      }
+      if (!pending.size) return finish();
+      if (marking || el('work-entry').dataset.dirty || (goals.length && editedMilestones())) {
+        message.textContent = 'Finish the current review and save any work or milestone edits before transferring.';
+        return message.focus();
+      }
+      update((draft, target) => {
+        function attach(source, item) {
+          if (pending.has(source)) item.evidenceId = pending.get(source);
+        }
+        attach(person, target);
+        const saved = learningPeriod(target).goals;
+        goals.forEach((goal, i) => {
+          attach(goal, saved[i]);
+          goal.records?.forEach((record, j) => attach(record, saved[i].records[j]));
+        });
+        plan.week?.tasks.forEach((task, i) => attach(task, draft.week.tasks[i]));
+      }, selected, finish);
+    };
+  });
+  return {reset};
+})();
+
 // Moving focus must not save a draft, switch learners or change the teaching year.
 function shortcuts(person, goals) {
   const picker = el('jump-to');
@@ -1657,6 +1847,7 @@ function shortcuts(person, goals) {
   add('Choose a profile', 'people');
   add('Provider library', 'provider-library');
   if (!el('period-report').hidden) add('Dated progress report', 'period-report');
+  if (!el('adult-transfer').hidden) add('Transfer to offline evidence', 'adult-transfer');
   if (period) add('Change teaching year', 'period-view');
   if (!earlierPeriod) {
     add('Plan a term', 'term-plan');
@@ -1696,6 +1887,7 @@ function showGoals(person) {
   const period = learningPeriod(person);
   const goals = period?.goals || [];
   datedReport.reset(person, period);
+  adultTransfer.reset(person, period);
   shortcuts(person, goals);
   showPortfolio(goals);
   const pending = goals.filter(g => g.stage !== 'Complete').sort((a, b) => a.target.localeCompare(b.target));
@@ -1850,8 +2042,8 @@ function render() {
 function download(name, contents) {
   if (window.LampNative) return LampNative.save(name, contents);
   const link = document.createElement('a');
-  const type = name === 'my-lamp-day.json' ? 'application/json' : 'text/plain';
-  link.href = URL.createObjectURL(new Blob([contents + '\n'], {type}));
+  const type = name.endsWith('.json') ? 'application/json' : 'text/plain';
+  link.href = URL.createObjectURL(new Blob([name === 'adult-evidence.json' ? contents : contents + '\n'], {type}));
   link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);

@@ -109,6 +109,7 @@ const learningWeek = (() => {
     if (choice === 'carry' || choice === 'repeat') {
       for (const previous of plan.week.tasks) {
         const t = {...previous};
+        if (choice === 'repeat') delete t.evidenceId; // A fresh occurrence, unlike a moved task.
         delete t.supplies; // Check availability again in every new week.
         if (t.mode === 'Fixed') {
           const day = days.find(d => iso(start,d) === iso(plan.week.start,t.day));

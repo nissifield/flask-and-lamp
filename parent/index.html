@@ -353,6 +353,31 @@
 </div>
 <button type="button" id="report-clear">Clear report</button>
 </details>
+<details id="adult-transfer" class="private-note" hidden>
+<summary>Transfer to offline evidence</summary>
+<p id="transfer-context"></p>
+<p>Choose saved work for one learner. The offline organiser opens this adult file without a connection. A planned activity starts a draft, even if ticked. Save any edits first.</p>
+<form id="transfer-form" autocomplete="off">
+<div class="pair">
+<label>From<input type="date" id="transfer-from" min="0001-01-01" max="9999-12-31" required></label>
+<label>Through<input type="date" id="transfer-through" min="0001-01-01" max="9999-12-31" required></label>
+</div>
+<button type="submit">Find activities and attempts</button>
+</form>
+<p id="transfer-message" tabindex="-1" role="status"></p>
+<div id="transfer-results" hidden>
+<div id="transfer-options"></div>
+<h3>Check the adult copy</h3>
+<p id="transfer-state" role="status"></p>
+<div id="transfer-preview" class="report-copy" role="region" aria-label="Adult transfer preview" tabindex="0"></div>
+<details><summary>Exact file including private links</summary><pre id="transfer-file" tabindex="0"></pre></details>
+<p>This unencrypted JSON file includes the learner’s name. Check free text for other people, addresses or private information. Planner-only notes and declarations stay out. Keep this file private, open it in the offline evidence organiser and remove extra copies from Downloads.</p>
+<p>On first use for each item the planner saves random links with your records. Back up before continuing. Earlier planner versions cannot read the added links. Saving refreshes the planner and clears other previews.</p>
+<label class="check"><input type="checkbox" id="transfer-check" disabled>I checked the learner, dates and every item. Save private links and download this adult copy.</label>
+<button type="button" id="transfer-save" class="primary" disabled>Save links and download adult copy</button>
+</div>
+<button type="button" id="transfer-clear">Clear transfer</button>
+</details>
 <details id="portfolio" hidden>
 <summary>Review work and prepare a handover</summary>
 <details id="marking" class="private-note" hidden>

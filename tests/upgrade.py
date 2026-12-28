@@ -142,6 +142,14 @@ def rehearse(work, prior):
     original = frozen / "plan.json"
     inspect_copy(original, "--previous")
     previous_reader(prior, original)
+    linked = deepcopy(before)
+    linked["people"][0]["evidenceId"] = "ab" * 12
+    transfer = work / "linked.json"
+    transfer.write_text(json.dumps(linked))
+    inspect_copy(transfer)
+    inspect_copy(transfer, "--previous", expected=3)
+    previous_reader(prior, transfer, rejected=True)
+    assert snapshot(frozen) == baseline
     collection = json.loads((ROOT / "portal/sample-collection.json").read_text())
     with_units = work / "library.json"
     with_units.write_text(json.dumps(dict(before, providers=collection["units"])))
