@@ -21,10 +21,18 @@
 <p>If you host the planner, run <code>python3 parent/dashboard.py</code> from the project folder on that computer. Open the private link there. Never send that link to an educator or learner.</p>
 </details>
 <h2>Prepare a planning sheet</h2>
-<p>Edit the headings, topics and reminders here. Write personal answers on paper. Leave out names, grades, private feedback and contact details. This page does not load your records or send or save your entries. Reloading or leaving clears the draft.</p>
+<p>Edit the headings, topics and reminders here. Write personal answers on paper. Leave out names, grades, private feedback and contact details. Nothing is uploaded or saved automatically. This page has no access to your private planner. Reloading or leaving clears the drafts.</p>
 <noscript>Print the blank family sheet below. To change the prompts in this browser, enable JavaScript.</noscript>
 <form id="editor" autocomplete="off" hidden>
 <p>Use one copy per learner for personal notes. These optional examples are planning aids. Confirm local requirements, assessment arrangements and dates with the relevant school or authority.</p>
+<details id="files">
+<summary>Save or reopen an editable copy</summary>
+<p>For one learner only. This <b>unencrypted JSON file</b> includes every draft in this tab, even tutoring, unticked fields and private notes. Anyone with the file can read it. Use a trusted device and protected folder. To share one sheet, check the preview and print that sheet instead.</p>
+<button type="button" id="save-copy">Save all drafts for this learner</button>
+<p>Open only a copy you trust. Check its format and confirm before replacing all drafts. Current guidance stays on this page.</p>
+<label>Open a planning copy · up to 128 KiB<input type="file" id="load-copy" accept=".json,application/json"></label>
+<p role="status" id="file-status"></p>
+</details>
 <label for="model">Planning format</label>
 <select id="model">
 <option value="family">Family week · no formal report</option>
@@ -53,13 +61,15 @@
 </div>
 <details id="common">
 <summary>Reuse a topic and week across plans</summary>
-<p>Only these four entries follow you between planning examples in this tab. Tutoring enquiries stay separate. Clear everything before starting another learner.</p>
+<p>These entries print on each planning example while this draft is open. Tutoring enquiries stay separate. Clear everything before starting another learner.</p>
 <label>Learning area and goal<input id="goal" maxlength="100" placeholder="Compare the strength of two paper bridges"></label>
 <label>Materials or shared task<input id="materials" maxlength="100" placeholder="Folded paper, books and pencils"></label>
 <div class="pair">
 <label>Calendar or teaching days<input id="calendar" maxlength="60" placeholder="Term 1 · Tuesday and Thursday"></label>
 <label>Language and local year level<input id="language" maxlength="55" placeholder="Teaching language · Year level"></label>
 </div>
+<label>Optional shared evidence reference<input id="evidence" maxlength="80" placeholder="Folder B · bridge sketch"></label>
+<p>Use a neutral paper or file label only. Leave out identifying details and private links.</p>
 </details>
 <details id="settings">
 <summary>Set this sheet’s schedule and labels</summary>
@@ -68,7 +78,7 @@
 <label>Country, state or province<input id="region" maxlength="45" placeholder="Optional local label"></label>
 <label>Review period<select id="period"><option value="">Choose later</option><option>Weekly</option><option>Monthly</option><option>Quarterly</option><option>Term</option><option>Other</option></select></label>
 <label>Reviewer role<input id="reviewer" maxlength="45" placeholder="Parent or adviser"></label>
-<label>Review date<input id="review" type="date"></label>
+<label>Review date<input id="review" type="date" min="0001-01-01" max="9999-12-31"></label>
 <label>Date format<select id="date-format"><option value="dmy">DD/MM/YYYY</option><option value="mdy">MM/DD/YYYY</option><option value="ymd">YYYY-MM-DD</option></select></label>
 </div>
 </details>
@@ -85,9 +95,12 @@
 <p>Practice at home is separate. Check with the school who will arrange and assess each task. Keep original and revised work in your own folder.</p>
 </fieldset>
 <details id="custom">
-<summary>Edit or omit prompts</summary>
-<p>Use the checkboxes to choose what prints. Edit the wording to fit your language or school outline. Leave space for handwriting.</p>
+<summary>Edit, add or omit prompts</summary>
+<p>Use the checkboxes to choose what prints. Edit each heading or add up to four more. Leave the second line empty for handwriting. Unticked rows stay in the editable file.</p>
 <div id="prompts"></div>
+<button type="button" id="add-field">Add a custom field</button>
+<label for="local-note">Reminder for this format · never printed</label>
+<textarea id="local-note" rows="3" maxlength="400" spellcheck="false" placeholder="What should we check before next week?"></textarea>
 </details>
 <div class="actions">
 <a href="#paper">Preview below</a>

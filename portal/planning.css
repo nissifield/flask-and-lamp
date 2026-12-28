@@ -1,6 +1,6 @@
 body { width:min(92%,46rem); overflow-wrap:anywhere }
 [hidden] { display:none !important }
-select,input { width:100%; min-width:0; max-width:100%; display:block; font:inherit; border:1px solid #52685f; color:inherit; border-radius:.5rem; padding:.6rem; margin:.35rem 0 1rem; background:white }
+select,input,textarea { width:100%; min-width:0; max-width:100%; display:block; font:inherit; border:1px solid #52685f; color:inherit; border-radius:.5rem; padding:.6rem; margin:.35rem 0 1rem; background:white }
 input[type="checkbox"] { width:1.35rem; height:1.35rem; vertical-align:middle; display:inline-block; margin:0 .65rem 0 0; accent-color:#194d40 }
 input:disabled { opacity:.55 }
 label { font-weight:650; min-width:0 }
@@ -15,7 +15,16 @@ legend { padding:1em 0 0; font-weight:bold }
 #sources p:last-child { margin-bottom:0 }
 #source-links { padding-left:1.3rem }
 .pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(15em,100%),1fr)); gap:0 1rem }
-.prompt { display:flex; align-items:center }
+.prompt { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; margin:.6rem 0; border-top:1px solid #aec7b9 }
+.prompt input[type=text], .prompt button { grid-column:2 }
+.prompt button { justify-self:start }
+#editor button:disabled { cursor:default; opacity:.65 }
+#add-field { margin-bottom:1rem }
+#custom label, #file-status:not(:empty) { display:block; margin-top:1rem }
+#files { background:#faecd2 }
+#file-status:not(:empty) { padding:.65rem; background:#fffdf6; border-left:4px solid #194d40 }
+#blanks span { display:block; font-weight:400 }
+#paper #blanks .answered { padding-bottom:.35rem }
 .prompt input[type="text"] { margin:.35em 0 }
 #paper { background:white; border:1px solid #9fb9a7; border-radius:1rem; margin:2rem 0; padding:6% }
 #paper h2 { margin:.5rem 0 }

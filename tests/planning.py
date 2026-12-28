@@ -1,4 +1,6 @@
 """Exercise public planning sheets with fictional examples only."""
+import copy
+import json
 import os
 from urllib.parse import urlsplit
 
@@ -20,6 +22,86 @@ SOURCES = {
 }
 
 
+def save(page):
+    page.once('dialog', lambda d: d.accept())
+    with page.expect_download() as event:
+        page.press('#save-copy', 'Enter')
+    return json.loads(event.value.path().read_text())
+
+
+def open_copy(page, data, result, accept=None):
+    if accept is not None:
+        page.once('dialog', lambda d: d.accept() if accept else d.dismiss())
+    page.eval_on_selector('#file-status', "(el) => el.textContent = ''")
+    page.set_input_files('#load-copy', {
+        'name': 'plan.json', 'mimeType': 'application/json',
+        'buffer': json.dumps(data).encode()
+    })
+    expect(page.locator('#file-status')).to_contain_text(result)
+
+
+def check_copies(page):
+    model, paper = page.locator('#model'), page.locator('#paper')
+    page.fill('#local-note', 'Private index reminder')
+    page.select_option('#ph-copy', 'tasks')
+    expect(page.locator('#local-note')).to_have_value('')
+    page.fill('#local-note', 'Checklist only')
+    page.select_option('#ph-copy', 'index')
+    page.press('#add-field', 'Enter')
+    page.get_by_label('Prompt 7', exact=True).fill('Learner explanation')
+    page.get_by_label('Entry 7', exact=True).fill('<img src=x> Folder D')
+    expect(paper).to_contain_text('Folder D')
+    expect(paper.locator('img')).to_have_count(0)
+    expect(paper).not_to_contain_text('Private index reminder')
+    page.press('#files summary', 'Enter')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    saved = save(page)
+    assert saved['schema'] == 'flask-lamp-planning-1'
+    assert saved['formats']['portfolio']['note'] == 'Private index reminder'
+    assert 'https://' not in json.dumps(saved)
+    page.fill('#sheet-name', 'Unsaved title')
+    open_copy(page, saved, 'Cancelled', accept=False)
+    expect(paper).to_contain_text('Unsaved title')
+    page.once('dialog', lambda d: d.dismiss())
+    page.click('#clear-all')
+    expect(paper).to_contain_text('Unsaved title')
+    for keys, bad in [
+        (['current'], '__proto__'), (['schema'], 'unknown'), (['common', 'check-0'], 1),
+        (['common', 'when-1'], '2028-02-31'), (['formats', 'sg', 'settings', 'period'], 'automatic'),
+        (['formats', 'ph', 'sources'], []), (['formats', 'portfolio', 'note'], 'x' * 401),
+        (['formats', 'portfolio', 'prompts', 0, 'enabled'], 'yes'),
+        (['formats', 'portfolio', 'prompts'], []), (['common', 'goal'], 'x' * 131073)
+    ]:
+        invalid = copy.deepcopy(saved)
+        item = invalid
+        for key in keys[:-1]:
+            item = item[key]
+        item[keys[-1]] = bad
+        open_copy(page, invalid, 'Invalid planning copy')
+        expect(paper).to_contain_text('Unsaved title')
+    page.once('dialog', lambda d: d.accept())
+    page.click('#clear-all')
+    expect(page.locator('#local-note')).to_have_value('')
+    page.press('#files summary', 'Enter')
+    open_copy(page, saved, 'Opened', accept=True)
+    assert save(page) == saved
+    expect(paper).to_contain_text('Bridge outline B')
+    expect(paper).to_contain_text('Folder D')
+    expect(page.locator('#local-note')).to_have_value('Private index reminder')
+    page.select_option('#ph-copy', 'tasks')
+    expect(paper).not_to_contain_text('Folder D')
+    expect(page.locator('#local-note')).to_have_value('Checklist only')
+    page.select_option('#ph-copy', 'index')
+    page.press('#custom summary', 'Enter')
+    page.once('dialog', lambda d: d.accept())
+    page.get_by_role('button', name='Remove field 7').press('Enter')
+    expect(paper).not_to_contain_text('Folder D')
+    model.select_option('family')
+    expect(paper).to_contain_text('<Week 3>')
+    expect(page.locator('#local-note')).to_have_value('')
+    model.select_option('ph')
+
+
 def check(page):
     errors, requests = [], []
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -36,6 +118,7 @@ def check(page):
     page.locator('#common summary').press('Enter')
     page.fill('#goal', 'Compare bridges')
     page.fill('#materials', 'Paper and pencils')
+    page.fill('#evidence', 'Bridge outline B')
     page.fill('#calendar', 'Monday co-op')
     page.fill('#language', 'English and Filipino')
     page.click('#settings summary')
@@ -99,9 +182,10 @@ def check(page):
     page.select_option('#ph-copy', 'index')
     expect(paper).to_contain_text('Revision · folder C')
 
+    check_copies(page)
     model.select_option('tutor')
     expect(paper).to_contain_text('Tutoring enquiry')
-    for token in ['Compare bridges', 'Quarterly', 'Revision', 'Folder A', 'Thursday']:
+    for token in ['Compare bridges', 'Quarterly', 'Revision', 'Folder A', 'Thursday', 'Bridge outline B']:
         expect(paper).not_to_contain_text(token)
     model.select_option('sg')
     page.check('#check-1')
@@ -110,19 +194,23 @@ def check(page):
     expect(editor).to_be_hidden()
     expect(paper).to_be_visible()
     expect(paper).to_contain_text('Folder A · sketch')
+    expect(paper).to_contain_text('Bridge outline B')
     expect(paper).to_contain_text('Prepare sample questions')
     expect(paper).to_contain_text('PSLE · 2028-05-12')
     assert 'Individual arrangements' not in paper.inner_text()
     page.emulate_media(media='screen')
+    page.once('dialog', lambda d: d.accept())
     page.click('#reset-sheet')
     expect(paper).not_to_contain_text('Folder A')
     expect(paper).to_contain_text('Thursday co-op')
     expect(page.locator('#when-1')).to_have_value('')
     model.select_option('ph')
     expect(paper).to_contain_text('Revision · folder C')
+    page.once('dialog', lambda d: d.accept())
     page.click('#clear-all')
     expect(model).to_have_value('family')
     expect(page.locator('#goal')).to_have_value('')
+    expect(page.locator('#evidence')).to_have_value('')
     expect(page.locator('#competency')).to_have_value('')
     # A second learner starts with a clean sheet in every example.
     page.click('#common summary')
@@ -134,7 +222,7 @@ def check(page):
         for token in ['Compare bridges', 'folder C', 'Folder A', '2028-05-12']:
             expect(paper).not_to_contain_text(token)
     assert page.evaluate('localStorage.length + sessionStorage.length') == 0
-    assert not requests, requests
+    assert all(url.startswith('blob:') for url in requests), requests
     assert not errors, errors
 
 

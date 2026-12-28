@@ -1,5 +1,5 @@
 'use strict';
-// Blank, editable planning prompts. No profile lookup or storage on public pages.
+// Blank, editable planning prompts. No profile lookup, network requests or automatic storage.
 const sheets = {
   family: ['Start with a shared goal. Keep individual feedback in a separate folder.',
     'What would we like to find out?', 'Available days and time to keep free', 'Together · activity and materials',
@@ -65,7 +65,7 @@ const sources = {
 };
 const get = id => document.getElementById(id);
 const model = get('model');
-const shared = ['goal', 'materials', 'calendar', 'language'];
+const shared = ['goal', 'materials', 'calendar', 'language', 'evidence'];
 const settings = ['sheet-name', 'programme', 'region', 'period', 'reviewer', 'review', 'date-format'];
 const checkpoints = ['Earlier assessment', 'PSLE', 'National Education Quiz'];
 // Only the current document holds drafts. Never use profile, URL or browser storage.
@@ -98,7 +98,8 @@ function displaySources() {
     + ' · 28 December 2026. Local review pending.' + (stale ? ' Recheck this dated example before use.' : '');
   get('uncertainty').textContent = question;
 }
-function promptRow(prompt, index, enabled) {
+const maxPrompts = 10;
+function promptRow({label, enabled, answer}, index) {
   const row = document.createElement('div');
   row.className = 'prompt';
   const toggle = document.createElement('input');
@@ -108,23 +109,57 @@ function promptRow(prompt, index, enabled) {
   const input = document.createElement('input');
   input.type = 'text';
   input.maxLength = 100;
-  input.value = prompt;
+  input.value = label;
   input.setAttribute('aria-label', 'Prompt ' + (index + 1));
-  row.append(toggle, input);
+  const value = document.createElement('input');
+  value.type = 'text';
+  value.maxLength = 160;
+  value.placeholder = 'Optional short entry';
+  value.value = answer;
+  value.setAttribute('aria-label', 'Entry ' + (index + 1));
+  row.append(toggle, input, value);
+  if (index >= 6) {
+    const remove = element('button', 'Remove field ' + (index + 1));
+    remove.type = 'button';
+    remove.onclick = () => {
+      if ((input.value || value.value) && !confirm('Remove this heading and its entry?')) return;
+      const next = promptValues();
+      next.splice(index, 1);
+      setPrompts(next);
+      preview();
+      get('add-field').focus();
+    };
+    row.append(remove);
+  }
   return row;
 }
 function promptValues() {
   return Array.from(get('prompts').children, row => ({
-    label: row.lastChild.value, enabled: row.firstChild.checked
+    label: row.children[1].value, enabled: row.firstChild.checked, answer: row.children[2].value
   }));
 }
+function setPrompts(rows) {
+  get('prompts').replaceChildren(...rows.map(promptRow));
+  get('add-field').disabled = rows.length >= maxPrompts;
+}
+get('add-field').onclick = () => {
+  const rows = promptValues();
+  rows.push({label:'', answer:'', enabled:true});
+  setPrompts(rows);
+  preview();
+  get('prompts').lastChild.children[1].focus();
+};
+function promptKey() {
+  return current === 'ph' && get('ph-copy').value === 'index' ? 'portfolio' : current;
+}
 function renderPrompts() {
-  const index = current === 'ph' && get('ph-copy').value === 'index';
-  const prompts = index ? portfolio : sheets[current].slice(1);
-  const key = index ? 'portfolio' : current;
+  const key = promptKey();
+  const prompts = key === 'portfolio' ? portfolio : sheets[current].slice(1);
   const draft = drafts.get(key);
-  get('prompts').replaceChildren(...prompts.map((text, i) =>
-    promptRow(draft?.prompts[i].label ?? text, i, draft?.prompts[i].enabled ?? (current !== 'ab' || i !== 5))));
+  setPrompts(draft?.prompts ?? prompts.map((label,i) => ({
+    label, enabled: current !== 'ab' || i !== 5, answer:''
+  })));
+  get('local-note').value = draft?.note ?? '';
 }
 function switchModel() {
   current = model.value;
@@ -134,7 +169,7 @@ function switchModel() {
   get('sg-options').hidden = current !== 'sg';
   get('ph-options').hidden = current !== 'ph';
   for (const id of settings) {
-    get(id).value = drafts.get(current)?.[id] ?? (id === 'date-format' ? 'dmy' : '');
+    get(id).value = drafts.get(current)?.settings?.[id] ?? (id === 'date-format' ? 'dmy' : '');
   }
   displaySources();
   renderPrompts();
@@ -148,12 +183,11 @@ function formatDate(value) {
 function preview() {
   const tutor = current === 'tutor';
   const ph = current === 'ph';
-  const index = ph && get('ph-copy').value === 'index';
+  generation++;
+  get('file-status').textContent = '';
   const prompts = promptValues();
-  const draft = Object.fromEntries(settings.map(id => [id, get(id).value]));
-  if (index) drafts.set('portfolio', {prompts});
-  draft.prompts = index ? drafts.get('ph')?.prompts : prompts;
-  drafts.set(current, draft);
+  drafts.set(promptKey(), {prompts, note: get('local-note').value});
+  drafts.get(current).settings = values(current === 'tutor' ? ['sheet-name'] : settings);
   get('sheet-kind').textContent = model.selectedOptions[0].textContent;
   get('paper-name').textContent = get('sheet-name').value.trim() || (tutor ? 'Tutoring enquiry' : 'Our plan');
   get('paper').className = get('size').value;
@@ -164,7 +198,7 @@ function preview() {
   if (!tutor) {
     add('Plan', ['programme', 'region', 'period', 'reviewer'].map(id => get(id).value.trim()).filter(Boolean).join(' · '));
     if (get('review').value) add('Review', formatDate(get('review').value));
-    ['Goal', 'Task', 'Calendar', 'Teaching'].forEach((label, i) => add(label, get(shared[i]).value.trim()));
+    ['Goal', 'Task', 'Calendar', 'Teaching', 'Evidence'].forEach((label, i) => add(label, get(shared[i]).value.trim()));
   }
   if (ph) {
     add('Copy', get('ph-copy').selectedOptions[0].textContent);
@@ -172,9 +206,13 @@ function preview() {
     add('School arrangement', get('school').value.trim());
   }
   get('overview').replaceChildren(...overview);
-  get('blanks').replaceChildren(...prompts.map(({label, enabled}) => {
+  get('blanks').replaceChildren(...prompts.map(({label, enabled, answer}) => {
     const line = element('p', label.trim());
     line.hidden = !enabled;
+    if (enabled && answer.trim()) {
+      line.className = 'answered';
+      line.append(element('span', answer.trim()));
+    }
     return line;
   }));
   const dates = [];
@@ -196,7 +234,7 @@ function preview() {
     : ph ? 'Planning draft · Home practice carries no official grade here. Confirm assessments with the school.'
     : 'Family planning draft · Check local arrangements before use.';
   // Allow more writing room on a blank copy.
-  get('paper').classList.toggle('filled', overview.length > 0 || dates.length > 0);
+  get('paper').classList.toggle('filled', overview.length > 0 || dates.length > 0 || prompts.length > 6);
 }
 checkpoints.forEach((name, i) => {
   const label = element('label', name);
@@ -207,6 +245,8 @@ checkpoints.forEach((name, i) => {
   const date = document.createElement('input');
   date.id = 'when-' + i;
   date.type = 'date';
+  date.min = '0001-01-01';
+  date.max = '9999-12-31';
   date.setAttribute('aria-label', name + ' confirmed date');
   const prep = document.createElement('input');
   prep.id = 'prep-' + i;
@@ -216,7 +256,118 @@ checkpoints.forEach((name, i) => {
   prep.setAttribute('aria-label', name + ' preparation reminder');
   get('checkpoints').append(label, date, prep);
 });
+// Only user-entered data is portable. The current page supplies all guidance, links and controls.
+let generation = 0;
+const copySchema = 'flask-lamp-planning-1';
+const copyLimit = 128 * 1024;
+const common = [...shared, 'size', 'ph-copy', 'competency', 'school',
+  ...checkpoints.flatMap((_, i) => ['check-' + i, 'when-' + i, 'prep-' + i])];
+function values(ids) {
+  return Object.fromEntries(ids.map(id => {
+    const field = get(id);
+    return [id, field.type === 'checkbox' ? field.checked : field.value];
+  }));
+}
+function validateCopy(data) {
+  const valid = ok => { if (!ok) throw Error(); };
+  const object = value => value && typeof value === 'object' && !Array.isArray(value);
+  const exact = (value, keys) => valid(object(value) && Object.keys(value).length === keys.length &&
+    keys.every(key => Object.hasOwn(value, key)));
+  function text(value, limit, multiline = false) {
+    valid(typeof value === 'string' && value.length <= limit &&
+      !/[\u0000-\u0009\u000b-\u001f\u007f]/.test(value) && (multiline || !value.includes('\n')));
+  }
+  function fields(record, ids) {
+    exact(record, ids);
+    for (const id of ids) {
+      const input = get(id), value = record[id];
+      if (input.type === 'checkbox') valid(typeof value === 'boolean');
+      else if (input.options) valid([...input.options].some(option => option.value === value));
+      else if (input.type === 'date') {
+        valid(value === '' || (typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) &&
+          !value.startsWith('0000') && new Date(value + 'T00:00:00Z').toISOString().slice(0,10) === value));
+      } else text(value, input.maxLength);
+    }
+  }
+  exact(data, ['schema', 'current', 'common', 'formats']);
+  valid(data.schema === copySchema && typeof data.current === 'string' && Object.hasOwn(sheets, data.current));
+  fields(data.common, common);
+  valid(object(data.formats) && Object.hasOwn(data.formats, data.current));
+  if (data.common['ph-copy'] === 'index') valid(Object.hasOwn(data.formats, 'portfolio'));
+  for (const [key, draft] of Object.entries(data.formats)) {
+    if (key === 'portfolio') {
+      valid(Object.hasOwn(data.formats, 'ph'));
+      exact(draft, ['prompts', 'note']);
+    } else {
+      valid(Object.hasOwn(sheets, key));
+      exact(draft, ['prompts', 'note', 'settings']);
+      fields(draft.settings, key === 'tutor' ? ['sheet-name'] : settings);
+    }
+    text(draft.note, 400, true);
+    valid(Array.isArray(draft.prompts) && draft.prompts.length >= 6 && draft.prompts.length <= maxPrompts);
+    for (const row of draft.prompts) {
+      exact(row, ['label', 'enabled', 'answer']);
+      text(row.label, 100);
+      text(row.answer, 160);
+      valid(typeof row.enabled === 'boolean');
+    }
+  }
+}
+function copyStatus(message) {
+  get('file-status').textContent = message;
+}
+get('save-copy').onclick = () => {
+  const data = {schema:copySchema, current, common:values(common), formats:Object.fromEntries(drafts)};
+  try {
+    if (!get('editor').checkValidity()) throw Error();
+    validateCopy(data);
+  } catch {
+    copyStatus('Check dates or pasted text before saving. No file created.');
+    return;
+  }
+  const file = new Blob([JSON.stringify(data)], {type:'application/json'});
+  if (file.size > copyLimit) return copyStatus('Reduce the entries to fit 128 KiB. No file created.');
+  if (!confirm('Save an unencrypted file of ALL drafts, hidden fields and notes for this learner?')) return;
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = 'family-planning.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  copyStatus('Check your downloads and keep this working file private.');
+};
+get('load-copy').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const token = ++generation;
+  let data;
+  try {
+    if (file.size > copyLimit) throw Error();
+    data = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(await file.arrayBuffer()));
+    validateCopy(data);
+  } catch {
+    if (generation === token) copyStatus('Invalid planning copy. Check the format and 128 KiB limit. No drafts changed.');
+    return;
+  }
+  if (generation !== token) return;
+  const name = [...model.options].find(option => option.value === data.current).textContent;
+  if (!confirm('Open “' + name + '” and replace ALL drafts in this tab? Unsaved changes will be lost.')) {
+    copyStatus('Cancelled. No drafts changed.');
+    return;
+  }
+  drafts.clear();
+  for (const [key, draft] of Object.entries(data.formats)) drafts.set(key, draft);
+  for (const id of common) {
+    const field = get(id);
+    if (field.type === 'checkbox') field.checked = data.common[id];
+    else field.value = data.common[id];
+  }
+  model.value = data.current;
+  switchModel();
+  copyStatus('Opened this learner’s drafts. Review saved wording and dates against the current guidance before printing.');
+};
 function resetExample() {
+  if (!confirm('Reset this example and its notes? Both Philippine copies reset together. Shared fields stay.')) return;
   drafts.delete(current);
   if (current === 'ph') {
     drafts.delete('portfolio');
@@ -231,6 +382,7 @@ function resetExample() {
   get('notice').textContent = 'This example was reset. Shared topic and week were kept.';
 }
 function clearAll() {
+  get('file-status').textContent = '';
   drafts.clear();
   get('editor').reset();
   for (const details of get('editor').querySelectorAll('details')) details.open = false;
@@ -239,6 +391,7 @@ function clearAll() {
 }
 get('editor').addEventListener('submit', event => event.preventDefault());
 function update(event) {
+  if (event.target === get('load-copy')) return;
   if (event.target === model) switchModel();
   else {
     if (event.target === get('ph-copy')) renderPrompts();
@@ -249,7 +402,9 @@ function update(event) {
 get('editor').addEventListener('input', update);
 get('editor').addEventListener('change', update);
 get('reset-sheet').onclick = resetExample;
-get('clear-all').onclick = clearAll;
+get('clear-all').onclick = () => {
+  if (confirm('Clear all drafts and reminders for this learner? Downloaded files will remain.')) clearAll();
+};
 get('planning-print').onclick = () => window.print();
 if (location.hash === '#tutor') model.value = 'tutor';
 get('editor').hidden = false;

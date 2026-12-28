@@ -3,12 +3,18 @@
 Open **Plan my week** at `/planning.html`. Start with **Family week**. Every regional example is optional. The browser uses the format you select. It does not look up your location or learner records.
 
 1. Give this copy a topic or week heading. Keep names, private work, comments and results off the public page. Add them in your own folder after printing.
-2. Open **Reuse a topic and week across plans**. A learning goal, shared task, teaching days and language or year level follow you between planning examples in the current tab. The tutoring enquiry stays separate.
-3. Choose a review period, date format, programme or reviewer role only if useful. Edit the six prompts or untick the ones you want to leave out. Your heading, prompt changes and schedule stay with the selected example while this page is open.
+2. Open **Reuse a topic and week across plans**. The learning goal, shared task, teaching days, language or year level and an optional evidence reference print across planning examples. Use a neutral folder label and keep the original work separate. The tutoring enquiry stays separate.
+3. Choose a review period, date format, programme or reviewer role only if useful. Edit the six prompts, add up to four custom fields or untick the ones you want to leave out. Each can have a short entry or a blank line for handwriting. A reminder under the prompts stays off the printout. Your heading, prompt changes and schedule stay with the selected example while this page is open.
 4. Check **Preview below**. Choose A4 or US Letter, confirm the paper size in the browser and check for extra pages after long edits. Print or save a PDF before leaving. Without JavaScript you can print a blank family sheet. Without a printer, copy the headings by hand.
-5. **Reset this example** restores its prompts and schedule. The four shared fields and paper size stay as they are. **Clear all drafts** resets everything. Use it before preparing a second learner’s sheet.
+5. **Reset this example** restores its prompts and schedule. The five shared fields and paper size stay as they are. **Clear all drafts** resets everything. Use it before preparing a second learner’s sheet.
 
-The editor keeps its draft in the open page only. Closing, leaving or reloading discards changes. Keep a copy of any wording you want to reuse after an update. Clear downloaded copies and printer queues separately. Official links open in another tab and require internet access. Preparing a draft does not request an external page, update the private planner, book an assessment or submit a report.
+## Keep an editable copy for later
+
+Open **Save or reopen an editable copy**. Confirm **Save all drafts for this learner** to download an unencrypted JSON file. This includes every visited format, hidden and unticked entries, local reminders and the tutor draft. Anyone with the file can read it. Use protected storage on a trusted computer. For sharing, preview and print just the intended sheet.
+
+To resume, open the planning page and select a trusted JSON copy. Check the format shown in the confirmation. Continuing replaces every draft in this tab. Cancel to keep the current work. Save that work first if you need both. The editor rejects unknown fields, invalid dates, incompatible versions and files over 128 KiB before replacing anything. Reopening keeps the saved headings and entries even if the example wording changed. Official links and guidance always come from the current page. Compare older wording with the latest local instructions before using it.
+
+The browser never saves automatically. Closing, leaving or reloading discards unsaved changes. Clearing the tab leaves downloaded files and printer queues intact. Remove those separately. Official links open in another tab and require internet access. Preparing a draft does not request an external page, update the private planner, book an assessment or submit a report.
 
 ## Try a fictional bridge project
 
@@ -16,7 +22,7 @@ Two learners share a paper bridge experiment on Thursday. One will compare two p
 
 **Singapore primary example.** Start with the language, learning objective, materials and teaching arrangement for one subject. Repeat for further subjects. Mark what still needs coverage. A co-op project can contribute to the week. Check the individual instructions before including any assessment. Select only an applicable checkpoint and enter a confirmed date and family preparation reminder. Moving the Thursday co-op changes the calendar only. Untick the checkpoint to omit it from this copy. Discuss individual arrangements privately without entering medical information.
 
-**Philippine school example.** Use a school outline or your own plan. Try “Compare two designs using a fair test” as the competency. Choose weekly, then prepare a take-home checklist for a sketch, a demonstration and an observation. Adapt the labels in English or Filipino. Switch to **Portfolio index** and choose quarterly only if that is the agreed review period. The competency follows both views. They share the period and review settings, with separate prompt wording. On paper, point to the original sketch in folder B, note the adviser’s request to label the folds and keep the revision in folder C. Add any school-confirmed assessment arrangement separately. Check with the school before assuming where or how an assessment may take place.
+**Philippine school example.** Use a school outline or your own plan. Try “Compare two designs using a fair test” as the competency. Choose weekly, then prepare a take-home checklist for a sketch, a demonstration and an observation. Adapt the labels in English or Filipino. Switch to **Portfolio index** and choose quarterly only if that is the agreed review period. The competency follows both views. They share the period and review settings, with separate prompts, entries and reminders. On paper, point to the original sketch in folder B, note the adviser’s request to label the folds and keep the revision in folder C. Add any school-confirmed assessment arrangement separately. Check with the school before assuming where or how an assessment may take place.
 
 ## Which prompts should I keep?
 
@@ -36,4 +42,4 @@ These are design examples for discussion with families and local educators. They
 
 ## Reproduce the browser check
 
-With the disposable classroom running locally, run `python3 tests/planning.py` in the Playwright environment. Set `LAMP_BROWSER` to `chromium`, `firefox` or `webkit`. The test uses invented examples, switches the browser offline after loading and checks both the narrow screen and print view. Use `python3 tests/teach_week.py` for the separate private week workflow.
+With the disposable classroom running locally, run `python3 tests/planning.py` in the Playwright environment. Set `LAMP_BROWSER` to `chromium`, `firefox` or `webkit`. The test uses invented examples, switches the browser offline after loading and checks the narrow screen, print view, copy round trip, cancellation and invalid imports. Use `python3 tests/teach_week.py` for the separate private week workflow.
