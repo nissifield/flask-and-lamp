@@ -85,6 +85,19 @@ def check_copies(page):
     page.press('#files summary', 'Enter')
     open_copy(page, saved, 'Opened', accept=True)
     assert save(page) == saved
+    # A previous version or an adult may have changed a heading. Keep it alongside
+    # the current prompt without exposing any of the answers in the comparison.
+    page.press('#custom summary', 'Enter')
+    page.press('#compare-prompts summary', 'Enter')
+    comparison = page.locator('#differences')
+    for token in ['Original · folder B', 'Original written work · folder reference',
+                  'Learner explanation', 'Added by family']:
+        expect(comparison).to_contain_text(token)
+    for token in ['Private index reminder', 'Folder D', 'Checklist only']:
+        expect(comparison).not_to_contain_text(token)
+    expect(paper).not_to_contain_text('Original written work · folder reference')
+    assert save(page) == saved
+    page.press('#custom summary', 'Enter')
     expect(paper).to_contain_text('Bridge outline B')
     expect(paper).to_contain_text('Folder D')
     expect(page.locator('#local-note')).to_have_value('Private index reminder')
@@ -123,12 +136,22 @@ def check(page):
     page.fill('#language', 'English and Filipino')
     page.click('#settings summary')
     page.click('#custom summary')
+    expect(page.locator('#compare-prompts')).to_be_hidden()
+    page.evaluate('Date.now = () => Date.UTC(2027,5,27)')
+    model.select_option('vic')
+    expect(page.locator('#source-date')).not_to_contain_text('Recheck this dated example')
+    page.evaluate('Date.now = () => Date.UTC(2027,5,28)')
     for code, hosts in SOURCES.items():
         model.select_option(code)
         links = page.locator('#source-links a').evaluate_all('links => links.map(a => a.href)')
         assert [urlsplit(link).hostname for link in links] == hosts
         assert all(link.startswith('https://') for link in links)
         expect(page.locator('#source-date')).to_contain_text('Local review pending')
+        expect(page.locator('#source-date')).to_contain_text('Recheck this dated example')
+        if code in ('sg', 'ph'):
+            expect(page.locator('#source-date')).to_contain_text('could not be verified')
+        if code == 'ny':
+            expect(page.locator('#source-date')).to_contain_text('Only indexed text')
         expect(paper).to_contain_text('Compare bridges')
         expect(page.locator('#sheet-name')).to_have_value('')
         expect(page.locator('#review')).to_have_value('')
@@ -192,6 +215,7 @@ def check(page):
     page.select_option('#size', 'letter')
     page.emulate_media(media='print')
     expect(editor).to_be_hidden()
+    expect(page.locator('#compare-prompts')).to_be_hidden()
     expect(paper).to_be_visible()
     expect(paper).to_contain_text('Folder A · sketch')
     expect(paper).to_contain_text('Bridge outline B')

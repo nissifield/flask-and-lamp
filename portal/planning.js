@@ -152,9 +152,26 @@ get('add-field').onclick = () => {
 function promptKey() {
   return current === 'ph' && get('ph-copy').value === 'index' ? 'portfolio' : current;
 }
+function examplePrompts() {
+  return promptKey() === 'portfolio' ? portfolio : sheets[current].slice(1);
+}
+function comparePrompts(prompts) {
+  const example = examplePrompts();
+  const differences = [];
+  prompts.forEach(({label}, i) => {
+    if (example[i] === label) return;
+    const item = element('li', 'Prompt ' + (i + 1) + ' · ' + (label.trim() || 'Blank heading'));
+    item.append(element('div', example[i] ? 'Current example · ' + example[i] : 'Added by family'));
+    differences.push(item);
+  });
+  const panel = get('compare-prompts');
+  panel.hidden = differences.length === 0;
+  if (panel.hidden) panel.open = false;
+  get('differences').replaceChildren(...differences);
+}
 function renderPrompts() {
   const key = promptKey();
-  const prompts = key === 'portfolio' ? portfolio : sheets[current].slice(1);
+  const prompts = examplePrompts();
   const draft = drafts.get(key);
   setPrompts(draft?.prompts ?? prompts.map((label,i) => ({
     label, enabled: current !== 'ab' || i !== 5, answer:''
@@ -186,6 +203,7 @@ function preview() {
   generation++;
   get('file-status').textContent = '';
   const prompts = promptValues();
+  comparePrompts(prompts);
   drafts.set(promptKey(), {prompts, note: get('local-note').value});
   drafts.get(current).settings = values(current === 'tutor' ? ['sheet-name'] : settings);
   get('sheet-kind').textContent = model.selectedOptions[0].textContent;
