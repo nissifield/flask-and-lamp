@@ -165,7 +165,7 @@ public final class Wellbeing {
         JSONArray blocked = status == null ? null : status.optJSONArray("blocked_apps");
         long now = System.currentTimeMillis() / 1000;
         if (blocked != null && blocked.length() <= MAX_APPS && sharing(ctx) && AppSuspensions.managed(ctx)
-                && Math.abs(now - status.optLong("now", now)) < SuspensionPlan.TTL / 1000) {
+                && SuspensionPlan.current(now, status.optLong("now", 0))) {
             Set<String> chosen = selected(ctx);
             for (int i = 0; i < blocked.length(); i++) {
                 String id = blocked.optString(i);
@@ -240,8 +240,22 @@ public final class Wellbeing {
         }
     }
 
-    private static void choose(Activity activity) {
-        Map<String, String> names = apps(activity, null);
+    static String summary(Context ctx) {
+        if (!prefs(ctx).getBoolean("share", false)) return "Screen time sharing is off.";
+        if (!access(ctx)) return "Sharing is paused. Android Usage access is off. Your choices are saved.";
+        int count = selected(ctx).size();
+        if (count == 0) return "Sharing is on for total screen time only.";
+        return "Sharing is on for total screen time and " + count + (count == 1 ? " selected app." : " selected apps.");
+    }
+
+    private static void choose(Activity activity, Runnable changed) {
+        Map<String, String> names;
+        try {
+            names = apps(activity, null);
+        } catch (RuntimeException unavailable) {
+            Toast.makeText(activity, "Can’t check apps right now. Your choices haven’t changed.", Toast.LENGTH_LONG).show();
+            return;
+        }
         List<String> ids = new ArrayList<>(names.keySet());
         Collections.sort(ids, (a,b) -> names.get(a).compareToIgnoreCase(names.get(b)));
         Set<String> chosen = new HashSet<>(selected(activity));
@@ -267,32 +281,31 @@ public final class Wellbeing {
                 AppSuspensions.release(activity);
                 prefs(activity).edit().putBoolean("share", true).putStringSet("apps", chosen).apply();
                 schedule(activity);
+                changed.run();
                 if (!access(activity)) open(activity, Settings.ACTION_USAGE_ACCESS_SETTINGS);
             }).show();
     }
 
-    static void settings(Activity activity) {
+    static void settings(Activity activity, Runnable changed) {
         boolean enabled = prefs(activity).getBoolean("share", false);
-        String state = sharing(activity) ? "Sharing is on. " : "Sharing is off. ";
+        String state = summary(activity) + "\n\n" + AppSuspensions.description(activity) + "\n\n";
         String routes = activity.getString(R.string.tail_server).isEmpty()
             ? "over home Wi-Fi" : "over home Wi-Fi or Tailscale";
-        String policy = AppSuspensions.managed(activity)
-            ? "On this managed device, your parent can also pause selected apps and hide their notifications. "
-            : "For app timers, open Android Settings and choose Digital Wellbeing and parental controls. ";
         AlertDialog.Builder prompt = new AlertDialog.Builder(activity).setTitle("Daily screen time")
             .setMessage(state + "With Usage access, My Lamp sends your parent today’s screen-on minutes and "
                 + "the names, app IDs and foreground minutes of apps you choose, even when you use them for zero minutes. "
                 + "It updates " + routes + " while open and about every 15 minutes in the background. "
                 + "Android may delay updates. No browsing history is sent. Your family server keeps only "
                 + "the latest summary until the next report or the end of the day. "
-                + policy + "Stop sharing here or revoke Usage access in Android Settings. "
+                + "Stop sharing here or revoke Usage access in Android Settings. "
                 + "Your summary clears on the next sync.")
-            .setPositiveButton("Choose apps", (dialog, which) -> choose(activity))
+            .setPositiveButton("Choose apps", (dialog, which) -> choose(activity, changed))
             .setNeutralButton("Settings", (dialog, which) -> open(activity, Settings.ACTION_SETTINGS));
         if (enabled) prompt.setNegativeButton("Stop sharing", (dialog, which) -> {
             prefs(activity).edit().clear().apply();
             schedule(activity);
-            Toast.makeText(activity, "Sharing stopped.", Toast.LENGTH_SHORT).show();
+            changed.run();
+            Toast.makeText(activity, "Sharing stopped. Your summary clears on the next sync.", Toast.LENGTH_LONG).show();
         });
         else prompt.setNegativeButton("Cancel", null);
         prompt.show();

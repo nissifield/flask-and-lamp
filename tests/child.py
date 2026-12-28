@@ -117,6 +117,21 @@ class Child(unittest.TestCase):
             remote("pair")
         self.assertEqual(self.call("pair"), remote())
 
+    def test_request_countdown_does_not_renew_or_expose_parent_controls(self):
+        args = self.pause()
+        self.assertEqual(self.call()["request_seconds"], 900)
+        self.now += 60
+        status = self.call("request")
+        self.assertEqual(status, dict(now=self.now, state="paused", next=NOW+1800, request="pending",
+                                      request_seconds=840, can_request=False))
+        self.assertNotIn(args["id"], json.dumps(status))
+        self.now += 839
+        self.assertEqual(self.call()["request_seconds"], 1)
+        self.now += 1
+        self.assertNotIn("request_seconds", self.call())
+        self.assertFalse(self.call()["can_request"])  # The pause is no longer confirmed.
+        self.router.assert_not_called()
+
     def test_one_pending_and_approval(self):
         args = self.pause()
         self.call("request")
@@ -130,6 +145,7 @@ class Child(unittest.TestCase):
         self.assertEqual(result["weekly"][0]["allow_until"],NOW+1800)
         self.assertEqual(self.call()["state"],"available")
         self.assertEqual(self.call()["request"],"approved")
+        self.assertEqual(self.call()["request_seconds"], 1800)
         self.assertNotIn("filter", self.call())
         self.assertTrue(result["sites"][0]["hagezi"])
         self.assertEqual(self.router.call_args.args[-1],"resume")
@@ -142,7 +158,9 @@ class Child(unittest.TestCase):
         self.assertEqual(self.call()["request"],"declined")
         self.assertFalse(self.call()["can_request"])
         self.assertEqual(self.call()["state"],"paused")
-        self.now += 301
+        self.assertEqual(self.call()["request_seconds"], 300)
+        self.now += 300
+        self.assertNotIn("request_seconds", self.call())
         self.assertEqual(self.call()["state"],"unknown")
         self.record.update(checked=self.now)
         args = self.pause()
@@ -163,6 +181,11 @@ class Child(unittest.TestCase):
         request = self.controls.status(self.plan)["weekly"][0]["time_request"]
         decide(self.controls,"approve",dict(mac=MAC, tag=TAG,id=request["id"]),self.plan)
         self.assertEqual(self.call()["next"],self.now+3000)
+        self.assertEqual(self.call()["request_seconds"], 3000)
+        self.now += 1200
+        self.assertEqual(self.call()["request_seconds"], 1800)
+        self.now += 1800
+        self.assertNotIn("request_seconds", self.call())
 
     def test_lease_change_and_failed_release(self):
         args = self.pause()

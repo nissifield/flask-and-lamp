@@ -7,6 +7,11 @@ import java.util.Set;
 final class SuspensionPlan {
     static final long TTL = 45 * 60_000L, RETRY = 60_000L;
 
+    // New restrictions require a recent gateway time. Release uses elapsed time instead.
+    static boolean current(long now, long sent) {
+        return now > 0 && sent > 0 && Math.abs(now - sent) < TTL / 1000;
+    }
+
     interface Device {
         boolean owner();
         boolean eligible(String id);

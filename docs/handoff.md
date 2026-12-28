@@ -1,5 +1,13 @@
 # Flask and Lamp pilot handoff
 
+## My Lamp 0.2.2 · 28 December 2026
+
+For #15 and #16, the child now sees an independent [request timer and sharing status](my-lamp.md), including when Android Usage access is missing. The gateway supplies only the remaining seconds for an active request. An older gateway keeps the original status behaviour. A new restriction requires a recent positive timestamp. Release still uses elapsed time.
+
+- A Pixel 6 Pro on Android 17 ran the [separate test app](../tests/child_device/run.sh) with fictional replies. Repeated status checks after a lost response sent one request. The interface showed delayed approval, active extra time and a declined request. Offline expiry cleared stale controls. Classroom retry and close returned to My Lamp. Relaunching with saved choices and no permission showed sharing paused. Stopping cleared the selection.
+- [Child gateway tests](../tests/child.py) check expiry, a scheduled approval and the absence of parent controls in the reply. [Timer tests](../tests/RequestClockTest.java) check minute boundaries and missing or invalid durations. [Policy tests](../tests/UsageDayTest.java) use simulated devices for clock skew and release recovery.
+- The household app was left unchanged. The new Android package was built unsigned with a disposable public certificate. Test a signed update, background delivery, spoken accessibility, actual loss of access and reboot on appropriate spare hardware before release. No production enrollment or managed-device changes took place.
+
 ## Shared lessons and private review · 28 December 2026
 
 These are internal rehearsals with fictional work. Keep #17, #18 and #57 on hold. No recruitment, release or efficiency claim follows from these results.

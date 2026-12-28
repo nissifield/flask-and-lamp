@@ -72,6 +72,11 @@ public final class UsageDayTest {
     }
 
     static void suspensions() {
+        long now = 1_800_000_000L;
+        check(SuspensionPlan.current(now, now - 2699));
+        check(SuspensionPlan.current(now, now + 2699));
+        for (long value : new long[]{0, -1, Long.MIN_VALUE, Long.MAX_VALUE, now - 2700, now + 2700})
+            check(!SuspensionPlan.current(now, value));
         Fake device = new Fake();
         Set<String> all = Set.of("critical", "external", "game", "rejected");
         device.apply(all, 0);

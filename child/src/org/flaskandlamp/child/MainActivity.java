@@ -45,12 +45,14 @@ public final class MainActivity extends Activity {
     private final Runnable tick = this::updateClock;
 
     private LinearLayout hero, more, budget, notice;
-    private TextView headline, time, requestTitle, reply, allowance, message;
+    private TextView headline, time, requestTitle, reply, requestTime, allowance, message, sharing;
     private Button refresh, ask, retry;
     private Hills hills;
     private boolean foreground, busy, canAsk, paused;
     private int generation;
     private long deadline;
+    private RequestClock requestClock;
+    private boolean requestUnconfirmed;
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -124,6 +126,8 @@ public final class MainActivity extends Activity {
         requestTitle = label(more, 22, true, 0);
         requestTitle.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         reply = label(more, 17, false, 5);
+        requestTime = label(more, 17, false, 6);
+        requestTime.setTypeface(Typeface.DEFAULT_BOLD);
         ask = button(more, "Ask for more time", GOLD, 14, () -> {
             if (canAsk && (deadline == 0 || SystemClock.elapsedRealtime() < deadline)) {
                 fetch(true);
@@ -135,7 +139,10 @@ public final class MainActivity extends Activity {
         budget = panel(page, MINT, 14, 18);
         label(budget, 22, true, 0).setText("Today’s screen time");
         allowance = label(budget, 17, false, 5);
-        button(page, "Screen time settings", MINT, 14, () -> Wellbeing.settings(this));
+        sharing = label(page, 16, false, 18);
+        sharing.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        button(page, "Screen time settings", MINT, 8, () ->
+            Wellbeing.settings(this, this::showSharing));
         setContentView(root);
         loading();
     }
@@ -203,10 +210,15 @@ public final class MainActivity extends Activity {
         return b;
     }
 
+    private void showSharing() {
+        announce(sharing, Wellbeing.summary(this));
+    }
+
     @Override protected void onResume() {
         super.onResume();
         foreground = true;
         Wellbeing.schedule(this);
+        showSharing();
         loading();
         fetch(false);
     }
@@ -233,7 +245,10 @@ public final class MainActivity extends Activity {
         retry.setEnabled(false);
         ask.setEnabled(false);
         refresh.setText("Checking…");
-        if (request) ask.setText("Sending…");
+        if (request) {
+            requestUnconfirmed = true;
+            ask.setText("Sending…");
+        }
         network.execute(() -> {
             JSONObject response = null;
             boolean unpaired = false;
@@ -250,20 +265,25 @@ public final class MainActivity extends Activity {
             main.post(() -> {
                 if (!foreground || run != generation) return;
                 busy = false;
+                showSharing();
                 refresh.setEnabled(true);
                 refresh.setText("Refresh");
                 retry.setEnabled(true);
                 ask.setText("Ask for more time");
                 main.removeCallbacks(tick);
-                if (result == null) problem(needsSetup, request);
-                else display(result, received);
-                if (!needsSetup) main.postDelayed(poll, POLL_MS);
+                if (result == null) problem(needsSetup, requestUnconfirmed);
+                else {
+                    requestUnconfirmed = false;
+                    display(result, received);
+                }
+                if (!needsSetup && !busy) main.postDelayed(poll, POLL_MS);
             });
         });
     }
 
     private void clearStatus() {
         deadline = 0;
+        requestClock = null;
         canAsk = false;
         more.setVisibility(View.GONE);
         budget.setVisibility(View.GONE);
@@ -315,17 +335,13 @@ public final class MainActivity extends Activity {
         } else {
             // Only the server clock determines the remaining time. Phone clock changes have no effect.
             deadline = received + (next - now) * 1000L;
-            if (deadline <= SystemClock.elapsedRealtime()) {
-                loading();
-                return;
-            }
-            updateClock();
         }
 
         more.setVisibility(View.VISIBLE);
         String request = status.optString("request");
         boolean pending = "pending".equals(request);
-        canAsk = status.optBoolean("can_request") && !pending;
+        requestClock = new RequestClock(request, status.optLong("request_seconds", 0), received);
+        canAsk = known && "none".equals(request) && status.optBoolean("can_request");
         announce(requestTitle, pending ? "Request sent" : "approved".equals(request) ? "Request approved"
             : "declined".equals(request) ? "Request declined" : "More time");
         String result = pending ? "Waiting for your parent to answer."
@@ -348,23 +364,39 @@ public final class MainActivity extends Activity {
         allowance.setText(left < 0 ? "Your limit is " + daily + " min. Check screen time sharing to see how much is left."
             : left == 0 ? "You’ve used today’s screen time. Extra time can still be approved."
             : (left <= 10 ? "Nearly there. " : "") + left + " of " + daily + " min left before home internet pauses.");
+        updateClock();
     }
 
     private void updateClock() {
-        long ms = deadline - SystemClock.elapsedRealtime();
-        if (ms <= 0) {
+        long now = SystemClock.elapsedRealtime();
+        long ms = deadline - now;
+        long requestLeft = requestClock.until - now;
+        if ((deadline != 0 && ms <= 0) || (requestClock.until != 0 && requestLeft <= 0)) {
             // A boundary can move while offline. Wait for confirmation before changing state.
             loading();
             fetch(false);
             return;
         }
         // Minute-level changes keep the countdown quiet for screen readers.
+        long delay = Long.MAX_VALUE;
+        if (requestLeft > 0) {
+            announce(requestTime, requestClock.text(now));
+            delay = (requestLeft - 1) % 60000 + 1;
+        }
+        requestTime.setVisibility(requestLeft > 0 ? View.VISIBLE : View.GONE);
+        if (ms > 0) {
+            showTime(ms);
+            delay = Math.min(delay, (ms - 1) % 60000 + 1);
+        }
+        if (delay != Long.MAX_VALUE) main.postDelayed(tick, delay);
+    }
+
+    private void showTime(long ms) {
         long minutes = (ms - 1) / 60000 + 1;
         long hours = minutes / 60;
         String value = hours > 0 ? hours + " hr " + minutes % 60 + " min" : minutes + " min";
         if (minutes == 1) value = "a minute or less";
         time.setText((paused ? "Back in " : "Pause in ") + value);
-        main.postDelayed(tick, (ms - 1) % 60000 + 1);
     }
 
     private void setSky(boolean night) {

@@ -13,6 +13,8 @@ My Lamp refreshes every 15 seconds while open. Tap **Refresh** to check immediat
 
 ## Share screen time
 
+The main screen tells you whether sharing is off, paused because Android Usage access is off, limited to a daily total or set to include selected apps. A count describes what you selected. It does not confirm the server has received a report. When permission is missing, your choices stay on this device until you choose **Stop sharing**. Restoring permission lets reporting resume.
+
 Sharing starts off. In **Screen time settings**, review the explanation together, choose any apps to share, and grant Android [Usage access](https://developer.android.com/reference/android/app/usage/UsageStatsManager). An empty selection shares only total screen-on minutes. The phone counts interactive screen time, including the classroom, and keeps raw events local. Selected apps include their labels, package IDs and foreground minutes. Reports also indicate whether app suspension is supported and confirmed. The server stores the latest daily summary in private device state. The running timer clears it at the next router-local day. A time-zone mismatch can make totals unavailable around midnight.
 
 My Lamp also requests a [periodic background update](https://developer.android.com/reference/android/app/job/JobInfo.Builder#setPeriodic(long)) about every 15 minutes while sharing. Android can delay it. A report needs access to the home gateway. **Stop sharing** ends collection and requests release of local suspensions. The next successful status update clears shared totals. The parent can revoke the child pairing to clear the summary and app permissions immediately on the server.
@@ -22,6 +24,10 @@ My Lamp also requests a [periodic background update](https://developer.android.c
 During a pause or within 30 minutes of a scheduled pause, tap **Ask for more time**. One request may be pending per device. Requests expire after 15 minutes. In Flask and Lamp 0.2.4 or the desktop planner, open the unlocked planner and look for **Extra time requests**. The panel checks all profiles while open. Parents can also [turn on private alerts](android.md#request-notifications). Choose **Approve 30 minutes** or **Decline**.
 
 Approval resumes a manual pause immediately. For a scheduled pause the extension starts at the pause boundary or, if already paused, at approval. Regular rules then resume. A decline keeps the rules in place and waits five minutes before another request. Website filters remain unchanged. A fresh manual pause, reapproval of hours, or disabling the control cancels the old request.
+
+With My Lamp 0.2.2 and the updated gateway, a second countdown tells you how long your parent has to reply, when to check again after a decline, or when approved extra time starts and ends. A request can expire before internet access returns. The two timers answer different questions. With an older gateway, you still see your request status without a countdown.
+
+If a reply goes missing, tap **Retry**. This only checks the status. Wait for **Ask for more time** to return before sending another request. If the timer ends while disconnected, the app waits for confirmation. You can still try **Open classroom**.
 
 ## Set up a home build
 
@@ -59,6 +65,14 @@ Revoking the app does not disable router controls. Removing the pause pairing al
 
 ### Check or remove an app limit
 
+Open **Screen time settings** to see whether My Lamp can pause apps on this device. On a managed device the dialog shows how many pauses Android currently confirms for My Lamp. A saved selection alone does not count. On ordinary phones, use Android’s own Digital Wellbeing controls.
+
 On a managed test device, compare the parent's saved selection with **Suspended at last sync**. A pending change needs a fresh report. To undo it, clear the app selection, apply to that device, reconnect My Lamp and confirm the app opens. Do this before removing management. An internet extension changes only internet access.
 
 If a reply is lost during suspension, My Lamp schedules a release before the change. It retries failed releases and temporary package-query errors. Android can delay alarms. After reboot check the app again, including with sharing disabled. If it remains blocked, contact the device administrator and check for another policy. Avoid resetting a household phone for this test.
+
+## Rehearse the screens without pairing
+
+Use an unlocked Android test phone with USB debugging, JDK 17, OpenSSL and Android SDK 35 with build tools 35.0.0. Set `ANDROID_HOME` and connect one device. From the project root, run `tests/child_device/run.sh`. The script builds a temporary, separately signed test app with no permissions, uses invented gateway replies and removes it on exit. If the cable is disconnected during the run, remove only **My Lamp rehearsal** (`org.flaskandlamp.test.childscreen`) from the device.
+
+The [test](../tests/child_device/ChildScreenTest.java) checks request timing, lost replies, an offline classroom, restart, missing Usage access and stopping sharing. It uses Android accessibility controls for selected actions. It cannot establish real gateway delivery, successful classroom sign-in, spoken TalkBack output, battery behaviour or managed-device enforcement.
