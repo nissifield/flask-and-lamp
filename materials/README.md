@@ -1,6 +1,6 @@
 # Print and teach offline
 
-**Ages 7–10 · 20 weeks · 100 daily activities**
+**Ages 7–10 · 30 weeks · 150 daily activities**
 
 Start with [one activity](practice/harbour-lights-week-4-wednesday.pdf) and a pencil, or choose a full term below. Open a PDF and use **Download raw file** to save it before you go offline. The PDFs work without a server or classroom account. Keep completed sheets private. Printing a practice assessment does not send a score to Kolibri.
 
@@ -12,6 +12,7 @@ Each ten-week project combines Bible study, English, maths and science. Print th
 | --- | --- | --- |
 | **Willow Bend** · Plan a riverside exhibition | [A4](terms/willow-bend-learner-a4.pdf) · [US Letter](terms/willow-bend-learner-letter.pdf) | [A4](terms/willow-bend-teaching-guide-a4.pdf) · [US Letter](terms/willow-bend-teaching-guide-letter.pdf) |
 | **Harbour Lights** · Make a harbour newspaper | [A4](terms/harbour-lights-learner-a4.pdf) · [US Letter](terms/harbour-lights-learner-letter.pdf) | [A4](terms/harbour-lights-teaching-guide-a4.pdf) · [US Letter](terms/harbour-lights-teaching-guide-letter.pdf) |
+| **The Clockwork Fair** · Solve a mystery at a travelling toy fair | [A4](terms/clockwork-fair-learner-a4.pdf) · [US Letter](terms/clockwork-fair-learner-letter.pdf) | [A4](terms/clockwork-fair-teaching-guide-a4.pdf) · [US Letter](terms/clockwork-fair-teaching-guide-letter.pdf) |
 
 ## Try a shorter lesson
 
@@ -41,4 +42,4 @@ Start with a [blank family week](planning/family-week.pdf). The regional sheets 
 - [Prepare an invitation](../docs/family-forms.md) using the [plain email template](../docs/family-invitation.txt), Google Forms or Microsoft Forms. To choose the questions offline, download the [invitation builder](../docs/parent-invitation.html) and open the saved HTML file in a browser. Nothing is sent automatically.
 - [Prepare a tutoring enquiry](planning/tutor-enquiry.pdf). Write down a topic and the question you want to discuss before contacting an educator.
 
-These PDFs were prepared from the [tested development snapshot](https://github.com/nissifield/flask-and-lamp/tree/afeb04146848f0c39c55b0c1bc79e7b849ecf8e3). The [curriculum map](https://github.com/nissifield/flask-and-lamp/blob/afeb04146848f0c39c55b0c1bc79e7b849ecf8e3/docs/curriculum.md) includes suggestions for adapting activities and reviewing progress. This is a partial curriculum.
+The [Clockwork Fair source](https://github.com/nissifield/flask-and-lamp/blob/ef417707e2d4a258fc3d93557a61f9810acf76a7/portal/term-three.html) and [curriculum map](https://github.com/nissifield/flask-and-lamp/blob/ef417707e2d4a258fc3d93557a61f9810acf76a7/docs/curriculum.md) include weekly objectives and adaptations. The other PDFs come from the [earlier teaching collection](https://github.com/nissifield/flask-and-lamp/tree/afeb04146848f0c39c55b0c1bc79e7b849ecf8e3). These projects cover part of a curriculum.
