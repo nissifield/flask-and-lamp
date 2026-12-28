@@ -53,6 +53,20 @@ The helper marks a scheduled attempt pending before exporting. It replaces the l
 
 After failure, check the classroom is available again. Verify service state, the last completed receipt, storage, free space and the recovery public key. Arrange a fresh outage and repeat the service run. Never clear a warning by editing the receipt or pending file. Avoid concurrent jobs and retention changes during a backup.
 
+### Rehearse the timer without a household installation
+
+For an operator using a disposable Linux test environment, [the timer rehearsal](../tests/backup_timer.py) runs with rootless Podman. It needs a trusted, compatible Fedora image already present locally and a Fedora host with systemd, Python 3 with `dbus_next`, D-Bus, GnuPG and `notify-send`. Run from the project folder as an ordinary user.
+
+```sh
+/usr/bin/python3 tests/backup_timer.py
+```
+
+The default image is `registry.fedoraproject.org/fedora:latest`. To select a trusted local build, pass `--image` and its identifier. The test disables pulls and networking. It mounts the host’s `/usr` read-only and uses a private writable test folder. Container label separation is disabled for this disposable container only. The household home, service manager and notification bus are not mounted. No timers are installed on the host.
+
+The test checks the Sunday schedule, then shortens four calendar windows in a temporary copy. A separate systemd manager runs the real units. A simulated volume supplies fictional SQLite data. Check for an encrypted success, one private critical notification on a busy classroom, a missed window without catch-up, then a verified new copy with the previous one retained. A missing environment file should trigger a second notification even though the old receipt still passes. This is why the service result and receipt both matter.
+
+The private receiver confirms delivery by `notify-send`. A visible desktop alert, a logged-out user session and a real scheduled outage need separate checks. For actual disposable Podman volumes, wrong keys, retention safeguards and restore, use [the backup tests](../tests/backup.py).
+
 ### Review freshness and recoverability
 
 Keep each classroom in a separate archive directory. To flag a missed weekly backup and review the latest four copies, run the following on the server. Pick the count and interval for your actual schedule.
