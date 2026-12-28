@@ -1,6 +1,8 @@
 """Exercise Mountain Mail learner packs, matching adult notes and offline reprints."""
 import os
 import re
+import shutil
+import subprocess
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -46,10 +48,53 @@ def check_pairs(page):
         learner, adult = pair["learner"], pair["adult"]
         assert code in learner and code in adult, code
         assert len(pair["task"]) == (2 if day < 2 else 1), code
-        for part in [*pair["task"], pair["prompt"], pair["equipment"], "20–35 min"]:
+        for part in [*pair["task"], pair["prompt"], pair["equipment"], "20–35 min",
+                     "My response is ready", "Question for my teacher"]:
             assert part in learner, (code, part)
         for part in [pair["answer"], "Worked example", "Extra support", "Stretch", "Weekly review"]:
             assert part in adult and part not in learner, (code, part)
+
+
+def check_take_home(page, base, engine):
+    # The bridge fallback has to travel with Thursday, even without Friday's sheet.
+    page.goto(base + "/term.html")
+    page.context.set_offline(True)
+    page.locator("#week-3 .day button").nth(3).press("Enter")
+    page.check("#low-ink")
+    learner = page.locator("#handouts")
+    expected = ("No supplies?", "Flat paper held 1, 2 and 1 pencils.", "Folded paper held 4, 3 and 4.",
+                "Try the task yourself", "Write, draw, sign or explain aloud", "Question for my teacher")
+    excluded = ("at least six", "Worked example", "Flat trials total", "All three favour", "Weekly review")
+    for text in expected:
+        expect(learner).to_contain_text(text)
+    expect(learner.locator(".take-home li")).to_have_count(2)
+    expect(learner.locator(".lines")).to_have_count(1)
+    page.select_option("#scope", "custom")
+    page.press("#add-day", "Enter")
+    page.select_option("#week-choice", "10")
+    page.select_option("#day-choice", "10-2")
+    page.press("#add-day", "Enter")
+    expect(learner.locator(".take-home li")).to_have_count(4)
+    expect(learner.locator(".task").last).not_to_contain_text("No supplies?")
+    for text in excluded:
+        expect(learner).not_to_contain_text(text)
+    if engine == "chromium":
+        for size in ("letter", "a4"):
+            page.select_option("#paper", size)
+            for compact, large, pages in ((False, False, 2), (True, False, 1), (False, True, 2)):
+                page.set_checked("#compact", compact)
+                page.set_checked("#large", large)
+                pdf = page.pdf(prefer_css_page_size=True, print_background=False)
+                assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == pages, (size, compact, large)
+                if shutil.which("pdftotext"):
+                    body = " ".join(subprocess.check_output(["pdftotext", "-", "-"], input=pdf).decode().split())
+                    assert all(text in body for text in expected), body
+                    assert all(text not in body for text in excluded)
+                    assert body.count("Question for my teacher") == 2
+    page.select_option("#pack", "parent")
+    expect(learner.locator(".take-home")).to_have_count(0)
+    expect(learner).to_contain_text("at least six")
+    page.context.set_offline(False)
 
 
 def check(page, engine):
@@ -57,6 +102,7 @@ def check(page, engine):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("request", lambda r: errors.append(r.url) if not r.url.startswith(base + "/") else None)
+    check_take_home(page, base, engine)
     page.goto(base + "/term-four.html?week=5#print-options")
     page.context.set_offline(True)
     expect(page.locator("h1")).to_have_text("Mountain Mail")

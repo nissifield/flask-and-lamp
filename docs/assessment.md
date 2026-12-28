@@ -4,6 +4,12 @@ Choose **Print starter review** on the portal. The learner pack includes the two
 
 This is public practice. Returning a sheet does not submit an attempt or grade to Kolibri. Use [Kolibri’s coach reports](https://kolibri.readthedocs.io/en/latest/coach/quizzes.html) for digital results. To review paper work, record the edition, date, support given and a next step in your own private records. Avoid scoring missing work as a zero.
 
+## Choose the right paper copy
+
+The disposable classroom reported Kolibri 0.19.5 on 28 December 2026. In [Kolibri’s coach guide](https://kolibri.readthedocs.io/en/latest/coach/quizzes.html#print-and-export-coach-reports), the report controls, when present, print results or save them as PDF and download data as CSV. Check the selected class and learner first and keep those reports private. The guide does not describe exporting a fresh, unanswered copy of this six-question starter with a matching, separate marking key.
+
+For an unattempted paper quiz use the public [starter review](../portal/assessment.html). Its source is the same ordered question set used to build the starter exercise. A coach’s edited assignment can differ. Check the edition before marking. Keep any later classroom attempt separate, even if the marks match.
+
 ## Save paper or enlarge the review
 
 If the learner has read both stories, choose **Questions only**. Use an exercise book for the edition code, six numbered answers and working. Choose **Larger type** to enlarge the activity on screen and use 16-point body text on paper. Select A4 or US Letter and portrait in the print dialog. Disable browser headers, footers and background graphics. Use black and white. Check the edition and the final question in preview before making copies.

@@ -19,6 +19,9 @@ def check(page, folder, engine):
     page.wait_for_url(base + "/coop.html")
     page.wait_for_load_state("networkidle")
     page.context.set_offline(True)
+    conversation = page.get_by_role("link", name="Download the blank adult worksheet", exact=False)
+    expect(conversation).to_have_attribute("href", "https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/materials/families/parent-conversation.pdf")
+    expect(conversation).to_have_attribute("rel", "noopener noreferrer")
     expect(page.locator(".weeks li")).to_have_count(4)
     example = page.locator("article").nth(1)
     for phrase in ["Oak has no device", "Fern gives teaching time", "Elm can lend books",

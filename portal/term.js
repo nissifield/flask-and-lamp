@@ -45,7 +45,16 @@ const context = term === 'Willow Bend' ? {
   '10-4': 'A card shaped like a bird cast a 5 cm shadow near the wall and a 15 cm shadow near the lamp. Make a chart of these results if you need a display.',
   '10-5': 'Prepare three exhibits from your earlier work. Include evidence from a reading, a maths problem and an investigation.'
 } : {};
-const familyNote = 'An adult may read aloud or help set up. Try the task yourself. Return your work or explain it aloud. Add a question for your teacher.';
+function returnChecklist() {
+  const box = document.createElement('div');
+  box.className = 'take-home';
+  const list = document.createElement('ul');
+  list.append(element('li', 'I can show one step.'), element('li', 'My response is ready.'));
+  box.append(element('p', 'An adult may read aloud or help set up. Try the task yourself.'),
+    element('b', 'Return your work · Write, draw, sign or explain aloud.'),
+    list, element('p', 'Question for my teacher (optional) __________________________'));
+  return box;
+}
 const days = new Map();
 
 function selectWeek() {
@@ -131,10 +140,14 @@ function handout(id, adult) {
       section.querySelector('.lesson > p').cloneNode(true));
     if (context[id]) page.append(element('p', context[id]));
     for (const step of item.querySelectorAll('p')) page.append(step.cloneNode(true));
+    if (term === 'Willow Bend' && id === '3-4') {
+      page.append(element('p', 'Example · If pencil three makes the bridge touch the table, record two.'),
+        element('p', 'No supplies? Use sample counts instead. Flat paper held 1, 2 and 1 pencils. Folded paper held 4, 3 and 4. Compare one trial. How would you keep it fair?'));
+    }
     page.append(element('h3', compact.checked ? 'In your notebook' : 'Your response'),
       section.querySelectorAll('.sheet p')[i].cloneNode(true));
     if (!compact.checked) page.append(byId('week-1').querySelector('.lines').cloneNode());
-    page.append(element('p', familyNote));
+    page.append(returnChecklist());
   }
   return page;
 }

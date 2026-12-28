@@ -111,7 +111,7 @@ summary { font-size:1.4rem }
  #handouts article .lines { height:48mm }
  .notebook:not(.large) #handouts .task { break-inside:avoid; line-height:1.32; padding:3mm 0 }
  .notebook:not(.large) #handouts .task:nth-child(even) { break-before:auto }
- .notebook:not(.large) #handouts .task p { margin:1.6mm 0 }
+ .notebook:not(.large) #handouts .task > p { margin:1mm 0 }
  .notebook:not(.large) #handouts .task h2 { font-size:16pt; margin:2mm 0 }
  .slip { break-inside:avoid; padding:3mm 0 }
  .slip + .slip { padding-top:6mm; border-top:1px dashed }
@@ -121,4 +121,11 @@ summary { font-size:1.4rem }
  .large .slip .lines { height:26mm }
  .large h2, .large h3, .large .topline, .large summary { break-after:avoid }
  .large .guidebody li { break-inside:avoid }
+ #handouts .take-home { margin-top:4mm; padding-top:2mm; border-top:1px solid; break-inside:avoid }
+ #handouts .take-home p { margin:0 }
+ #handouts .take-home ul { display:flex; flex-wrap:wrap; gap:1mm 6mm; padding:0; margin:2mm 0; list-style:none }
+ #handouts .take-home li::before { content:""; display:inline-block; width:.82em; height:.82em; border:1px solid; margin-right:.4em }
+ .notebook #handouts .take-home { margin-top:2mm; padding-top:1mm }
+ .notebook #handouts .take-home ul { margin:1mm 0 }
+ .large #handouts .task > p, .large #handouts .task > h2 { margin:2mm 0 }
 }

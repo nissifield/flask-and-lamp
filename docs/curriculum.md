@@ -10,6 +10,16 @@ This is a proposed sequence for planning and review. It does not certify complia
 | 12–15 | Discuss genre, setting and different interpretations | Build an argument with counterevidence | Apply ratios, algebra and statistics | Measure variability | Compare two irrigation designs with a graph |
 | 15–18 | Evaluate ethical tradeoffs in service | Research and revise a sustained argument | Model constraints and uncertainty | Evaluate methods and limitations | Defend an independently reviewed project |
 
+## Try two starting points
+
+**Early years.** In [The book rescue](learning-sequence.html), a learner can point to a matching pair but loses count when books move. Start with group A, read the story aloud and move one counter to a marked space for each book. Keep a drawing or the learner’s explanation. A week later rearrange five counters and ask for the total again. If the answer changes with the spacing, model the pairing again. If it holds, share six counters between two places and ask how the learner knows the groups are equal.
+
+**Senior project, ages 15–18.** After group C, a learner can calculate rates but trusts a single observation. Give them a fictional decision about printing service materials. Plan A uses 12 setup units and 2 units per pack. Plan B uses 4 per pack. With a limit of 40 units, which option should the group choose for 5, 6 or 12 packs? Ask for an annotated graph, a short argument and a reason someone might disagree. Offer a spoken defence with a table in place of the graph. Discuss service and fairness through an optional reading of 1 Corinthians 12 or a community example.
+
+The parent can check that B costs 20 at five packs against A’s 22, both cost 24 at six, and only A fits at twelve with 36 against 48. Next, ask whether every pack is usable. Give two short test runs with 1 and 3 rejected copies in 10. Have the learner explain why the runs disagree and propose a fair repeat. For the second review, assume 15 packs must be printed to obtain 12 usable ones. A now costs 42 and B costs 60. Neither fits. Ask for a revised proposal, a limit of the evidence and one sourced alternative. Keep both drafts. Ask a second adult to challenge an assumption before deciding whether to move to a longer independent project. If the learner cannot explain the changed decision, revisit fixed costs with counters.
+
+These short examples leave gaps in systematic literacy, practical investigations and sustained senior research. Check subject depth, local senior pathways and assessment expectations with an educator before treating any project as course credit.
+
 ## Choose a week on paper
 
 Download the [family year map](year-map.html) and open it in a browser. The file works offline. Print sheet 1 and one five-week block, or print all twelve sheets on A4 or US Letter. Sheets 2–9 give the starting skill, preparation, access option, weekly objective and five daily outcomes. Match the project, week and weekday to the lesson pack. For example, **HL-4-3** is Harbour Lights, week four, Wednesday.
