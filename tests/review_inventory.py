@@ -18,6 +18,7 @@ FILES = ["docs/australia.html", "docs/victoria-plan.html", "docs/creek-study.htm
 FILES += [f"materials/terms/{project}-{book}-a4.pdf"
           for project in ("willow-bend", "harbour-lights", "clockwork-fair", "mountain-mail")
           for book in ("learner", "teaching-guide")]
+FILES.append("CREDITS.html")
 
 
 KITS = {
@@ -28,9 +29,10 @@ KITS = {
         "materials/practice/bridges-week-teaching-guide.pdf",
         "materials/pilot/bridge-replacement.pdf", "materials/pilot/facilitator-a4.pdf",
         "materials/pilot/facilitator-letter.pdf", "materials/pilot/participant-a4.pdf",
-        "materials/pilot/participant-letter.pdf", "docs/pilot-scorecard.html",
+        "materials/pilot/participant-letter.pdf", "docs/pilot-scorecard.html", "CREDITS.html",
     ],
 }
+
 # The bridge introduction exists only inside the published archive.
 INTRO = "67d495bafff3cb8207ee9117e966fd747a69163384cb13fe8baaa1a4a540fd46"
 

@@ -6,7 +6,7 @@ import re
 import subprocess
 import sys
 
-from review_inventory import ROOT, git, inventory
+from review_inventory import git, inventory
 
 
 KEYS = set("software lessons channel art film liberation noto decoder classroom feeds zenande zanele seed hardware".split())
@@ -69,7 +69,9 @@ def trace():
     def read(name):
         return git("cat-file", "blob", revision + ":" + name)
 
-    register = (ROOT / "docs/rights-register.md").read_text()
+    register_bytes = read("docs/rights-register.md")
+    result["register_sha256"] = sha256(register_bytes).hexdigest()
+    register = register_bytes.decode("utf-8")
     result["review"] = entries(register)
     # Never mistake a successful cross-check for a permission decision.
     for bad in (register.replace("| ZXing authors and [bundled notice](../android/NOTICE) |", "|  |"),
