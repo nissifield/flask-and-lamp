@@ -1,5 +1,11 @@
 # Flask and Lamp pilot handoff
 
+## Verify the selected paper size · 29 December 2026
+
+Firefox 162.0.2 on Linux produced A4 files for both paper choices in the four project packs. The page counts matched, so a count check missed the problem. The print styles now set the default page size from the selection as well as requesting a named page. This also applies to the optional planning sheet. The [size checks](../tests/paper_size.py) verify the selection in all three engines and measure the PDF page boxes in Chromium.
+
+To repeat on desktop Firefox, select a learner activity, choose US Letter and save a PDF. Repeat with A4, then repeat both choices on the editable planning page. Use the PDF properties or `pdfinfo` to verify the stored dimensions. Expect 612 × 792 points for Letter and approximately 595 × 842 for A4. Check mobile print dialog settings separately. A page count alone cannot confirm the paper size.
+
 ## Android browser printing · 28 December 2026
 
 On a disposable Android 15 emulator, Firefox 133.0.3 loaded Willow Bend week three from a loopback server. The emulator had no internet connection. After disconnecting the server, we used the page’s print button and the system PDF service. Monday, Tuesday, Wednesday and Friday made a four-page A4 learner pack. Wednesday alone made a one-page Letter replacement. This result covers the tested browser version only. Chrome 124 crashed before loading the lesson scripts on the same image. The separate physical Pixel check used an offline reader.

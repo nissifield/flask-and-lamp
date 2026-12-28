@@ -30,7 +30,9 @@ summary { font-size:1.4rem }
  .topline { gap:.25rem }
  summary { font-size:1.25rem }
 }
-@page { size:A4; margin:16mm 17mm 17mm }
+/* Firefox can ignore a named page on a descendant. Size the default page too. */
+:root:has(body.letter) { --print-paper:letter }
+@page { size:var(--print-paper,A4); margin:16mm 17mm 17mm }
 @media print {
  body { width:auto; font-size:11pt; line-height:1.4; color:#19392f; print-color-adjust:exact; -webkit-print-color-adjust:exact }
  header, footer, .weeklinks, .online, .weeks, summary::after { display:none }

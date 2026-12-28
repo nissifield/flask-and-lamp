@@ -31,7 +31,9 @@ legend { padding:1em 0 0; font-weight:bold }
 #blanks p { border-bottom:1px solid #667d72; padding-bottom:2.2rem; font-weight:600 }
 #dates div,#overview div { margin:.25em 0; break-inside:avoid }
 #sheet-note { display:block; margin-top:.8em }
-@page { size:A4; margin:15mm }
+/* Firefox can ignore a named page on a descendant. Size the default page too. */
+:root:has(#paper.letter) { --print-paper:letter }
+@page { size:var(--print-paper,A4); margin:15mm }
 @page letter { size:letter; margin:15mm }
 @media print {
   body { width:auto; color:#111; background:white; font:11pt/1.3 system-ui,sans-serif }

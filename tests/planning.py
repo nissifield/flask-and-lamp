@@ -6,6 +6,8 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+from paper_size import check_paper_size
+
 
 BASE = 'http://' + os.getenv('PORTAL_IP', '127.0.0.1') + ':8080'
 URL = BASE + '/planning.html'
@@ -212,7 +214,9 @@ def check(page):
         expect(paper).not_to_contain_text(token)
     model.select_option('sg')
     page.check('#check-1')
-    page.select_option('#size', 'letter')
+    for size in ('letter', 'a4', 'letter'):
+        page.select_option('#size', size)
+        check_paper_size(page, os.getenv('LAMP_BROWSER', 'chromium'), size)
     page.emulate_media(media='print')
     expect(editor).to_be_hidden()
     expect(page.locator('#compare-prompts')).to_be_hidden()

@@ -6,6 +6,8 @@ import subprocess
 
 from playwright.sync_api import expect, sync_playwright
 
+from paper_size import check_paper_size
+
 
 def check_pairs(page):
     # Read each actual lesson before making copies through its Print activity button.
@@ -93,13 +95,18 @@ def check_take_home(page, base, engine):
     expect(learner.locator(".task").last).not_to_contain_text("No supplies?")
     for text in excluded:
         expect(learner).not_to_contain_text(text)
-    if engine == "chromium":
+    if engine != "chromium":
+        for size in ("letter", "a4"):
+            page.select_option("#paper", size)
+            check_paper_size(page, engine, size)
+    else:
         for size in ("letter", "a4"):
             page.select_option("#paper", size)
             for compact, large, pages in ((False, False, 2), (True, False, 1), (False, True, 2)):
                 page.set_checked("#compact", compact)
                 page.set_checked("#large", large)
                 pdf = page.pdf(prefer_css_page_size=True, print_background=False)
+                check_paper_size(page, engine, size, pdf)
                 assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == pages, (size, compact, large)
                 if shutil.which("pdftotext"):
                     body = " ".join(subprocess.check_output(["pdftotext", "-", "-"], input=pdf).decode().split())
