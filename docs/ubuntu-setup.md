@@ -2,6 +2,10 @@
 
 Use this checklist once, **before creating a classroom**. If a classroom may already exist, go to [Return or recover](first-run.md#return-or-recover). Ask a trusted helper to prepare the computer if you are unfamiliar with installing software. You can [teach on paper](first-run.md#teach-now-even-offline) while they work.
 
+## Get the project folder
+
+On the [project page](https://github.com/nissifield/flask-and-lamp), select the branch you are following. Choose **Code → Download ZIP**. In Files, extract the ZIP and open the folder containing both `classroom` and `docs`. Keep this folder for your next visit. The smaller activity kits contain teaching materials and do not include the classroom installer.
+
 ## Choose a trial computer
 
 - Start with Ubuntu Desktop 24.04 LTS on an x86-64 PC, a current Firefox and a regular local account with its own home folder. Keep the extracted project on local storage. Always use the same account and folder.
