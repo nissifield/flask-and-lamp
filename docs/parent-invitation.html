@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Plan a parent conversation · Flask and Lamp</title>
+<style>
+* { box-sizing:border-box }
+body { background:#fffdf6; color:#173e32; font:1.05rem/1.55 system-ui,sans-serif; max-width:58rem; margin:auto; padding:4%; overflow-wrap:anywhere }
+h1,h2 { font-family:Georgia,serif; line-height:1.12; margin:.4em 0 }
+h1 { font-size:clamp(2.1rem,6vw,3.8rem) }
+header,fieldset { padding:1.2rem; border-radius:1rem; background:#e2f0e6; margin-bottom:1.3rem }
+fieldset { min-width:0; border:1px solid #738d7e; background:#f7faf6 }
+legend { font-weight:bold; padding:.3rem }
+label { display:block; margin:.6em 0 }
+select,input[type=text],textarea,button { display:block; font:inherit; color:inherit; width:100%; border-radius:.4rem; padding:.6em; border:1px solid #597866; background:white }
+input[type=checkbox] { height:1.25rem; width:1.25rem; vertical-align:middle; accent-color:#164c3d }
+button { display:inline-block; width:auto; cursor:pointer; margin:.3rem 0; font-weight:600 }
+button.primary { background:#174b39; color:white }
+:focus-visible { outline:3px solid #943c16; outline-offset:3px }
+#preview { white-space:pre-wrap; padding:1rem; background:white; border:1px solid #738d7e; border-radius:.5rem }
+#status { font-weight:bold }
+@media print {
+  body { color:#111; background:white; padding:0; font:11pt/1.4 sans-serif }
+  body > :not(#preview) { display:none }
+  #preview { border:0; padding:0 }
+}
+</style>
+<header><strong>Flask and Lamp · Adults only</strong>
+<h1>Before we get together</h1>
+<p>Prepare a few questions for one other parent. Offer to answer them first. Leave out children’s names, personal histories, contact information and other private details.</p>
+<p>This file works offline. It sends nothing and stores no answers. Only the text in the preview goes into your printable invitation.</p></header>
+<noscript>Enable local JavaScript for the editor or use the plain text invitation.</noscript>
+<form id="draft" autocomplete="off">
+<fieldset><legend>1. Pick the occasion</legend>
+<label>Activity<input id="occasion" type="text" maxlength="60" placeholder="A shared science afternoon"></label>
+<label>Broad age range<input id="ages" type="text" maxlength="35" placeholder="Primary years"></label>
+<label>How will you invite them?
+<select id="channel"><option>Email</option><option>Google Forms</option><option>Microsoft Forms</option><option>Paper or conversation</option></select></label>
+<p id="advice"></p></fieldset>
+<fieldset><legend>2. Choose the questions</legend>
+<label>Starting points<select id="version"><option>Short conversation</option><option>Christian faith and education</option><option>Blank</option></select></label>
+<div id="choices"></div>
+<label>Additional questions, one per line<textarea id="extra" rows="3" maxlength="600"></textarea></label>
+<p>Never ask for a child’s private traits or experiences. Ask how the adults will teach, supervise and respond. You can change the questions or skip a topic entirely.</p>
+</fieldset>
+</form>
+<h2>3. Check what the other adult will see</h2>
+<p>Replace any bracketed text in your own message or form. Review the recipient and settings. A link might be forwarded. Offer a call or paper even if you use a form.</p>
+<div id="preview" role="region" aria-label="Invitation preview" tabindex="0"></div>
+<div><button class="primary" type="button" id="select">Select text to copy</button>
+<button id="print" type="button">Print or save PDF</button>
+<button id="reset" type="button">Clear my edits</button></div>
+<p id="status" role="status"></p>
+<p>Confirm actions separately after both parents have reviewed them. If a question goes unanswered, leave it undecided. Either parent may change permission or stop. Keep private answers out of the agreement.</p>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const prompts = [
+  'Which adults will supervise? How will we handle pickup, visitors, changes of plan or concerns?',
+  'How will we respect personal space, a child saying no and everyone’s freedom to call home?',
+  'Which films, books, games, internet use, photos or recordings need your approval first? What alternatives work?',
+  'What would help everyone take part, including food, cost, access and a way to opt out?',
+  'How should we approach Scripture, prayer, worship and honest questions? How can someone sit out comfortably?',
+  'Which Christian beliefs about marriage, relationships and sexuality should guide teaching? Which subjects need prior discussion?',
+  'Which questions about bodies, puberty or identity should go back to a parent? What language should we agree to use?',
+  'How should we address creation, science, literature, history and different viewpoints? Which resources need review?',
+  'What learning goal, level of independence, academic honesty, correction and feedback should we agree on?',
+  'How should we model kindness and forgiveness, address teasing or discipline, and handle a conflict without pressure?'
+];
+const choices = prompts.map((prompt, i) => {
+  const label = document.createElement('label');
+  const check = document.createElement('input');
+  check.type = 'checkbox';
+  check.defaultChecked = i < 4;
+  label.append(check, ' ', prompt);
+  get('choices').append(label);
+  return check;
+});
+function display() {
+  const channel = get('channel').value;
+  const email = channel === 'Email';
+  const form = channel.endsWith('Forms');
+  const age = get('ages').value.trim();
+  const occasion = get('occasion').value.trim() || 'our time together';
+  get('advice').textContent = form ?
+    'Copy the introduction and each question into a blank ' + channel + ' form. Keep all fields optional. Disable email collection and results sharing. Test the recipient link signed out. If access is restricted, offer a direct alternative.' :
+    email ? 'Paste the preview into a private message to one parent. An email reply reveals the sender’s address.' :
+    'Print single-sided or discuss the questions aloud. Each family can keep its own notes.';
+  const questions = [...prompts.filter((_,i)=>choices[i].checked), ...get('extra').value.split('\n').map(s=>s.trim()).filter(Boolean)];
+  const intro = [
+    'A parent conversation about ' + occasion + (age ? ' · ' + age : ''),
+    'Can we compare plans? I’m happy to answer first. Every question is optional. Please leave out children’s personal details. You may decline without explanation, ask for paper or suggest a call. Silence never grants permission.',
+    'Choose any response — comfortable, please ask first, please avoid, let’s discuss, does not apply or prefer not to answer. You can suggest an alternative.'
+  ];
+  if (form) intro.push(channel + ' receives replies. [Adult readers] will review them and delete their copies by [date]. Please use our usual channel to change an answer or ask to speak privately.');
+  if (email) intro.push('Reply directly to me, keeping just the questions you choose. Email shows your address. [Email service] handles replies. [Adult readers] will read them and delete their copies by [date].');
+  get('preview').textContent = [...intro, ...questions.map((q,i)=>(i+1)+'. '+q), 'Let’s check our decisions together before we begin. Either of us can change our mind.'].join('\n\n');
+  get('status').textContent = questions.length + ' questions selected.';
+}
+get('draft').addEventListener('input', display);
+get('version').onchange = () => {
+  const n = [4, prompts.length, 0][get('version').selectedIndex];
+  choices.forEach((check,i) => { check.checked = i < n; });
+  display();
+};
+get('select').onclick = () => {
+  get('preview').focus();
+  const range = document.createRange();
+  range.selectNodeContents(get('preview'));
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  get('status').textContent = 'Invitation selected. Use your device’s Copy command.';
+};
+get('print').onclick = () => window.print();
+function clear() {
+  window.getSelection().removeAllRanges();
+  get('draft').reset();
+  display();
+}
+get('reset').onclick = () => { clear(); get('occasion').focus(); };
+window.addEventListener('pagehide', clear);
+display();
+</script>
+</html>
