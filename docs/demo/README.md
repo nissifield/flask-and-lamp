@@ -2,10 +2,12 @@
 
 | Choose a recording | Text and captions |
 | --- | --- |
+| [Paper bridge demonstration](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/paper-bridge.mp4) · 90 sec | [Transcript](paper-bridge.md) · [Captions](paper-bridge-en.vtt) |
+| [Educator invitation](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/paper-bridge-short.mp4) · 32 sec | [Transcript](paper-bridge.md#short-transcript) · [Captions](paper-bridge-short-en.vtt) |
 | [Plan and review a family week](learning-week.mp4) · 2 min 18 sec | [Transcript](learning-week.md) · [Captions](learning-week.vtt) |
 | [Pause home internet and keep reading](flask-and-lamp.mp4) · 75 sec | [Transcript below](#transcript) · [Captions](flask-and-lamp.vtt) |
 
-The recordings show earlier builds and fictional households. Use the [guide for your version](../README.md) for current instructions. The lessons and assessments demonstrate the tools.
+The recordings show different preview builds and fictional households. Use the [guide for your version](../README.md) for current instructions. The lessons and assessments demonstrate the tools.
 
 ## What happens to homework when the internet pauses?
 

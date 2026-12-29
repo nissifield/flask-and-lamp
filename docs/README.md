@@ -1,6 +1,6 @@
 # Find the right Flask and Lamp guide
 
-**This guide is for the main branch.** If you downloaded [Family Preview RC2](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2), open `docs/start-here.html` in that extracted folder. Use the [RC2 instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/first-run.md) for its weekly planner, imported lesson packs and progress reports.
+**This guide is for the main branch.** For [Family Preview RC3](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc3), use the [RC3 guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/README.md). To try the educator example, extract the RC3 source ZIP and open `docs/educator-demo.html` in a browser.
 
 | What would you like to do? | Start here on main |
 | --- | --- |
@@ -10,12 +10,12 @@
 | Come back tomorrow | Use the same computer, user account and project folder. Follow [Return or recover](first-run.md#return-or-recover). |
 | Find a quiz result | [Open the classroom and switch from learner to parent](first-run.md#see-a-first-result). |
 | Organise a group | [Plan a mixed-age activity](mixed-age.md) or [agree on family boundaries](family-forms.md). |
-| Publish resources for families | [Design for paper and screen](provider-design.md). Use the RC2 publisher tools to build a pack. |
+| Publish resources for families | [Design for paper and screen](provider-design.md). Use the RC3 publisher tools to build a pack. |
 | Back up or move the classroom | [Check what to save](recovery.md) before stopping services. Keep paper records and downloads separately. |
 
 **Opening a file from GitHub?** Download and extract the [whole main folder](https://github.com/nissifield/flask-and-lamp/archive/refs/heads/main.zip) before opening a local HTML tool. Keep the folder structure intact. GitHub shows the source of HTML files.
 
-The [planner on main](parent-planner.md) handles device schedules and website rules. For lesson planning, use the [RC2 weekly planner](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#plan-a-family-week). Use a separate test account so an earlier version cannot change your working plan.
+The [planner on main](parent-planner.md) handles device schedules and website rules. For lesson planning, use the [RC3 weekly planner](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/parent-planner.md#plan-a-family-week). Use a separate test account so an earlier version cannot change your working plan.
 
 ## Offline or connected?
 
