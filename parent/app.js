@@ -152,6 +152,8 @@ async function savePlan(change, apply) {
   const draft = structuredClone(plan);
   el('workspace').setAttribute('aria-busy', 'true');
   el('dns-review').disabled = true;
+  // A save replaces the sheet. Avoid checking stale equipment times meanwhile.
+  el('teach-capacity').disabled = true;
   try {
     change(draft, draft.people[selected]);
     if (new TextEncoder().encode(JSON.stringify(draft)).length > 1024 * 1024) {
@@ -166,7 +168,10 @@ async function savePlan(change, apply) {
   } finally {
     busy = false;
     el('workspace')?.removeAttribute('aria-busy');
-    if (key) el('dns-review').disabled = false;
+    if (key) {
+      el('dns-review').disabled = false;
+      el('teach-capacity').disabled = false;
+    }
   }
 }
 
