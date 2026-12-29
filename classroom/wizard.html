@@ -20,6 +20,15 @@ button:disabled{opacity:.65;cursor:default}
 :focus-visible,label:focus-within{outline:3px solid #a84709;outline-offset:3px}
 input{width:1.2rem;height:1.2rem;accent-color:#115750;vertical-align:middle}
 summary{cursor:pointer;font-weight:bold}
+#workspace{margin:1rem 0;padding:.85rem 1rem;background:#fff;border:1px solid #acbdb5;border-radius:.6rem}
+#workspace label,#workspace details{margin:0;padding:0;border:0}
+#workspace p{margin:.4rem 0}
+#workspace summary{color:#115750;padding:.5rem 0}
+#workspace dl{margin:.7rem 0;display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr))}
+#workspace dl div{border-top:1px solid #acbdb5;padding-top:.4rem}
+#workspace dt{font-weight:700}
+#workspace dd{margin:0}
+#workspace h2{margin:.8rem 0 .4rem}
 [hidden]{display:none!important}
 </style>
 <header><span>Flask and Lamp</span><span>On this computer only</span></header>
@@ -29,7 +38,7 @@ summary{cursor:pointer;font-weight:bold}
 <section id="requirements">
 <h2>What you’ll need</h2>
 <p>Use a regular account on Linux (x86-64 or ARM64), Python 3.10+, curl, rootless Podman and podman-compose 1.6.0. See docs/ubuntu-setup.md for help.</p>
-<p>Aim for 4 GiB of memory and 20 GiB free for a small trial. We stop below 1 GiB free. Exact minimums and download sizes are still being tested. Allow extra space for lessons and a separate backup.</p>
+<p>For the classroom alone, aim for 4 GiB of memory and 20 GiB free for a small trial. We stop below 1 GiB free. Exact minimums and download sizes are still being tested. Allow extra space for lessons and a separate backup.</p>
 </section>
 <p id="status" role="status"></p>
 <div id="working" hidden>
@@ -38,13 +47,36 @@ summary{cursor:pointer;font-weight:bold}
 </div>
 <pre id="report" hidden></pre>
 <button id="check">Check this computer</button>
+<section id="workspace" aria-labelledby="workspace-label" hidden>
+<label><input type="checkbox" id="collaboration" disabled autocomplete="off" aria-describedby="workspace-status">
+<b id="workspace-label">Add collaborative documents, chat and video</b></label>
+<p id="workspace-status"><b>Unavailable.</b> Shared editing and calls would need extra services. Continue with just the classroom when its checks pass.</p>
+<details>
+<summary>Compare requirements with this computer</summary>
+<dl>
+<div><dt>Minimum</dt><dd>Unknown for collaboration</dd></div>
+<div><dt>Recommended</dt><dd>Unknown for collaboration</dd></div>
+</dl>
+<h2>Your computer</h2>
+<dl id="hardware">
+<div><dt>Operating system</dt><dd>Unknown</dd></div>
+<div><dt>Processor</dt><dd>Unknown</dd></div>
+<div><dt>Installed memory</dt><dd>Unknown</dd></div>
+<div><dt>Free classroom storage</dt><dd>Unknown</dd></div>
+</dl>
+<p>These local readings cannot tell us whether editing and calls will work together. If a reading is missing, check your system settings or ask a helper.</p>
+<h2>What still needs testing</h2>
+<p><b>At home</b> · Download size, setup time and extra space for files, updates and backups are unknown. Internet needs and upload and download speeds are untested.</p>
+<p><b>For each participant</b> · Supported browsers, video quality and the number of simultaneous editors and callers are unknown. Sharing sound or video would need a microphone or camera.</p>
+<p>Setup runs no speed test and never uses your camera or microphone. The option stays off until hardware needs, safety, recovery and guided setup are verified. No extra software or accounts are added.</p>
+</details>
+</section>
 <section id="choose" hidden>
 <fieldset>
 <legend>How would you like to start?</legend>
 <label><input type="radio" name="mode" value="blank" checked> <b>Blank classroom</b><br>Bring your own resources. Finish your administrator login privately right away.</label>
 <label id="trial"><input type="radio" name="mode" value="demo"> <b>Try the demo</b><br>Download three books and create fictional accounts. The sample activities demonstrate the software.</label>
 </fieldset>
-<label><input type="checkbox" disabled> <b>Optional shared workspace</b> · Unavailable<br>Minimum and recommended memory, storage and network speeds still need testing. No extras will be installed.</label>
 <p id="summary"></p>
 <button id="install">Set up blank classroom</button>
 </section>
@@ -74,6 +106,18 @@ const el = id => document.getElementById(id);
 const key = location.hash.slice(1);
 history.replaceState(null, "", "/");
 let portable = false;
+function showWorkspace(visible, report='') {
+  el('workspace').hidden = !visible;
+  el('collaboration').checked = false;
+  el('collaboration').disabled = true;
+  const rows = (visible ? report : '').split('\n');
+  for(const term of el('hardware').querySelectorAll('dt')) {
+    // Only copy display text from the local check. Never make install decisions here.
+    const prefix = term.textContent+' · ';
+    const row = rows.find(line => line.startsWith(prefix));
+    term.nextElementSibling.textContent = row?.slice(prefix.length) || 'Unknown';
+  }
+}
 function choice() {
   const demo = document.querySelector('input[name=mode]:checked').value === 'demo';
   el('summary').textContent = (portable ? 'Load the images from this kit.' : 'Download the classroom software if needed. Internet is required.') +
@@ -89,6 +133,7 @@ function send(action) {
 let busy = false;
 let expiry;
 function expire() {
+  showWorkspace(false);
   el('heading').textContent = 'Reopen the launcher';
   el('intro').textContent = 'This private setup link is no longer available. Wait for any installation to finish, then open the launcher again.';
   el('intro').hidden = false;
@@ -104,6 +149,7 @@ function keepOpen(event) {
 async function step(action) {
   if(busy) return;
   busy = true;
+  showWorkspace(false);
   clearTimeout(expiry);
   const installing = action === "blank" || action === "demo";
   if(installing) window.addEventListener('beforeunload',keepOpen);
@@ -138,6 +184,7 @@ async function step(action) {
     portable = data.portable;
     el('heading').textContent = {choose:'Choose your classroom',paused:'Setup paused',ready:'Classroom verified',done:'Setup closed'}[state];
     el('status').textContent = state==='done' ? 'You can close this tab. Closing setup leaves a running classroom in place.' : '';
+    showWorkspace(action==='check' && !data.returning && ['choose','paused'].includes(state), data.message);
     el('report').textContent = data.message;
     el('report').hidden = !data.message;
     el('requirements').hidden = !['choose','paused'].includes(state);

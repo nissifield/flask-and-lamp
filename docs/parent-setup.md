@@ -49,3 +49,20 @@ to locate the entry. Keep your classroom, certificates and project folder.
 - You can still open [the picnic demonstration](../materials/practice/picnic-for-everyone.pdf) offline.
 
 The wizard does not install system packages, set up a browser profile, change trust, update the classroom or restore a backup. The planner, Android apps and network controls have their own setup. There is no public installer download for this trial.
+
+## Optional collaboration
+
+**Add collaborative documents, chat and video** is off and unavailable. A future workspace would let approved people edit a file together or talk during a lesson. It needs extra services. Continue with the classroom by itself when its checks pass.
+
+During a new setup, choose **Check this computer**, then **Compare requirements with this computer**. An assistant or terminal user can read the same local measurements with `python3 classroom/start.py --check`. This does not select, download or start any collaboration service.
+
+| What to compare | Minimum for collaboration | Recommended for collaboration | Your computer |
+| --- | --- | --- | --- |
+| Operating system and processor | Unknown | Unknown | The check shows the operating system, processor type and logical processor count when available. |
+| Memory and free storage | Unknown | Unknown | Check installed memory and free space on the classroom drive. Extra space for downloads, updates and backups is untested. |
+| Connection and other devices | Unknown | Unknown | No speed test runs. Upload, download and internet needs, supported browsers and call quality still need testing. |
+| People editing or calling at once | Unknown | Unknown | There is no tested group size or setup time. Sending sound or video would require a microphone or camera. |
+
+**Unknown** means we lack enough evidence to judge that item. Check missing computer details in system settings. Wait for measured requirements before buying equipment for this option. The [small classroom example](ubuntu-setup.md) of 4 GiB memory and 20 GiB free applies to the classroom alone. The 1 GiB low-space check only flags a nearly full drive.
+
+The option stays unavailable until the complete setup passes [capacity, supervision, recovery and guided installation checks](workspace-validation.md). Setup never requests access to your camera or microphone.
