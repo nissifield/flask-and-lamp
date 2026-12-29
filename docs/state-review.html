@@ -382,7 +382,12 @@ const feedback = by('draft-status');
 let generation = 0;
 function forgetAccess() {
   generation++;
-  by('secret').value = by('repeat').value = by('draft-file').value = '';
+  // A blank value alone can retain the previous user's browser undo history.
+  for (const field of [by('secret'), by('repeat')]) {
+    field.value = '';
+    field.replaceWith(field.cloneNode(false));
+  }
+  by('draft-file').value = '';
   access.disabled = !subtle;
 }
 function cancelAccess() {

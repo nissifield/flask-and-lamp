@@ -523,7 +523,12 @@ function cancelDraftAction(){
 function clearSecrets(){
   clearDraftError();
   operation++;
-  $('key').value=$('repeat').value=$('file').value='';
+  // A blank value alone can retain the previous user's browser undo history.
+  for (const field of [$('key'), $('repeat')]) {
+    field.value = '';
+    field.replaceWith(field.cloneNode(false));
+  }
+  $('file').value = '';
   $('lock').disabled=!crypto.subtle;
 }
 function validateDraft(d){

@@ -1152,13 +1152,19 @@ function clearPassphraseError() {
 function editPassphrase() {
   if (by('secret').hasAttribute('aria-invalid') || by('repeatSecret').hasAttribute('aria-invalid')) status('');
 }
-by('secret').addEventListener('input', editPassphrase);
-by('repeatSecret').addEventListener('input', editPassphrase);
+by('backupControls').addEventListener('input', event => {
+  if (event.target.type === 'password') editPassphrase();
+});
 function clearAccess() {
   clearPassphraseError();
   if (operation && subtle && by('backupControls').disabled) status('Backup cancelled. No file opened or saved.');
   operation++;
-  by('secret').value = by('repeatSecret').value = by('protectedFile').value = '';
+  // A blank value alone can retain the previous user's browser undo history.
+  for (const field of [by('secret'), by('repeatSecret')]) {
+    field.value = '';
+    field.replaceWith(field.cloneNode(false));
+  }
+  by('protectedFile').value = '';
   by('withPictures').checked = false;
   by('backupControls').disabled = !subtle;
 }

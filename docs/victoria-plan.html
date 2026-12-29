@@ -487,7 +487,12 @@ const subtle = window.crypto?.subtle;
 let operation = 0;
 function forgetAccess() {
   operation++;
-  get('draft-secret').value = get('draft-repeat').value = get('draft-file').value = '';
+  // A blank value alone can retain the previous user's browser undo history.
+  for (const field of [get('draft-secret'), get('draft-repeat')]) {
+    field.value = '';
+    field.replaceWith(field.cloneNode(false));
+  }
+  get('draft-file').value = '';
   draftControls.disabled = !subtle;
 }
 get('draft').ontoggle = () => {
