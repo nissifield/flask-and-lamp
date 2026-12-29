@@ -20,6 +20,8 @@ Open **Where do you need to prepare paperwork?** under Household, or use **Jump 
 2. To make an exception, select a learner first. Under their name, choose another option or **General planning only**. The other profiles keep their own settings.
 3. Back up and [update the planner and its readers](upgrade.md) first. Choose **Save preferences**. Check the profile name and saved choice before preparing a copy. To clear the household setting, save **No preference**. To clear a learner exception, save **Use household choice** for that learner.
 
+If your location is missing, choose **No preference · other location**. Use **General planning only** for a learner who needs a different approach from the household. The public source suggestion link needs internet and a GitHub account to comment. Never post a child’s records. **Skip without saving** discards a preview and keeps the saved choices.
+
 ### Open a blank worksheet
 
 In the browser planner, open **Where do you need to prepare paperwork?** and check the profile and preview. Pick a worksheet before or after saving your choice. The browser starts a blank copy without sending a name, private answers or records into it.
@@ -34,6 +36,14 @@ Keep the private planner running. Its browser worksheets work without the classr
 Save or print with the worksheet’s own buttons before closing, signing out or letting the planner session expire. **Save preferences** keeps your choice only. Keep downloaded answers private. If you move, keep the old file and start a new copy. Check current forms with your school or authority before using any example.
 
 Everyone with access to the private planner can see the choices. They are saved in the owner’s local `plan.json` and its planner backups. They stay out of the learner’s My Lamp day, printed copies and progress exports. Older backups retain earlier choices. Sign out before sharing a device.
+
+### After a move or change of programme
+
+Save your current file and check that you can open it before changing location. The planner shows the saved choice and any unsaved preview above the worksheet. The file itself can cover a different location or an earlier edition.
+
+1. In **Open an earlier worksheet after a move**, choose the tool that made the file. **Family week** can reopen a general planning file from any of its examples.
+2. Open the saved file in that tool. Check the saved location and edition before confirming. This replaces work inside the worksheet. It leaves your private planner preferences alone.
+3. For new paperwork, close the old tool and open a blank worksheet for the new location. Keep the earlier file. Project worksheet editions describe the layout of the family tool. Check current authority forms separately.
 
 **For the host.** Keep `parent`, `docs` and `portal` from the same build. The browser requests one of four blank project pages from the private planner. The worksheet opens in a separate browser frame that cannot read the surrounding planner. A state or programme code may appear after `#` in the frame address. The server receives only the blank page path. Missing files can limit which buttons appear.
 

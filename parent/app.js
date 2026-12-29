@@ -216,7 +216,7 @@ const paperwork = (() => {
   function clear() {
     home = individual = save = null;
   }
-  let worksheets = [];
+  let worksheets = [], earlier = [];
   function openWorksheet(name, title, preset) {
     const frame = document.createElement('iframe');
     frame.title = title;
@@ -226,6 +226,12 @@ const paperwork = (() => {
     // session link or access token enters the worksheet.
     frame.src = '/worksheets/' + name + (preset ? '#' + preset : '');
     el('worksheet-title').textContent = title;
+    const option = select => select.selectedOptions[0].text;
+    const chosen = individual.value ? option(individual) : home.value ? option(home) : 'General planning';
+    const saved = el('paperwork-saved').textContent || 'General planning';
+    el('worksheet-context').textContent = 'Saved choice · ' + saved +
+      (save.disabled ? '' : '. Unsaved preview · ' + chosen) +
+      '. Check the location and edition inside any file you open.';
     el('worksheet-page').replaceChildren(frame);
     el('worksheet').showModal();
   }
@@ -234,6 +240,7 @@ const paperwork = (() => {
     if (!confirm('Close this worksheet? Any answers you have not saved or printed will be lost.')) return;
     el('worksheet-page').replaceChildren();
     el('worksheet').close();
+    el('worksheet-context').textContent = el('worksheet-title').textContent = '';
   }
   el('worksheet-close').onclick = el('worksheet').oncancel = closeWorksheet;
   function showWorksheets(choice) {
@@ -265,6 +272,27 @@ const paperwork = (() => {
     el('worksheet-help').textContent = missing ?
       'A matching worksheet is unavailable here. Use the manual instructions above or ask the host to check the installation.' : '';
   }
+  function earlierTools(choices) {
+    const picker = el('earlier-tool');
+    picker.add(new Option('Choose an earlier tool', ''));
+    picker.onchange = () => { el('earlier-open').disabled = !picker.value; };
+    function add(name, title, preset = '') {
+      if (!worksheets.includes(name)) return;
+      earlier.push({name, title, preset});
+      picker.add(new Option(title, String(earlier.length - 1)));
+    }
+    add('subject', 'Victorian subject plan');
+    add('review', 'Evidence and review');
+    for (const [code, label] of Object.entries(choices)) {
+      if (code.startsWith('au-') && code !== 'au-vic') add('areas', label, code.slice(3));
+    }
+    add('week', 'Family week · all examples');
+    el('earlier-worksheets').hidden = !earlier.length;
+    el('earlier-open').onclick = () => {
+      const tool = earlier[picker.selectedIndex - 1];
+      if (tool) openWorksheet(tool.name, tool.title, tool.preset);
+    };
+  }
   function setup(choices, available) {
     worksheets = !window.LampNative && Array.isArray(available) ? available : [];
     // Older planners can still show a week and handle time requests.
@@ -272,6 +300,7 @@ const paperwork = (() => {
       el('paperwork').hidden = true;
       return;
     }
+    earlierTools(choices);
     for (const [code, label] of Object.entries(choices)) {
       home.add(new Option(label, code));
       individual.add(new Option(label, code));
@@ -289,7 +318,8 @@ const paperwork = (() => {
     el('paperwork-reset').disabled = !changed;
     el('paperwork-preview').textContent = (changed ? 'Preview only · ' : 'Current · ') + text;
     el('paperwork-status').textContent = '';
-    let guide = 'Use Family week in the classroom planning page. If your region is missing, suggest a public source to the project without sharing family details.';
+    el('paperwork-suggest').hidden = (!!choice && choice !== 'general') || !!window.LampNative;
+    let guide = 'Use Family week here or on the classroom planning page. You can leave the region blank.';
     if (choice.startsWith('au-')) {
       guide = 'In the Australian offline kit, open docs/australia.html and select ' +
         label.split(' · ')[1] + '. ' + (choice === 'au-vic' ?
@@ -309,6 +339,9 @@ const paperwork = (() => {
   function render() {
     if (el('paperwork').hidden) return;
     const person = plan.people[selected];
+    el('earlier-worksheets').open = false;
+    el('earlier-tool').selectedIndex = 0;
+    el('earlier-open').disabled = true;
     home.value = plan.paperwork || '';
     individual.value = person?.paperwork || '';
     el('paperwork-override').hidden = !person;
@@ -325,6 +358,12 @@ const paperwork = (() => {
     else delete record.paperwork;
   }
   home.onchange = individual.onchange = preview;
+  el('paperwork-skip').onclick = () => {
+    if (busy) return;
+    render();
+    el('paperwork').open = false;
+    el('paperwork').querySelector('summary').focus();
+  };
   el('paperwork-reset').onclick = () => { render(); home.focus(); };
   submit('paperwork-form', async () => {
     if (busy || save.disabled) return;

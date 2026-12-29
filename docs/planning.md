@@ -14,6 +14,10 @@ Open **Save or reopen an editable copy**. Confirm **Save all drafts for this lea
 
 To resume, open the planning page and select a trusted JSON copy. Check the format shown in the confirmation. Continuing replaces every draft in this tab. Cancel to keep the current work. Save that work first if you need both. The editor rejects unknown fields, invalid dates, incompatible versions and files over 128 KiB before replacing anything. Reopening keeps the saved headings and entries even if the example wording changed. Official links and guidance always come from the current page. Under **Edit, add or omit prompts**, open **Compare with the current example** when headings differ. Compare just the headings, including your own additions. You can change a heading manually without replacing its answer. Differences may reflect family edits or an updated example. They do not establish which version is correct. After six months the source reminder asks you to recheck the example. Confirm local instructions before relying on it.
 
+The planner shows the saved format and worksheet edition beside the current format before replacing any drafts. Older format 1 files did not record an edition. Their earlier prompts stay marked **edition unknown**, even if you edit and save again. An edition identifies project prompts only. Check current requirements separately. New downloads use format 2. Keep the original if you also use an older planner.
+
+After a move, save your old work, select the new format and choose **Start a separate blank copy in this format**. Confirm only after checking the download. This clears every format, shared field and reminder in the tab. Simply switching formats keeps the shared topic and week.
+
 The browser never saves automatically. Closing, leaving or reloading discards unsaved changes. Clearing the tab leaves downloaded files and printer queues intact. Remove those separately. Official links open in another tab and require internet access. Preparing a draft does not request an external page, update the private planner, book an assessment or submit a report.
 
 ## Try a fictional bridge project

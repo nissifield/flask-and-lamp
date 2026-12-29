@@ -81,6 +81,7 @@ def check(page, root):
             page.once('dialog', lambda dialog: dialog.accept())
             page.press('#worksheet-close', 'Enter')
             expect(page.locator('#worksheet-page iframe')).to_have_count(0)
+            expect(page.locator('#worksheet-context')).to_be_empty()
             expect(opener).to_be_focused()
 
         opener = open_sheet('Victorian subject plan')
@@ -117,6 +118,18 @@ def check(page, root):
             page.select_option('#paperwork-home', 'au-' + code)
             opener = open_sheet('State or territory worksheet')
             expect(frame.locator('#region')).to_have_value(code)
+            if code == 'qld':
+                context = page.locator('#worksheet-context')
+                expect(context).to_contain_text('Victoria')
+                expect(context).to_contain_text('Unsaved preview · Australia · Queensland')
+                expect(frame.locator('#origin')).to_contain_text('Queensland')
+                frame.locator('#note1').fill('Earlier private activity')
+                frame.locator('#draft summary').press('Enter')
+                frame.locator('#secret').fill('private worksheet test')
+                frame.locator('#repeat').fill('private worksheet test')
+                with page.expect_download() as result:
+                    frame.locator('#save-draft').press('Enter')
+                state_file = result.value.path().read_bytes()
             close_sheet(opener)
         for code, label, preset in [('sg-primary', 'Singapore primary example', 'sg'),
                                     ('ph-school', 'Philippine school portfolio', 'ph'),
@@ -129,6 +142,26 @@ def check(page, root):
             expect(frame.locator('#paper-name')).to_have_text('Private local heading')
             close_sheet(opener)
 
+        # Open a previous region without changing the household or override.
+        page.press('#earlier-worksheets summary', 'Enter')
+        earlier = page.locator('#earlier-open')
+        expect(earlier).to_be_disabled()
+        page.select_option('#earlier-tool', label='Australia · Tasmania')
+        earlier.press('Enter')
+        expect(page.locator('#worksheet-context')).to_contain_text('General planning only')
+        expect(frame.locator('#region')).to_have_value('tas')
+        frame.locator('#draft summary').press('Enter')
+        frame.locator('#secret').fill('private worksheet test')
+        frame.locator('#draft-file').set_input_files(dict(name='prior.lamp-state', buffer=state_file,
+                                                         mimeType='application/octet-stream'))
+        page.once('dialog', lambda dialog: dialog.accept())
+        frame.locator('#open-draft').press('Enter')
+        expect(frame.locator('#region')).to_have_value('qld')
+        expect(frame.locator('#note1')).to_have_value('Earlier private activity')
+        close_sheet(earlier)
+        expect(page.locator('#paperwork-person')).to_have_value('general')
+        expect(page.locator('#paperwork-saved')).to_contain_text('Victoria')
+
         # A shared-device handoff must remove the open worksheet too.
         open_sheet('Family week · all examples')
         frame.locator('#sheet-name').fill('Lost when locked')
@@ -138,7 +171,7 @@ def check(page, root):
         assert file.read_text() == original
         assert page.url == base + '/'
         blanks = [r for r in requests if '/worksheets/' in r.url]
-        assert len(blanks) == 14
+        assert len(blanks) == 15
         for request in blanks:
             assert request.method == 'GET' and request.post_data is None
             assert not urlsplit(request.url).query

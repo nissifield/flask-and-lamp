@@ -29,7 +29,7 @@
 <summary>Save or reopen an editable copy</summary>
 <p>For one learner only. This <b>unencrypted JSON file</b> includes every draft in this tab, even tutoring, unticked fields and private notes. Anyone with the file can read it. Use a trusted device and protected folder. To share one sheet, check the preview and print that sheet instead.</p>
 <button type="button" id="save-copy">Save all drafts for this learner</button>
-<p>Open only a copy you trust. Check its format and confirm before replacing all drafts. Current guidance stays on this page.</p>
+<p>Open only a copy you trust. Check its format and confirm before replacing all drafts. Earlier copies without an edition are marked unknown. New copies use file format 2 and need this version of the planner or later. Keep your original.</p>
 <label>Open a planning copy · up to 128 KiB<input type="file" id="load-copy" accept=".json,application/json"></label>
 <p role="status" id="file-status"></p>
 </details>
@@ -48,6 +48,9 @@
 <option value="tutor">Ask an educator about tutoring</option>
 </select>
 <p id="context" role="status"></p>
+<p id="worksheet-origin" role="status"></p>
+<p>If you move, keep your old file. Changing format keeps the shared fields. Starting a separate copy clears all formats and reminders from this tab.</p>
+<button type="button" id="new-format">Start a separate blank copy in this format</button>
 <aside id="sources" aria-label="Check this example" hidden>
   <b>Official sources to check</b>
   <ul id="source-links"></ul>

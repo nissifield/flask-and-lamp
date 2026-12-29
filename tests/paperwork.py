@@ -61,10 +61,19 @@ def check(page, root):
     with session(page, home):
         page.select_option('#jump-to', 'paperwork')
         page.press('#planner-jump button', 'Enter')
-        expect(page.locator('#paperwork summary')).to_be_focused()
+        expect(page.locator('#paperwork > summary')).to_be_focused()
         expect(family).to_have_value('')
         expect(individual).to_have_value('')
         expect(save).to_be_disabled()
+        expect(page.locator('#paperwork-suggest a')).to_have_attribute('rel', 'noopener noreferrer')
+        expect(page.locator('#paperwork-suggest')).to_be_visible()
+        family.select_option('au-qld')
+        expect(page.locator('#paperwork-suggest')).to_be_hidden()
+        page.press('#paperwork-skip', 'Enter')
+        expect(page.locator('#paperwork > summary')).to_be_focused()
+        expect(family).to_have_value('')
+        assert json.loads(file.read_bytes()) == original
+        page.press('#paperwork > summary', 'Enter')
         family.select_option('sg-primary')
         expect(guide).to_contain_text('Singapore')
         expect(page.locator('#paperwork-preview')).to_contain_text('Preview only')
@@ -120,7 +129,7 @@ def check(page, root):
     with session(page, root / 'second'):
         expect(active).to_be_empty()
         expect(family).to_have_value('')
-        page.press('#paperwork summary', 'Enter')
+        page.press('#paperwork > summary', 'Enter')
         expect(individual).to_be_hidden()
         family.select_option('sg-primary')
         confirm()
@@ -129,7 +138,7 @@ def check(page, root):
     with session(page, home):
         expect(active).to_contain_text('Ari · Philippines')
         expect(family).to_have_value('au-qld')
-        page.press('#paperwork summary', 'Enter')
+        page.press('#paperwork > summary', 'Enter')
         individual.select_option('')
         confirm()
         expect(active).to_contain_text('Ari · Australia · Queensland')
