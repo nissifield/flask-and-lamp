@@ -107,6 +107,10 @@ def prepare_images(compose, arch, folder):
     return compose.encode(), images
 
 
+def size_label(size):
+    return f"{size / 2**20:.1f} MiB ({size:,} bytes)"
+
+
 def build(output):
     arch = architecture()
     require(not os.path.lexists(output), "Choose a new ZIP filename.")
@@ -151,6 +155,10 @@ def build(output):
             except BaseException:
                 output.unlink()
                 raise
+    with zipfile.ZipFile(output) as bundle:
+        extracted = sum(member.file_size for member in bundle.infolist())
+    print(f"ZIP download · {size_label(output.stat().st_size)}. Extracted files · {size_label(extracted)}.")
+    print("Allow extra space for imported images, lessons and separate backups.")
     print(f"{FORMAT} · Linux {arch} · {rev}\n{checksum(output)}  {output.name}")
 
 
@@ -219,6 +227,7 @@ def verify(*, quiet=False, root=None, kit=None):
         except (zipfile.BadZipFile, RuntimeError, EOFError, zlib.error) as exc:
             raise ValueError("Cannot read the trusted kit ZIP.") from exc
     seen = set()
+    extracted = len(raw)
     for item in kit_files(root):
         if item == path:
             continue
@@ -228,6 +237,7 @@ def verify(*, quiet=False, root=None, kit=None):
         require(name in files and checksum(item) == files[name],
                 "Unexpected or damaged file. Extract a fresh kit into an empty folder.")
         seen.add(name)
+        extracted += item.stat().st_size
     require(seen == files.keys(), "Some kit files are missing.")
     compose = (root / "compose.yaml").read_text(encoding="utf-8")
     require(len(re.findall(r"(?m)^\s*image:", compose)) == len(REPOS), "Unexpected Compose images.")
@@ -244,6 +254,8 @@ def verify(*, quiet=False, root=None, kit=None):
         if kit:
             print("Original ZIP checksum, manifest and all files match.")
         print(f"Checked {len(seen)} files for revision {manifest['revision']}.")
+        print(f"Extracted files · {size_label(extracted)}. Both images are included for offline setup.")
+        print("Allow extra space for imported images, lessons and separate backups.")
     return manifest
 
 

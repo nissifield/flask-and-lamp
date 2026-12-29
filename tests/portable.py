@@ -49,7 +49,8 @@ class KitTest(unittest.TestCase):
                         patch.dict(os.environ, CONTAINER_HOST="", CONTAINER_CONNECTION="")]:
             context.start()
             self.addCleanup(context.stop)
-        with self.host, self.store, redirect_stdout(StringIO()):
+        self.receipt = StringIO()
+        with self.host, self.store, redirect_stdout(self.receipt):
             portable.build(self.output)
         with zipfile.ZipFile(self.output) as bundle:
             bundle.extractall(self.tmp)
@@ -88,6 +89,19 @@ class KitTest(unittest.TestCase):
         compose = (self.installed / "compose.yaml").read_text()
         self.assertEqual(compose.count("pull_policy: never"), 2)
         self.assertNotIn("@sha256:", compose)
+
+    def test_kit_space_includes_images_and_manifest(self):
+        size = sum(item.stat().st_size for item in self.installed.rglob("*") if item.is_file())
+        message = f"Extracted files · {size / 2**20:.1f} MiB ({size:,} bytes)"
+        receipt = self.receipt.getvalue()
+        self.assertIn(message, receipt)
+        self.assertIn(f"({self.output.stat().st_size:,} bytes)", receipt)
+        self.assertEqual(receipt.splitlines()[-1].split()[0], portable.checksum(self.output))
+        report = StringIO()
+        with redirect_stdout(report):
+            portable.verify()
+        self.assertIn(message, report.getvalue())
+        self.assertIn("extra space", report.getvalue())
 
     def test_match_complete_original_zip(self):
         checksum = portable.checksum(self.output)

@@ -31,6 +31,8 @@ locally under your own rootless Podman account. Use a clean checkout and a new Z
 python3 -B classroom/portable.py build ../classroom-kit.zip
 ```
 
+Check the reported ZIP and extracted sizes before copying the kit. The extracted size includes both image archives and the manifest. It excludes the extra disk space Podman needs to import the images. Leave room for lessons and backups too.
+
 Save the printed revision, processor type and SHA-256 value separately. Send the
 value to the receiving adult through an independently trusted channel. The
 manifest inside the ZIP lists file hashes, original registry pins and local
