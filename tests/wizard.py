@@ -2,6 +2,8 @@
 from http.client import HTTPConnection
 import json
 import os
+import shlex
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -22,7 +24,9 @@ class Wizard(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        env = patch.dict(os.environ, HOME=temp.name)
+        self.home = Path(temp.name)
+        self.entry = self.home / ".local/share/applications/flask-and-lamp-classroom.desktop"
+        env = patch.dict(os.environ, HOME=temp.name, XDG_DATA_HOME="")
         env.start()
         self.addCleanup(env.stop)
         self.server = wizard.create_server()
@@ -46,7 +50,8 @@ class Wizard(unittest.TestCase):
             self.assertEqual(response.status, status)
             data = response.read()
             if data:
-                return json.loads(data)["stage"]
+                result = json.loads(data)
+                return result.get("stage", result.get("progress"))
         finally:
             client.close()
             worker.join()
@@ -79,6 +84,115 @@ class Wizard(unittest.TestCase):
         cert.touch()
         self.assertEqual(self.request("check"), "ready")
         self.request("blank", 409)
+        self.run_setup.assert_called_once_with("classroom/start.py", "--check")
+
+    def test_shortcut_only_after_verification(self):
+        self.request("shortcut", 409)
+        self.request("check")
+        self.request("shortcut", 409)
+        self.request("blank")
+        self.request("shortcut", 403, **{"X-Setup-Key": "wrong"})
+        self.assertFalse(self.entry.exists())
+        self.assertEqual(self.request("shortcut"), "ready")
+        self.assertEqual(self.request("shortcut"), "ready")
+        self.assertEqual(self.run_setup.call_count, 2)
+        text = self.entry.read_text()
+        self.assertNotIn(self.server.key, text)
+        self.assertNotIn("localhost", text)
+        command = shlex.split(next(line[5:] for line in text.splitlines() if line.startswith("Exec=")))
+        self.assertEqual(command, ["/bin/sh", str(wizard.ROOT / "Start Flask and Lamp.sh"), "--return"])
+        if shutil.which("desktop-file-validate"):
+            subprocess.run(["desktop-file-validate", self.entry], check=True)
+        self.assertEqual(self.request("finish"), "done")
+
+    def test_shortcut_forwards_only_return_to_wizard(self):
+        root = self.home / "Classroom folder"
+        (root / "classroom").mkdir(parents=True)
+        name = "Start Flask and Lamp.sh"
+        shutil.copy(wizard.ROOT / name, root / name)
+        (root / "classroom/wizard.py").write_text("import sys; assert sys.argv[1:] == ['--return']")
+        with patch.object(wizard, "ROOT", root):
+            wizard.install_shortcut()
+        command = next(line[5:] for line in self.entry.read_text().splitlines() if line.startswith("Exec="))
+        subprocess.run(shlex.split(command), cwd=self.home, check=True)
+
+    def test_never_replace_another_entry_or_follow_links(self):
+        self.entry.parent.mkdir(parents=True)
+        self.entry.write_text("another app")
+        with self.assertRaises(ValueError):
+            wizard.install_shortcut()
+        self.assertEqual(self.entry.read_text(), "another app")
+        self.entry.unlink()
+        self.entry.symlink_to(self.home / "unrelated")
+        with self.assertRaises(ValueError):
+            wizard.install_shortcut()
+        self.assertFalse((self.home / "unrelated").exists())
+        (self.home / "alias").symlink_to(self.home)
+        with patch.dict(os.environ, XDG_DATA_HOME=str(self.home / "alias")):
+            with self.assertRaises(ValueError):
+                wizard.install_shortcut()
+        self.assertFalse((self.home / "applications").exists())
+
+    def test_ambiguous_paths(self):
+        for unsafe in ("name%u", 'name"quote', "name\nExec=argument", "$HOME"):
+            folder = self.home / unsafe
+            folder.mkdir()
+            (folder / "Start Flask and Lamp.sh").touch()
+            with patch.object(wizard, "ROOT", folder), self.assertRaises(ValueError):
+                wizard.install_shortcut()
+        with patch.dict(os.environ, XDG_DATA_HOME=str(self.home / "../external")):
+            with self.assertRaises(ValueError):
+                wizard.install_shortcut()
+        self.assertFalse(self.entry.exists())
+
+    def test_custom_data_folder_and_shared_source(self):
+        custom = self.home / "Private apps"
+        root = self.home / "Shared"
+        root.mkdir(mode=0o700)
+        script = root / "Start Flask and Lamp.sh"
+        script.touch()
+        script.chmod(0o666)
+        with patch.dict(os.environ, XDG_DATA_HOME=str(custom)), patch.object(wizard, "ROOT", root):
+            with self.assertRaises(ValueError):
+                wizard.install_shortcut()
+            script.chmod(0o700)
+            wizard.install_shortcut()
+        self.assertFalse(self.entry.exists())
+        self.assertTrue((custom / "applications" / self.entry.name).is_file())
+
+    def test_progress_only_during_work(self):
+        self.request("progress", 409)
+        with self.session.lock:
+            self.session.progress = "Loading"
+            self.request("progress", 403, Origin="null")
+            self.assertEqual(self.request("progress"), "Loading")
+            self.request("finish", 409)
+        self.run_setup.assert_not_called()
+
+    def test_return_never_creates(self):
+        self.session.return_only = True
+        self.assertEqual(self.request("check"), "paused")
+        self.request("blank", 409)
+        self.request("demo", 409)
+        self.run_setup.assert_not_called()
+        cert = wizard.certificate.default_output()
+        cert.parent.mkdir(parents=True)
+        cert.touch()
+        self.run_setup.side_effect = [subprocess.CompletedProcess([], 1), ok()]
+        self.assertEqual(self.request("check"), "paused")
+        cert.unlink()
+        self.assertEqual(self.request("check"), "paused")
+        cert.touch()
+        self.assertEqual(self.request("check"), "ready")
+        self.run_setup.assert_called_with("classroom/start.py", "--check")
+
+    def test_certificate_appears_between_check_and_create(self):
+        self.request("check")
+        cert = wizard.certificate.default_output()
+        cert.parent.mkdir(parents=True)
+        cert.touch()
+        self.assertEqual(self.request("blank"), "paused")
+        self.request("demo", 409)
         self.run_setup.assert_called_once_with("classroom/start.py", "--check")
 
     def test_offline(self):
