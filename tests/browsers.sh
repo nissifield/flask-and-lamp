@@ -4,7 +4,7 @@ set -eu
 export PYTHONDONTWRITEBYTECODE=1
 python3 -m pip install --disable-pip-version-check playwright==1.66.1
 for browser in chromium firefox webkit; do
-  for suite in evidence_review family parent launcher dns requests_browser activity_browser; do
+  for suite in themes evidence_review family parent launcher dns requests_browser activity_browser; do
     echo "Running $suite on $browser"
     LAMP_BROWSER="$browser" python3 "tests/$suite.py"
   done

@@ -6,6 +6,12 @@ Use a fictional profile first. The planner saves profiles, device assignments, i
 
 ![An example tablet with a weekday bedtime and a games list](parent-planner.png)
 
+## Choose a colour theme
+
+Use **Theme** at the top of the planner to choose **Olive** (the default), **White** or **Dark**. Switching colours leaves your work in place. Printouts keep their original colours.
+
+Only the colour name is saved for this browser and site. The classroom and private planner have separate settings. A new planner address, a private window or an app that blocks browser storage may start in Olive again.
+
 ## Open a private session
 
 The examples use `192.168.1.42` for the server and `192.168.1.1` for the router. Check and substitute your own addresses before running any commands.

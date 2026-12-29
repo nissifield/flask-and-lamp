@@ -61,7 +61,7 @@ if [ ! -f "$zxing" ] || ! verify_decoder >/dev/null 2>&1; then
     mv -f "$zxing" "$target"
   )
 fi
-cp ../parent/app.js ../parent/app.css ../portal/lamp.svg bridge.js NOTICE "$work/assets/"
+cp ../parent/app.js ../parent/app.css ../portal/theme.css ../portal/theme.js ../portal/lamp.svg bridge.js NOTICE "$work/assets/"
 sed 's|<script src="/app.js"|<script src="/bridge.js" defer></script><script src="/app.js"|' ../parent/index.html > "$work/assets/index.html"
 "$tools/aapt2" compile --dir res -o "$work/res.zip"
 "$tools/aapt2" link -o "$work/raw.apk" -I "$platform" --manifest "$manifest" "$@" --java "$work/java" -A "$work/assets" "$work/res.zip"
