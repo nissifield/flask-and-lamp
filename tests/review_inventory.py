@@ -96,6 +96,26 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
+def check_print_index(paths, read):
+    # Ensure every published PDF and ZIP can be reached from the materials list.
+    index = read("materials/README.md").decode()
+    listed = {posixpath.normpath(posixpath.join("materials", unquote(url.path)))
+              for link in re.findall(r"\]\(([^)]+)\)", index)
+              if not (url := urlsplit(link)).scheme and not url.netloc}
+    expected = {p for p in paths if p.endswith((".pdf", ".zip"))}
+    linked = {p for p in listed if p.endswith((".pdf", ".zip"))}
+    if linked != expected:
+        raise ValueError("Check print index for " + ", ".join(sorted(linked ^ expected)))
+    if not {"CREDITS.html", "docs/permissions.md", "LICENSES/CC-BY-SA-4.0.txt"} <= listed:
+        raise ValueError("Restore the print index credits and permissions links")
+    credits = read("CREDITS.html")
+    if (not set(NOTICES[1:]) <= set(Page(credits).links)
+            or any(token not in credits for token in
+                   (b"Flask and Lamp contributors", b"CC BY-SA 4.0", b"GNU AGPL version 3 only",
+                    b"https://github.com/nissifield/flask-and-lamp"))):
+        raise ValueError("Review missing credits, terms or source in the printable notices")
+
+
 def inventory():
     revision = git("rev-parse", "HEAD").decode().strip()
     # Read only the recorded revision, even when the developer has local drafts.
@@ -105,9 +125,14 @@ def inventory():
     paths = git("ls-tree", "-r", "--name-only", revision, "--", "materials").decode().splitlines()
     if {p for p in paths if p.endswith(".zip")} != set(KITS):
         raise ValueError("Check which offline kits belong in the review")
+    check_print_index(paths, read)
     pdfs = {p: sha256(read(p)).hexdigest() for p in paths if p.endswith(".pdf")}
     if not pdfs:
         raise ValueError("No published PDFs found")
+    # This superseded Letter edition discloses the Week 1 answer on page 3.
+    if (pdfs.get("materials/terms/willow-bend-learner-letter.pdf")
+            == "0585ff3e34055a5e70188d51c50e5917beba2db208497cf3e6482904e7f4ac9e"):
+        raise ValueError("Restore corrected Willow Bend page 3 and run tests/print_editions.py")
     archives = {}
     for name, files in KITS.items():
         payload = read(name)
@@ -124,6 +149,25 @@ def inventory():
         apps[role] = dict(package=manifest.attrib["package"], version=manifest.attrib[prefix+"versionName"],
                           code=int(manifest.attrib[prefix+"versionCode"]))
     return dict(revision=revision, images=images, apps=apps, pdf_sha256=pdfs, archives=archives)
+
+
+def test_print_index():
+    sample = {"materials/README.md": b"[Print](one.pdf) [Credits](../CREDITS.html) "
+              b"[Terms](../LICENSES/CC-BY-SA-4.0.txt) [Use](../docs/permissions.md)",
+              "CREDITS.html": b'Flask and Lamp contributors CC BY-SA 4.0 GNU AGPL version 3 only '
+              b'https://github.com/nissifield/flask-and-lamp <a href="LICENSE"> '
+              b'<a href="LICENSES/CC-BY-SA-4.0.txt">'}
+    names = ["materials/one.pdf"]
+    check_print_index(names, sample.__getitem__)
+    for key, text in (("materials/README.md", b"one.pdf"), ("materials/README.md", b"../CREDITS.html"),
+                      ("CREDITS.html", b"Flask and Lamp contributors"), ("CREDITS.html", b"CC BY-SA 4.0"),
+                      ("CREDITS.html", b"LICENSES/CC-BY-SA-4.0.txt")):
+        broken = {**sample, key: sample[key].replace(text, b"missing")}
+        try:
+            check_print_index(names, broken.__getitem__)
+        except ValueError:
+            continue
+        raise AssertionError("Accepted a broken print index or notice")
 
 
 def test_archives():
@@ -154,6 +198,7 @@ def test_archives():
 
 
 if __name__ == "__main__":
+    test_print_index()
     test_archives()
     result = inventory()
     if sys.argv[1:] == ["--json"]:
