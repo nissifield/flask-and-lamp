@@ -77,6 +77,8 @@ class Report(unittest.TestCase):
         self.assertIn("verified against its local receipt only", text)
         self.assertIn("Planner copy · missing", text)
         self.assertIn("every learner · partial", text)
+        self.assertIn("(.lamp-state) · unknown", text)
+        self.assertIn("(.lamp-plan) · unknown", text)
         self.assertIn("referenced files · missing", text)
         self.assertIn(f"Last full restore test · {self.now.date()}", text)
         self.client.assert_called_once_with("127.0.0.1", 8765, timeout=3)
@@ -85,6 +87,13 @@ class Report(unittest.TestCase):
             self.assertIn("--resolve", command.args)
             self.assertIn("--cacert", command.args)
             self.assertTrue(command.args[-1].startswith("https://localhost:"))
+
+    def test_separate_draft_inventory(self):
+        self.notes.write_text("subjects unused\nworksheets partial\nplans 2001-04-05\n")
+        text = self.report()
+        self.assertIn("(.lamp-plan) · unused", text)
+        self.assertIn("(.lamp-state) · partial", text)
+        self.assertIn("Standalone plans · 2001-04-05 · stale", text)
 
     def test_certificate_failure_old_file_and_stopped_planner(self):
         self.probe.side_effect = subprocess.CalledProcessError(60, ["curl"])

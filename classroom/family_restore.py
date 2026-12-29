@@ -32,6 +32,7 @@ CHECKS = (
     "Learner enrolment, completed lesson and book",
     "Coach report shows the expected quiz result for that learner",
     "Login, session, device and settings review complete",
+    "Separate .lamp-plan and .lamp-state drafts reopened, or confirmed unused",
 )
 
 
@@ -111,6 +112,7 @@ def save(args, folder, volume):
     destination = folder.stat()
     print("Stop both services and planner writers first. Keep older copies. Save each receipt separately.")
     print("This copies the classroom, private certificate volume and planner only.")
+    print("Keep .lamp, .lamp-plan and .lamp-state downloads, originals and settings separately.")
     print("Check the public recipient against the independent key record.", args.fingerprint)
     if input("After checking the drive, space, outage and recipient, type SAVE or Enter to cancel. ") != "SAVE":
         return 1
@@ -141,7 +143,7 @@ def save(args, folder, volume):
         backup.backup(name, folder, args.fingerprint, create=False)
     print(certificate.run(sys.executable, "-B", str(PLANNER), "backup", str(folder), args.fingerprint,
                           "--plan", plan, capture=True))
-    print("Keep these four lines independently. Still copy offline evidence, originals and settings separately.")
+    print("Keep these four lines independently. Copy offline .lamp, .lamp-plan and .lamp-state files, originals and settings separately.")
     return 0
 
 

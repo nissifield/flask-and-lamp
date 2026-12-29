@@ -11,7 +11,7 @@ import tempfile
 
 from backup import keys, run, use_keyring
 from pilot import browser_test
-from upgrade import fixture
+from recovery_example import compare_planner, fixture
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = (sys.executable, "-B", ROOT / "classroom/family_restore.py")
@@ -75,6 +75,7 @@ networks:
                 run(*CLI, "stage", copies, "--work", stage, "--project", target, "--root", ca,
                     "--required-gib", "1", "--receipt", receipt, data=(target + "\n").encode())
                 assert (stage / "planner/plan.json").read_bytes() == plan.read_bytes()
+                compare_planner(stage / "planner/plan.json", home / "profiles/original-week.txt")
                 release_test_agents(home)
             invoke(*provider, "up", "-d", "--wait", "--wait-timeout", "180")
             invoke(sys.executable, "-B", "classroom/certificate.py", "--project", project, "--host", HOST,

@@ -4,17 +4,18 @@
 
 ## Before copying
 
-Prepare these examples on the test computer. Use the [family week](parent-planner.md#plan-a-family-week), [offline organiser](evidence-review.html) and [starter classroom](first-run.md). The two planner profiles and the classroom account are separate. Record which learner the classroom account represents for this test. Use made-up drawings. The sample lesson and quiz demonstrate recovery only.
+Prepare these examples on the test computer. Use the [family week](parent-planner.md#plan-a-family-week), [offline organiser](evidence-review.html) and [starter classroom](first-run.md). The two planner profiles and the classroom account are separate. For this rehearsal only, **Sample Learner** represents Alex. Sam has a separate planner profile and evidence file. No classroom link is created by the planner. Use made-up drawings. The sample lesson and quiz demonstrate recovery only.
 
 1. Make one paper copy of this sheet per run. Check each expected value on the source and correct the **Before** column if needed. Leave **After** blank. Keep the sheet away from the computer and the backup drive.
 2. Save Tuesday’s week as text **before** moving the activity. Save the changed week in the planner. Protect the original text file separately. Save an encrypted evidence file for each learner and include the picture for Alex. Keep the original drawing file separately.
-3. [Make the three encrypted copies](recovery.md#make-the-three-copies). Preserve the independent receipt, public certificate and separate files. Keep the original computer off and unavailable during the comparison.
+3. If using encrypted subject or worksheet drafts, save one file of each type used. Record one expected answer per draft on private paper. For a worksheet, note the saved location and an answer from both the application and progress drafts. Keep passphrases separately.
+4. [Make the three encrypted copies](recovery.md#make-the-three-copies). Preserve the independent receipt, public certificate and separate files. Keep the original computer off and unavailable during the comparison.
 
 ## On the isolated replacement
 
 Follow [Stage on a replacement host](recovery.md#stage-on-a-replacement-host) and [Isolated comparison](recovery.md#isolated-comparison). Stop on any failed key, trust or staging check. Mark unfinished rows **unchecked**. Never bypass a warning to complete this sheet.
 
-For each row record what actually opened, then mark **match**, **different**, **missing** or **unchecked**. The numbers follow `python3 -B classroom/family_restore.py compare`. Only a match gets a `y`. Press Enter for every other result. The command does not save your answers.
+For each row record what actually opened, then mark **match**, **different**, **missing** or **unchecked**. The numbers follow `python3 -B classroom/family_restore.py compare`. Only a match gets a `y`. For row 14 this includes confirming that neither file type was used. Press Enter for every other result. The command does not save your answers.
 
 | # | Before · expected on the test copy | After · found and result |
 | --- | --- | --- |
@@ -31,6 +32,7 @@ For each row record what actually opened, then mark **match**, **different**, **
 | 11 | Sample Learner belongs to Family. The Good Samaritan activity shows completion. Open the book Zenande’s helping hands. | |
 | 12 | The coach report for Sample Learner shows 50% on “Who is my neighbor?” Replace 50% with the score you observed before copying. | |
 | 13 | Check access, saved logins, sessions, settings and any optional devices against the private inventory. Keep workers disabled. | |
+| 14 | Reopen each `.lamp-plan` and `.lamp-state` separately. Check the saved answers and location against the private list. Record **unused** only for types you confirmed nobody used. | |
 
 **Any missing, different or unchecked item means incomplete recovery.** Keep the old copies. Check the cause and repeat on a fresh target. Matching all rows records what the adult checked. The owner decides separately whether to switch.
 
@@ -39,6 +41,7 @@ For each row record what actually opened, then mark **match**, **different**, **
 Use only disposable copies. Keep the known good set and the source untouched.
 
 - **Missing original.** Leave `span.png` out of the replacement files. Row 9 can pass while row 10 fails.
+- **Missing worksheet.** If a worksheet was used, withhold its copy. Mark row 14 missing even if all three encrypted copies opened.
 - **Old planner.** Prepare a separate valid set before moving the activity. With its own receipt, restore that earlier set and compare it with the latest sheet. Row 5 must fail even if the plan opens.
 - **Key unavailable.** Use a clean test account without access to the recovery key. Stop when staging fails. Mark row 1 missing and all later rows unchecked. Do not start the copy.
 
