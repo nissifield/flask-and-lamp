@@ -124,6 +124,19 @@ The remote listener watches its [Linux socket binding](https://man7.org/linux/ma
 
 Run `python3 tests/phone_lifecycle.py` as an ordinary Linux user. It needs unprivileged user and network namespaces, dummy interfaces, iproute2, util-linux, OpenSSL and systemd-analyze. It verifies the generated unit and exercises delayed startup, replacement of a simulated interface, session continuity, process restart and saved pairing. The test uses a private home, fake Tailscale and systemctl commands, and real TLS. It leaves the host network and service manager alone.
 
+## Rehearse planner colours and sign-out
+
+On a development computer with the [Android build tools](../android/build.sh) and ADB, connect one unlocked test phone. Leave the household apps alone. From the project folder run
+
+```sh
+android/build.sh --unsigned
+tests/parent_device/run.sh
+```
+
+The script checks the packaged planner against the checkout. It installs a separate test app with no permissions and a fictional reply, then removes it on exit. If interrupted, check for **Planner rehearsal** before trying again. Use `tests/parent_device/run.sh --build-only` to check the test package without a phone.
+
+On 29 December 2026 a Pixel 6 Pro running Android 17 passed with the planner from `1103b4c`. Screen capture protection was set on entry. Olive was the default. Dark, White and Olive kept a draft name and fitted the screen. Signing out removed the planner view. The [My Lamp rehearsal](my-lamp.md#rehearse-the-screens-without-pairing) also passed on this phone with simulated replies. Both temporary packages were removed. Pairing, device authentication, TalkBack, battery restrictions and managed enforcement still need separate tests.
+
 ## Attended Pixel 6 Pro check
 
 Use a dedicated Pixel with a screen lock, the trusted signed APK installed and the same home Wi-Fi as the laptop. Keep the APK file for comparison. On the phone enable **Developer options → USB debugging**, plug in a data cable and approve the laptop. File transfer works. Leave tethering off. Unlock the phone and leave the app closed or signed out. Keep the screen in portrait.
