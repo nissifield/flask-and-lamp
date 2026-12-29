@@ -1,5 +1,7 @@
 # Plan a child's study time
 
+**Development preview.** [Using RC3? Follow the matching planner guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/parent-planner.md). For a first trial on paper, [start with the parent guide](guides/parent.md).
+
 Start with one fictional learner on a private test computer. The planner works without a classroom, phone, router connection or API key. Anyone who opens the planner can see every profile.
 
 1. [Open a private session](#open-a-private-session). In **Household**, enter a short fictional label under **New profile** and choose **Add profile**.
@@ -8,6 +10,14 @@ Start with one fictional learner on a private test computer. The planner works w
 4. Choose a [dated report](#make-a-dated-progress-report), a [copy for another adult](#prepare-an-educator-handover-without-sharing-a-login) or a [transfer for the offline organiser](#transfer-to-offline-evidence). Check every page before sharing.
 
 Look for **Saved at** after each change and check the entry itself. A preview or a file download alone does not save your work in the planner. Keep a [protected planner backup](#encrypted-planner-snapshot). Sign out before someone else uses the device.
+
+**Before sharing**, check which copy you have.
+
+| If you want to… | Choose | Check before giving it to anyone |
+| --- | --- | --- |
+| Give a learner feedback or ask an educator for help | [A selected copy](#return-paper-review-and-hand-over) | Only the chosen records appear. Feedback and follow-up start unticked for each one. Check any names you typed yourself. |
+| Review a period with the family | [A dated report](#make-a-dated-progress-report) | The detailed version includes the profile name and scores. Choose **Family summary** for dates, counts and a reflection question. |
+| Add pictures to a review | [An adult transfer](#transfer-to-offline-evidence) | Keep this file private. It can include names and saved feedback even if you left them off another copy. Share the reviewed output from the organiser. |
 
 For optional [device controls](#manage-several-devices), start with a spare device. Schedules start as drafts. The [local website filter](#filter-websites-locally) works without a subscription. NextDNS publishing is optional.
 
@@ -32,6 +42,8 @@ Open **Where do you need to prepare paperwork?** under Household, or use **Jump 
 1. Browse the household options. The preview points to the Australian offline worksheets, a Singapore primary example or a Philippine school portfolio example. Other families can use **Family week** on the classroom planning page.
 2. To make an exception, select a learner first. Under their name, choose another option or **General planning only**. The other profiles keep their own settings.
 3. Back up and [update the planner and its readers](upgrade.md) first. Choose **Save preferences**. Check the profile name and saved choice before preparing a copy. To clear the household setting, save **No preference**. To clear a learner exception, save **Use household choice** for that learner.
+
+[Check source dates and official links](paperwork-sources.md) before using a worksheet. If the planner shows **Saved choice unavailable · keep it**, leave that option selected to preserve the earlier choice.
 
 If your location is missing, choose **No preference · other location**. Use **General planning only** for a learner who needs a different approach from the household. The public source suggestion link needs internet and a GitHub account to comment. Never post a child’s records. **Skip without saving** discards a preview and keeps the saved choices.
 
@@ -500,7 +512,10 @@ For unfinished milestones the overview shows the earliest matching follow-up dat
 
 ### Prepare an educator handover without sharing a login
 
-Select one learner, set the date filters and choose individual records. Under **Prepare for**, choose **Educator handover**. The preview uses the selected records’ earliest and latest dates wherever a filter is blank. Add a recipient role, agreed goals, responsibilities, return date and questions if useful. For example, ask a school coordinator to check a written comparison and return one suggestion on Friday. Use short task references only if the reviewer needs them. Check all feedback for private details.
+1. Select one learner, set the date filters and choose individual records. A blank date uses the earliest or latest selected record.
+2. Under **Prepare for**, choose **Educator handover**. Tick **Include feedback** or **Include follow-up** for each record only if needed.
+3. Add a recipient role, goals, responsibilities, a return date and questions if useful. For example, ask a school coordinator to check a written comparison and return one suggestion on Friday.
+4. Check the learner and counts above the preview. Read the copy for names, task references and details about other learners.
 
 Mark the copy **Draft**, **Ready for review** or **Reviewed**. These labels record your own assessment of the copy. They do not confirm delivery or approval. **Print selected handover** in a browser prints just the preview, including space for the reviewer to write back. On a phone, use **Save selected text** and print the file from a trusted device. The role and questions live only in the current tab until you print or save a copy. Changing the recipient, switching profiles or saving the plan clears these details, the review stage and the optional sharing choices.
 

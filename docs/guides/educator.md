@@ -1,8 +1,8 @@
 # Teach a lesson and return feedback
 
-*Flask and Lamp · Family Preview RC2* · [All guides](README.md)
+*Flask and Lamp · Development preview* · [All guides](README.md)
 
-Publishing your own materials? [Choose what works on paper, on screen or both](../provider-design.md).
+Showing the software? [Try the five-minute demo](../educator-demo.md). Publishing your own materials? [Choose what works on paper, on screen or both](../provider-design.md).
 
 Practise a tutor or co-op handover with fictional work. Use a paper copy. The parent keeps the family records and logins.
 
@@ -14,7 +14,7 @@ For this lesson, ask **Can the learner compare two results and explain what make
 
 ## Teach a paper bridge lesson
 
-1. Open the [mixed-age bridge guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/mixed-age.md#choose-the-copies). Choose A4 or US Letter. Print page 2 of the learner PDF for **BR1-B · Measure and test**. Keep the matching adult guide separate.
+1. Open the [mixed-age bridge guide](../mixed-age.md#choose-the-copies). Choose A4 or US Letter. Print page 2 of the learner PDF for **BR1-B · Measure and test**. Keep the matching adult guide separate.
 2. Read the two rows of example counts on the worksheet. Ask which bridge held more pencils in the second trial and by how many. Invite a drawing or spoken answer.
 3. Ask what should stay the same on the next try. Write down what the learner said and any help you gave. Label the printed counts as examples. Record a real experiment separately.
 
@@ -29,7 +29,7 @@ For a fictional example, use these notes to separate the learner’s response fr
 - **Help** — I read the question aloud. The learner worked out the difference.
 - **Next lesson** — Ask the learner to show how to keep the gap between the books the same.
 
-If the learner used a tool or had help, ask them to explain their thinking. The parent can record this privately under [How the work was made](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#record-an-optional-declaration-about-assistance). A person decides the mark.
+If the learner used a tool or had help, ask them to explain their thinking. The parent can record this privately under [How the work was made](../parent-planner.md#record-an-optional-declaration-about-assistance). A person decides the mark.
 
 ## Ask for a selected handover
 
@@ -37,8 +37,8 @@ Ask for a copy of just the work you need. The parent prepares it in the private 
 
 1. Choose one learner and open **Learning plan and progress**. Add a milestone if needed. Under **Review work and prepare a handover**, enter the work and choose **Save record**.
 2. Set the dates, tick the relevant record and choose **Prepare for → Educator handover**. Use a role such as “Maths tutor” instead of contact details. Add a return date and the question.
-3. Choose **Ready for review** and read the preview. Feedback and next steps can reveal private details. Leave scores and task references out unless needed.
-4. Choose **Print selected handover** in the browser or **Save selected text**. Check the copy and deliver it privately. Send the worksheet separately if needed. Nothing is sent automatically.
+3. For each record, **Include feedback** and **Include follow-up** start unticked. Tick only the comments or next steps the educator needs. Check for private details in any text you include.
+4. Leave scores and task references out unless needed. Choose **Ready for review** and read the preview. Choose **Print selected handover** in the browser or **Save selected text**. Check the copy and deliver it privately. Send the worksheet separately if needed. Nothing is sent automatically.
 
 ## Return a helpful comment
 
@@ -50,6 +50,6 @@ The parent can select **Reviewer comment** under **Evidence**, enter a new refer
 
 ## Check digital progress
 
-An authorised coach can open **Coach → Lessons** or **Coach → Quizzes** in Kolibri. Check the class and learner, then sign out. The parent [compares a result manually](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#compare-a-kolibri-result-with-paper-work). In the planner, mark a missing sheet **Unreturned**. Leave an unscored result blank.
+An authorised coach can open **Coach → Lessons** or **Coach → Quizzes** in Kolibri. Check the class and learner, then sign out. The parent [compares a result manually](../parent-planner.md#compare-a-kolibri-result-with-paper-work). In the planner, mark a missing sheet **Unreturned**. Leave an unscored result blank.
 
 [Parent guide](parent.md) · [Learner guide](learner.md)

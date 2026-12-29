@@ -1,12 +1,12 @@
 # Parent guide
 
-[All guides](README.md) · Family Preview RC2
+[All guides](README.md) · Development preview
 
-Try the ten-minute demonstration with twelve counters and a pencil. Use a made-up learner and practice records. You can keep the whole exercise on paper or save a private copy in a browser.
+Try the ten-minute demonstration with twelve counters and a pencil. Use a made-up learner and practice records. Keep the exercise on paper or save a private copy in a browser. Neither needs a classroom, planner or internet connection.
 
 ## Try a lesson on paper
 
-1. [Download the RC2 source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc2.zip). Extract the whole folder and open `docs/start-here.html` in a browser.
+1. If you downloaded a ZIP, extract the whole folder. Open `docs/start-here.html` in a browser.
 2. Choose **Try a lesson on paper**. Print the activity or draw three plates. Ask the learner to share twelve counters equally.
 3. Add a fourth plate. Share the same twelve counters again. Ask how they checked that everyone got an equal share.
 4. Open **Adult notes and answers** for help. The notes stay off the printed sheet.
@@ -36,25 +36,41 @@ For paper planning, open `materials/planning/family-week.pdf`. For a saved week,
 
 **Before trying the planner**, use a separate test computer or Linux account. A different folder alone can still open your existing plan. Use Python 3.10 or newer.
 
-1. In the RC2 folder, run `python3 parent/dashboard.py` in a terminal. Open the private link within five minutes. Keep the terminal open and the link private.
+1. [Open a private planner session](../parent-planner.md#open-a-private-session). Keep the terminal open and the link private.
 2. Under **Household**, enter a made-up name in **New profile** and choose **Add profile**.
 3. Open **Plan my week**. A new week replaces the household’s working sheet. [Back up the planner](recovery.md#back-up-a-classroom-and-planner) first if you need that week. **Save sheet as text** makes a readable copy of the displayed sheet.
 4. Under **Set dates and choose a starting plan**, set a start date, select two available days and choose a review day. Pick **Empty week**, then **Preview week**. Check the dates and choose **Save this week**.
 5. Open **Add an activity or record a new experience**. Under **For whom?**, choose the learner first. Enter the activity, day and minutes, then **Add to week**.
 6. To reschedule, choose another day beside the activity and select **Move**. Check **Sheet for** before **Print this sheet**. Learner sheets include names.
 
-**Finish** marks a task done. Record what happened separately. To reuse a plan, follow [Transfer to offline evidence](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#transfer-to-offline-evidence). The transfer file is readable. Keep it private.
+**Finish** marks a task done for the week. It does not create evidence. For a shared activity, record each learner’s response separately.
+
+- **Keeping progress in the planner?** [Add a goal](../parent-planner.md#review-learning-with-one-learner), then [record the attempt](../parent-planner.md#return-paper-review-and-hand-over). Use **Record another attempt** for later work. **Save correction** changes the earlier entry.
+- **Preparing a review with pictures?** [Transfer selected plans and attempts to the organiser](../parent-planner.md#transfer-to-offline-evidence). Check the learner before adding each sample. The readable adult file can contain names and feedback. Keep it private.
 
 ## Check a digital result
 
-1. With the [classroom running](administrator.md), have the [learner](learner.md) submit a quiz and sign out. Sign in as `parent`. Check **Coach → Quizzes** for **Sample Learner**.
-2. To [compare the result manually](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#compare-a-kolibri-result-with-paper-work), open the learner’s **Learning plan and progress → Review work and prepare a handover → Compare a Kolibri quiz or lesson**. Choose a milestone or add one first.
-3. Enter the result and choose **Compare with saved work**. For a new attempt, choose **Prepare separate attempt**, check it and choose **Save record**. Keep only one record for the same attempt. Sign out of the classroom and planner separately.
+1. With the [demo classroom running](administrator.md), have the [learner](learner.md) submit a quiz and sign out. Sign in as `parent`. Check **Coach → Quizzes** for **Sample Learner**.
+2. To [compare the result manually](../parent-planner.md#compare-a-kolibri-result-with-paper-work), open the learner’s **Learning plan and progress → Review work and prepare a handover → Compare a Kolibri quiz or lesson**. Choose a milestone or add one first.
+3. Enter the result and choose **Compare with saved work**. If you already recorded this attempt, use **Draft private source note** and review the correction. For a new attempt, confirm it is separate, choose **Prepare separate attempt**, check it and choose **Save record**. Sign out of the classroom and planner separately.
 
 ## Share only what you choose
 
-1. In the organiser, check the learner and dates. Tick individual samples, then choose any observations, pictures and rubrics.
+**From the planner**, [prepare a handover](../parent-planner.md#prepare-an-educator-handover-without-sharing-a-login). Feedback and follow-up stay out until you select them for each record. A detailed dated report includes the profile name and scores.
+
+**From the offline organiser**, prepare a review copy.
+
+1. Check the learner and dates. Tick individual samples, then choose any observations, pictures and rubrics.
 2. Read **Review copy**. Check names, captions, file labels and other children’s details. Check any local review requirements separately.
 3. Tick the privacy confirmation and choose **Print or save PDF**. Select A4, turn off browser headers and footers and check every page.
 
 Send only the checked copy to the intended [educator](educator.md). Keep [backups and working files](recovery.md) private.
+
+## Correct a practice PDF
+
+Use the [practice editor](../pdf-practice.html) offline with fictional details. It accepts its own A4 and US Letter examples. Use the issuer’s instructions for school forms.
+
+1. Choose the paper size, fill in the answers and select **Preview answers**. Choose **Save editable copy**. Keep the unencrypted download private.
+2. In **Open a practice PDF**, choose the unchanged download. A saved copy loads all four answers. If you have already started, check before confirming the replacement. A blank PDF changes the paper size **and keeps any answers on screen**.
+3. Check the learner, correct the answers, preview again and save under a new name. Open the new file in a PDF reader to check the layout before printing. Keep the original download. Printing to PDF or saving in another app can prevent reopening it here.
+4. Select **Clear for another learner** before starting again. Remove unwanted downloads separately.

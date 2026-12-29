@@ -1,51 +1,41 @@
 # Backup and recovery
 
-[All guides](README.md) · Family Preview RC2
+[All guides](README.md) · Development preview
 
-**Choose what to protect.** For paper and the offline organiser, use the first section. For the [planner alone](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#encrypted-planner-snapshot), follow the planner backup instructions. If the classroom computer failed, keep every surviving copy and go to [recover on another computer](#recover-on-another-computer).
+**Computer already failed?** Keep every surviving copy. [Recover on another computer](#recover-on-another-computer) using the instructions from the version that made the backups. Never start a blank classroom to recover records.
 
 ## Keep each learner’s work
 
-1. Save paper work in a dated folder. Keep original photographs, scans and other files on protected storage. A note about where a file lives cannot replace it.
-2. In `docs/evidence-review.html`, check **Current learner**. Finish adding or saving any draft. Open **Protect or reopen a backup with pictures**.
-3. Enter a unique passphrase of at least 14 characters twice. Store it separately. There is no reset. Spaces at either end do not count towards the minimum. To keep pictures, tick **Include this learner’s attached pictures and descriptions**. The limit is 12 resized pictures and 16 MiB in total.
-4. Choose **Save encrypted backup**. Find the downloaded `.lamp` file. It includes all saved entries for that learner, even outside the review dates. Keep a second copy away from the computer.
-5. Leave the original tab open. In a fresh organiser tab, choose the file, enter the passphrase in the first box and select **Open as a separate learner**. Check a date, an observation and a picture. Repeat for each learner.
+1. Keep paper work in a dated folder. Copy original photographs, scans and other files to protected storage.
+2. In the [offline organiser](../evidence-review.html), check **Current learner**. Choose **Add sample** or **Keep private draft** for work still in the form. Open **Protect or reopen a backup with pictures**.
+3. Enter a unique passphrase of at least 14 characters twice. Store it separately. There is no reset. To keep pictures, tick **Include this learner’s attached pictures and descriptions**. Keep originals even when you include the resized pictures.
+4. Choose **Save encrypted backup**. Find the downloaded `.lamp` file. It includes this learner’s saved entries and private notes, even outside the review dates.
+5. Keep the original tab open. In a fresh organiser tab, select the file, enter the passphrase in the first box and choose **Open as a separate learner**. Check a date, observation and any expected picture. Repeat for each learner.
+
+Keep another protected copy away from the computer. To [check a group of files](../recovery.md#check-separate-files), make a private receipt from the originals **before** copying them. A matching receipt cannot tell you whether you left something out or whether the passphrase works.
 
 ### Which file should I open?
 
-| What you saved | How to use it |
+| What you saved | Where to use it |
 | --- | --- |
-| Encrypted `.lamp` backup | Reopen one learner’s work with the passphrase. Pictures are included only if you selected them. |
-| Evidence JSON | Use **Save or reopen a private working file**. Anyone with the file can read private notes. Pictures and print choices are left out. |
-| Review PDF | Open it in a PDF reader to check what you chose to share. It cannot restore the working record. |
-
-Keep original files, standalone plans and private backups separately. Send only the reviewed copy.
+| Encrypted `.lamp` backup | Reopen one learner in the organiser as above. Pictures are optional. |
+| Encrypted `.lamp-family` draft | [Reopen the family demo](../educator-demo.md#before-changing-learner-or-location). Keep the lesson and work samples separately. |
+| Evidence JSON | In the organiser, use **Save or reopen a private working file**. Anyone with this file can read private notes. It omits pictures. |
+| Review PDF | Read the selected pages in a PDF reader. Recover the editable record from a working file or backup. |
+| Editable practice PDF | [Reopen an unchanged practice download](parent.md#correct-a-practice-pdf). |
 
 ## Back up a classroom and planner
 
-These steps cover the default local HTTPS classroom on Podman and a separate private planner. A helper who knows Linux can follow the [full backup procedure](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/recovery.md#make-the-three-copies). Use the individual procedures there if you have only some of these parts.
+Ask the person who runs the computer to [check what needs protecting](../recovery.md#where-are-our-records). A planner on its own needs a [planner backup](../parent-planner.md#encrypted-planner-snapshot).
 
-- **Classroom** — Protect the accounts, lessons and results.
-- **Certificates** — Protect the private keys that identify the classroom. Keep the original public `classroom.crt` separately.
-- **Planner** — Protect the saved `plan.json` with the week, goals and earlier attempts.
+### Make and check the three copies
 
-The procedure makes **three encrypted copies**. Keep separate protected copies of the original login file, settings, phone pairing details, router configuration and offline files.
+For the default HTTPS classroom and planner, [arrange a break and make three encrypted copies](../recovery.md#make-the-three-copies). They cover the classroom, certificate storage and saved planner. Keep offline files, login details, the public certificate and device settings separately.
 
-## Make and check the three copies
-
-1. In the original Git folder, run `python3 -B classroom/family_restore.py check`. Match the displayed revision to your installation record. This only checks prerequisites. If you used a ZIP, keep the original folder and follow the ZIP advice in the full procedure.
-2. Arrange a private backup drive and a trusted recovery key holder. Verify the full key fingerprint together. Store the secret key and passphrase away from the computer and the copies.
-3. Save work and agree a time to stop the classroom and any programs that can edit the planner. Follow the full procedure through saving and restarting. Keep the four receipt lines together in a private file away from the backup drive. They identify the version and all three copies.
-4. If a step fails, keep the last good set. Treat the new set as incomplete. After restarting the original classroom, use option **3** in `python3 classroom/start.py`. Check a known score and the saved week.
+Keep the four-line receipt apart from the backup drive. It is different from the receipt for your offline files. [Test all three copies with the recovery key](../recovery.md#check-the-three-copies-before-restoring). That key cannot unlock a browser draft.
 
 ## Recover on another computer
 
-Use a separate test computer with fictional records first. **Keep the original classroom off while its copy is running.** The copy has the same identity and may include signed-in sessions.
+Practise with fictional records first. [Stage a restore](../recovery.md#stage-on-a-replacement-host) and [compare the records in isolation](../recovery.md#isolated-comparison). Keep the original classroom off while its copy runs.
 
-1. Follow [Stage on a replacement host](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/recovery.md#stage-on-a-replacement-host). Gather the matching software, receipt, public certificate, backups and recovery key. You may need internet to obtain the software. Do not run the new classroom installer.
-2. Use a fresh, private destination. Keep it disconnected from household devices. Follow the [isolated comparison](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/recovery.md#isolated-comparison). Stop if the first-time setup screen appears or the certificate changes.
-3. Compare actual work. Can the learner open a book? Can the parent see the same quiz score? Does the planner show a moved activity and both attempts? Can you reopen each learner’s file and find the original photo?
-4. Record anything missing. Keep both copies protected. Stop the trial before returning to the original. Review passwords, saved sessions and device access before putting a replacement into use.
-
-[Administrator guide](administrator.md) · [Troubleshooting](help.md)
+Check the same quiz score, a moved activity and both attempts at a task. Reopen each learner’s separate backup and check the photos. If anything is missing, keep both copies and stop before switching computers.

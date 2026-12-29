@@ -22,8 +22,8 @@ With My Lamp 0.2.3 or later, an adult can give a child a single day of work with
 
 1. In the private planner, open **Plan my week**. Choose one date under **Show** and one learner under **Sheet for**. Open **Prepare a day for My Lamp**.
 2. Select unfinished activities. Include only titles and times the learner should see. Add a short assessment reminder or feedback if useful. Review every line for names, contact details, marks, links and details about other learners. The text checks cannot identify all private information.
-3. Check the preview and choose **Save My Lamp day**. Keep the plain-text `my-lamp-day.json` private. Transfer only that file to the correct device, for example by USB. Anyone who can open the file can read it. Never put the parent planner, its backup or a marking guide on a shared learner phone.
-4. Together, tap **Today’s learning** then **Choose my day**. In Android Files select the local day file. Check the displayed date, especially when using an earlier sheet. If the file is rejected, prepare a fresh copy in the planner or use a printed sheet.
+3. Check the preview, tick the privacy confirmation and choose **Save My Lamp day**. Keep the plain-text `my-lamp-day.json` private. Transfer only that file to the correct device, for example by USB. Anyone who can open the file can read it. Never put the parent planner, its backup or a marking guide on a shared learner phone.
+4. Together, tap **Today’s learning** then **Choose my day**. In Android Files select the local day file. Check the date and first task together. The day file has no learner ID, so a date alone cannot tell you whose file it is. If the file is rejected, prepare a fresh copy in the planner or use a printed sheet.
 5. Tick each activity as you go. Untick a task to change it or use **Clear ticks** to start again. Tell your adult what you finished. The adult can record that separately in the planner.
 6. Tap **Clear and close** before passing the phone to someone else. Leaving the screen, including switching apps or locking the phone, clears the day and ticks. Reopen the file to see the original tasks again. The app keeps no saved copy or lasting file permission. Delete the original and any transferred copies separately, including copies in Downloads or trash.
 
@@ -103,8 +103,7 @@ javac -encoding UTF-8 -d "$classes" child/src/org/flaskandlamp/child/LearningDay
 java -cp "$classes" org.flaskandlamp.child.LearningDayTest
 ```
 
-The [test](../tests/child_device/ChildScreenTest.java) supplies fictional picker results from memory. It checks cancellation, missing and malformed documents, tasks, reminders, feedback and clearing ticks. A delayed file finishes after the child leaves and returns. The screen must stay blank until the child chooses another file. The test also checks task positions, tick states, headings and the progress announcement setting. The test also checks request timing, lost replies, an offline classroom, restart, missing Usage access and stopping sharing. It uses Android accessibility controls for selected actions. It cannot establish real gateway delivery, successful classroom sign-in, spoken TalkBack output, battery behaviour or managed-device enforcement.
-
+The [test](../tests/child_device/ChildScreenTest.java) supplies fictional picker results from memory. It checks cancellation, missing and malformed documents, tasks, reminders, feedback and clearing ticks. A delayed file finishes after the child leaves and returns. The screen must stay blank until the child chooses another file. The test also checks task positions, tick states, headings and the progress announcement setting. Other checks cover request timing, lost replies, an offline classroom, restart, missing Usage access and stopping sharing. It uses Android accessibility controls for selected actions. It cannot establish real gateway delivery, successful classroom sign-in, spoken TalkBack output, battery behaviour or managed-device enforcement.
 
 ### Try Android Files with a fictional day
 

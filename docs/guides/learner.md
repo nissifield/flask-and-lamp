@@ -1,6 +1,6 @@
 # Your first lesson
 
-*Flask and Lamp · Family Preview RC2*
+*Flask and Lamp · Development preview*
 
 Ask a grown-up which practice activity to try. You can use paper, a computer or both.
 
@@ -19,7 +19,7 @@ Show a grown-up how you checked your answer. Date your drawing and keep it.
 
 1. Ask a grown-up to open Flask and Lamp. If you see a warning or someone else’s name, stop and ask for help.
 2. Choose **Open classroom**. Use your own practice login. Keep your password private. Choose **Continue** if you see it.
-3. In **Family**, choose your lesson. For example, open **The Good Samaritan** and choose the story. When you finish, select **I finished this activity**. Look for **All done!**
+3. In the demo classroom, choose **Family**. Open **The Good Samaritan** and choose the story. When you finish, select **I finished this activity**. Look for **All done!**
 4. If you have a quiz, choose an answer, then **Next**. After the last question, choose **Submit quiz**. Wait for your score.
 5. Open the menu and choose **Sign out**. Look for the sign-in screen before you pass the device on.
 
@@ -27,6 +27,6 @@ Show a grown-up how you checked your answer. Date your drawing and keep it.
 
 Tap **Today’s learning**, then **Choose my day**. Ask your grown-up which file to open. Check the date. Tick each task you finish.
 
-Show a grown-up what you finished before you leave this screen. Tap **Clear and close**. Your ticks disappear. Ask the grown-up to remove the file before anyone else uses the phone.
+Show a grown-up what you finished before you leave this screen. Tap **Clear and close**. Your ticks disappear when you leave the screen. The phone does not send them to your grown-up. Ask the grown-up to remove the file before anyone else uses the phone.
 
 [All guides](README.md)

@@ -1,5 +1,7 @@
 # Show one lesson to an educator
 
+**Development preview.** [Using RC3? Open the matching walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/educator-demo.md).
+
 [Open the offline demonstration](educator-demo.html) in a desktop browser. In a ZIP, extract the whole folder first. Use invented records and keep the browser window private. No installation, classroom account or internet connection is needed for the demonstration. Following an official link needs internet.
 
 ## A five-minute meeting
@@ -7,7 +9,7 @@
 1. **Start with a question.** “Which part of teaching at home would you most like to make easier for a family?” Show **Try the paper bridge**. This is a demonstration from the existing sample pack. The project is inspired by Christian faith and families choose their materials.
 2. **Show the educator’s side.** Choose **Prepare or edit a lesson**. Point out the goal, instructions, materials, questions and reuse permission. **Download lesson pack** requests a single-lesson JSON file. If you edited the lesson, check the file in Downloads before confirming. Keep the tab open if the download failed. Ask a second adult to check the credit, permissions and every line before distribution.
 3. **Show the family’s side.** Choose **Start blank** and open the downloaded file under **For a parent**. Check the publisher and rights. Choose **Print learner page**, then **Use with a family**. Only the plan is filled. A learner’s results cannot be inferred from a lesson.
-4. **Show progress.** Select a location. Choose **Load fictional observations** for the paper bridge. This replaces family answers. Compare the first sketch with the later table. Add a private reminder. In **Prepare paperwork**, select a progress or portfolio document and tick just the work to show. Check that the reminder stays private. Print, save a PDF or download plain text for editing.
+4. **Show progress.** Select a location. Choose **Load fictional observations** for the paper bridge. This replaces family answers. Compare the first sketch with the later table. Add a private reminder. In **Prepare paperwork**, select a progress or portfolio document and tick just the work to show. Check that the reminder stays private. Check the included count and the list of answers left out. Print, save a PDF or download plain text for editing.
 5. **Invite a contribution.** Ask “Would someone be willing to review this example, or discuss an original lesson or parent guide that families worldwide could use for free?” In **Share a lesson**, expand **How can my organisation help?** for a draft reply. Nothing is sent automatically.
 
 ## Australia
@@ -38,8 +40,11 @@ See [DepEd Order 001, s. 2022, including Annexes 1–4](https://www.deped.gov.ph
 
 ## Before changing learner or location
 
-Save the private draft with a unique passphrase, confirm the download and reopen a copy before discarding work. Keep the passphrase separately. Clear the family draft before changing learner. A draft holds one learner and period, including private notes. It does not bundle sample files, the public lesson or print choices. Printed pages, PDFs, text and public lesson files are unencrypted.
+1. In **Record learning**, choose **Save or reopen draft**. Enter a unique passphrase of at least 14 characters twice. Keep it separately. It cannot be reset.
+2. Choose **Save encrypted draft**. Find the new `.lamp-family` file in Downloads. Only then choose **I checked my downloaded family draft** if it appears. Keep the first tab open.
+3. Open the demo in a fresh tab. Under **Save or reopen a private family draft**, enter the passphrase in the first box, select the file and choose **Open draft**. Confirm the location. Opening replaces the answers in that tab. Check the learner, dates and private notes. Choose what to include again.
+4. Close the test tab. Choose **Clear family draft** before starting another learner. Keep original work samples and the public lesson separately. Printed pages, PDFs, text and lesson files are unencrypted.
 
-**Handing the device to someone else?** Choose **End session** and confirm. This clears the lesson edits, family answers, file choices and print selections in this tab. The example lesson returns. Close other tabs separately. Check Downloads, collect printouts and clear any shared clipboard. Ending the session cannot recall a file you have shared.
+**Handing the device to someone else?** Choose **End session** and confirm. Look for **Session ended. Only the example lesson remains.** This clears lesson edits, family answers, file choices and print selections in this tab. Close other tabs separately. Check Downloads, collect printouts and clear any shared clipboard. Ending the session cannot recall a file you have shared.
 
 The preview prepares supporting drafts. It cannot confirm registration, replace official forms, assess coverage, submit to a school or guarantee approval. A single activity demonstrates the workflow. Use the school’s or authority’s latest instructions. The single-lesson reader accepts the format written by this editor. Use the full provider tools for collections and larger packs.
