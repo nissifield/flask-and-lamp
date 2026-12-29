@@ -1,6 +1,6 @@
 # Back up or move a classroom
 
-Use this guide for **main**. For the published preview, use the [RC2 recovery steps](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/recovery.md). Start with fictional records. A working sign-in page alone cannot tell you whether a learner’s work survived.
+Use this guide for **main**. For the published preview, use the [RC3 recovery steps](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/recovery.md). Start with fictional records. A working sign-in page alone cannot tell you whether a learner’s work survived.
 
 ## What to keep
 
