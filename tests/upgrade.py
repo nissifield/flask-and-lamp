@@ -229,7 +229,11 @@ def check_host(work):
 
     def commit(folder):
         git(folder, "add", ".")
-        git(folder, "-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", "Fixture")
+        # A detached maintenance job can remove its lock after we freeze the
+        # fixture. Disable it only for setup commits, never for the reader.
+        git(folder, "-c", "user.name=Test", "-c", "user.email=test@example.org",
+            "-c", "maintenance.auto=false", "commit", "-qm", "Fixture")
+        assert not (folder / ".git/objects/maintenance.lock").exists()
         return git(folder, "rev-parse", "HEAD").decode().strip()
 
     old.mkdir()
@@ -259,7 +263,9 @@ def check_host(work):
         log = result.stdout + result.stderr
         assert message in log and ("Pause here" in log) == success, log
         assert all(private not in log for private in ("Fictional", "private-marker", str(work)))
-        assert frozen == contents()
+        after = contents()
+        assert frozen == after, sorted(p.relative_to(work) for p in frozen.keys() | after.keys()
+                                       if frozen.get(p) != after.get(p))
         return log
 
     log = run("Planner · changed", success=True)
