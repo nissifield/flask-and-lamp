@@ -66,7 +66,7 @@ def revision():
         if os.path.lexists(certificate.ROOT / ".git"):
             raise ValueError
         try:
-            return portable.verify()["revision"]
+            return portable.verify(quiet=True)["revision"]
         except (KeyError, TypeError, AttributeError, RecursionError) as exc:
             raise ValueError from exc
     root = certificate.run("git", "rev-parse", "--show-toplevel", capture=True)

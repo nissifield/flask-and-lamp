@@ -136,7 +136,7 @@ def build(output):
     print(f"{FORMAT} · Linux {arch} · {rev}\n{checksum(output)}  {output.name}")
 
 
-def verify():
+def verify(*, quiet=False):
     path = ROOT / "portable.json"
     require(path.is_file() and not path.is_symlink(), "Run from a fresh copy of the installation kit.")
     manifest = json.loads(path.read_text(encoding="utf-8"))
@@ -167,7 +167,8 @@ def verify():
                 and re.fullmatch(pin_pattern(service), images[service]["pin"])
                 and f'    image: "{identity}"\n    pull_policy: never\n' in compose,
                 f"Invalid {service} image details.")
-    print(f"Checked {len(seen)} files for revision {manifest['revision']}.")
+    if not quiet:
+        print(f"Checked {len(seen)} files for revision {manifest['revision']}.")
     return manifest
 
 

@@ -87,9 +87,12 @@ class KitTest(unittest.TestCase):
 
     def test_recovery_identity_without_git(self):
         expected = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.source, text=True).strip()
-        with patch.object(family_restore.certificate, "ROOT", self.installed), redirect_stdout(StringIO()), \
+        output = StringIO()
+        with patch.object(family_restore.certificate, "ROOT", self.installed), redirect_stdout(output), \
                 patch.object(family_restore.certificate, "run", side_effect=AssertionError("Unexpected Git call")):
             self.assertEqual(family_restore.revision(), expected)
+            # Only save() may print the revision that starts the four-line receipt.
+            self.assertEqual(output.getvalue(), "")
             (self.installed / ".git").touch()
             with self.assertRaises(ValueError):
                 family_restore.revision()
