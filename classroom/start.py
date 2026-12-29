@@ -124,6 +124,9 @@ def assisted_check():
     if not new_project_available():
         return stop(RECOVERY)
     print("Ready for a new local classroom. Nothing has been installed.")
+    if (certificate.ROOT / "portable.json").is_file():
+        print("Use the setup wizard to check this kit and install a blank classroom.")
+        return 0
     print("Demo downloads three books and creates fictional accounts. Blank leaves account setup to you.")
     print("Both download software and use HTTPS on this computer only. Confirm your choice before creating one.")
     return 0

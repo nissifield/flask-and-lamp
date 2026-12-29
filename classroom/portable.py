@@ -17,7 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "Flask-and-Lamp/"
 FORMAT = "flask-and-lamp/portable/1"
 REPOS = {"kolibri": "ghcr.io/learningequality/kolibri", "portal": "docker.io/library/caddy"}
-REQUIRED = {"classroom/portable.py", "classroom/start.py", "classroom/portal.sh",
+REQUIRED = {"Start Flask and Lamp.sh", "classroom/wizard.py", "classroom/wizard.html", "docs/parent-setup.md",
+            "classroom/portable.py", "classroom/start.py", "classroom/portal.sh",
             "compose.yaml", "compose.https.yaml", "Caddyfile", "portal/index.html",
             "LICENSE", "LICENSES/CC-BY-SA-4.0.txt", "CREDITS.html", "docs/portable-kit.md", "tests/smoke.sh"}
 

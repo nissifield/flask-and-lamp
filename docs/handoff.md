@@ -16,6 +16,14 @@ The [assistant guide](assisted-setup.md) and [setup prompt](../README.md#optiona
 - Two temporary rootless Podman projects with separate test homes passed both HTTPS checks. Blank reached setup with no accounts, facilities or channels. Demo created three fictional accounts, four lessons and a six-question quiz. Rechecking worked and repeat creation stopped. The local container DNS service failed, so the disposable portals used an internal host entry and the demo classroom used the host’s resolver. No host network settings or browser trust stores changed.
 - Still open under #111 and #31 are independent Ubuntu installation, a parent completing the trust and login steps, and returning to saved work after a physical reboot. No other device, hosted AI account, live records or network sharing were involved in the local rehearsal.
 
+### Local wizard and USB rehearsal · #111, #162 and #173
+
+The [parent launcher](parent-setup.md) uses the same preflight and HTTPS verification as assisted setup. The [kit](portable-kit.md) includes the launcher, committed files and images for a blank installation. Check the ZIP independently before running it. The optional workspace stays unavailable until the full stack has measured requirements.
+
+- [Wizard checks](../tests/wizard.py) cover origin, session, expiry, duplicate clicks, existing storage, unreadable kits and safe retry. [Browser checks](../tests/wizard_browser.py) use a simulated installer on a 320-pixel viewport across Chromium, Firefox and WebKit.
+- A disposable Linux x86-64 Podman project with a private test home passed a blank installation through the local setup endpoint and the HTTPS smoke test. The wizard recognised the running classroom and paused on a stopped classroom. After a manual restart the same certificate and both origins verified again.
+- A desktop browser reuses accessible controls and the existing CLI without extra GUI dependencies. Compare it to a native launcher with an independent adult. Still needed are a verified distribution, dependency setup, independent USB and reboot trials, full replacement hardware recovery, screen-reader feedback and timing. No public kit or installer support claim.
+
 ### Further HTTPS checks
 
 Check real household Wi-Fi, family browser trust setup, Docker Compose and renewal of externally supplied certificates independently. No public certificate was ordered or DNS changed. Use the [name guide](classroom-names.md) before adopting a domain.

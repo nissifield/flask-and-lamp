@@ -44,7 +44,7 @@ sha256sum classroom-kit.zip
 ```
 
 Extract into an empty folder on the computer. Open the Flask-and-Lamp folder.
-Use the setup wizard and choose a blank classroom. Helpers can check the files
+Use the [setup wizard](parent-setup.md) and choose a blank classroom. Helpers can check the files
 and load the images separately from that folder.
 
 ```sh
