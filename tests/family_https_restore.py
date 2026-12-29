@@ -90,9 +90,11 @@ networks:
             # Hold an unused planner port so the check never contacts a household planner.
             with socket.socket() as unused:
                 unused.bind(("127.0.0.1", 0))
-                report = subprocess.check_output(
-                    [sys.executable, "-B", ROOT / "classroom/family_status.py", "--backups", copies,
-                     "--loopback", HOST, "--planner-port", str(unused.getsockname()[1])], env=private_browser)
+                status = [sys.executable, "-B", ROOT / "classroom/family_status.py", "--backups", copies,
+                          "--loopback", HOST, "--planner-port", str(unused.getsockname()[1])]
+                if project == target:
+                    status.extend(["--receipt", receipt])
+                report = subprocess.check_output(status, env=private_browser)
             assert b"Classroom available" in report, report
             if project == source:
                 invoke(sys.executable, "-B", "-c", "from classroom.install import install; "
@@ -104,7 +106,11 @@ networks:
                     run(*cmd, "-N", "--empty-password")
                     run(*cmd, "-A", "-n", "Temporary trial", "-t", "C,,", "-i", ca)
             else:
-                assert b"Planner copy" in report and report.count(b"date only") == 3, report
+                assert report.count(b"date only") == 3, report
+                for label in (b"Classroom", b"Certificate", b"Planner"):
+                    assert label + b" matches" in report, report
+                assert b"contents unchecked" in report
+                print("All three encrypted copies match the private receipt", flush=True)
                 invoke(*provider, "exec", "-T", "kolibri", "python", "-c",
                        "assert all(r.split()[1]!='00000000' for r in open('/proc/net/route').readlines()[1:])")
             browser_test(accounts, coach=project == target, base=f"https://{HOST}:8080",
