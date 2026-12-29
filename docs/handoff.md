@@ -503,6 +503,14 @@ The portal, parent guide and three starter activities run with Kolibri 0.19.5. F
 - Stopped the original before [restoring a full archive](recovery.md) into a fresh Compose volume. Kolibri had no external route. A fresh browser context allowed localhost requests only. The original learner reopened the PDF and the first coach saw the saved completion. The second coach created a new visible lesson offline. The other learner finished it and the second report showed **Completed by 1 of 1**. Restarting the original preserved its first report without the trial changes.
 - At 375 CSS pixels, the slide-out menu's swipe zone intercepted a center click. The button's right edge and keyboard activation worked. Fast scrolling through the PDF could miss pages. Zooming in and revisiting pages completed it. The updated guide fit 320, 375, 768 and 1280 CSS pixels with visible keyboard focus. The smoke test checks guide text and routing. Classroom interactions were tested separately.
 
+## Family Preview RC2 guide checks
+
+The [family guides](guides/README.md) follow [RC2 at f7996e8](https://github.com/nissifield/flask-and-lamp/tree/f7996e8a39aa0852b915c875a5f8f1baf1b741df). Keep the version visible when sharing them. Check the release links, screen labels, working files and recovery steps again before adapting them to a different build.
+
+The picnic lesson and private backup passed in Chromium, Firefox and WebKit. A fictional planner week was saved and changed at 320 CSS pixels in Chromium. Setup, assessment, provider, linked evidence and planner upgrade checks passed. The local Podman DNS service could not start when the host ran out of file watchers. In a disposable test network with a fixed internal address for Kolibri, the HTTPS smoke test, learner and coach sign-out, planner comparison and offline restore of a fictional 50% quiz score passed. The default network setup still needs a repeat on this host. No change to the published build or household settings was required.
+
+Physical printing, screen readers, phone use, manual browser certificate import and independent recovery on replacement hardware still need a walkthrough with these guides.
+
 ## Next session
 
 1. Repeat the family walkthrough on a physical phone. Check touch targets, sign-out, zoom, assistive technology and translated guidance. Verify importing through the administrator interface.
