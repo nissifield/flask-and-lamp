@@ -37,11 +37,36 @@ python3 -B classroom/upgrade_check.py \
 
 - **STOP** means leave the services running. Check the folder, recorded revision, free space or local changes. Preserve changes. Never reset a checkout to clear a warning.
 - **Source comparison complete** means both Git revisions matched and the selected disk met your budget. The check lists the two image pins in each release. Compare them with the review records. Rehearse any change to the planner, evidence organiser or HTTPS setup on a copy. Even when the files match, check the actual running images, local settings, original certificate and separate backup drive.
-- **Pause here.** The check cannot verify signatures, ignored files, a running installation or backup contents. It never starts an update. For custom setups or ZIP downloads, arrange a separate review.
+- **Pause here.** The check cannot verify signatures, ignored files, a running installation or backup contents. It never starts an update. For custom setups or ordinary source ZIP downloads, arrange a separate review.
 
 For a three-copy set, [check that each copy opens](recovery.md#check-the-three-copies-before-restoring) and compare the frozen planner before staging the rehearsal.
 
 Record the time needed for a rehearsal and for returning to the earlier release. Agree on a stop time and a latest time to start rollback with the owner. If the restore is incomplete or the owner has not confirmed the outage, leave the installation unchanged.
+
+## Compare two portable kits
+
+Use this only for two [portable classroom kits](portable-kit.md).
+Keep each original ZIP and its extracted folder separate. Use the two
+independently saved SHA-256 checksums and full revision IDs. Run from a
+trusted version of the helper. Replace the paths, identifiers and free-space
+budget below.
+
+```sh
+python3 -B classroom/upgrade_check.py \
+  --current "/path/to/installed/Flask-and-Lamp" --current-id INSTALLED_COMMIT_ID \
+  --current-kit "/path/to/original.zip" ORIGINAL_SHA256 \
+  --target-folder "/path/to/proposed/Flask-and-Lamp" --target-id PROPOSED_COMMIT_ID \
+  --target-kit "/path/to/proposed.zip" PROPOSED_SHA256 \
+  --storage "/path/to/classroom/storage" --required-gib 20
+```
+
+The check reads both ZIPs and both folders without running their code or
+loading images. It reports changes to the planner, evidence organiser,
+classroom, container archives and other packaged files. It cannot prove that
+an older version will open newer records. If anything differs unexpectedly,
+leave the current classroom running. Even after a successful check, rehearse
+the protected backups, certificate and separate records before agreeing
+on downtime. Keep the previous software with its matching recovery copies.
 
 ## Before the outage
 

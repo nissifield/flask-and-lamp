@@ -62,7 +62,7 @@ def compare():
 def revision():
     # Never borrow an enclosing repository's identity or fall back to Git
     # after a damaged kit. Check every file, including both image archives.
-    if any(os.path.lexists(certificate.ROOT / name) for name in ("portable.json", "portable-images")):
+    if portable.present(certificate.ROOT):
         if os.path.lexists(certificate.ROOT / ".git"):
             raise ValueError
         try:

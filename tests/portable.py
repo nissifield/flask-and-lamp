@@ -7,13 +7,14 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
-from contextlib import redirect_stdout
+from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "classroom"))
 import portable
 import family_restore
+import upgrade_check
 
 
 class KitTest(unittest.TestCase):
@@ -27,7 +28,8 @@ class KitTest(unittest.TestCase):
         self.manifest = self.installed / "portable.json"
         self.ids = {repo: str(i) * 64 for i, repo in enumerate(portable.REPOS.values(), 1)}
         for name in portable.REQUIRED | {"Start Flask and Lamp.sh", "classroom/wizard.py",
-                                          "classroom/wizard.html", "docs/parent-setup.md"}:
+                                          "classroom/wizard.html", "docs/parent-setup.md", "parent/plans.py",
+                                          "docs/evidence-review.html", "classroom/certificate.py"}:
             path = self.source / name
             path.parent.mkdir(exist_ok=True, parents=True)
             path.write_text("test")
@@ -80,10 +82,98 @@ class KitTest(unittest.TestCase):
                              ["info", "load", "image", "load", "image"])
         for name in (".env", "accounts.json", "learner.jpg", "classroom/key.pem", ".git"):
             self.assertFalse((self.installed / name).exists())
+        with self.assertRaisesRegex(ValueError, "Unexpected or damaged file"):
+            portable.verify(kit=(self.output, portable.checksum(self.output)))
         self.assertTrue((self.installed / "Start Flask and Lamp.sh").is_file())
         compose = (self.installed / "compose.yaml").read_text()
         self.assertEqual(compose.count("pull_policy: never"), 2)
         self.assertNotIn("@sha256:", compose)
+
+    def test_match_complete_original_zip(self):
+        checksum = portable.checksum(self.output)
+        with self.store as store, redirect_stdout(StringIO()):
+            portable.verify(kit=(self.output, checksum.upper()))
+            with self.assertRaisesRegex(ValueError, "trusted SHA-256"):
+                portable.load(kit=(self.output, "0" * 64))
+            # A changed revision can still match all loose file hashes.
+            manifest = json.loads(self.manifest.read_text())
+            manifest["revision"] = "a" * 40
+            self.manifest.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError, "manifest differs"):
+                portable.load(kit=(self.output, checksum))
+            store.assert_not_called()
+
+    def test_archive_disagreement(self):
+        for name in ("extra", "changed"):
+            other = self.tmp / (name + ".zip")
+            with zipfile.ZipFile(self.output) as source, zipfile.ZipFile(other, "w") as dest:
+                for member in source.namelist():
+                    data = source.read(member)
+                    if name == "changed" and member.endswith("portal.tar"):
+                        data += b"corrupt"
+                    dest.writestr(member, data)
+                if name == "extra":
+                    dest.writestr("../extra", "test")
+            with self.store as store, self.assertRaises(ValueError):
+                portable.load(kit=(other, portable.checksum(other)))
+            store.assert_not_called()
+            self.assertFalse((self.tmp / "extra").exists())
+
+    def test_duplicate_manifest_keys_and_swapped_images(self):
+        raw = self.manifest.read_text()
+        self.manifest.write_text('{"architecture":"arm64",' + raw[1:])
+        self.reject()
+        manifest = json.loads(raw)
+        first, second = manifest["images"].values()
+        first["id"], second["id"] = second["id"], first["id"]
+        self.manifest.write_text(json.dumps(manifest))
+        self.reject()
+
+    def test_missing_both_kit_markers(self):
+        self.manifest.unlink()
+        (self.installed / "portable-images").rename(self.tmp / "removed")
+        self.assertTrue(portable.present(self.installed))
+        self.reject()
+
+    def test_compare_two_verified_kits_without_git_or_podman(self):
+        # A separately reviewed target revises the fictional planner.
+        (self.source / "parent/plans.py").write_text("updated planner")
+        subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                        "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false",
+                        "commit", "-qam", "Update"], cwd=self.source, check=True)
+        target = self.tmp / "second.zip"
+        with self.host, self.store, redirect_stdout(StringIO()):
+            portable.build(target)
+        folder = self.tmp / "candidate"
+        with zipfile.ZipFile(target) as bundle:
+            bundle.extractall(folder)
+        new = folder / "Flask-and-Lamp"
+        current_id = json.loads(self.manifest.read_text())["revision"]
+        target_id = json.loads((new / "portable.json").read_text())["revision"]
+        args = ["--current", str(self.installed), "--current-id", current_id, "--target-id", target_id,
+                "--storage", str(self.tmp), "--required-gib", "1", "--target-folder", str(new),
+                "--current-kit", str(self.output), portable.checksum(self.output),
+                "--target-kit", str(target), portable.checksum(target)]
+
+        def compare(command, code):
+            log = StringIO()
+            files = {p: p.stat().st_mtime_ns for p in self.tmp.rglob("*")}
+            with self.store as store, patch.object(upgrade_check, "git", side_effect=AssertionError), \
+                    redirect_stdout(log), redirect_stderr(log):
+                self.assertEqual(upgrade_check.main(command), code, log.getvalue())
+            store.assert_not_called()
+            self.assertEqual(files, {p: p.stat().st_mtime_ns for p in self.tmp.rglob("*")})
+            self.assertNotIn(str(self.tmp), log.getvalue())
+            return log.getvalue()
+
+        message = compare(args, 0)
+        self.assertIn("Planner · changed", message)
+        self.assertIn("Container archives · same packaged files", message)
+        self.assertIn("Pause here", message)
+        self.assertIn("STOP. Target", compare(args[:-1] + ["0" * 64], 1))
+        self.assertIn("recorded revision", compare([current_id if s == target_id else s for s in args], 1))
+        (self.installed / "classroom/wizard.py").write_text("modified")
+        self.assertIn("STOP. Current", compare(args, 1))
 
     def test_recovery_identity_without_git(self):
         expected = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.source, text=True).strip()
