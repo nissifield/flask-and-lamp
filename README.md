@@ -79,7 +79,7 @@ For a tutor, [prepare a handover](https://github.com/nissifield/flask-and-lamp/b
 
 [Parent](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/parent.md) · [Learner](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/learner.md) · [Educator](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/educator.md) · [Administrator](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/administrator.md) · [Troubleshooting](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/help.md)
 
-These [draft guides](https://github.com/nissifield/flask-and-lamp/pull/144) cover RC2. Follow the setup instructions for the version you downloaded.
+The [family guides](docs/guides/README.md) cover RC2. Follow the setup instructions for the version you downloaded.
 
 - **Weekly planner only.** On a separate Linux test account with Python 3.10 or newer, open the extracted RC2 folder in a terminal. Run `python3 parent/dashboard.py` and open the [private link](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#open-a-private-session) it displays. Keep the terminal open.
 - **Classroom.** For a new RC2 installation, follow the [Ubuntu checklist](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/ubuntu-setup.md) and [guided setup](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/first-run.md). Use a Git checkout for recovery. Verify the HTTPS certificate before signing in. Stop if the browser shows a warning.
