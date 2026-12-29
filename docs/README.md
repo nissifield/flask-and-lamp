@@ -13,7 +13,7 @@
 | Prepare a review | [Choose an Australian worksheet](australian-home-education.md) or [plan for another setting](planning.md). Check the requirements independently. |
 | Teach with others | [Agree on boundaries](family-forms.md) or [rehearse a tutor handover](provider-pilot.md). |
 | Publish resources for families | [Design for paper and screen](provider-design.md) and [build a pack](provider-format.md). |
-| Protect work before a change | [Check the backup inventory](recovery.md), [practise recovering](recovery-check.md) and [read the upgrade limits](upgrade.md). |
+| Protect work before a change | [Check the backup inventory](recovery.md), [practise recovering](recovery-check.md), [compare your separate files](recovery-files.html) and [read the upgrade limits](upgrade.md). |
 
 **Keep the copies separate.** The planner runs in its own session. The classroom runs on the host. An offline worksheet may keep answers only in its open tab. Save each working file before closing it. Printed pages and PDFs cannot restore an editable record.
 

@@ -79,6 +79,62 @@ def check(page, folder):
     assert not errors and all(url.startswith("file:") for url in requests), errors
 
 
+def family_results(page):
+    requests = []
+    page.on("request", lambda request: requests.append(request.url))
+    page.goto((ROOT / "docs/family-trial-results.html").as_uri())
+    page.set_default_timeout(4000)
+    build = page.locator("#build")
+    start = page.locator("#tasks select").first
+    setup = page.locator("#tasks select").nth(1)
+    rows = page.locator("tbody tr")
+    expect(rows).to_have_count(8)
+    build.fill("incorrect")
+    expect(start).to_be_disabled()
+    build.fill("a" * 40)
+    expect(page.locator("#print")).to_be_disabled()
+    for index, code in enumerate("UUUUHX"):
+        if index:
+            page.press("#add", "Enter")
+        start.select_option(code)
+        setup.select_option("UUUBXX"[index])
+    expect(build).to_have_attribute("readonly", "")
+    expect(page.locator("#add")).to_be_disabled()
+    expect(rows.first).to_contain_text("4/5")
+    expect(rows.first).not_to_contain_text("Needs work")
+    expect(rows.first.locator("td").last).to_have_text("1")
+    expect(rows.nth(1)).to_contain_text("3/4 · Needs work")
+    expect(page.locator("#notice")).to_have_text("Below target · 1. Tasks with no attempts · 6.")
+    for width in (320, 390, 1280):
+        page.set_viewport_size(dict(width=width, height=720))
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.emulate_media(media="print")
+    expect(page.locator("#entry")).to_be_hidden()
+    expect(page.locator("#report")).to_be_visible()
+    page.emulate_media(media="screen")
+    page.check("#stop")
+    expect(page.locator("#print")).to_be_disabled()
+    expect(start).to_be_disabled()
+    page.emulate_media(media="print")
+    expect(page.locator("#report")).to_be_hidden()
+    page.emulate_media(media="screen")
+    page.select_option("#which", index=4)
+    page.once("dialog", lambda d: d.dismiss())
+    page.click("#remove")
+    expect(rows.first).to_contain_text("4/5")
+    page.once("dialog", lambda d: d.accept())
+    page.click("#remove")
+    expect(rows.first).to_contain_text("4/4")
+    expect(page.locator("#stop")).to_be_checked()
+    page.once("dialog", lambda d: d.accept())
+    page.click("#clear")
+    expect(build).to_have_value("")
+    expect(page.locator("#which option")).to_have_count(1)
+    expect(rows.first).to_contain_text("Untested")
+    expect(page.locator("#print")).to_be_disabled()
+    assert all(url.startswith("file:") for url in requests)
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw, tempfile.TemporaryDirectory() as directory:
         folder = Path(directory)
@@ -90,5 +146,6 @@ if __name__ == "__main__":
                     kit.extract(entry, folder)
         browser = pw[os.getenv("LAMP_BROWSER", "chromium")].launch()
         check(browser.new_page(viewport={"width":320,"height":750}, offline=True), folder)
+        family_results(browser.new_page(viewport={"width":320,"height":750}, offline=True))
         browser.close()
     print("Offline comparison, timer, incomplete totals, reset and print checks passed")

@@ -51,6 +51,12 @@ Repeat critical selection and recovery choices using only the keyboard, a deskto
 
 **Stop immediately** on unintended disclosure, data loss or uncertainty about a live device. Keep sensitive findings private. On withdrawal discard the adult’s notes. Otherwise let the adult correct the anonymous summary. Remove the isolated fixtures, credentials, trust profile and printouts. Delete raw observations by the agreed date.
 
+## Compare the group offline
+
+Open [Family trial results](family-trial-results.html) on the observer’s computer. Enter the full commit from the [inventory](pilot-review.md#check-the-candidate-files). Use one group per build and test setup. Select the eight results for each worksheet. Leave skipped tasks untested. Keep timing, help and equipment details on the private worksheets.
+
+Use **Stop** if there is a safety concern. This blocks scoring and printing while you investigate. **Remove this worksheet** discards a withdrawn adult’s scores. After a withdrawal, destroy earlier summaries and recalculate. Review the group totals privately, turn off browser headers and footers, then print only if authorised. Clear the group before leaving. Keep the approval decision separate.
+
 ## Decide what to fix
 
 Report U divided by U + H + B + F for each task and list X separately. A task with no attempts remains untested. Target at least 80% unaided per task and zero disclosures or losses. Four unaided, one helped and one untested is 4/5 with one untested. Three unaided and one blocked is 3/4 and misses the target. Have a second observer score these examples before the trial. Prioritise safety failures, then the steps that cost the most time or help. After a fix, repeat the task on the same device class if possible. Record both the original build and the new revision. A small trial cannot establish general readiness.
