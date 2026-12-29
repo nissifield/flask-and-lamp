@@ -2,6 +2,8 @@
 
 *Flask and Lamp · Family Preview RC2* · [All guides](README.md)
 
+Publishing your own materials? [Choose what works on paper, on screen or both](../provider-design.md).
+
 Practise a tutor or co-op handover with fictional work. Use a paper copy. The parent keeps the family records and logins.
 
 ## Agree on one question

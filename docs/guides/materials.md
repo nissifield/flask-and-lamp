@@ -29,6 +29,8 @@ The paper review does not submit a classroom quiz. A coach may have edited a dig
 
 ## Try an educator’s lesson pack
 
+To prepare your own resource for a family, [design the learner copy and check its printout](../provider-design.md).
+
 Start a [separate practice planner](parent.md#plan-and-adjust-next-week) and use the fictional file `portal/sample-provider.json`. Before using an existing planner, [back it up](recovery.md) and check [version compatibility](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/upgrade.md).
 
 1. In **Provider library**, select the file and choose **Preview pack**. Review the publisher, edition, permissions and lesson. Preview checks the file format. Confirm the source yourself.

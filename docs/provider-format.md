@@ -1,5 +1,7 @@
 # Publish an offline lesson pack
 
+Start with [Design learning packs for paper and screen](provider-design.md) to choose a format, prepare a repository listing and check the learner copy before sharing.
+
 Give a family a single lesson pack or a collection of units. Families can inspect the file before importing it. The [paper bridge example](../portal/sample-provider.json) is for demonstration only.
 
 **Parents** can go straight to [reviewing a pack](#review-a-family-import). **Publishers** can use the commands below. These tools work with local files. They do not follow repositories, verify an author or handle payments.

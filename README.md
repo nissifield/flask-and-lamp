@@ -76,6 +76,8 @@ You assemble the final review pack yourself. Check the preview for private notes
 
 ## Work with trusted families and educators
 
+**Publishing your own resources?** [Design a pack for paper and screen](docs/provider-design.md). Give families a printable or notebook option where it helps, explain when a device is needed and keep adult answers separate.
+
 Use the [co-op guide](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/materials/families/learning-coop.pdf) to organise a shared project, pool supplies and agree on supervision. The [optional parent questionnaire](docs/family-forms.md) covers faith, learning goals, media choices and boundaries. Choose the questions you want and share them on paper, by email or through Google Forms or Microsoft Forms. No Flask and Lamp account is needed. If a form asks the other parent to sign in, offer paper or email.
 
 For a tutor, [prepare a handover](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#prepare-an-educator-handover-without-sharing-a-login) with selected work and a specific question. Send it yourself without giving anyone your login. Educators can [try a sample pack and a correction](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/provider-pilot.md).
