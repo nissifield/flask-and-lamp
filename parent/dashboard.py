@@ -21,7 +21,9 @@ from trial import Trial
 from storage import DATA, save
 
 ROOT = Path(__file__).resolve().parent
-FILES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+FILES = {"/theme.css": ("../portal/theme.css", "text/css"),
+         "/theme.js": ("../portal/theme.js", "text/javascript"),
+         "/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
          "/app.css": ("app.css", "text/css"), "/lamp.svg": ("../portal/lamp.svg", "image/svg+xml")}
 LIMIT = 1024 * 1024
 

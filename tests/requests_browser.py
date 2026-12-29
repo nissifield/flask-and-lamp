@@ -29,7 +29,9 @@ def check(page):
 
     def respond(route):
         path = urlsplit(route.request.url).path
-        if path in ("/", "/app.js", "/app.css"):
+        if path in ("/theme.css", "/theme.js"):
+            route.fulfill(path=PARENT.parent / "portal" / path[1:])
+        elif path in ("/", "/app.js", "/app.css"):
             route.fulfill(path=PARENT / (path[1:] or "index.html"))
         elif path == "/open":
             route.fulfill(json=dict(key="test", plan=plan, pairings=all_devices))
@@ -49,7 +51,7 @@ def check(page):
     expect(page.locator("#time-count")).to_have_text("2 pending")
     expect(requests).to_contain_text("Expires at")
     assert page.evaluate("document.documentElement.scrollWidth <= 320")
-    assert page.evaluate("getComputedStyle(document.body).color === 'rgb(32, 62, 53)'")
+    assert page.evaluate("getComputedStyle(document.body).color === 'rgb(34, 55, 30)'")
     approve.focus()
     page.evaluate("refreshControls()")
     expect(approve).to_be_focused()
