@@ -1,6 +1,7 @@
 """Reach the last goal and selected work from a keyboard without changing any record."""
 import json
 import os
+import re
 from pathlib import Path
 import tempfile
 from unittest.mock import patch
@@ -62,9 +63,24 @@ def check(page, directory):
         page.once("dialog", lambda dialog: dialog.accept())
         action.press("Enter")
         expect(page.locator("#work-ref")).to_have_value("Trial two")
+        page.select_option("#work-filter", "Reviewed")
         page.check("#work-list input")
         jump("work-recipient", "#work-recipient")
         expect(page.locator("#work-export")).to_be_enabled()
+        page.select_option("#work-recipient", "Educator handover")
+        page.fill("#handover-role", "Tutor")
+        page.fill("#handover-questions", "Try again?")
+        page.select_option("#work-phase", "Ready for review")
+        page.check("#work-marks")
+        page.check("#work-tasks")
+        preview = page.locator("#work-preview")
+        copy = preview.text_content()
+        assert "Try again?" in copy and "0%" in copy and "Trial two" in copy
+        assert "Private storage" not in copy
+        clear = page.get_by_role("button", name="Clear copy draft")
+        expect(clear).to_have_accessible_description(
+            "Clearing the draft removes your selection and copy details. "
+            "Saved records, downloads and printouts stay in place.")
         for zoom in ("100%", "200%"):
             page.evaluate("z => document.documentElement.style.zoom = z", zoom)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), zoom
@@ -74,6 +90,30 @@ def check(page, directory):
         assert "Private planner" in page.evaluate("getComputedStyle(document.body,'::before').content")
         assert "Private storage" not in page.locator("body").inner_text()
         page.emulate_media(media="screen")
+        # Export is a separate readable file. Keep it only in this disposable browser.
+        with page.expect_download() as export:
+            page.press("#work-export", "Enter")
+        assert export.value.path().read_text().strip() == copy
+        # Cancel keeps the draft. Clearing it leaves the record editor and filter alone.
+        page.once("dialog", lambda dialog: dialog.dismiss())
+        clear.press("Enter")
+        expect(preview).to_have_text(copy)
+        page.once("dialog", lambda dialog: dialog.accept())
+        clear.press("Enter")
+        expect(page.locator("#work-history-title")).to_be_focused()
+        expect(page.locator("#work-list input:checked")).to_have_count(0)
+        expect(page.locator("#work-export")).to_be_disabled()
+        expect(page.locator("#work-print")).to_be_disabled()
+        expect(page.locator("#work-phase")).to_have_value("Draft")
+        expect(page.locator("#work-recipient")).to_have_value("Family portfolio")
+        expect(page.locator("#handover-questions")).to_have_value("")
+        expect(page.locator("#handover-role")).to_have_value("")
+        expect(page.locator("#work-filter")).to_have_value("Reviewed")
+        expect(page.locator("#work-ref")).to_have_value("Trial two")
+        page.press("#work-list input", "Space")
+        expect(preview).to_contain_text("Repeat the count")
+        assert all(text not in preview.text_content() for text in
+                   ("Try again?", "Tutor", "0%", "Trial two", "Private storage"))
         jump("people", "#people button[aria-current]")
         page.locator("#people button").last.press("Enter")
         expect(picker).to_have_accessible_name("Jump to · Lou")
@@ -82,7 +122,11 @@ def check(page, directory):
         jump("task", "#task")
         page.press("#logout", "Enter")
         expect(page.locator("#locked")).to_be_visible()
+        expect(page.locator("#locked h1")).to_have_accessible_description(
+            re.compile("Signing out leaves saved copies in place"))
         assert "Practice task" not in page.content() and path.read_bytes() == saved
+        assert export.value.path().read_text().strip() == copy
+        export.value.delete()
     finally:
         server.terminate()
         server.wait()
