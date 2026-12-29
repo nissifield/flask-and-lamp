@@ -36,6 +36,10 @@ Proposed boundaries build on [the existing stack](../compose.yaml), #111 and #28
 
 **Baseline check** · Inspected the base Compose file and LAN and HTTPS overrides at `d775286`. They declare only Kolibri and the portal, with classroom and certificate volumes. The simulated installation checks in `python3 tests/preflight.py` passed. The four transitions above still need a working integration for runtime testing.
 
+### A restore can reinstate a removed tutor
+
+In a [local Nextcloud Files test](workspace-validation.md#nextcloud-files-recovery-lab), the old backup brought back the tutor's read access. Require a parent to review current permissions **before** re-enabling access. Never assume an older copy knows about a later removal. This finding applies to the tested file shares. Editor and room selection stays open.
+
 ## Candidate trials for [#159](https://github.com/nissifield/flask-and-lamp/issues/159)
 
 | Candidate | Install and readiness trial | Open release questions |
