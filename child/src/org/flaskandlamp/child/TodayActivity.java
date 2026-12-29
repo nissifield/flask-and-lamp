@@ -128,18 +128,22 @@ public final class TodayActivity extends LampPage {
         for (LearningDay.Task task : day.tasks) {
             CheckBox box = new CheckBox(this);
             box.setText(task.title + " · " + task.minutes + " min");
+            box.setContentDescription(box.getText() + ". Task " + (list.getChildCount() + 1) + " of " + day.tasks.size());
             box.setTextSize(18);
             box.setTextColor(INK);
             box.setMinHeight(dp(54));
             box.setPadding(dp(8), dp(10), dp(8), dp(10));
             box.setSingleLine(false);
             box.setSaveEnabled(false);
-            box.setOnCheckedChangeListener((view, checked) -> count(list, progress));
+            // A tap or an accessibility click toggles before onClick. Clearing the
+            // list programmatically should update the live region just once.
+            box.setOnClickListener(view -> count(list, progress));
             list.addView(box, FULL, WRAP);
         }
         count(list, progress);
         button(content, "Clear ticks", MINT, 12, () -> {
             for (int i = 0; i < list.getChildCount(); i++) ((CheckBox)list.getChildAt(i)).setChecked(false);
+            count(list, progress);
         });
         button(content, "Finish and clear", GREEN, 10, () -> {
             clear();
