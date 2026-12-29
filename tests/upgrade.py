@@ -249,6 +249,8 @@ def check_host(work):
     script = new / "classroom/upgrade_check.py"
     shutil.copyfile(ROOT / "classroom/upgrade_check.py", script)
     (new / "parent/plans.py").write_text("changed")
+    (new / "docs/state-review.html").write_text("private-marker")
+    (new / "unrelated file").write_text("private-marker")
     target = commit(new)
 
     def run(message, *, current=old, revision=target, space="1", success=False):
@@ -270,6 +272,9 @@ def check_host(work):
 
     log = run("Planner · changed", success=True)
     assert installed in log and target in log and "Offline evidence organiser · same tracked files" in log
+    assert "Plans and portfolio forms · changed" in log
+    assert "Classroom and HTTPS setup · changed" in log  # New upgrade helper only.
+    assert "Other tracked files · changed" in log
     run("Below the requested", space="1000000000")
     run("recorded revision", revision=installed)
     run("full 40-character", revision="main")

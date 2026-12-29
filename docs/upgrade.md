@@ -42,7 +42,7 @@ python3 -B classroom/upgrade_check.py \
 ```
 
 - **STOP** means leave the services running. Check the folder, recorded revision, free space or local changes. Preserve changes. Never reset a checkout to clear a warning.
-- **Source comparison complete** means both Git revisions matched and the selected disk met your budget. Compare the two image pins in each release with the review records. The change summary covers `parent/`, `docs/evidence-review.html`, the two main Compose files, `Caddyfile` and `classroom/certificate.py`. Review other changes, including worksheet pages and startup scripts, separately. Rehearse any change to the planner, evidence organiser or HTTPS setup on a copy. Even when the files match, check the actual running images, local settings, original certificate and separate backup drive.
+- **Source comparison complete** means both Git revisions matched and the selected disk met your budget. Compare the two image pins in each release with the review records. The summary compares all tracked files. It groups the planner, evidence organiser, classroom and HTTPS setup (including the launcher and portal), plan and portfolio forms, and other files. A difference in any group needs review. A file match alone cannot prove that two versions read the same records. Rehearse any change to the planner, evidence organiser or HTTPS setup on a copy. Even when the files match, check the actual running images, local settings, original certificate and separate backup drive.
 - **Pause here.** The check cannot verify signatures, ignored files, a running installation or backup contents. It never starts an update. For custom setups or ordinary source ZIP downloads, arrange a separate review.
 
 Use the original software version to [check that each copy opens](recovery.md#check-the-three-copies-before-restoring) and compare the frozen planner before staging the rehearsal.
@@ -68,7 +68,7 @@ python3 -B classroom/upgrade_check.py \
 
 The check reads both ZIPs and both folders without running their code or
 loading images. It reports changes to the planner, evidence organiser,
-classroom, container archives and other packaged files. It cannot prove that
+classroom, plan and portfolio forms, container archives and other packaged files. It cannot prove that
 an older version will open newer records. If anything differs unexpectedly,
 leave the current classroom running. Even after a successful check, rehearse
 the protected backups, certificate and separate records before agreeing

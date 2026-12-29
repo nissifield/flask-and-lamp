@@ -25,6 +25,31 @@ def git(folder, *args):
         cwd=folder, env=env, timeout=30, stderr=subprocess.DEVNULL)
 
 
+def inventory(files, *, kit=False):
+    # Report all files without printing local paths or lesson names. Older versions
+    # may predate a worksheet, the launcher or the portal, so compare missing
+    # optional groups as empty and still enforce the original required components.
+    remaining = files.copy()
+    groups = {**PARTS}
+    groups["Classroom and HTTPS setup"] += ("classroom", "portal", "Start Flask and Lamp.sh")
+    if kit:
+        groups["Container archives"] = ("portable-images",)
+    required = {path for paths in (groups if kit else PARTS).values() for path in paths}
+    groups["Plans and portfolio forms"] = (
+        "docs/educator-demo.html", "docs/state-review.html", "docs/victoria-plan.html")
+    parts = {}
+    for title, paths in groups.items():
+        parts[title] = {}
+        for path in paths:
+            matching = [k for k in remaining if k == path or k.startswith(path + "/")]
+            if not matching and path in required:
+                raise ValueError("Missing a standard component. Review compatibility separately.")
+            for key in matching:
+                parts[title][key] = remaining.pop(key)
+    parts["Other kit files" if kit else "Other tracked files"] = remaining
+    return parts
+
+
 def inspect(folder, label, expected):
     if not re.fullmatch("[0-9a-f]{40}", expected):
         raise ValueError("Use the full 40-character revision from the trusted record.")
@@ -49,13 +74,12 @@ def inspect(folder, label, expected):
         if not re.fullmatch(re.escape(repo) + rb"@sha256:[0-9a-f]{64}", image):
             raise ValueError("Expected the pinned classroom and web server images.")
         print("  " + image.decode())
-    parts = {}
-    for title, paths in PARTS.items():
-        entries = git(folder, "ls-tree", expected, "--", *paths).splitlines()
-        if len(entries) != len(paths):
-            raise ValueError("Missing a standard component. Review compatibility separately.")
-        parts[title] = entries
-    return parts
+    files = {}
+    for entry in git(folder, "ls-tree", "-r", "-z", expected).split(b"\0"):
+        if entry:
+            mode_and_object, name = entry.split(b"\t", 1)
+            files[os.fsdecode(name)] = mode_and_object
+    return inventory(files)
 
 
 def inspect_kit(folder, label, expected, kit):
@@ -71,22 +95,7 @@ def inspect_kit(folder, label, expected, kit):
     for image in manifest["images"].values():
         print(" ", image["pin"], "· image ID", image["id"])
 
-    # Include the complete inventory. A matching Compose file alone says
-    # nothing about changed startup helpers, portal assets or recovery tools.
-    groups = {**PARTS, "Container archives": ("portable-images",)}
-    groups["Classroom and HTTPS setup"] += ("classroom", "portal", "Start Flask and Lamp.sh")
-    remaining = manifest["files"].copy()
-    parts = {}
-    for title, paths in groups.items():
-        parts[title] = {}
-        for path in paths:
-            matching = [k for k in remaining if k == path or k.startswith(path + "/")]
-            if not matching:
-                raise ValueError("Missing a standard kit component.")
-            for key in matching:
-                parts[title][key] = remaining.pop(key)
-    parts["Other kit files"] = remaining
-    return parts
+    return inventory(manifest["files"], kit=True)
 
 
 def main(argv=None):
