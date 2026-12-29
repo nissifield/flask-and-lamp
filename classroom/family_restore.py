@@ -87,7 +87,13 @@ def read_private(path, limit=None):
 
 def receipts(folder, receipt):
     lines = read_private(receipt, 1024).decode("ascii").splitlines()
-    if receipt.resolve().is_relative_to(folder) or len(lines) != 4 or lines[0] != "revision " + revision():
+    if receipt.resolve().is_relative_to(folder):
+        raise ValueError
+    return receipt_files(folder, lines)
+
+
+def receipt_files(folder, lines):
+    if len(lines) != 4 or lines[0] != "revision " + revision():
         raise ValueError
     files = []
     for line, pattern in zip(lines[1:], (backup.ARCHIVE, family_status.TLS, family_status.PLANNER)):
@@ -109,8 +115,30 @@ def checked_folder(args):
     return folder
 
 
-def save(args, folder, volume):
+def receipt_target(path, folder):
+    parent = backup.private(path.parent)
+    if parent.is_relative_to(folder) or os.path.lexists(path):
+        raise ValueError
+    return parent.stat()
+
+
+def planner_stamp(path):
+    # The dashboard publishes changes by replacing plan.json. Also catch an
+    # in-place save or permission change without exposing any planner contents.
+    info = path.lstat()
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
+def save(args, folder, volume, commit):
     destination = folder.stat()
+    receipt = args.write_receipt
+    if receipt is not None:
+        try:
+            receipt_dir = receipt_target(receipt, folder)
+        except (OSError, ValueError):
+            print("No copies made. Choose a new receipt name in an existing private folder outside Git and the backups.")
+            return 1
+        print("Keep the receipt on separate trusted storage. This check cannot confirm a separate drive.")
     print("Stop both services and planner writers first. Keep older copies. Save each receipt separately.")
     print("This copies the classroom, private certificate volume and planner only.")
     print("Keep .lamp, .lamp-plan, .lamp-state and .lamp-family downloads, originals and settings separately.")
@@ -120,6 +148,7 @@ def save(args, folder, volume):
     # The planner helper runs from the checkout. Preserve the caller's path and reject symlinks there.
     plan = str(args.plan.absolute())
     try:
+        original = planner_stamp(args.plan)
         certificate.run(sys.executable, "-B", str(PLANNER), "check", "--plan", plan)
     except (OSError, subprocess.SubprocessError):
         print("No copies made. Check the saved planner, its private permissions and format. See docs/recovery.md.")
@@ -136,15 +165,36 @@ def save(args, folder, volume):
         folder = checked_folder(args)
         if not os.path.samestat(destination, folder.stat()):
             raise ValueError
+        if receipt is not None and not os.path.samestat(receipt_dir, receipt_target(receipt, folder)):
+            raise ValueError
     except (OSError, ValueError):
-        print("No copies made. Check the original backup drive, private folder and available space.")
+        print("No copies made. Check the original backup drive, receipt location and available space.")
         return 1
-    print("revision", revision(), flush=True)
+    # Withhold the entire receipt until all three outputs can be read back.
+    lines = ["revision " + commit]
     for name in (volume, volume + "_tls"):
-        backup.backup(name, folder, args.fingerprint, create=False)
-    print(certificate.run(sys.executable, "-B", str(PLANNER), "backup", str(folder), args.fingerprint,
-                          "--plan", plan, capture=True))
-    print("Keep these four lines independently. Copy offline .lamp, .lamp-plan, .lamp-state and .lamp-family files, originals and settings separately.")
+        lines.append(" ".join(backup.backup(name, folder, args.fingerprint, create=False, quiet=True)))
+    lines.append(certificate.run(sys.executable, "-B", str(PLANNER), "backup", str(folder),
+                                 args.fingerprint, "--plan", plan, capture=True))
+    for path, digest in receipt_files(folder, lines):
+        backup.matches(path, digest)
+    for name in (volume, volume + "_tls"):
+        backup.stopped(name)
+    if planner_stamp(args.plan) != original:
+        print("The saved planner changed during backup. Keep all files. Stop edits and repeat the full backup.")
+        return 1
+    if not os.path.samestat(destination, backup.private(args.folder).stat()):
+        raise ValueError
+    record = "\n".join(lines)
+    if receipt is None:
+        print(record)
+        print("Keep these four lines independently.")
+    else:
+        if not os.path.samestat(receipt_dir, receipt_target(receipt, folder)):
+            raise ValueError
+        backup.receipt(receipt, record, replace=False)
+        print("Private receipt saved. Keep it separate. Verify the three copies with the recovery key.")
+    print("Copy offline .lamp, .lamp-plan, .lamp-state and .lamp-family files, originals and settings separately.")
     return 0
 
 
@@ -239,10 +289,16 @@ def check_or_stage(args, folder):
                     plan.rmdir()
                 raise
             print("Importing into new volumes. Do not start the classroom.")
-            for name, stream in ((volume, data), (volume + "_tls", authority)):
-                subprocess.run(["podman", "volume", "create", name], check=True, capture_output=True)
-                subprocess.run(["podman", "volume", "import", name, "-"], stdin=stream, check=True,
-                               capture_output=True)
+            for name, stream, label in ((volume, data, "classroom"), (volume + "_tls", authority, "certificate")):
+                try:
+                    subprocess.run(["podman", "volume", "create", name], check=True, capture_output=True)
+                    subprocess.run(["podman", "volume", "import", name, "-"], stdin=stream, check=True,
+                                   capture_output=True)
+                except (OSError, subprocess.SubprocessError, KeyboardInterrupt):
+                    print(f"Incomplete {label} import. The readable planner is already in the private workspace.")
+                    print("Do not start this project. Protect the workspace and any volumes. "
+                          "Recheck the original copies, then use a new project name and empty workspace.")
+                    return 1
     print("Staged only. Follow Isolated comparison in docs/recovery.md before any switch.")
     return 0
 
@@ -251,7 +307,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("compare", help="compare restored records with a private checklist")
-    commands.add_parser("check", help="check the checkout and tools before scheduling downtime")
+    check = commands.add_parser("check", help="check the checkout and tools before scheduling downtime")
+    check.add_argument("--backup-dir", type=Path, help="check the private backup folder with --write-receipt")
+    check.add_argument("--write-receipt", type=Path, metavar="NEW_FILE",
+                       help="check the proposed receipt location without writing anything")
     for mode in ("save", "verify", "stage"):
         action = commands.add_parser(mode)
         action.add_argument("folder", type=Path, help="existing private backup directory")
@@ -260,6 +319,8 @@ def main():
         if mode == "save":
             action.add_argument("fingerprint", help="full public recovery fingerprint")
             action.add_argument("--project", default=certificate.PROJECT)
+            action.add_argument("--write-receipt", type=Path, metavar="NEW_FILE",
+                                help="save all four lines in a new private file outside the backup directory")
             action.add_argument("--plan", type=Path, default=Path.home() / ".local/share/flask-and-lamp/parent/plan.json")
         else:
             if mode == "stage":
@@ -282,8 +343,17 @@ def main():
             print("Install GnuPG before using guided recovery. See docs/recovery.md.")
             return 1
         if args.action == "check":
+            if args.backup_dir is not None or args.write_receipt is not None:
+                if args.backup_dir is None or args.write_receipt is None:
+                    parser.error("Use --backup-dir and --write-receipt together for the location check.")
+                try:
+                    receipt_target(args.write_receipt, backup.private(args.backup_dir))
+                except (OSError, ValueError):
+                    print("Check both private folders and choose a new receipt name outside the backup folder.")
+                    return 1
+                print("Receipt name available. No files written. Check drive separation and writing permissions yourself.")
             print("GnuPG found. Compare this revision with your independent installation record:", commit)
-            print("This checks the project and tools only. Still check your key, drive and planner.")
+            print("No backup made. Still check your recovery key, drives and saved planner.")
             return 0
         if args.required_gib < 1:
             raise ValueError
@@ -298,12 +368,14 @@ def main():
         if args.action == "save":
             if not re.fullmatch("[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", args.fingerprint):
                 raise ValueError
-            return save(args, folder, args.project + "_classroom")
+            return save(args, folder, args.project + "_classroom", commit)
         return check_or_stage(args, folder)
     except (OSError, ValueError, EOFError, KeyboardInterrupt, subprocess.SubprocessError, sqlite3.Error, tarfile.TarError):
         print("Incomplete. Check the last step, private drive, free space and keys. Keep earlier copies.")
         if args.action == "verify":
             print("Do not rely on this backup set. See docs/recovery.md before retrying.")
+        elif args.action == "save":
+            print("Do not rely on this set or receipt. Keep older copies. Check the files and repeat the full backup.")
         else:
             print("Leave any staged data isolated. See docs/recovery.md before retrying.")
         return 1

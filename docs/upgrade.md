@@ -129,6 +129,17 @@ Retain the frozen copy unchanged. Record its location privately. Make an indepen
 
 The helper reports no plan values. The `--previous` flag checks four known format changes. A pass still needs a test with the intended older reader. If `--same-as` also fails, the byte difference is reported first. It does not authenticate the backup or compare other files. Compare those separately. Never assume that a restored key or approval is still authorised.
 
+### Check for work saved after the backup
+
+Before switching versions, stop all writers again. Compare the saved planner at cutover with the private copy frozen for the rehearsal. Use the same account and keep both files on protected storage.
+
+```sh
+python3 -B parent/upgrade.py --same-as "$snapshot/frozen/plan.json" \
+  "$HOME/.local/share/flask-and-lamp/parent/plan.json"
+```
+
+If the files differ, keep both. Preserve newer work, make a [fresh backup and private receipt](recovery.md#make-the-three-copies), then rehearse that set. Use the current frozen file with `--same-as` during verification and staging. A matching plan says nothing about later classroom scores, device approvals, separate drafts or evidence. Check those against the latest records before switching.
+
 ## Verify on the copy, then decide
 
 1. Use the candidate in a disposable account or isolated machine with a copy of the state at that account’s normal planner location. Keep production writers stopped for the cutover. Never start two renewal workers for one device.

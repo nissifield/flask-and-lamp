@@ -114,9 +114,10 @@ networks:
             invoke(*provider, "down")
         if project == source:
             key = keys(home)
-            output = run(*CLI, "save", copies, key, "--project", source, "--plan", plan,
-                         "--required-gib", "1", data=b"SAVE\n").decode()
-            receipt.write_text("\n".join(output[output.index("revision "):].splitlines()[:4]))
+            result = run(*CLI, "save", copies, key, "--project", source, "--plan", plan,
+                         "--required-gib", "1", "--write-receipt", receipt, data=b"SAVE\n")
+            assert b"Private receipt saved" in result and b"revision " not in result
+            assert receipt.stat().st_mode & 0o777 == 0o600
 
 
 if __name__ == "__main__":

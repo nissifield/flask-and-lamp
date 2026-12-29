@@ -40,13 +40,17 @@ def sync_directory(directory):
         os.close(fd)
 
 
-def receipt(path, content):
+def receipt(path, content, *, replace=True):
     with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as pending:
         try:
             pending.write(content + "\n")
             pending.flush()
             os.fsync(pending.fileno())
-            os.replace(pending.name, path)
+            if replace:
+                os.replace(pending.name, path)
+            else:
+                # A family receipt must never overwrite an earlier recovery point.
+                os.link(pending.name, path)
             sync_directory(path.parent)
         finally:
             Path(pending.name).unlink(missing_ok=True)
@@ -68,7 +72,7 @@ def stopped(volume):
         raise ValueError("Stop the classroom for the whole backup window.")
 
 
-def backup(volume, directory, fingerprint, *, create=True):
+def backup(volume, directory, fingerprint, *, create=True, quiet=False):
     if not re.fullmatch(r"[a-fA-F0-9]{40}|[a-fA-F0-9]{64}", fingerprint):
         raise ValueError("Use the full verified recovery key fingerprint.")
     stopped(volume)
@@ -90,7 +94,8 @@ def backup(volume, directory, fingerprint, *, create=True):
         checksum = digest(encrypted)
         os.link(encrypted.name, target)
     sync_directory(directory)
-    print(checksum, target.name)
+    if not quiet:
+        print(checksum, target.name)
     return checksum, target.name
 
 

@@ -75,6 +75,93 @@ def comparison_checks():
     assert ".lamp-state" in compare(yes[:13])  # An earlier sheet cannot approve the added row.
 
 
+def interrupted_receipts(folder, project, key, planner):
+    """Fail during actual disposable exports without touching the other test snapshot."""
+    script = """
+from pathlib import Path
+import sys
+sys.path.insert(0, sys.argv.pop(1))
+scenario = sys.argv.pop(1)
+import family_restore as helper
+
+write = helper.backup.receipt
+export = helper.backup.backup
+
+def wrap_export(*args, **kwargs):
+    result = export(*args, **kwargs)
+    if scenario == 'interrupted':
+        raise KeyboardInterrupt
+    if scenario == 'edited':
+        plan = Path(sys.argv[sys.argv.index('--plan') + 1])
+        plan.write_bytes(plan.read_bytes() + b' ')
+    if scenario == 'damaged':
+        (args[1] / result[1]).write_bytes(b'private-marker')
+    return result
+
+def wrap_write(path, content, **kwargs):
+    if scenario == 'existing':
+        path.write_text('keep this earlier record')
+    write(path, content, **kwargs)
+
+helper.backup.backup = wrap_export
+helper.backup.receipt = wrap_write
+raise SystemExit(helper.main())
+"""
+    for scenario in ("interrupted", "edited", "damaged", "existing"):
+        base = folder / scenario
+        copies = base / "backups"
+        copies.mkdir(parents=True)
+        work = base / "plan.json"
+        work.write_bytes(planner.read_bytes())
+        receipt = base / "private-marker"
+        result = run(sys.executable, "-B", "-c", script, ROOT / "classroom", scenario, "save",
+                     copies, key, "--project", project, "--required-gib", "1", "--plan", work,
+                     "--write-receipt", receipt, data=b"SAVE\n", success=False)
+        assert b"revision " not in result and b"Private receipt saved" not in result
+        assert b"private-marker" not in result and b"Alex" not in result
+        if scenario == "edited":
+            assert b"planner changed" in result and work.read_bytes() != planner.read_bytes()
+        if scenario == "existing":
+            assert receipt.read_text() == "keep this earlier record"
+        else:
+            assert not receipt.exists()
+        assert len(list(copies.iterdir())) == (1 if scenario == "interrupted" else 3)
+
+
+def interrupted_staging(stage, project, folder, planner, lesson):
+    """Interrupt the second volume import after the first one has actually completed."""
+    script = """
+import subprocess, sys
+sys.path.insert(0, sys.argv.pop(1))
+import family_restore as helper
+invoke = subprocess.run
+def stop(args, **kwargs):
+    if args[:3] == ["podman", "volume", "import"] and args[3].endswith("_tls"):
+        raise KeyboardInterrupt
+    return invoke(args, **kwargs)
+subprocess.run = stop
+raise SystemExit(helper.main())
+"""
+    work = folder / "interrupted-import"
+    work.mkdir()
+    volume = project + "_classroom"
+    args = (*stage[len(CLI):], "--project", project, "--work", work, "--same-as", planner)
+    confirm = (project + "\n").encode()
+    try:
+        result = run(sys.executable, "-B", "-c", script, ROOT / "classroom", *args, data=confirm, success=False)
+        assert b"Incomplete certificate import" in result and b"readable planner" in result
+        assert b"Do not start" in result and b"Staged only" not in result
+        assert (work / "planner/plan.json").read_bytes() == planner.read_bytes()
+        assert files(volume) == lesson and not files(volume + "_tls")
+        retry = folder / "empty-retry"
+        retry.mkdir()
+        run(*CLI, *args, "--work", retry, data=confirm, success=False)
+        assert not list(retry.iterdir()) and files(volume) == lesson
+    finally:
+        for name in (volume, volume + "_tls"):
+            subprocess.run(["podman", "volume", "rm", name], capture_output=True)
+
+
 def check(folder):
     os.umask(0o077)
     commit = run("git", "-C", ROOT, "rev-parse", "HEAD").strip()
@@ -165,6 +252,33 @@ def check(folder):
         run(*save, "--required-gib", "99999999", data=b"SAVE\n", success=False)
         run(*save, "--mount", copies, data=b"SAVE\n", success=False)
         assert not list(copies.iterdir())
+        private = folder / "receipts"
+        private.mkdir()
+        occupied = private / "used"
+        occupied.write_text("keep")
+        link = private / "link"
+        link.symlink_to(private / "missing")
+        shared = folder / "shared"
+        shared.mkdir()
+        shared.chmod(0o755)
+        locations = (*CLI, "check", "--backup-dir", copies, "--write-receipt")
+        assert b"Receipt name available" in run(*locations, private / "new")
+        assert not (private / "new").exists()
+        for invalid in (occupied, link, shared / "file", copies / "file", outer / "file", folder / "missing/file"):
+            run(*locations, invalid, success=False)
+            result = run(*save, "--write-receipt", invalid, data=b"SAVE\n", success=False)
+            assert b"No copies made" in result and not list(copies.iterdir())
+        assert occupied.read_text() == "keep" and link.is_symlink() and not link.exists()
+        interrupted_receipts(folder, project, key, planner)
+        automatic = private / "new"
+        separate = folder / "second-set"
+        separate.mkdir()
+        result = subprocess.run([*CLI, "save", separate, key, "--project", project, "--plan", planner,
+                                 "--required-gib", "1", "--write-receipt", automatic.relative_to(folder)],
+                                cwd=folder, input=b"SAVE\n", capture_output=True, check=True).stdout
+        assert b"Private receipt saved" in result and b"revision " not in result and b".gpg" not in result
+        assert automatic.stat().st_mode & 0o777 == 0o600
+        assert len(automatic.read_text().splitlines()) == 4 and len(list(separate.iterdir())) == 3
         # A relative --plan belongs to the caller, even when the helper runs from the checkout.
         output = subprocess.run([*save[:-1], planner.relative_to(folder)], cwd=folder, input=b"SAVE\n",
                                 capture_output=True, check=True).stdout.decode()
@@ -192,6 +306,9 @@ def check(folder):
         run(*stage, data=confirm, success=False)
         check_copies()
         use_keyring(folder, "custodian")
+        result = run(*CLI, "verify", separate, "--required-gib", "1", "--work", work,
+                     "--root", root, "--receipt", automatic, "--same-as", planner, data=b"CHECK\n")
+        assert b"Three copies opened" in result and not list(work.iterdir())
         check_copies(data=b"\n")
         check_copies("--required-gib", "99999999")
         check_copies("--mount", copies)
@@ -229,6 +346,7 @@ def check(folder):
         assert not list(work.iterdir())
         run("podman", "volume", "exists", target, success=False)
         run("podman", "volume", "exists", target + "_tls", success=False)
+        interrupted_staging(stage, project + "partial", folder, planner, lesson)
         staged = subprocess.run([*stage, "--same-as", planner.relative_to(folder)], cwd=folder,
                                 input=confirm, capture_output=True, check=True).stdout
         assert b"Staged only" in staged and b"matched the selected private file" in staged

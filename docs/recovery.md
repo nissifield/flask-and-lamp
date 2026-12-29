@@ -92,16 +92,29 @@ If you started from an ordinary source ZIP, keep that folder and the running ins
 1. Use the same host account. Keep the [recovery key](#encrypted-podman-backups) and its passphrase off the backup host. Independently verify the full public fingerprint with the key holder. Secure a second copy of the original **public** `classroom.crt` and note the source revision and image versions. Keep a known good older set.
 2. Set `BACKUP_DIR` to an existing private folder (mode 0700) outside Git on mounted storage and `RECOVERY_FINGERPRINT` to that public fingerprint. The destination must support private Linux permissions and hard links. Allow enough space for all copies, growth and previous versions. The example stops below 8 GiB free. Choose your own threshold after checking the actual size. Add `--mount "$DRIVE"` for a removable disk.
 3. Before arranging downtime, save the current plan and run `python3 -B parent/plan_backup.py check`. This checks the saved planner’s permissions and format. It also checks the 1 MiB limit for compact JSON, which the upgrade reader alone cannot verify. If you keep the file elsewhere, add `--plan "$PLAN"` to both the check and save commands. Relative paths start from the directory where you run the command. Choose the original file directly. A shortcut or symbolic link will fail the check. If you have no planner, use the individual [classroom](#encrypted-podman-backups) and [certificate](classroom-https.md#recovery) instructions.
-4. Agree downtime. Sign out, stop [planner writers](upgrade.md#before-the-outage) and keep the whole project stopped until copying ends. Do not allow edits or automatic restarts. For the default project, run the stop command, check that it succeeded, then run the save command.
+4. Set `RECEIPT` to a **new file name** on separate trusted storage. Use an existing private folder (mode 0700) outside Git and outside the backup folder. This drive also needs hard links. Check both locations before taking the classroom offline.
+
+```sh
+python3 -B classroom/family_restore.py check --backup-dir "$BACKUP_DIR" --write-receipt "$RECEIPT"
+```
+
+The check writes nothing. Confirm both drives are mounted, separate and writable. If the check fails, leave the classroom running and correct the problem.
+
+5. Agree downtime. Sign out, stop [planner writers](upgrade.md#before-the-outage) and keep the whole project stopped until copying ends. Do not allow edits or automatic restarts. For the default project, run the stop command, check that it succeeded, then run the save command.
 
 ```sh
 podman-compose -p flask-and-lamp -f compose.yaml -f compose.https.yaml stop
-python3 -B classroom/family_restore.py save "$BACKUP_DIR" "$RECOVERY_FINGERPRINT" --required-gib 8
+python3 -B classroom/family_restore.py save "$BACKUP_DIR" "$RECOVERY_FINGERPRINT" \
+  --write-receipt "$RECEIPT" --required-gib 8
 ```
 
 Check the fingerprint before typing **SAVE**. Enter cancels. Before the first export the guide checks the saved planner, confirms both volumes exist and are stopped, and checks the backup folder, requested mount and free space again. Keep the drive connected and the source files unchanged throughout copying. These checks cannot prevent an interruption later.
 
-Save **exactly four lines** in a private text file (mode 0600) outside the archive folder and away from the backup drive. Copy the `revision` line first, followed by the three checksum and filename lines in order — classroom, TLS certificate volume, planner. Leave out prompts and the final reminder. Keep terminal output private. Check all three encrypted files and retain another copy away from the server. If interrupted or any step fails, treat the set as incomplete. Keep older copies, check the drive, space, key and service state, then repeat during a new outage. No older generation is deleted automatically.
+**Private receipt saved** means the helper wrote a new owner-only file (mode 0600) after reading back all three encrypted files and checking their checksums. It does not replace an existing receipt. Keep the receipt, public certificate and recovery key away from the backup drive. [Open the three copies with the recovery key](#check-the-three-copies-before-restoring) before relying on them.
+
+**Interrupted or changed during backup?** Keep older sets. Treat the current attempt as incomplete. The helper checks for a changed planner file and restarted services before issuing a receipt. These checks cannot prevent concurrent edits. Check the drive, space, key and service state. Retry the full set during another outage with a fresh receipt name.
+
+**Manual option.** Omit both location flags from the check and omit `--write-receipt` from the save command. Keep the output private. After success, copy exactly four lines to a private text file (mode 0600) away from the backups. Start with `revision`, followed by the classroom, TLS and planner checksum lines in that order. Leave out the prompts and reminders.
 
 After the attempt, restart the original project with `podman-compose -p flask-and-lamp -f compose.yaml -f compose.https.yaml start`. After startup, run `python3 -B classroom/start.py --check` and check the original certificate and a known result. A blank installation uses its own administrator login. Restore only previously enabled writers. Arrange a separate outage before rehearsing a restore.
 
@@ -142,7 +155,7 @@ python3 -B classroom/family_restore.py stage "$BACKUP_DIR" --project lamptrial \
 
 If you used a frozen plan for verification, add `--same-as "$PLAN"` to the **stage** command too. Use the same private file on protected storage. The earlier check is not remembered. If the file is missing, unreadable or different, staging stops before saving a readable planner or creating either volume. Without this option, check the latest changes against your separate records before switching.
 
-Check both new volume names and the empty work folder before typing the project name to confirm. Enter cancels. The helper checks the checkout revision, independent receipts, keys, database, original issuer and planner format. It stages two new volumes and `$WORK/planner/plan.json`. It never starts a second server or replaces an existing volume. If a check fails or you need to pause, leave any partial copies isolated. Correct the problem and use a fresh workspace and project name. For missing or changed trust material, stop and follow [certificate recovery](classroom-https.md#recovery). Never bypass a browser warning.
+Check both new volume names and the empty work folder before typing the project name to confirm. Enter cancels. The helper checks the checkout revision, independent receipts, keys, database, original issuer and planner format. It stages two new volumes and `$WORK/planner/plan.json`. It never starts a second server or replaces an existing volume. If an import stops, the readable planner may already be in the workspace. A failed certificate import can also leave the classroom volume in place. Do not start that project. Keep partial copies isolated and protected. Check the original backups again and retry with a fresh workspace and project name. For missing or changed trust material, stop and follow [certificate recovery](classroom-https.md#recovery). Never bypass a browser warning.
 
 ## Isolated comparison
 
