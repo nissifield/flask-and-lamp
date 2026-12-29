@@ -117,6 +117,16 @@ jobs:
           PORTAL_SCHEME=https CURL_CA_BUNDLE="$RUNNER_TEMP/classroom.crt" sh tests/smoke.sh
           python3 classroom/certificate.py --project lamp-rehearsal --output "$RUNNER_TEMP/verified.crt"
           cmp "$RUNNER_TEMP/classroom.crt" "$RUNNER_TEMP/verified.crt"
+      - name: Rehearse the portable kit with this runner's pinned images
+        run: |
+          umask 077
+          kit=$(mktemp -d "$RUNNER_TEMP/kit.XXXXXXXX")
+          python3 -B classroom/portable.py build "$kit/classroom.zip"
+          unzip -q "$kit/classroom.zip" -d "$kit"
+          cd "$kit/Flask-and-Lamp"
+          test -x "Start Flask and Lamp.sh"
+          python3 -B classroom/portable.py verify
+          python3 -B classroom/portable.py load
       - if: failure()
         run: |
           podman ps -a

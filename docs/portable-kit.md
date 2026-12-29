@@ -91,6 +91,16 @@ The initial Linux x86-64 rehearsal used Podman 6.2.1 and podman-compose
 1.6.0 with empty, isolated rootless storage. The two registries were blocked
 during import and startup. HTTP, HTTPS and a second HTTPS start with the same
 certificate passed the smoke test on loopback ports 28070 and 28071. The host
-was still connected to its network. Testing on a disconnected replacement
+was still connected to its network.
+
+A second trial of revision `fc79fdb` verified the 252 files in the integrated
+kit. The launcher used a fresh rootless store with both registries blocked.
+The setup endpoint refused Demo, created Blank, refused repeat creation and
+verified the same classroom on reopening. Both HTTPS origins passed the
+smoke test. The certificate differed from the first test classroom's.
+The automated checks also build and load a kit using the runner’s image
+cache. That check alone cannot establish offline operation.
+
+Testing on a disconnected replacement
 computer, restoring progress from fictional records and an independent adult
 trial are still pending.
