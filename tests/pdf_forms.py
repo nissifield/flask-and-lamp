@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 SIZES = {"a4": (595, 842), "letter": (612, 792)}
+LEARNERS = [("Renée", "2028-02-29", True, 1), ("José", "2028-03-01", False, 2)]
 LABELS = {"learner": "Learner alias", "day": "Day (YYYY-MM-DD)",
           "reviewed": "Reviewed together", "activity": "Activity"}
 CHOICES = ("Choose one", "Reading", "Drawing")
@@ -72,7 +73,7 @@ def write_samples(folder):
                 target.write(sample(*dimensions, flat=flat))
 
 
-def check(folder, independent):
+def check(folder, independent, browser=False):
     import gi
     gi.require_version("Poppler", "0.18")
     from gi.repository import Poppler
@@ -82,12 +83,14 @@ def check(folder, independent):
         assert doc.get_n_pages() == 1 and doc.get_page(0).get_size() == dimensions
         return doc, {m.field.get_name(): m.field for m in doc.get_page(0).get_form_field_mapping()}
 
+    if browser:
+        from pdf_practice import exercise
+        exercise(folder)
     for size, dimensions in SIZES.items():
         assert not open_form(folder / f"paper-{size}.pdf")[1]
         source = folder / f"editable-{size}.pdf"
         original = source.read_bytes()
-        learners = [("Renée", "2028-02-29", True, 1), ("José", "2028-03-01", False, 2)]
-        for name, day, reviewed, choice in learners:
+        for name, day, reviewed, choice in LEARNERS:
             doc, fields = open_form(source)
             assert {k: f.get_alternate_ui_name() for k, f in fields.items()} == LABELS
             assert not fields["learner"].text_get_text() and not fields["day"].text_get_text()
@@ -99,10 +102,11 @@ def check(folder, independent):
             fields["reviewed"].button_set_state(reviewed)
             fields["activity"].choice_select_item(choice)
             copy = folder / f"saved-{size}-{choice}.pdf"
-            saved_ok = doc.save(copy.as_uri())
-            assert saved_ok
+            if not browser:
+                saved_ok = doc.save(copy.as_uri())
+                assert saved_ok
             assert source.read_bytes() == original
-            _, saved = open_form(copy)
+            saved_doc, saved = open_form(copy)
             assert saved["learner"].text_get_text() == name
             assert saved["day"].text_get_text() == day
             assert saved["reviewed"].button_get_state() == reviewed
@@ -115,6 +119,16 @@ def check(folder, independent):
                 values = reader.get_fields()
                 assert values["reviewed"]["/V"] == ("/Yes" if reviewed else "/Off")
                 assert values["activity"]["/V"] == CHOICES[choice]
+            if browser:
+                # Re-edit a download in a different application. Never alter the original.
+                before = copy.read_bytes()
+                saved["learner"].text_set_text("Revised")
+                revision = folder / f"revised-{size}-{choice}.pdf"
+                assert saved_doc.save(revision.as_uri())
+                revised_doc, revised = open_form(revision)
+                assert revised["learner"].text_get_text() == "Revised"
+                assert revised["reviewed"].button_get_state() == reviewed
+                assert copy.read_bytes() == before
             printed = folder / f"print-{size}-{choice}.pdf"
             subprocess.run(["pdftocairo", "-pdf", "-origpagesizes", str(copy), str(printed)], check=True)
             assert not open_form(printed)[1]
@@ -128,7 +142,7 @@ def check(folder, independent):
                 "-y", str(dimensions[1] - 412), "-W", "20", "-H", "20", str(printed)])
             assert pixels.startswith(b"P5\n20 20\n255\n")
             assert (sum(p < 128 for p in pixels[-400:]) > 20) == reviewed
-            for other, other_day, _, _ in learners:
+            for other, other_day, _, _ in LEARNERS:
                 if name != other:
                     assert other not in text and other_day not in text
         print(f"{size}: separate editable copies and flattened print previews passed")
@@ -139,7 +153,10 @@ if __name__ == "__main__":
     options = parser.add_mutually_exclusive_group()
     options.add_argument("--make-samples", type=Path, help="Create a new folder with blank practice files.")
     options.add_argument("--independent", action="store_true", help="Also reopen copies with pypdf.")
+    parser.add_argument("--browser", action="store_true", help="Verify the offline editor’s downloads.")
     args = parser.parse_args()
+    if args.make_samples and args.browser:
+        parser.error("Choose --browser or --make-samples separately.")
     if args.make_samples:
         args.make_samples.mkdir(mode=0o700)
         write_samples(args.make_samples)
@@ -148,4 +165,4 @@ if __name__ == "__main__":
             parser.error("Run without -O so the checks are enabled.")
         with TemporaryDirectory() as temp:
             write_samples(Path(temp))
-            check(Path(temp), args.independent)
+            check(Path(temp), args.independent, args.browser)
