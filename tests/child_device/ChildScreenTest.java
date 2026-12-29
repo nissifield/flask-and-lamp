@@ -61,6 +61,9 @@ public final class ChildScreenTest extends Instrumentation {
 
     /** In-memory fictional SAF result. No files, permissions or external picker. */
     public static final class DayFiles extends ContentProvider {
+        static volatile ParcelFileDescriptor.AutoCloseOutputStream delayed;
+        static volatile Thread reader;
+
         @Override public boolean onCreate() { return true; }
         @Override public String getType(Uri uri) { return "application/json"; }
         @Override public Cursor query(Uri u, String[] p, String s, String[] a, String order) { return null; }
@@ -72,8 +75,16 @@ public final class ChildScreenTest extends Instrumentation {
                 "\"tasks\":[{\"title\":\"Sketch a bridge\",\"minutes\":10},{\"title\":\"Try folding\",\"minutes\":5}]," +
                 "\"assessment\":\"Show a fair test\",\"feedback\":\"Careful measuring!\"}";
             if (uri.getPath().equals("/bad")) json = "{\"name\":\"Private name\"}";
+            if (uri.getPath().equals("/missing")) throw new FileNotFoundException();
             try {
                 ParcelFileDescriptor[] pipe = ParcelFileDescriptor.createPipe();
+                if (uri.getPath().equals("/slow")) {
+                    // Withhold EOF until the activity has been covered and resumed.
+                    reader = Thread.currentThread();
+                    delayed = new ParcelFileDescriptor.AutoCloseOutputStream(pipe[1]);
+                    delayed.write(json.getBytes(StandardCharsets.UTF_8));
+                    return pipe[0];
+                }
                 try (ParcelFileDescriptor.AutoCloseOutputStream out = new ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])) {
                     out.write(json.getBytes(StandardCharsets.UTF_8));
                 }
@@ -171,6 +182,47 @@ public final class ChildScreenTest extends Instrumentation {
         }
     }
 
+    private void checkDayAccess(boolean checked) {
+        boolean[] ok = {false};
+        runOnMainSync(() -> {
+            View root = screen.getWindow().getDecorView();
+            TextView first = find(root, "Sketch a bridge");
+            AccessibilityNodeInfo task = first.createAccessibilityNodeInfo();
+            AccessibilityNodeInfo second = find(root, "Try folding").createAccessibilityNodeInfo();
+            AccessibilityNodeInfo progress = find(root, checked ? "1 of 2" : "0 of 2").createAccessibilityNodeInfo();
+            ok[0] = find(root, "My tasks").createAccessibilityNodeInfo().isHeading()
+                && task.isCheckable() && task.isChecked() == checked && task.isClickable()
+                && String.valueOf(task.getContentDescription()).endsWith("Task 1 of 2")
+                && String.valueOf(second.getContentDescription()).endsWith("Task 2 of 2")
+                && first.getMinHeight() >= 48 * first.getResources().getDisplayMetrics().density
+                && progress.getLiveRegion() == View.ACCESSIBILITY_LIVE_REGION_POLITE;
+        });
+        if (!ok[0]) throw new AssertionError("Missing task position, state, heading, target size or progress");
+    }
+
+    private void lateDay() throws Exception {
+        pickDay("slow");
+        await("Opening your day");
+        long end = SystemClock.elapsedRealtime() + 5000;
+        while (DayFiles.delayed == null && SystemClock.elapsedRealtime() < end) SystemClock.sleep(30);
+        if (DayFiles.delayed == null) throw new AssertionError("Delayed file never opened");
+        try {
+            Activity cover = startActivitySync(new Intent(getTargetContext(), Cover.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            waitForIdleSync();
+            runOnMainSync(cover::finish);
+            waitForIdleSync();
+            await("Choose my day");
+        } finally {
+            DayFiles.delayed.close();
+        }
+        DayFiles.reader.join(5000);
+        if (DayFiles.reader.isAlive()) throw new AssertionError("Late reader did not finish");
+        waitForIdleSync();
+        if (control("Sketch a bridge", false) || control("Careful measuring!", false)
+                || !control("Choose my day", false) || control("That file didn’t open", false))
+            throw new AssertionError("Late provider changed a cleared screen");
+    }
+
     private void learningDay() throws Exception {
         Activity main = screen;
         ActivityMonitor today = addMonitor(TodayActivity.class.getName(), null, false);
@@ -181,6 +233,9 @@ public final class ChildScreenTest extends Instrumentation {
         await("Choose my day");
         pickDay("cancel");
         await("Choose my day");
+        lateDay();
+        pickDay("missing");
+        await("That file didn’t open");
         pickDay("bad");
         await("That file didn’t open");
         if (control("Private name", false)) throw new AssertionError("Revealed invalid file");
@@ -188,12 +243,15 @@ public final class ChildScreenTest extends Instrumentation {
         await("0 of 2 done");
         await("Show a fair test");
         await("Careful measuring!");
-        click("Sketch a bridge");
+        checkDayAccess(false);
+        accessible("Sketch a bridge", true);
         await("1 of 2 done");
+        checkDayAccess(true);
         click("Try folding");
         await("All done!");
         click("Clear ticks");
         await("0 of 2 done");
+        checkDayAccess(false);
         Activity cover = startActivitySync(new Intent(getTargetContext(), Cover.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         waitForIdleSync();
         if (control("Sketch a bridge", false) || control("Careful measuring!", false))
