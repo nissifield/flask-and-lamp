@@ -22,7 +22,7 @@ def check(root):
     plan = fixture(directory)
     original = directory / "plan.json"
     plan["week"]["windows"] = {"0": "Afternoon"}
-    plan["week"]["tasks"][0].update(support="Model together", alternative="Sort markers")
+    plan["week"]["tasks"][0].update(at="14:10", support="Model together", alternative="Sort markers")
 
     plan["paperwork"] = "au-vic"
     learner = plan["people"][0]
