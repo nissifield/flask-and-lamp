@@ -132,7 +132,7 @@ python tests/pilot.py
 python tests/multi_router.py
 ```
 
-To repeat the cross-browser checks, start the [local stack](../README.md#set-up-with-the-https-guide) first. Use the same virtual environment, with the Playwright system libraries available.
+To repeat the cross-browser checks, start the [local classroom](first-run.md#choose-a-classroom-path) first. Use the same virtual environment, with the Playwright system libraries available.
 
 ```sh
 python -m playwright install --only-shell chromium firefox webkit

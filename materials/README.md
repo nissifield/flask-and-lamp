@@ -1,4 +1,6 @@
-# Print and teach offline
+# Print the offline examples
+
+> **Early preview.** These materials demonstrate planning, printing and review. Use fictional work for testing. Choose your own resources for teaching and grading.
 
 **Core projects for ages 7–10 · 40 weeks · 200 daily activities**
 
@@ -20,6 +22,12 @@ Each ten-week project combines Bible study, English, maths and science. Print th
 | **Harbour Lights** · Make a harbour newspaper | [A4](terms/harbour-lights-learner-a4.pdf) · [US Letter](terms/harbour-lights-learner-letter.pdf) | [A4](terms/harbour-lights-teaching-guide-a4.pdf) · [US Letter](terms/harbour-lights-teaching-guide-letter.pdf) |
 | **The Clockwork Fair** · Solve a mystery at a travelling toy fair | [A4](terms/clockwork-fair-learner-a4.pdf) · [US Letter](terms/clockwork-fair-learner-letter.pdf) | [A4](terms/clockwork-fair-teaching-guide-a4.pdf) · [US Letter](terms/clockwork-fair-teaching-guide-letter.pdf) |
 | **Mountain Mail** · Find a mountain postal route | [A4](terms/mountain-mail-learner-a4.pdf) · [US Letter](terms/mountain-mail-learner-letter.pdf) | [A4](terms/mountain-mail-teaching-guide-a4.pdf) · [US Letter](terms/mountain-mail-teaching-guide-letter.pdf) |
+
+### Replacement page for Willow Bend
+
+**29 December 2026 · Week 1, Wednesday** · An earlier US Letter learner pack gave away the step count in the field notes. Check page 3 for “Show where your steps took you.” If yours differs, [download the corrected US Letter learner pack](terms/willow-bend-learner-letter.pdf) and reprint only page 3. The A4 pack and adult guide are unchanged. This correction follows the [existing activity source](https://github.com/nissifield/flask-and-lamp/blob/6714a833af40a922b0eee92a54b3a09e5f594bc1/portal/term.html#L120).
+
+[Report a problem](https://github.com/nissifield/flask-and-lamp/issues/new) with the project, paper size, week and page. Leave out names, completed work and private records.
 
 ## One project for siblings
 
@@ -52,6 +60,8 @@ Use the blank facilitator sheet on paper or open [the optional offline scorecard
 For a lost worksheet, print [Thursday’s experiment](pilot/bridge-replacement.pdf). The kit also includes the blank family week, learner pages and separate teaching notes.
 
 ## Plan and review
+
+[Download the Australian offline kit](pilot/australia.zip). Extract the whole folder and open `docs/australia.html` to try the planning and review tools. Follow the [offline guide](../docs/australian-home-education.md) for the fictional walkthrough.
 
 Start with a [blank family week](planning/family-week.pdf). The regional sheets are optional practice examples. Confirm local arrangements with your school or authority. These are not official reporting forms. See the [source notes and review limits](https://github.com/nissifield/flask-and-lamp/blob/afeb04146848f0c39c55b0c1bc79e7b849ecf8e3/docs/planning.md).
 
