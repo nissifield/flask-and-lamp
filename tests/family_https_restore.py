@@ -63,6 +63,9 @@ networks:
         try:
             if project == target:
                 use_keyring(home, "custodian")
+                result = run(*CLI, "verify", copies, "--work", stage, "--root", ca, "--same-as", plan,
+                             "--required-gib", "1", "--receipt", receipt, data=b"CHECK\n")
+                assert b"matched the selected private file" in result and not list(stage.iterdir())
                 run(*CLI, "stage", copies, "--work", stage, "--project", target, "--root", ca,
                     "--required-gib", "1", "--receipt", receipt, data=(target + "\n").encode())
                 assert (stage / "planner/plan.json").read_bytes() == plan.read_bytes()

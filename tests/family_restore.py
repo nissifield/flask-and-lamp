@@ -88,6 +88,16 @@ def check(folder):
     save = (*CLI, "save", copies, key, "--project", project, "--required-gib", "1", "--plan", planner)
     stage = (*CLI, "stage", copies, "--project", new, "--work", work, "--required-gib", "1",
              "--root", root, "--receipt", receipt)
+    verify = (*CLI, "verify", copies, "--work", work, "--required-gib", "1", "--root", root, "--receipt", receipt)
+
+    def check_copies(*extra, success=False, data=b"CHECK\n"):
+        result = subprocess.run([*verify, *extra], input=data, capture_output=True)
+        assert (result.returncode == 0) == success
+        assert (b"Three copies opened" in result.stdout) == success
+        for marker in (b"Fictional", b"private-marker", b"sample@example.invalid"):
+            assert marker not in result.stdout + result.stderr
+        return result.stdout
+
     confirm = (new + "\n").encode()
     try:
         for name, records, label in ((volume, lesson, b"classroom volume"), (volume + "_tls", ca, b"certificate volume")):
@@ -120,20 +130,40 @@ def check(folder):
             assert initial == {path: path.read_bytes() for path in copies.iterdir()}
         receipt.write_text("\n".join(lines).replace("revision ", "revision old"))
         run(*stage, data=confirm, success=False)
+        check_copies()
         receipt.write_text("\n".join(lines))
         use_keyring(folder, "unrelated")
         run(*stage, data=confirm, success=False)
+        check_copies()
         use_keyring(folder, "custodian")
+        check_copies(data=b"\n")
+        check_copies("--required-gib", "99999999")
+        check_copies("--mount", copies)
+        check_copies("--root", bad / "link")
+        work.chmod(0o755)
+        check_copies()
+        work.chmod(0o700)
         run(*stage, data=b"\n", success=False)
         (work / "existing").write_text("keep")
         run(*stage, data=confirm, success=False)
+        check_copies()
         assert (work / "existing").read_text() == "keep"
         (work / "existing").unlink()
         tls.unlink()
+        check_copies()
         run(*stage, data=confirm, success=False)
         tls.write_bytes(initial[tls][:-5])
         run(*stage, data=confirm, success=False)
+        check_copies()
         tls.write_bytes(initial[tls])
+        changed = bad / "different"
+        changed.write_bytes(planner.read_bytes() + b" ")
+        assert b"differs" in check_copies("--same-as", changed)
+        for problem in ("permissions", "missing", "link"):
+            check_copies("--same-as", bad / problem)
+        assert b"latest work still need checking" in check_copies(success=True)
+        assert b"matched the selected private file" in check_copies("--same-as", planner, success=True)
+        assert initial == {path: path.read_bytes() for path in copies.iterdir()}
         assert not list(work.iterdir())
         run("podman", "volume", "exists", target, success=False)
         run("podman", "volume", "exists", target + "_tls", success=False)

@@ -64,6 +64,23 @@ Save the four receipt lines beginning with `revision` and ending with the planne
 
 After the attempt, restart the original project with `podman-compose -p flask-and-lamp -f compose.yaml -f compose.https.yaml start`. Check it with option 3 in the startup guide. Restore only previously enabled writers. Arrange a separate outage before rehearsing a restore.
 
+## Check the three copies before restoring
+
+Ask the recovery key holder to do this on a separate trusted Linux computer with Python 3, Git, OpenSSL and GnuPG. Keep the secret key off the original host. Use the trusted, unchanged checkout recorded on the receipt. This check can run offline without Podman.
+
+- Set `BACKUP_DIR` to the private folder with the three encrypted files, `RECEIPT` to your independent four-line record and `PUBLIC_ROOT` to the original public certificate.
+- Set `WORK` to an empty folder only you can access (mode 0700), on encrypted storage outside Git. Temporary files contain readable records. Allow room for both uncompressed volumes and a database copy. Replace 8 with your free-space requirement in GiB.
+- If you have a separate frozen copy of the saved plan, add `--same-as "$PLAN"` to compare it byte for byte. Use the private file from the same point in time. Even a formatting change will count as a difference.
+
+```sh
+python3 -B classroom/family_restore.py verify "$BACKUP_DIR" \
+  --work "$WORK" --receipt "$RECEIPT" --root "$PUBLIC_ROOT" --required-gib 8
+```
+
+Type **CHECK** to continue or press Enter to cancel. The check opens all three copies, checks the classroom database, compares the public issuer and validates the planner. It creates no volumes and saves no readable planner. A difference or failure means you should keep both versions, check the dates, keys and files privately and resolve the problem before updating or relying on the set. Keep the work folder protected if interrupted.
+
+A pass alone cannot confirm the latest lesson, prove that HTTPS works or check the separate evidence and originals. Continue with a rehearsal and the [comparison sheet](recovery-check.md).
+
 ## Stage on a replacement host
 
 Use an isolated account and machine. Obtain the exact trusted source revision from the receipt, the [prerequisites](first-run.md) plus Git and GnuPG, and the pinned container images. Download these while still online if needed or transfer them from trusted media. Check the source is unchanged with `git status --short`. Do not run the starter installer. Keep the original server off, disconnect the replacement from other devices and disable remote access and workers. A restored classroom carries its original identity and sessions.
