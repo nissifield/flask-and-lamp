@@ -1,4 +1,4 @@
-"""Compare two trusted local Git checkouts before stopping a classroom. No deployment."""
+"""Compare two trusted Git checkouts or two portable kits before stopping a classroom. No deployment."""
 import argparse
 import os
 from pathlib import Path
@@ -58,14 +58,52 @@ def inspect(folder, label, expected):
     return parts
 
 
+def inspect_kit(folder, label, expected, kit):
+    import portable
+
+    try:
+        manifest = portable.verify(quiet=True, root=folder, kit=kit)
+    except (OSError, ValueError, TypeError, KeyError, RecursionError) as exc:
+        raise ValueError("Kit verification failed. Check the folder, original ZIP and trusted checksum.") from exc
+    if manifest["revision"] != expected:
+        raise ValueError("The kit does not match the recorded revision.")
+    print(f"{label} ZIP, files and revision verified · {expected} · Linux {manifest['architecture']}")
+    for image in manifest["images"].values():
+        print(" ", image["pin"], "· image ID", image["id"])
+
+    # Include the complete inventory. A matching Compose file alone says
+    # nothing about changed startup helpers, portal assets or recovery tools.
+    groups = {**PARTS, "Container archives": ("portable-images",)}
+    groups["Classroom and HTTPS setup"] += ("classroom", "portal", "Start Flask and Lamp.sh")
+    remaining = manifest["files"].copy()
+    parts = {}
+    for title, paths in groups.items():
+        parts[title] = {}
+        for path in paths:
+            matching = [k for k in remaining if k == path or k.startswith(path + "/")]
+            if not matching:
+                raise ValueError("Missing a standard kit component.")
+            for key in matching:
+                parts[title][key] = remaining.pop(key)
+    parts["Other kit files"] = remaining
+    return parts
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--current", required=True, type=Path, help="current trusted checkout folder")
+    parser.add_argument("--current", required=True, type=Path, help="current trusted checkout or extracted kit folder")
     parser.add_argument("--current-id", required=True, help="recorded installed revision")
     parser.add_argument("--target-id", required=True, help="independently reviewed candidate revision")
     parser.add_argument("--storage", required=True, type=Path, help="existing local classroom storage directory")
     parser.add_argument("--required-gib", required=True, type=int, help="your free space budget in whole GiB")
+    for name in ("current", "target"):
+        parser.add_argument("--" + name + "-kit", nargs=2, metavar=("ZIP", "SHA256"),
+                            help="Original portable ZIP and independently recorded SHA-256")
+    parser.add_argument("--target-folder", type=Path, help="Extracted proposed kit, checked without running its code")
     args = parser.parse_args(argv)
+    if bool(args.current_kit) != bool(args.target_kit) or (args.target_folder and not args.target_kit):
+        parser.error("To compare kits, supply both --current-kit and --target-kit with their checksums.")
+    target = args.target_folder or TARGET
     if args.required_gib < 1:
         parser.error("Use a positive space budget.")
     print("Read-only source and space check. No services will change.")
@@ -82,11 +120,13 @@ def main(argv=None):
         if free < args.required_gib * 2**30:
             raise ValueError("Below the requested free space. Leave the classroom running.")
         step = "Current"
-        before = inspect(args.current, step, args.current_id)
+        before = (inspect_kit(args.current, step, args.current_id, args.current_kit) if args.current_kit
+                  else inspect(args.current, step, args.current_id))
         step = "Target"
-        if args.current.samefile(TARGET):
-            raise ValueError("Keep the current and proposed checkouts separate.")
-        after = inspect(TARGET, step, args.target_id)
+        if args.current.samefile(target):
+            raise ValueError("Keep the current and proposed folders separate.")
+        after = (inspect_kit(target, step, args.target_id, args.target_kit) if args.target_kit
+                 else inspect(target, step, args.target_id))
     except (OSError, subprocess.SubprocessError):
         print(f"STOP. {step} check unavailable. Check Git, folders and permissions privately.", file=sys.stderr)
         return 1
@@ -94,8 +134,9 @@ def main(argv=None):
         print(f"STOP. {step} · {error}", file=sys.stderr)
         return 1
 
-    for title in PARTS:
-        print(title, "· changed, rehearse before switching" if before[title] != after[title] else "· same tracked files")
+    unchanged = "· same packaged files" if args.current_kit else "· same tracked files"
+    for title in before:
+        print(title, "· changed, rehearse before switching" if before[title] != after[title] else unchanged)
     print("Source comparison complete. Compatibility, running images and backups remain unverified.")
     print("Pause here. Rehearse a restore with the original certificate, plan, evidence and originals.")
     print("Keep the previous release and matching data. Confirm the outage and rollback time with the owner.")

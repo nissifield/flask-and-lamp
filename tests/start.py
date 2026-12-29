@@ -261,6 +261,59 @@ class Guide(unittest.TestCase):
                 verify.assert_called_once_with()
                 self.assertEqual(self.actions, ["start"])
 
+    def test_portable_return_preserves_blank_and_manual_accounts(self):
+        self.assistant("--create", "blank")
+        original = self.cert.read_bytes()
+        with patch.object(start.portable, "present", return_value=True), \
+                patch.object(start.portable, "verify", return_value={"revision": "fixture"}) as verify, \
+                patch.object(start, "kit_services", return_value=0) as services:
+            self.assertIn("No classroom accounts", self.visit(["3"]))
+            self.assertFalse(self.actions)
+            self.state = "LAMP_READY"
+            self.assertIn("existing administrator", self.visit(["3"]))
+            self.assertIn("existing administrator", self.assistant("--check"))
+            self.assertEqual(verify.call_count, 3)
+            self.assertEqual(services.call_count, 3)
+            self.assertFalse(self.actions)
+            self.assertFalse(self.file.exists())
+            self.assertEqual(self.cert.read_bytes(), original)
+            self.cert.unlink()
+            self.assertIn("original classroom certificate", self.visit(["3"], expected=1))
+            self.assertFalse(self.cert.exists())
+
+    def test_damaged_kit_stops_before_service_checks(self):
+        self.assistant("--create", "blank")
+        original = self.cert.read_bytes()
+        with patch.object(start.portable, "present", return_value=True), \
+                patch.object(start.portable, "verify", side_effect=ValueError), \
+                patch.object(start.preflight, "main", side_effect=AssertionError):
+            self.assertIn("Kit check failed", self.assistant("--check", expected=1))
+            self.assertIn("Kit check failed", self.visit(["3"], expected=1))
+            self.assertFalse(self.actions)
+            self.assertEqual(self.cert.read_bytes(), original)
+
+    def test_portable_stopped_changed_or_partial(self):
+        self.assistant("--create", "blank")
+        original = self.cert.read_bytes()
+        manifest = {"images": {"kolibri": {"id": "a" * 64}, "portal": {"id": "b" * 64}}}
+        for state, image, volume, expected in [
+            ("stopped", "b", "classroom_tls", "Both classroom containers are stopped"),
+            ("running", "b", "classroom_tls", "only partly available"),
+            ("exited", "c", "classroom_tls", "Could not match"),
+            ("exited", "b", "other_volume", "Could not match"),
+        ]:
+            details = ["a" * 64 + " exited flask-and-lamp_classroom", "",
+                       image * 64 + f" {state} flask-and-lamp_{volume}", ""]
+            with patch.object(start.portable, "present", return_value=True), \
+                    patch.object(start.portable, "verify", return_value=manifest), \
+                    patch.object(start, "run", side_effect=details) as commands:
+                self.assertIn(expected, self.assistant("--check", expected=1))
+                for call in commands.call_args_list:
+                    self.assertIn(call.args[:3], [("podman", "volume", "exists"),
+                                                 ("podman", "container", "inspect")])
+            self.assertEqual(self.cert.read_bytes(), original)
+            self.assertFalse(self.actions)
+
     def test_new_and_return(self):
         self.visit(['2', ''])
         self.assertFalse(self.actions)

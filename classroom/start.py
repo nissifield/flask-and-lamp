@@ -100,19 +100,60 @@ def new_project_available():
         "--format", "{{.ID}}", capture=True)
 
 
+def checked_kit():
+    try:
+        return portable.verify()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        print("Kit check failed. Keep your classroom and trust settings. Check the original ZIP in docs/portable-kit.md.")
+        return False
+
+
+def kit_services(manifest):
+    """Read only the kit image IDs, states and named mounts. Never recreate containers."""
+    states = set()
+    for service, directory, suffix in (("kolibri", "/kolibri", "classroom"), ("portal", "/data", "classroom_tls")):
+        volume = f"{PROJECT}_{suffix}"
+        name = f"{PROJECT}_{service}_1"
+        template = ('{{.Image}} {{.State.Status}} {{range .Mounts}}{{if eq .Destination "'
+                    + directory + '"}}{{.Name}}{{end}}{{end}}')
+        details = run("podman", "container", "inspect", "--format", template, name, capture=True).split()
+        if len(details) != 3 or details[0] != manifest["images"][service]["id"] or details[2] != volume:
+            raise ValueError("Unexpected classroom container")
+        run("podman", "volume", "exists", volume)
+        states.add(details[1])
+    if states <= {"stopped", "exited"}:
+        return stop("Both classroom containers are stopped. If you paused them, follow Return or recover "
+                    "in docs/first-run.md to start the existing pair. Never run setup again to restart.")
+    if states != {"running"}:
+        return stop("The classroom is only partly available. " + RECOVERY)
+    return 0
+
+
 def assisted_check():
+    kit = portable.present(certificate.ROOT)
+    if kit:
+        manifest = checked_kit()
+        if not manifest:
+            return 1
     # Never guess that an empty classroom is an interrupted demo, or save a
     # replacement certificate during a check. Keep setup and checking separate.
     if os.path.lexists(certificate.default_output()):
         if preflight.main([], returning=True, assisted=True):
             return stop(RECOVERY)
+        if kit:
+            try:
+                if kit_services(manifest):
+                    return 1
+            except (OSError, ValueError, subprocess.SubprocessError):
+                return stop("Could not match both classroom images and volumes to this kit. " + RECOVERY)
         state = check_classroom(True, require_saved=True)
         if state == "LAMP_EMPTY":
             if login_file():
                 return stop("The login file and classroom disagree. " + RECOVERY)
             print("Parent action needed. No classroom accounts yet.")
             print("For a blank classroom, finish the private setup in docs/assisted-setup.md.")
-            print("For an interrupted demo, keep the files and see Return or recover in docs/first-run.md.")
+            if not kit:
+                print("For an interrupted demo, keep the files and see Return or recover in docs/first-run.md.")
             return 0
         if login_file():
             print("Existing local classroom verified. Keep your current logins private.")
@@ -126,7 +167,7 @@ def assisted_check():
     if not new_project_available():
         return stop(RECOVERY)
     print("Ready for a new local classroom. Nothing has been installed.")
-    if (certificate.ROOT / "portable.json").is_file():
+    if kit:
         print("Use the setup wizard to check this kit and install a blank classroom.")
         return 0
     print("Demo downloads three books and creates fictional accounts. Blank leaves account setup to you.")
@@ -135,20 +176,25 @@ def assisted_check():
 
 
 def guide(returning, *, create=None):
+    kit = portable.present(certificate.ROOT)
+    if kit and returning:
+        # A blank kit never has an interrupted demo to retry. Returning must
+        # not create a certificate, download books or provision accounts.
+        if not os.path.lexists(certificate.default_output()):
+            return stop("Cannot find the original classroom certificate. " + RECOVERY)
+        return assisted_check()
+    if kit:
+        if create != "blank":
+            return stop("Use the portable setup wizard for a new blank classroom. See docs/portable-kit.md.")
+        if not checked_kit():
+            return 1
     if preflight.main([], returning=returning, assisted=create is not None):
         if create is not None:
             return stop("No classroom created. Keep existing files. Run python3 classroom/start.py --check.")
         return stop(RECOVERY if returning else "Setup stopped before installation. Try option 1 for a paper lesson.")
     secure = True
     if not returning:
-        if any(os.path.lexists(certificate.ROOT / name) for name in ("portable.json", "portable-images")):
-            if create != "blank":
-                return stop("Use the portable setup wizard for a new blank classroom. See docs/portable-kit.md.")
-            try:
-                portable.verify()
-            except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
-                return stop("Kit check failed. Stop and check the original ZIP. See docs/portable-kit.md.")
-        elif not (certificate.ROOT / ".git").exists():
+        if not kit and not (certificate.ROOT / ".git").exists():
             print("This folder lacks the Git history needed for guided backup and recovery.")
             print("For a lasting classroom, press Enter to cancel and follow docs/ubuntu-setup.md.")
             print("An extracted ZIP still works for offline lessons and temporary testing.")

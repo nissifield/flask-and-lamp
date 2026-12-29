@@ -14,6 +14,7 @@ import time
 import webbrowser
 
 import certificate
+import portable
 
 ROOT = certificate.ROOT
 PAGE = Path(__file__).with_suffix(".html")
@@ -75,7 +76,7 @@ class Setup:
         self.return_only = return_only
         self.progress = ""
         self.stage = "start"
-        self.portable = any(os.path.lexists(ROOT / name) for name in ("portable.json", "portable-images"))
+        self.portable = portable.present(ROOT)
         self.lock = threading.Lock()
         self.last = time.monotonic()
 
@@ -97,17 +98,14 @@ class Setup:
                         "Ask the original owner to check Return or recover in docs/first-run.md.")
             self.return_only = returning
             self.progress = "Checking your existing classroom and its certificate." if returning else "Checking this computer."
+            if self.portable:
+                self.progress = "Checking every kit file and the local classroom."
             result = run("classroom/start.py", "--check")
             if returning != os.path.lexists(certificate.default_output()):
                 self.return_only = True
                 return "The classroom changed during this check. Wait for setup to finish, then check again."
             if not result.returncode:
                 self.stage = "ready" if returning else "choose"
-            if self.portable and self.stage == "choose":
-                self.progress = "Checking the files in your USB kit."
-                if run("classroom/portable.py", "verify").returncode:
-                    self.stage = "paused"
-                    return "Cannot verify this kit on this computer. Review docs/portable-kit.md with your helper."
             return result.stdout or "Could not check setup. See docs/ubuntu-setup.md."
         if (self.return_only or self.stage != "choose" or action not in ("blank", "demo")
                 or (self.portable and action == "demo")):
