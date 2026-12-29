@@ -667,8 +667,11 @@ const learningWeek = (() => {
     submit('week-settings',prepare);
     get('apply').onclick = () => {
       if (!preview || (plan.week && !confirm('Replace the working week with the preview? Check fixed events first.'))) return;
+      // Saving redraws the planner and discards the proposal. Remember which
+      // learner's sheet to show so their new practice isn't hidden.
+      const sheet = get('template').value === 'practice' ? practice.name : '';
       save(preview,'Week saved.',()=>{
-        get('person').value = '';
+        get('person').value = sheet;
         get('short').checked = false;
         get('view').value = 'week';
         el('teach-setup').open = false;
