@@ -1,0 +1,55 @@
+# Did the records come back?
+
+**Fictional recovery rehearsal only.** Use a separate test installation. Keep this sheet private. Never write passwords, personal details, network addresses or key material here. [Pilot approval and consent](family-trial.md#before-inviting-anyone) are required before involving another family.
+
+## Before copying
+
+Prepare these examples on the test computer. Use the [family week](parent-planner.md#plan-a-family-week), [offline organiser](evidence-review.html) and [starter classroom](first-run.md). The two planner profiles and the classroom account are separate. Record which learner the classroom account represents for this test. Use made-up drawings. The sample lesson and quiz demonstrate recovery only.
+
+1. Make one paper copy of this sheet per run. Check each expected value on the source and correct the **Before** column if needed. Leave **After** blank. Keep the sheet away from the computer and the backup drive.
+2. Save Tuesday’s week as text **before** moving the activity. Save the changed week in the planner. Protect the original text file separately. Save an encrypted evidence file for each learner and include the picture for Alex. Keep the original drawing file separately.
+3. [Make the three encrypted copies](recovery.md#make-the-three-copies). Preserve the independent receipt, public certificate and separate files. Keep the original computer off and unavailable during the comparison.
+
+## On the isolated replacement
+
+Follow [Stage on a replacement host](recovery.md#stage-on-a-replacement-host) and [Isolated comparison](recovery.md#isolated-comparison). Stop on any failed key, trust or staging check. Mark unfinished rows **unchecked**. Never bypass a warning to complete this sheet.
+
+For each row record what actually opened, then mark **match**, **different**, **missing** or **unchecked**. The numbers follow `python3 -B classroom/family_restore.py compare`. Only a match gets a `y`. Press Enter for every other result. The command does not save your answers.
+
+| # | Before · expected on the test copy | After · found and result |
+| --- | --- | --- |
+| 1 | The key holder can open all three copies and both evidence files away from the old computer. | |
+| 2 | Both HTTPS ports pass with the saved public certificate. | |
+| 3 | Alex’s goal is to compare lengths. Sam’s is to explain a drawing. | |
+| 4 | The separate text copy shows the bridge activity on Tuesday 3 March 2026. | |
+| 5 | The working week shows the bridge moved to Thursday 5 March. Friday 6 March still has an unfinished walk. | |
+| 6 | Alex has two paper attempts, Sketch A on 5 March and Sketch B on 6 March. | |
+| 7 | Alex’s observation says “Used a ruler”. The private planner note says “Blue folder”. Neither belongs to Sam. | |
+| 8 | Alex’s bridge and Sam’s drawing reopen from separate evidence files. Neither has anything selected to print. | |
+| 9 | Alex’s evidence shows a small picture captioned “Folded span”. | |
+| 10 | Open the full drawing referenced as `span.png` from the separate original files. A small embedded picture cannot pass this check. | |
+| 11 | Sample Learner belongs to Family. The Good Samaritan activity shows completion. Open the book Zenande’s helping hands. | |
+| 12 | The coach report for Sample Learner shows 50% on “Who is my neighbor?” Replace 50% with the score you observed before copying. | |
+| 13 | Check access, saved logins, sessions, settings and any optional devices against the private inventory. Keep workers disabled. | |
+
+**Any missing, different or unchecked item means incomplete recovery.** Keep the old copies. Check the cause and repeat on a fresh target. Matching all rows records what the adult checked. The owner decides separately whether to switch.
+
+## Try one change per run
+
+Use only disposable copies. Keep the known good set and the source untouched.
+
+- **Missing original.** Leave `span.png` out of the replacement files. Row 9 can pass while row 10 fails.
+- **Old planner.** Prepare a separate valid set before moving the activity. With its own receipt, restore that earlier set and compare it with the latest sheet. Row 5 must fail even if the plan opens.
+- **Key unavailable.** Use a clean test account without access to the recovery key. Stop when staging fails. Mark row 1 missing and all later rows unchecked. Do not start the copy.
+
+## Record the run
+
+- Date and exact Git revision ____________________
+- OS and version ____________________
+- Target · same host / clean virtual machine / replacement hardware ____________________
+- Original host unavailable throughout comparison · yes / no
+- Minutes elapsed ______ Human prompts ______ Was help needed? ______
+- Result · incomplete / all checked by adult ______ Missing rows and next action ____________________
+- Follow-up issue numbers ____________________
+
+Sign out and [stop the isolated copy](recovery.md#isolated-comparison). Have the test owner verify the source and saved set remain unchanged. Confirm which trial files, volumes and browser profiles can be retired. Keep private working copies protected until then.

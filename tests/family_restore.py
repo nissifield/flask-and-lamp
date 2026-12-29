@@ -22,6 +22,42 @@ def files(volume):
         return {entry.name: archive.extractfile(entry).read() for entry in archive if entry.isfile()}
 
 
+def comparison_checks():
+    # Read-only. No classroom, browser, database or actual key needed.
+    sheet = (ROOT / "docs/recovery-check.md").read_text()
+    yes = [b"y"] * 13
+
+    def compare(answers, success=False):
+        result = run(*CLI, "compare", data=b"".join(value + b"\n" for value in answers), success=success)
+        assert b"private-marker" not in result
+        if success:
+            assert b"reported by parent" in result
+        else:
+            assert b"reported by parent" not in result and b"Incomplete recovery" in result
+        return result.decode().split("Incomplete recovery.")[-1]
+
+    prompts = compare(yes, success=True)
+    assert prompts.count("matched?") == len(yes)
+    for row in range(1, len(yes) + 1):
+        assert f"| {row} |" in sheet
+        assert f"{row}. " in prompts
+
+    # A positive picture or successful sign-in cannot hide a separate failure.
+    for row, answer, expected in ((1, b"n", "Recovery key"), (5, b"", "Latest planner change"),
+                                  (8, b"private-marker", "protected evidence"),
+                                  (10, b"n", "Full originals"), (12, b"N", "Coach report")):
+        answers = yes.copy()
+        answers[row - 1] = answer
+        summary = compare(answers)
+        assert f" - {row}. " in summary and summary.count(" - ") == 1 and expected in summary
+
+    # Retain an earlier negative answer and list every unconfirmed check on EOF.
+    summary = compare([b"n", *yes[1:8]])
+    assert "Recovery key" in summary and "Both HTTPS" not in summary
+    assert "Saved picture" in summary and "settings review" in summary
+    assert summary.count(" - ") == 6
+
+
 def check(folder):
     os.umask(0o077)
     project = "fictional" + secrets.token_hex(8)
@@ -114,14 +150,13 @@ def check(folder):
         assert connection.execute("SELECT * FROM report").fetchall() == [("Fictional map", "Fictional learner", 5)]
         connection.close()
         assert initial == {path: path.read_bytes() for path in copies.iterdir()}
-        assert b"Incomplete recovery" in run(*CLI, "compare", data=b"n\n" + b"y\n"*7, success=False)
-        assert b"reported by parent" in run(*CLI, "compare", data=b"y\n"*8)
     finally:
         for name in (volume, volume + "_tls", target, target + "_tls"):
             subprocess.run(["podman", "volume", "rm", name], capture_output=True)
 
 
 if __name__ == "__main__":
+    comparison_checks()
     with tempfile.TemporaryDirectory() as directory:
         try:
             check(Path(directory))
