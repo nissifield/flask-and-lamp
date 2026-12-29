@@ -34,6 +34,10 @@ value to the receiving adult through an independently trusted channel. The
 manifest inside the ZIP lists file hashes, original registry pins and local
 image IDs. These checks detect damage. They cannot establish who made the ZIP.
 
+For release review, [check the ZIP against the reviewed source](rights-register.md#check-a-portable-classroom-zip)
+before extraction. Record the results privately. This step leaves the software
+and notices inside container layers for separate review.
+
 ## Helper — check the copy before anyone opens it
 
 Compare the **whole** value below to the one obtained separately. Stop if it
