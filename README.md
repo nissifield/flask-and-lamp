@@ -2,6 +2,8 @@
 
 ![An illustrated earthen flask and oil lamp resting on books](docs/images/flask-and-lamp-family-banner.png)
 
+**Want an AI assistant to set it up for you?** [Copy one prompt](#optional-setup-with-an-ai-assistant) to check this computer, then choose a demo or an empty classroom.
+
 **Curious minds. Thoughtful learning. Together at home.**
 
 Flask and Lamp helps families and educators learn together with printable projects and a home-hosted classroom. Explore reading, mathematics, science and stories through hands-on activities and digital lessons.
@@ -124,22 +126,20 @@ For manual setup, troubleshooting and other options, see the [detailed setup ref
 
 ### Optional setup with an AI assistant
 
-If you use Codex or another AI assistant with access to your Linux computer, copy this prompt into it:
+Copy this into Codex or another trusted assistant on your Linux computer. You choose the classroom. You keep the passwords and approve browser trust yourself.
 
 ```text
-Help me set up https://github.com/nissifield/flask-and-lamp on this Linux computer.
-First read the repository's README, AGENTS.md and docs/setup-reference.md.
-Inspect my system and explain the steps in plain language. Check prerequisites,
-available ports and whether an installation or classroom data already exists.
-Follow the documented setup for a new installation; do not reset or overwrite
-existing data. Keep the initial preview local and use fictional accounts.
-Ask before making privileged system changes or changing network access.
-Keep passwords, account files and logs private; never paste their contents into
-the chat or commit them. Verify the services and guide me to open the classroom.
-Explain any errors, remaining steps and important limitations.
+Help me set up https://github.com/nissifield/flask-and-lamp on this computer.
+Read docs/assisted-setup.md first. Run python3 -B classroom/start.py --check.
+Keep any existing classroom and files intact. If this is a new setup,
+explain Demo and Blank and let me choose. Ask before installing system tools.
+Keep it local. Never read my passwords or account files or change browser trust.
+Verify the classroom, then show me how to finish privately in plain language.
 ```
 
-An assistant needs access to your computer to perform setup; otherwise, it can guide you through the steps. Review commands and permission requests before approving them.
+[What the assistant will do](docs/assisted-setup.md) · [Finish privately](docs/assisted-setup.md#finish-privately) · [Set up without AI](docs/first-run.md#choose-a-classroom-path)
+
+An assistant without computer access can walk you through the steps. You can use the classroom without AI after setup.
 
 ## Family technology
 
