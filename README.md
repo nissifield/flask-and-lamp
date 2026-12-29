@@ -45,7 +45,7 @@ Once downloaded, this activity works without an account, server or internet conn
 
 Watch a family move a lesson and choose work for a review. The printable library, quiz and simulated parental controls use a separate presentation setup.
 
-**Try it with an educator.** Extract the full RC3 ZIP and open `docs/educator-demo.html`. Try a fictional lesson, print the learner page and choose which observations to share. [Follow the five-minute walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/educator-demo.md).
+**Try it with an educator.** [Download the small offline demo](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/educator-demo-source.zip), extract the folder and open `docs/educator-demo.html` in a browser. No account or classroom installation is needed. Try a fictional lesson, print the learner page and choose which observations to share. [Follow the five-minute walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/educator-demo.md).
 
 ## See a family week
 
@@ -77,6 +77,7 @@ In the extracted kit, open `docs/australia.html` for **optional NAPLAN planning*
 
 ### What Family Preview RC3 adds
 
+- Choose a household location, override it for one learner and [open a blank worksheet](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/parent-planner.md#open-a-blank-worksheet) without transferring private answers.
 - Prepare a [weekly, term or yearly progress report](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/parent-planner.md#make-a-dated-progress-report) for one learner.
 - [Transfer selected plans and attempts](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/parent-planner.md#transfer-to-offline-evidence) to the evidence organiser using a private file. A planned activity stays separate from completed work. Check Kolibri results manually.
 
@@ -133,7 +134,7 @@ With a compatible setup, the [parent app](docs/android.md) and [My Lamp](docs/my
 ## What’s next
 
 - **Education partners.** We’re exploring [independent resource repositories](https://github.com/nissifield/flask-and-lamp/issues/196) and easier ways to arrange tutoring. Families will choose what to share.
-- **Forms and review packs.** We’re exploring [regional defaults, editable Word and PDF forms](https://github.com/nissifield/flask-and-lamp/issues/149) and a guided review pack. RC3 can [export one supported Victorian subject plan](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/australian-home-education.md#make-a-victorian-subject-plan-in-word) for editing in Word.
+- **Forms and review packs.** We’re exploring [more editable Word and PDF forms](https://github.com/nissifield/flask-and-lamp/issues/149) and a guided review pack. RC3 can [export one supported Victorian subject plan](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/australian-home-education.md#make-a-victorian-subject-plan-in-word) for editing in Word.
 - **Optional hosting.** A hosted classroom is a long-term idea for families who prefer to skip server maintenance. The self-hosted option stays free.
 - **Decentralised Education and Family Sovereignty.** The [long-term roadmap](https://github.com/nissifield/flask-and-lamp/issues/135) covers portable records, independent recovery, signed curriculum packs and optional verification of portfolios. Families, churches and co-ops could run their own hubs and exchange approved resources privately. Joining a network would be optional.
 
