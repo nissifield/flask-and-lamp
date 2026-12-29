@@ -537,6 +537,10 @@ if(!crypto.subtle)$('saved').textContent='Encrypted files are unavailable in thi
 setRegion(locationCode);
 fillLesson(sample);
 go(window===top?'lesson':'family',false);
+if(window!==top && location.hash==='#vault'){
+  $('vault').open=true;
+  $('vault').scrollIntoView();
+}
 </script>
 </body>
 </html>
