@@ -50,7 +50,7 @@ jobs:
           android/build.sh --unsigned --routes 192.168.4.30 "$RUNNER_TEMP/test.crt" 100.64.1.2 "$RUNNER_TEMP/tail.crt"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 child/build/My-Lamp-unsigned.apk
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 android/build/household/Flask-and-Lamp-unsigned.apk
-          python3 tests/parent_package.py --household
+          python3 tests/parent_package.py --household --child
   podman:
     strategy:
       fail-fast: false
