@@ -23,9 +23,10 @@
 <p>Edits save as drafts. Review and confirm each control before it affects a device.</p></div>
 <div><span id="mode-badge" class="badge">Drafts only</span><p id="saved" role="status"></p></div></div>
 <div id="message" role="status" tabindex="-1"></div>
-<dialog id="worksheet" aria-labelledby="worksheet-title" aria-describedby="worksheet-note">
+<dialog id="worksheet" aria-labelledby="worksheet-title" aria-describedby="worksheet-context worksheet-note">
 <div class="spread"><h2 id="worksheet-title"></h2>
 <button type="button" id="worksheet-close" autofocus>Close worksheet</button></div>
+<p id="worksheet-context"></p>
 <p id="worksheet-note">Save or print before closing or signing out. Your planner does not save these answers.</p>
 <div id="worksheet-page"></div>
 </dialog>
@@ -220,19 +221,27 @@
 <section class="private-note">
 <details id="paperwork">
 <summary>Where do you need to prepare paperwork?</summary>
-<p>Optional. Skip this to plan without a region. No location is detected.</p>
+<p>Optional. No location is detected. If your location is missing, use general planning.</p>
+<button id="paperwork-skip" type="button">Skip without saving</button>
 <form id="paperwork-form" autocomplete="off">
-<label>Household default<select id="paperwork-home"><option value="">No preference</option></select></label>
+<label>Household default<select id="paperwork-home"><option value="">No preference · other location</option></select></label>
 <label id="paperwork-override"><span id="paperwork-profile"></span><select id="paperwork-person">
 <option value="">Use household choice</option>
 <option value="general">General planning only</option>
 </select></label>
 <p id="paperwork-preview" role="status"></p>
 <p id="paperwork-guide"></p>
+<p id="paperwork-suggest" hidden>Missing a location? <a href="https://github.com/nissifield/flask-and-lamp/issues/151" target="_blank" rel="noopener noreferrer">Suggest a public source</a> (internet and GitHub sign-in needed to comment). Keep names, personal details and family files out of public posts.</p>
 <div id="worksheet-options" hidden>
 <p>Open a blank worksheet here without starting the classroom. No learner details are copied. Official links need internet.</p>
 <div id="worksheet-actions"></div>
 <p id="worksheet-help"></p>
+<details id="earlier-worksheets">
+<summary>Open an earlier worksheet after a move</summary>
+<p>Choose the tool you used before. Open your file inside it and check the location and edition. This leaves your saved preferences alone.</p>
+<label>Earlier worksheet<select id="earlier-tool"></select></label>
+<button id="earlier-open" type="button" aria-haspopup="dialog">Open earlier tool</button>
+</details>
 </div>
 <p>Browse without saving. To clear a choice, select No preference or Use household choice and save. Saving changes the guide for future work. Earlier plans, local drafts, reports and other profile overrides stay as they are.</p>
 <p>Everyone with planner access can see saved choices. They stay in the private plan and its backups. Back up and update older readers before saving.</p>

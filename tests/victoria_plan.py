@@ -117,6 +117,40 @@ def word_copy(page, directory):
             for row, value in [(5 * index + 3, topic), (5 * index + 4, f'Book {index}')]:
                 assert cell(4, row) == f'Prompt {row} ' + (value if index >= 2 else '')
         assert blank.read_bytes() == original and len(downloads) == attempt
+    # A resumed plan keeps its own edition and requires a fresh blank for Word.
+    page.press('#draft summary', 'Enter')
+    secret = 'fictional private subject plan'
+    page.fill('#draft-secret', secret)
+    page.fill('#draft-repeat', secret)
+    with page.expect_download() as result:
+        page.press('#draft-save', 'Enter')
+    page.fill('#where', 'Different learner')
+    page.fill('#draft-secret', secret)
+    page.set_input_files('#draft-file', result.value.path())
+    prompts = []
+
+    def confirm(dialog):
+        prompts.append(dialog.message)
+        dialog.accept()
+
+    page.once('dialog', confirm)
+    page.press('#draft-open', 'Enter')
+    expect(page.locator('#draft-status')).to_contain_text('Draft opened')
+    assert 'Victoria' in prompts[-1] and 'edition 1' in prompts[-1]
+    expect(picker).to_have_value('')
+    expect(save).to_be_disabled()
+    page.press('#word summary', 'Enter')
+    picker.set_input_files(blank)
+    expect(save).to_be_enabled()
+    page.once('dialog', confirm)
+    with page.expect_download() as resumed:
+        save.press('Enter')
+    assert 'Victoria' in prompts[-1] and 'unencrypted' in prompts[-1]
+    with ZipFile(resumed.value.path()) as archive:
+        text = ''.join(ET.fromstring(archive.read('word/document.xml')).itertext())
+        assert 'Library & <park>Māori' in text and 'Edited 2' in text
+        assert all(phrase not in text for phrase in ['Different learner', 'Private', 'Topic 0', 'Topic 1'])
+    assert blank.read_bytes() == original
     picker.set_input_files({'name': 'changed.docx', 'mimeType': 'application/octet-stream',
                             'buffer': original[:-1] + b'X'})
     expect(page.locator('#word-status')).to_contain_text('original blank')

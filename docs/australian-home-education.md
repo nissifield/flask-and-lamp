@@ -4,6 +4,14 @@
 
 **Start with fictional work.** This is an early family planning tool. It cannot certify curriculum coverage, make registration decisions, book assessments or submit reports. Use the latest instructions from the relevant authority. Select your location in the folder. Victoria has a dedicated plan and review. For the other seven states and territories, open [the local worksheet](state-review.html). Keep the application draft separate from the progress draft. Check the official sources, select only the answers you want, then confirm the preview. To work on paper, select blank writing lines. Print before closing and reset both drafts before changing learners.
 
+## Keep both state or territory drafts
+
+Outside Victoria, open [the state or territory worksheet](state-review.html). Under **Save or reopen both drafts**, enter the same unique passphrase of at least 14 characters twice. Choose **Save encrypted drafts**. Check Downloads for the new `.lamp-state` file. Keep the passphrase separately. It cannot be reset.
+
+Each file holds one child’s application and progress answers, including unticked answers, the location and the project worksheet edition. Private reminders and print choices stay out. Save a separate copy for each child and location. Keep these files with your separate offline backups.
+
+To continue, enter the passphrase once, select your file and choose **Open saved drafts**. Check the saved and current locations before confirming. Opening replaces both drafts, clears reminders and restores the original location. Select what to print again. If encrypted drafts are unavailable, keep a private printed copy before closing.
+
 ## Continue a Victorian plan later
 
 In [the Victorian planner](victoria-plan.html), choose **Save or reopen an encrypted draft**. Enter a unique passphrase of at least 14 characters twice. Choose **Save encrypted draft** and check Downloads for the new `.lamp-plan` file. Keep the passphrase separately. You cannot reset it. Save again after changes. The classroom backup does not include these downloads.
