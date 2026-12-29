@@ -82,7 +82,13 @@ def run(page):
     expect(repeat).to_have_accessible_name('Repeat to save')
     expect(repeat).not_to_have_attribute('aria-invalid', 'true')
     page.set_input_files('#file', dict(name='example.lamp-family', mimeType='application/octet-stream', buffer=b'test'))
-    press(page, 'nav [data-step=lesson]')
+    # Switch steps in the same turn as Save, before an asynchronous download can complete.
+    page.evaluate("""() => {
+      document.querySelector('#save').click();
+      document.querySelector('nav [data-step=lesson]').click();
+    }""")
+    expect(page.locator('#saved')).to_contain_text('Cancelled')
+    expect(page.locator('#save')).to_be_enabled()
     for field in ('#key', '#repeat', '#file'):
         expect(page.locator(field)).to_have_value('')
     press(page, 'nav [data-step=family]')

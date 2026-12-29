@@ -39,7 +39,7 @@ If your location is missing, choose **No preference · other location**. Use **G
 
 In the browser planner, open **Where do you need to prepare paperwork?** and check the profile and preview. Pick a worksheet before or after saving your choice. The browser starts a blank copy without sending a name, private answers or records into it.
 
-- For Australia or the Philippines, **Learning plan and portfolio** opens a blank family draft. Choose **Save or reopen a private family draft** to save an encrypted `.lamp-family` file. Keep its passphrase separately. It cannot be reset.
+- For Australia or the Philippines, **Learning plan and portfolio** opens a blank family draft. Choose **Save or reopen a private family draft** to save an encrypted `.lamp-family` file. Keep its passphrase separately. It cannot be reset. Changing steps clears the passphrase fields and file choice. Wait for a save or open action to finish before changing steps.
 - For Victoria, choose **Victorian subject plan** to plan ahead or **Evidence and review** to record completed work.
 - For other Australian locations, **State or territory worksheet** opens the selected location. Keep your application and review notes separate.
 - Choose the Singapore primary example or Philippine school portfolio to start with those prompts. Check school instructions separately.
