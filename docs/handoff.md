@@ -4,7 +4,7 @@ For family instructions, [choose a guide](README.md). Use fictional records and 
 
 ## Review this development copy
 
-- Start with [the latest review priorities](issue-review.md), [tested devices and limits](pilot-support.md) and [the review checklist](pilot-review.md). The [RC2 release review](release-candidate.md) applies to that earlier candidate.
+- Start with [the latest review priorities](issue-review.md), [tested devices and limits](pilot-support.md) and [the review checklist](pilot-review.md). The [RC3 release review](release-candidate.md) applies to that earlier candidate.
 - [Integration trial a703989](https://github.com/nissifield/flask-and-lamp/pull/195) combines planning, regional worksheets, setup and recovery. The [x86-64 checks](https://github.com/nissifield/flask-and-lamp/actions/runs/52455589714/job/162271922556) include 43 suites in Chromium, Firefox and WebKit. The ARM runner did not establish physical Raspberry Pi performance.
 - [Recovery rehearsal](https://github.com/nissifield/flask-and-lamp/issues/107) checked the saved issuer, fictional 50% result and a two-learner planner in a fresh project on the same host. The [upgrade trial](https://github.com/nissifield/flask-and-lamp/issues/26) used the same classroom images. An earlier planner refused the newer activity times. Keep matching backups before upgrading.
 - Physical printing, spoken accessibility, independent family use and replacement hardware remain open. Check [permissions](permissions.md) and [package evidence](package-evidence.md) before distribution. The [optional workspace](workspace.md) is a design and test project. Keep it disabled.

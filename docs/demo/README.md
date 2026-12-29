@@ -1,4 +1,19 @@
-# Recorded demonstrations
+# Try Flask and Lamp
+
+**[Download the interactive family demo](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/family-demo.zip)** · [Download its checksum](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/family-demo.zip.sha256)
+
+1. Extract the whole folder and open `index.html` in your browser. Choose **Presenter guide** for a ten-minute tour.
+2. Try the household filters, reading exception, bedtime and My Lamp time requests. These examples change no real device or network.
+3. Move the bridge challenge to Wednesday. Find a printable activity, switch to the adult guide or try the quiz. Browse the co-op tools and compare both attempts in the Victorian review or Philippine school portfolio.
+
+The browser examples run locally after download. Enter fictional information only. Screens are independent and downloads stay on your device. The browser week is a simulation. For the full planner and optional temporary Kolibri classroom, see the Linux instructions in the ZIP.
+
+**[Smaller educator demo](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/educator-demo-source.zip)** · For the lesson and paperwork alone, extract this smaller ZIP and open `docs/educator-demo.html`. Neither ZIP is a production installation.
+
+## Recorded demonstrations
+
+[Play the full video](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/paper-bridge.mp4) · [Play the vertical short](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/paper-bridge-short.mp4) · [Full MP4 in this repository](paper-bridge.mp4) · [Short MP4 in this repository](paper-bridge-short.mp4)
+
 
 | Choose a recording | Text and captions |
 | --- | --- |

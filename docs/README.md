@@ -1,6 +1,6 @@
 # Find the right Flask and Lamp guide
 
-**Family Preview RC3.** Use this guide for the RC3 checkout. The [RC2 family guides](guides/README.md) describe the earlier release without the new Linux setup wizard.
+**Development preview.** Use this guide with this checkout. For the published prerelease, follow the [RC3 instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/README.md). The [RC2 family guides](guides/README.md) describe the earlier release without the new Linux setup wizard.
 
 | What would you like to do? | Start here |
 | --- | --- |

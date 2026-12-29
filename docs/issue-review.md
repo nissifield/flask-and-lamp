@@ -1,6 +1,6 @@
 # What still needs review
 
-Use the [open issues](https://github.com/nissifield/flask-and-lamp/issues?q=is%3Aissue+is%3Aopen) for current decisions. This guide groups the checks for the development preview. The [RC2 review](release-candidate.md) covers the published prerelease.
+Use the [open issues](https://github.com/nissifield/flask-and-lamp/issues?q=is%3Aissue+is%3Aopen) for current decisions. This guide groups the checks for the development preview. The [RC3 review](release-candidate.md) covers the published prerelease.
 
 ## Before relying on the software
 
@@ -24,6 +24,6 @@ Record the exact revision, observed result, environment and remaining gaps in th
 
 New demonstration teaching content requires explicit owner approval. This includes issues #33, #37, #38, #62, #69 and #87 and the content portions of #34, #54, #59, #64, #74 and #75. Existing examples are for software tests.
 
-Keep #17, #18 and #57 in the backlog pending explicit approval. Keep the decentralisation proposals #135–142 and provider repository design #196 at the planning stage.
+Keep #17, #18, #57 and #199 in the backlog pending explicit approval. Keep the decentralisation proposals #135–142 and provider repository design #196 at the planning stage.
 
 [Earlier issue-by-issue evidence](https://github.com/nissifield/flask-and-lamp/blob/a703989ea0376216cbf3a87ee7784d159c634c20/docs/issue-review.md) is available for maintainers investigating a past trial.

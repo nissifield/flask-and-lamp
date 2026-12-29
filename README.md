@@ -2,6 +2,16 @@
 
 **Plan the week, teach together and keep a record of what each child learned.**
 
+**[Try the interactive family demo ↓](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/family-demo.zip)** · [Watch the 90-second video](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/paper-bridge.mp4) · [Watch the 32-second short](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/paper-bridge-short.mp4)
+
+Extract the ZIP and open **`index.html`** in a browser. No account or installation needed. Move a lesson, try an internet filter, approve extra time in My Lamp and choose what to include in a portfolio. The browser demo uses fictional records and simulated device controls.
+
+[![Two books, six pencils and a paper bridge. Play the 90-second Flask and Lamp demo.](docs/demo/paper-bridge.png)](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/paper-bridge.mp4)
+
+[Demo guide and downloads](docs/demo/README.md) · [Video transcripts and captions](docs/demo/paper-bridge.md) · [Family Preview RC3](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc3)
+
+## About Flask and Lamp
+
 Flask and Lamp is a free, open-source homeschooling platform you can run at home. It brings weekly planning, printable activities, a digital classroom and learning records together on your own computer.
 
 Use your own materials, plan a project with trusted families or prepare a progress update for a tutor. You decide what to teach and what to share.
@@ -10,14 +20,14 @@ Use your own materials, plan a project with trusted families or prepare a progre
 
 **Planned** · Families may eventually share resources between independent communities or choose a hosted service. Neither feature has a release date.
 
-[Try it offline](#try-it-offline) · [Watch the 90-second demo](#the-paper-bridge-challenge) · [Get Family Preview RC3](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc3) · [Find your guide](docs/README.md)
+[Try a paper lesson](#try-it-offline) · [Educator walkthrough](#the-paper-bridge-challenge) · [Find your guide](docs/README.md)
 
 ![An earthen flask and an oil lamp resting on books](docs/images/flask-and-lamp-family-banner.png)
 
 > [!IMPORTANT]
 > **Early preview.** The included lessons, activities, PDFs, quizzes, assessments and answer guides demonstrate the software. They are not intended for teaching or grading and do not form a complete curriculum. Use fictional learners and practice records while testing.
 
-**Family Preview RC3.** [Read the review guide](docs/release-candidate.md) and [choose your first task](docs/README.md). Use a separate test folder and invented records.
+**Choose your version.** The published [RC3 prerelease](docs/release-candidate.md) has its own [versioned guides](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/README.md). This checkout includes later changes under review. [Start here for this checkout](docs/README.md). Use a separate test folder and invented records.
 
 ## How it helps your family
 
@@ -38,10 +48,6 @@ Inspired by Christian faith, Flask and Lamp takes its name from Jesus’ parable
 Once downloaded, this activity works without an account, server or internet connection. For paper alone, [print a blank week](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/materials/planning/family-week.pdf) or [browse the demonstration PDFs](materials/README.md).
 
 ## The paper bridge challenge
-
-[![Can a paper bridge hold six pencils? Download the 90-second demo](docs/demo/paper-bridge.png)](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/paper-bridge.mp4)
-
-[Full video · 90 seconds](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/paper-bridge.mp4) · [Short · 32 seconds](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/paper-bridge-short.mp4) · [Transcripts and captions](docs/demo/paper-bridge.md)
 
 Watch a family move a lesson, try a quiz and choose work for a review. The video uses a local presentation setup. Internet filtering, bedtime and My Lamp requests are simulated.
 
