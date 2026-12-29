@@ -74,13 +74,15 @@ def match_saved(output, der):
         raise ValueError("Classroom certificate changed")
 
 
-def verify(name, host, output):
+def verify(name, host, output, *, require_saved=False):
     der = public_root(run("podman", "exec", name, "cat", PUBLIC_CA, capture=True))
-    output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if not require_saved:
+        output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=output.parent, mode="w") as pending:
         pending.write(ssl.DER_cert_to_PEM_cert(der))
         pending.flush()
-        existing = os.path.lexists(output)
+        # A returning household with logins needs its previous public root to compare.
+        existing = require_saved or os.path.lexists(output)
         if existing:
             match_saved(output, der)
         # Probe with this exact CA before publishing. Never install system trust.

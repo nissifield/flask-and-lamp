@@ -4,7 +4,7 @@
 
 Try [A picnic for everyone](practice/picnic-for-everyone.pdf) with twelve marks and a pencil. For the adult, twelve shared equally among three gives four each. With four people, everyone gets three. Open a PDF and use **Download raw file** to save it before you go offline. The PDFs work without a server or classroom account. Keep completed sheets private. Printing a practice assessment does not send a score to Kolibri.
 
-**Credits and reuse** · Open [CREDITS.html](../CREDITS.html) from the top level of either extracted offline kit. Keep this printable sheet with the edition you use. Check [permissions and sources](../docs/permissions.md) before copying or adapting a resource.
+**Credits and reuse** · Original activities, adult guides and worksheets are © 2026 Flask and Lamp contributors, [CC BY-SA 4.0](../LICENSES/CC-BY-SA-4.0.txt). You may print and adapt them. When sharing, keep attribution and licence details, identify changes and use the same or compatible terms for adaptations. Keep [CREDITS.html](../CREDITS.html) with individual PDFs and printouts. Both offline kits include this sheet. Check [separate terms and an example credit](../docs/permissions.md) for borrowed materials, fonts and images.
 
 ## Plan a teaching year
 

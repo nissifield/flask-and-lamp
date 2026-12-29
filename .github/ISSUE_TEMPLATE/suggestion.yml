@@ -1,0 +1,29 @@
+name: Suggest an improvement
+description: Share an idea for learning, teaching or using the platform.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Use invented examples only. Leave out names, learner work, passwords, network details, logs and screenshots.
+        For a security or privacy concern, [report it privately](https://github.com/nissifield/flask-and-lamp/security/policy).
+  - type: textarea
+    id: task
+    attributes:
+      label: What would you like to make easier?
+      description: Describe a task from a learner, parent or educator's point of view.
+      placeholder: I want to find a short science activity using only materials already at home.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: How would you know it worked?
+      description: A single example is enough. You can leave the technical details to us.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: What else should we consider?
+      description: Mention an existing workaround or a need such as offline access, large text or low-cost printing.

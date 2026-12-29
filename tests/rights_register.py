@@ -146,4 +146,4 @@ if __name__ == "__main__":
     else:
         print(len(report["pdf_fonts"]), "PDF font inventories,", len(report["media"]), "media assets,",
               len(report["books"]), "book references, decoder notice and four teaching samples checked.")
-        print("Permissions and independent educational review remain pending.")
+        print("Package permissions and independent educational review remain pending.")

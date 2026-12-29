@@ -1,6 +1,5 @@
 """Guide a family through the default local classroom without handling passwords."""
 import os
-import shutil
 import stat
 import subprocess
 import sys
@@ -50,9 +49,10 @@ def check_classroom(secure):
     name = certificate.portal(PROJECT, "127.0.0.1")
     if secure:
         try:
-            certificate.verify(name, "localhost", certificate.default_output())
+            certificate.verify(name, "localhost", certificate.default_output(), require_saved=login_file())
         except (OSError, ValueError, subprocess.SubprocessError):
-            print("HTTPS verification failed. Check both ports and the saved root. Keep existing trust settings.")
+            print("HTTPS verification failed. Stop before signing in. Keep existing trust settings.")
+            print("Check both ports and the saved public certificate. See Recovery in docs/classroom-https.md.")
             raise
     else:
         if os.path.lexists(certificate.default_output()) or not certificate.legacy_preview(name):
@@ -69,8 +69,12 @@ def check_classroom(secure):
 
 def first_report(secure):
     if secure:
-        print("In a dedicated browser profile, verify and trust only the public certificate shown above.")
-        print("Follow Trust this classroom in docs/first-run.md. Stop if the fingerprint differs.")
+        print("Before signing in, use a separate Firefox profile for school. Browser trust is manual.")
+        print("First visit in this profile? Open Settings → Privacy & Security → View Certificates.")
+        print("Choose Authorities → Import. Select the public classroom.crt file shown above.")
+        print("Compare the entire SHA-256 fingerprint with this terminal before trusting it for websites.")
+        print("Cancel if you cannot confirm a match. See Trust this classroom in docs/first-run.md.")
+        print("Stop on any certificate warning. Never enter a password while a warning remains.")
         print("Open https://localhost:8080/ on this computer and choose Open classroom.")
     else:
         print("Existing local HTTP preview only. Keep this on the same computer with fictional accounts.")
@@ -85,12 +89,14 @@ def first_report(secure):
 
 
 def guide(returning):
-    if sys.version_info < (3, 10) or not all(shutil.which(tool) for tool in ("curl", "sh")):
-        return stop("Ask a helper for Python 3.10 or later, curl and a Linux shell. See docs/first-run.md.")
     if preflight.main([], returning=returning):
-        return stop(RECOVERY if returning else "Use option 3 for an existing classroom. Otherwise see docs/first-run.md.")
+        return stop(RECOVERY if returning else "Setup stopped before installation. Try option 1 for a paper lesson.")
     secure = True
     if not returning:
+        if not (certificate.ROOT / ".git").exists():
+            print("This folder lacks the Git history needed for guided backup and recovery.")
+            print("For a lasting classroom, press Enter to cancel and follow docs/ubuntu-setup.md.")
+            print("An extracted ZIP still works for offline lessons and temporary testing.")
         print("This creates a classroom on this computer only. Internet is needed for the software and three books.")
         print("It enables HTTPS on ports 8080 and 8081 and exports a public certificate.")
         print("You decide whether to trust it in a dedicated browser profile.")

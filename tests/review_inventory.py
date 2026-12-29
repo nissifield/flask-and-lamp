@@ -21,7 +21,8 @@ FILES = ["docs/australia.html", "docs/victoria-plan.html", "docs/creek-study.htm
 FILES += [f"materials/terms/{project}-{book}-a4.pdf"
           for project in ("willow-bend", "harbour-lights", "clockwork-fair", "mountain-mail")
           for book in ("learner", "teaching-guide")]
-FILES.append("CREDITS.html")
+NOTICES = ["CREDITS.html", "LICENSE", "LICENSES/CC-BY-SA-4.0.txt"]
+FILES.extend(NOTICES)
 
 
 KITS = {
@@ -32,7 +33,7 @@ KITS = {
         "materials/practice/bridges-week-teaching-guide.pdf",
         "materials/pilot/bridge-replacement.pdf", "materials/pilot/facilitator-a4.pdf",
         "materials/pilot/facilitator-letter.pdf", "materials/pilot/participant-a4.pdf",
-        "materials/pilot/participant-letter.pdf", "docs/pilot-scorecard.html", "CREDITS.html",
+        "materials/pilot/participant-letter.pdf", "docs/pilot-scorecard.html", *NOTICES,
     ],
 }
 

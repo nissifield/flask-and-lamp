@@ -32,7 +32,10 @@ def exercise(home, arch, volume, ports, rootless, result, *targets, space=10 * 2
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as home:
         for arch in ("aarch64", "x86_64"):
-            exercise(home, arch, 1, True, "true", 0, "--memory-mib", "2048", "--storage-gib", "10")
+            report = exercise(home, arch, 1, True, "true", 0, "--memory-mib", "2048", "--storage-gib", "10")
+            assert "podman-compose 1.6.0" in report
+        with patch("sys.version_info", (3, 9)):
+            assert "Python 3.10" in exercise(home, "x86_64", 1, True, "true", 1)
         assert "Make room" in exercise(home, "x86_64", 1, True, "true", 1, space=1024)
         issues = exercise(home, "armv7l", 0, False, "false", 1,
                           "--memory-mib", "2049", "--storage-gib", "11")

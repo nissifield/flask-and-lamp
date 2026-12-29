@@ -1,5 +1,6 @@
 # Flask and Lamp pilot handoff
 
+
 ## Victorian subject plan · 29 December 2026
 
 The [offline Word copy](australian-home-education.md#make-a-victorian-subject-plan-in-word) covers part of [#152](https://github.com/nissifield/flask-and-lamp/issues/152). The parent supplies the original blank DOCX. The kit includes no government template. The editor checks the exact file before reading the document. If the authority revises it, review the layout, field mapping, external links and archive format before accepting another edition.
@@ -7,6 +8,14 @@ The [offline Word copy](australian-home-education.md#make-a-victorian-subject-pl
 - [Browser tests](../tests/victoria_plan.py) use an invented document in a temporary copy of the page. Run them alongside the Australian kit, linked evidence and evidence review checks. Use fictional data.
 - The actual [VRQA subject template](https://www2.vrqa.vic.gov.au/develop-home-education-learning-plan) was also checked locally in Chromium, Firefox and WebKit. LibreOffice 26.8 opened and rendered all three copies. Checks covered a long answer, line breaks, accented characters, omitted areas, identity fields and preservation of the other document parts.
 - Microsoft Word, real phones, assistive technology and physical printing still need checks. The copy cannot be loaded back into the planner. The PDF option prints the worksheet. Regional defaults and PDF form filling remain open under [#149](https://github.com/nissifield/flask-and-lamp/issues/149).
+
+## Family Preview RC2 · 29 December 2026
+
+- Follow the [candidate guide](release-candidate.md) for a tagged Git checkout. The detailed setup reference previously selected main. The launcher now warns before a new installation from an extracted folder because guided recovery needs the Git revision. All 19 setup tests and the capacity checks passed locally.
+- A failed replacement used to clear the picture and description in the editing form. The offline Chromium regression reproduced the loss, then passed after the fix. A valid replacement requires a fresh description. The Australian kit contains the same organiser. Only that file changed inside the kit.
+- On Fedora, the first disposable recovery trial hit container DNS timeouts alongside exhausted file watchers. Releasing temporary test agents and restarting the test portal restored service. The revised rehearsal only creates its test keyrings when needed and releases them before the restored classroom starts. A fresh unattended run verified the original HTTPS issuer, a fictional 50% score, the saved planner and an offline restored classroom. The host limits stayed unchanged.
+- See the [RC2 release record](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) for checks on the published revision. Independent recovery, privacy review, signed upgrades, physical printing and assistive technology trials remain open.
+
 
 ## HTTPS setup and certificate recovery · 29 December 2026
 
@@ -345,7 +354,7 @@ python tests/pilot.py
 python tests/multi_router.py
 ```
 
-To repeat the cross-browser checks, start the [local stack](../README.md#start-on-one-computer) first. Use the same virtual environment, with the Playwright system libraries available.
+To repeat the cross-browser checks, start the [local stack](../README.md#set-up-with-the-https-guide) first. Use the same virtual environment, with the Playwright system libraries available.
 
 ```sh
 python -m playwright install --only-shell chromium firefox webkit
@@ -470,7 +479,7 @@ The portal, parent guide and three starter activities run with Kolibri 0.19.5. F
 ## Next session
 
 1. Repeat the family walkthrough on a physical phone. Check touch targets, sign-out, zoom, assistive technology and translated guidance. Verify importing through the administrator interface.
-2. Before using personal data, test encrypted access, protected backup storage and recovery on a separate host. Review privacy defaults. Confirm a license for the original project files before accepting contributions.
+2. Before using personal data, test encrypted access, protected backup storage and recovery on a separate host. Review privacy defaults. Check [project terms and contributor permissions](permissions.md) before accepting contributions.
 3. With families, decide which parental controls are useful, including resource approvals, schedules and individual guardian access. Keep learners informed about what adults see.
 4. For redundancy, define acceptable downtime and data loss. Test recovery to a replacement host before adding automatic failover. Simulate a failed primary and a network partition. Verify only one writer, content availability, progress integrity and safe return of the original host.
 
