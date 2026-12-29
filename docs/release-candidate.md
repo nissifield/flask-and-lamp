@@ -1,6 +1,12 @@
-# Family preview RC2 review
+# Family preview RC3 review
 
-**Published prerelease for engineering review with fictional records only.** Use the [RC2 source folder](https://github.com/nissifield/flask-and-lamp/tree/family-preview-rc2) for the steps below. The [development review](handoff.md) covers later changes. There is no signed release, migration recommendation or permission to recruit families. See the [RC2 release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) for the exact revision and test results. [Issue #32](https://github.com/nissifield/flask-and-lamp/issues/32) retains the earlier review history.
+**Published prerelease for engineering review with fictional records only.** Use the [RC3 source folder](https://github.com/nissifield/flask-and-lamp/tree/family-preview-rc3) for the steps below. The [development review](handoff.md) covers later changes. There is no signed release, migration recommendation or permission to recruit families. See the [RC3 release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc3) for the exact revision and test results. [Issue #32](https://github.com/nissifield/flask-and-lamp/issues/32) retains the earlier review history.
+
+## Start with a lesson
+
+Extract the full RC3 source ZIP and open [the educator demo](educator-demo.html). The [meeting guide](educator-demo.md) covers the lesson file, printing, Australian planning and a Philippine school portfolio. Use invented details. The smaller Australian kit has its own starting page and does not contain the educator demo.
+
+[Watch the paper bridge videos](demo/paper-bridge.md). The classroom, planner and worksheets are separate. The filmed device controls are simulations. No live router or phone is needed.
 
 ## What to compare
 
@@ -14,11 +20,11 @@
 
 ## Review an exact revision
 
-Use an unused folder and an isolated machine. Copy the full source revision from the RC2 release notes. These steps check the committed files without starting services. The checks below use Python 3.10+, Git, GnuPG, OpenSSL and Poppler tools. On Ubuntu, add `poppler-utils` to the [prerequisite packages](ubuntu-setup.md#install-the-missing-tools).
+Use an unused folder and an isolated machine. Copy the full source revision from the RC3 release notes. These steps check the committed files without starting services. The checks below use Python 3.10+, Git, GnuPG, OpenSSL and Poppler tools. On Ubuntu, add `poppler-utils` to the [prerequisite packages](ubuntu-setup.md#install-the-missing-tools).
 
 ```sh
-git clone --single-branch --branch family-preview-rc2 https://github.com/nissifield/flask-and-lamp.git lamp-rc2
-cd lamp-rc2
+git clone --single-branch --branch family-preview-rc3 https://github.com/nissifield/flask-and-lamp.git lamp-rc3
+cd lamp-rc3
 git rev-parse HEAD
 ```
 
@@ -39,4 +45,4 @@ Expect a clean checkout, 51 PDFs, two kits and the two app manifests. The Austra
 
 - Keep the planner, web assets, gateway and worker on the same reviewed version. Saving a new year, provider content or evidence links can produce records older versions cannot read. Reverting the code alone may strand those records. Follow the [isolated upgrade and rollback rehearsal](upgrade.md) with a pre-change snapshot.
 - Check the [supported equipment](pilot-support.md), [security review](review.md) and [pilot worksheet](pilot-review.md). Record what was tested and what remains untested separately. Run [physical printing, screen-reader and phone checks](https://github.com/nissifield/flask-and-lamp/issues/131) on the same candidate.
-- Obtain independent review of privacy, accessibility, rights and teaching material. Verify signed upgrade continuity separately. Record a distinct owner decision before a tag, distribution, deployment or pilot. No appliance image or household-specific Android package is part of this candidate.
+- Obtain independent review of privacy, accessibility, rights and teaching material. Verify signed upgrade continuity separately. This prerelease covers source review. Any broader distribution, deployment or pilot needs a separate owner decision. No appliance image or household-specific Android package is part of this candidate.

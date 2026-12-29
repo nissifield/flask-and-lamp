@@ -1,9 +1,10 @@
 # Find the right Flask and Lamp guide
 
-**This folder is a development preview.** Use these instructions with the matching checkout. If you downloaded the published **Family Preview RC2**, use the [RC2 family guides](guides/README.md). RC2 does not include the new Linux wizard or the portable installer.
+**Family Preview RC3.** Use this guide for the RC3 checkout. The [RC2 family guides](guides/README.md) describe the earlier release without the new Linux setup wizard.
 
 | What would you like to do? | Start here |
 | --- | --- |
+| Show an educator one lesson and a family portfolio | [Open the demo](educator-demo.html) or [follow the meeting guide](educator-demo.md). |
 | Try the software without installing a classroom | Open [Start here](start-here.html) in your extracted folder. |
 | Use your own books or worksheets | [Start with your materials](own-materials.md) or [browse the printable examples](../materials/README.md). |
 | Plan a week and record progress | [Open the planner](parent-planner.md#open-a-private-session), then [plan a week](parent-planner.md#plan-a-family-week). |
