@@ -11,6 +11,7 @@ from parent import start, validate
 def check(page, home):
     names = ["Ari", "Lou"]
     people = [dict(name=n, goals=[], devices=[], lists=[], pauses=[]) for n in names]
+    people[0]["paperwork"] = "ph-school"
     def task(title, name="", day=1, done=False, optional=False):
         return dict(task=title, name=name, day=day, optional=optional, mode="Independent",
                     minutes=25, material="Private supply note", done=done)
@@ -20,7 +21,7 @@ def check(page, home):
         task("Visit https://example.org")])
     file = Path(home) / ".local/share/flask-and-lamp/parent/plan.json"
     file.parent.mkdir(mode=0o700, parents=True)
-    saved = json.dumps(validate(dict(people=people, lists=[], week=week))).encode()
+    saved = json.dumps(validate(dict(people=people, lists=[], week=week, paperwork="au-vic"))).encode()
     file.write_bytes(saved)
     file.chmod(0o600)
     server, link = start()

@@ -15,7 +15,7 @@ import time
 
 from pairings import Pairings
 from nextdns import Client, Publisher
-from plans import address, read_leases, validate, preview, guard_periods
+from plans import PAPERWORK, address, read_leases, validate, preview, guard_periods
 from router import fetch_leases
 from trial import Trial
 from storage import DATA, save
@@ -91,7 +91,7 @@ class Handler(BaseHTTPRequestHandler):
                     srv.opened = True
                     srv.key = secrets.token_urlsafe(32)
                     srv.until = time.monotonic() + 3600
-                    result = dict(key=srv.key, plan=srv.plan, leases=leases,
+                    result = dict(key=srv.key, plan=srv.plan, leases=leases, paperwork=PAPERWORK,
                                   pairings=pairings, nextdns=srv.connected,
                                   **{kind: items[0] if len(items) == 1 else None
                                      for kind, items in pairings.items()})
