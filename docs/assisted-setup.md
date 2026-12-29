@@ -2,7 +2,7 @@
 
 Use the [copyable prompt](../README.md#optional-setup-with-an-ai-assistant) in an assistant you trust on the Linux computer that will run the classroom. If the assistant cannot run commands, it can guide you one step at a time. [Set up without AI](first-run.md#choose-a-classroom-path) at any time. The classroom works without an AI account.
 
-Use the [development preview checkout](ubuntu-setup.md#get-the-project-folder) for these commands. Published RC2 has a [different terminal menu](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/first-run.md). For a [portable kit](portable-kit.md), verify it first and use the local wizard. That wizard loads the bundled software before starting Blank.
+Use the [development preview checkout](ubuntu-setup.md#get-the-project-folder) for these commands. For RC3, use the [matching instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/assisted-setup.md). RC2 has a [different terminal menu](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/first-run.md). For a [portable kit](portable-kit.md), verify it first and use the local wizard. That wizard loads the bundled software before starting Blank.
 
 ## Choose what to try
 

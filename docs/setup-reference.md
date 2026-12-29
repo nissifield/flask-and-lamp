@@ -4,7 +4,7 @@
 
 ## Flask and Lamp
 
-This reference covers the development preview. Use fictional accounts. For the published [Family Preview RC2](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/first-run.md), use the instructions in that release.
+This reference covers the development preview. Use fictional accounts. For the published [Family Preview RC3](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/first-run.md), use the instructions in that release.
 
 ## Learning together
 
