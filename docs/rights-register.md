@@ -35,6 +35,21 @@ The register below supplies the review questions for those files. The source and
 | seed | Fetched by Kolibri, referenced by assessment | [A Tiny Seed](https://bookdash.org/books/a-tiny-seed/) and [creators](family-appliance.md#book-dash-credits) | [Book Dash CC BY 4.0 lead](https://bookdash.org/who-we-are/open-content-partners/) | Confirm installed text and art, creator credits and any adaptation or translation. |
 | hardware | Future appliance or recovery image only | [Proposed parts](family-appliance.md#before-distributing-a-kit) and supplier documentation needed | No final image or supplier list | Record exact board, firmware, bootloader, router packages, modifications, OS, applications and content. Check all notices, build sources and offline access independently. |
 
+## Check a portable classroom ZIP
+
+Work in a trusted checkout of the exact build revision with Git, Python and Poppler installed. Use a private working folder. Replace `RECORDED_SHA256` with the full checksum saved separately by the builder. Run this before extracting the ZIP. Keep the report only if the command succeeds.
+
+```sh
+umask 077
+python3 -B tests/portable_rights.py ../classroom-kit.zip RECORDED_SHA256 --json > ../portable-review.json
+```
+
+- `members` lists every ZIP file relative to `Flask-and-Lamp/`, with its hash and a group for review. The check compares the source files with Git, allowing the builder’s local image IDs and offline pull settings in Compose. It checks both licence texts against recorded hashes and requires the credits, permissions, register and Android notice. Investigate any change before updating these checks.
+- `source_review` includes the two matching worksheet archives and their contents, plus the register’s credit and font checks. References to downloads such as books and the decoder describe build or setup inputs. Look in `members` to see what this ZIP carries.
+- `containers` records the declared registry pins and checks the actual OCI manifests, Linux processor, image config IDs and layer hashes. Compare each config ID with an independently verified image for that platform and pin. Inspect the software, notices and source for each layer separately. The checker leaves layers packed.
+
+The check runs offline and executes no kit code. CI uses its own build receipt to catch packaging mistakes. Verify the builder and checksum independently for a received copy. File groups help assign reviewers. **Distribution review remains pending** until the actual contents, permissions and source have been checked.
+
 ## Decisions to record
 
 - **Owner** — Keep the [approved scope](permissions.md#owner-decision-record) with each reviewed revision. Check contributor permissions, exclusions, exceptions and conflicts individually. Record package decisions separately.

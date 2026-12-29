@@ -87,6 +87,7 @@ jobs:
       - run: python3 classroom/week_templates.py
       - run: python3 -B tests/wizard.py
       - run: python3 -B tests/portable.py
+      - run: python3 -B tests/portable_rights_test.py
       - run: python3 tests/weekly.py
       - run: python3 tests/filters.py
       - run: python3 tests/hagezi.py
@@ -139,7 +140,9 @@ jobs:
         run: |
           umask 077
           kit=$(mktemp -d "$RUNNER_TEMP/kit.XXXXXXXX")
-          python3 -B classroom/portable.py build "$kit/classroom.zip"
+          python3 -B classroom/portable.py build "$kit/classroom.zip" > "$kit/receipt"
+          cat "$kit/receipt"
+          python3 -B tests/portable_rights.py "$kit/classroom.zip" "$(awk 'END {print $1}' "$kit/receipt")"
           unzip -q "$kit/classroom.zip" -d "$kit"
           cd "$kit/Flask-and-Lamp"
           test -x "Start Flask and Lamp.sh"
