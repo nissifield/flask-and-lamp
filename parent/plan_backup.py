@@ -50,20 +50,27 @@ def backup(path, directory, fingerprint):
     print(hashlib.sha256(encrypted).hexdigest(), target.name)
 
 
-def decrypted(archive, checksum):
+class PlannerMismatch(ValueError):
+    """The protected snapshot and independent private file differ."""
+
+
+def decrypted(archive, checksum, same_as=None):
     data = private_copy(archive)
     if hashlib.sha256(data).hexdigest() != checksum.lower():
         raise ValueError
     clear = subprocess.check_output([*GPG, "--max-output", str(8 * 1024 * 1024), "--decrypt"],
                                     input=data, stderr=subprocess.DEVNULL)
-    return checked(clear)
+    data = checked(clear)
+    if same_as is not None and data != private_copy(same_as):
+        raise PlannerMismatch
+    return data
 
 
-def restore(archive, checksum, directory):
+def restore(archive, checksum, directory, same_as=None):
     target = private(directory)
     if target == DATA.resolve() or any(target.iterdir()):
         raise ValueError
-    publish(target / "plan.json", decrypted(archive, checksum))
+    publish(target / "plan.json", decrypted(archive, checksum, same_as))
     print("Private plan recovered. Compare both years before returning to service.")
 
 
@@ -81,7 +88,7 @@ def main():
     for action in (load, verify):
         action.add_argument("archive", type=Path)
         action.add_argument("checksum", help="SHA-256 from a separate trusted record")
-    verify.add_argument("--same-as", type=Path, help="also require the exact saved private planner")
+        action.add_argument("--same-as", type=Path, help="also require the exact saved private planner")
     load.add_argument("directory", type=Path, help="empty private recovery directory outside Git")
     args = parser.parse_args()
     try:
@@ -91,12 +98,12 @@ def main():
         elif args.action == "backup":
             backup(args.plan, args.directory, args.fingerprint)
         elif args.action == "verify":
-            data = decrypted(args.archive, args.checksum)
-            if args.same_as is not None and data != private_copy(args.same_as):
-                parser.exit(4, "Planner copies differ. Keep both and check which changes are missing.\n")
+            decrypted(args.archive, args.checksum, args.same_as)
             print("Planner archive opened and passed the format checks. No planner was saved.")
         else:
-            restore(args.archive, args.checksum, args.directory)
+            restore(args.archive, args.checksum, args.directory, args.same_as)
+    except PlannerMismatch:
+        parser.exit(4, "Planner copies differ. Keep both and check which changes are missing.\n")
     except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, OverflowError,
             subprocess.SubprocessError):
         if args.action == "check":

@@ -65,16 +65,24 @@ def check(root):
     run(*verify, "--same-as", original)
     plan["week"]["windows"]["0"] = "Morning"
     original.write_text(json.dumps(plan))
-    mismatch = subprocess.run([*verify, "--same-as", original], capture_output=True)
-    assert mismatch.returncode == 4 and b"Morning" not in mismatch.stderr and not mismatch.stdout
+    for action in (verify, recover):
+        mismatch = subprocess.run([*action, "--same-as", original], capture_output=True)
+        assert mismatch.returncode == 4 and b"Morning" not in mismatch.stderr and not mismatch.stdout
+        run(*action, "--same-as", root / "missing", success=False)
     original.write_bytes(before)
     assert not list(dest.iterdir())
-    run(*recover)
+    run(*recover, "--same-as", original)
     recovered = dest / "plan.json"
     assert recovered.read_bytes() == before and recovered.stat().st_mode & 0o777 == 0o600
     run(*recover, success=False)
     assert original.read_bytes() == recovered.read_bytes() == before
     assert set(dest.iterdir()) == {recovered}
+    # Recovery still works when the original was lost with the failed device.
+    original.unlink()
+    separate = root / "without-original"
+    separate.mkdir(mode=0o700)
+    run(*CLI, "restore", archive, digest, separate)
+    assert (separate / "plan.json").read_bytes() == before
 
 
 if __name__ == "__main__":

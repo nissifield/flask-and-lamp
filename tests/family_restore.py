@@ -213,16 +213,23 @@ def check(folder):
         changed = bad / "different"
         changed.write_bytes(planner.read_bytes() + b" ")
         assert b"differs" in check_copies("--same-as", changed)
-        assert b"differs" in check_copies("--same-as", planner.with_name("earlier.json"))
+        earlier = planner.with_name("earlier.json")
+        assert b"differs" in check_copies("--same-as", earlier)
+        # An earlier verify cannot authorise staging a different snapshot later.
+        assert b"matched" in check_copies("--same-as", planner, success=True)
+        failed = run(*stage, "--same-as", earlier, data=confirm, success=False)
+        assert b"differs" in failed and b"Importing" not in failed and b"Alex" not in failed
         for problem in ("permissions", "missing", "link"):
             check_copies("--same-as", bad / problem)
+            run(*stage, "--same-as", bad / problem, data=confirm, success=False)
         assert b"latest work still need checking" in check_copies(success=True)
-        assert b"matched the selected private file" in check_copies("--same-as", planner, success=True)
         assert initial == {path: path.read_bytes() for path in copies.iterdir()}
         assert not list(work.iterdir())
         run("podman", "volume", "exists", target, success=False)
         run("podman", "volume", "exists", target + "_tls", success=False)
-        assert b"Staged only" in run(*stage, data=confirm)
+        staged = subprocess.run([*stage, "--same-as", planner.relative_to(folder)], cwd=folder,
+                                input=confirm, capture_output=True, check=True).stdout
+        assert b"Staged only" in staged and b"matched the selected private file" in staged
         assert (work / "planner/plan.json").read_bytes() == planner.read_bytes()
         assert not (work / "planner/original-week.txt").exists()
         original = folder / "separate-week.txt"

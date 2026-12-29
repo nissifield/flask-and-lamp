@@ -126,6 +126,8 @@ python3 -B classroom/family_restore.py stage "$BACKUP_DIR" --project lamptrial \
   --work "$WORK" --receipt "$RECEIPT" --root "$PUBLIC_ROOT" --required-gib 8
 ```
 
+If you used a frozen plan for verification, add `--same-as "$PLAN"` to the **stage** command too. Use the same private file on protected storage. The earlier check is not remembered. If the file is missing, unreadable or different, staging stops before saving a readable planner or creating either volume. Without this option, check the latest changes against your separate records before switching.
+
 Check both new volume names and the empty work folder before typing the project name to confirm. Enter cancels. The helper checks the checkout revision, independent receipts, keys, database, original issuer and planner format. It stages two new volumes and `$WORK/planner/plan.json`. It never starts a second server or replaces an existing volume. If a check fails or you need to pause, leave any partial copies isolated. Correct the problem and use a fresh workspace and project name. For missing or changed trust material, stop and follow [certificate recovery](classroom-https.md#recovery). Never bypass a browser warning.
 
 ## Isolated comparison
