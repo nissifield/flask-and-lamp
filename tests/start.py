@@ -124,6 +124,103 @@ class Guide(unittest.TestCase):
         self.assertNotIn('secret-fixture', log.getvalue())
         return log.getvalue()
 
+    def assistant(self, *args, expected=0):
+        log = StringIO()
+        self.actions.clear()
+        with (patch('builtins.input', side_effect=AssertionError('Unexpected menu prompt')),
+              redirect_stdout(log), redirect_stderr(log)):
+            result = start.main(list(args))
+        self.assertEqual(result, expected, log.getvalue())
+        self.assertNotIn('secret-fixture', log.getvalue())
+        return log.getvalue()
+
+    def test_assisted_check_and_demo(self):
+        self.assertIn('Ready for a new', self.assistant('--check'))
+        self.assertEqual(os.listdir(self.home), [])
+        self.assertFalse(self.actions)
+        self.assertIn('Coach', self.assistant('--create', 'demo'))
+        self.assertEqual(self.actions, ['start', 'install'])
+        original = self.file.read_bytes()
+        original_open = Path.open
+
+        def private_open(path, *args, **kwargs):
+            self.assertNotEqual(path, self.file)
+            return original_open(path, *args, **kwargs)
+
+        with patch.object(Path, 'open', private_open):
+            self.assertIn('Existing local classroom verified', self.assistant('--check'))
+        self.assertFalse(self.actions)
+        for choice in ('blank', 'demo'):
+            self.assistant('--create', choice, expected=1)
+            self.assertFalse(self.actions)
+        self.assertEqual(original, self.file.read_bytes())
+
+    def test_assisted_blank_and_manual_account(self):
+        log = self.assistant('--create', 'blank')
+        self.assertEqual(self.actions, ['start'])
+        self.assertEqual(self.verified, ['https'])
+        self.assertIn('first person', log)
+        self.assertNotIn('The Good Samaritan', log)
+        self.assertFalse(self.file.exists())
+        self.assertIn('Parent action needed', self.assistant('--check'))
+        self.assertFalse(self.actions)
+        self.state = 'LAMP_READY'
+        self.assertIn('administrator account', self.assistant('--check'))
+        self.assertFalse(self.actions)
+        self.assertFalse(self.file.exists())
+        self.assistant('--create', 'demo', expected=1)
+        self.assertFalse(self.actions)
+
+    def test_assisted_interruption_never_retries(self):
+        self.interrupt = 'before'
+        self.assistant('--create', 'demo', expected=1)
+        self.assertIn('interrupted demo', self.assistant('--check'))
+        self.assertFalse(self.actions)
+        install.save_accounts(self.file, {'fictional': 'secret-fixture'})
+        self.assertIn('disagree', self.assistant('--check', expected=1))
+        self.assertFalse(self.actions)
+
+    def test_assisted_check_preserves_trust_and_storage(self):
+        self.assistant('--create', 'demo')
+        self.ca = self.roots[1]
+        self.assistant('--check', expected=1)
+        self.assertEqual(self.cert.read_text(), self.roots[0])
+        self.assertFalse(self.actions)
+        self.ca = self.roots[0]
+        self.service = ''
+        self.assistant('--check', expected=1)
+        self.assertFalse(self.actions)
+        self.service = 'flask-and-lamp_kolibri_1'
+        self.address = '0.0.0.0'
+        self.assistant('--check', expected=1)
+        self.cert.unlink()
+        self.assistant('--check', expected=1)
+        self.assertFalse(self.cert.exists())
+        self.assertFalse(self.actions)
+        self.assertEqual(self.verified, ['https', 'https'])
+
+    def test_assisted_creation_rechecks_conflicts(self):
+        self.assistant('--check')
+        self.service = 'pre-existing-project'
+        for args in (('--check',), ('--create', 'demo'), ('--create', 'blank')):
+            self.assistant(*args, expected=1)
+            self.assertFalse(self.actions)
+        self.service = ''
+        with patch('shutil.which', return_value=None):
+            self.assertIn('Missing podman', self.assistant('--check', expected=1))
+        with patch.dict(os.environ, {'PORTAL_IP': '192.0.2.10'}):
+            self.assertIn('Custom', self.assistant('--create', 'blank', expected=1))
+        with patch('subprocess.check_output', side_effect=['wrong version', 'true ' + self.home]):
+            self.assertIn('1.6.0', self.assistant('--create', 'demo', expected=1))
+        self.assertFalse(self.actions)
+
+    def test_assisted_arguments_are_explicit(self):
+        for args in (['--c', 'demo'], ['--create'], ['--create', 'other'],
+                     ['--check', '--create', 'blank'], ['--create', 'blank', '--create', 'demo']):
+            with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
+                start.main(args)
+        self.assertFalse(self.actions)
+
     def test_offline_and_optional(self):
         with patch('shutil.which', side_effect=AssertionError('should not need installed tools')):
             self.assertIn('start-here.html', self.visit(['1']))

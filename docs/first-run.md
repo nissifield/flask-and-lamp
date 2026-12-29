@@ -8,6 +8,8 @@ From the extracted project folder, double-click [start-here.html](start-here.htm
 
 After the picnic, follow **Record the lesson and review it** on the [offline start page](start-here.html#record). The observation stays in that tab until you save a file. Reopen a test copy before closing the original. A printed sheet stays on paper. The classroom holds submitted digital lessons. The [private planner](parent-planner.md) has its own sign-in and storage. None requires a cloud account, subscription, AI assistant or household device controls.
 
+**Using an AI assistant?** [Copy the setup prompt](../README.md#optional-setup-with-an-ai-assistant) for a demo or blank classroom. [Check an existing installation](assisted-setup.md#if-the-check-finds-an-existing-classroom) before starting again. The menu below works without AI.
+
 ## Choose a classroom path
 
 **First time?** Start on this computer only. For guided recovery, use the Git checkout described below. An extracted ZIP works for offline lessons but cannot identify the software revision. Follow the [Ubuntu 24.04 x86-64 checklist](ubuntu-setup.md) to check memory and disk space and install the tools. It uses a regular Linux account, Python 3.10 or newer, rootless Podman, podman-compose 1.6.0 and curl. See the [equipment table](pilot-support.md) for the results so far.

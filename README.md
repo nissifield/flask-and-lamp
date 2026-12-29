@@ -77,6 +77,8 @@ For a tutor, [prepare a handover](https://github.com/nissifield/flask-and-lamp/b
 
 ## Guides and setup
 
+**Linux setup preview on this branch** · [Open the local setup wizard](docs/parent-setup.md) after preparing the computer. The [USB kit](docs/portable-kit.md) is for private testing.
+
 [Parent](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/parent.md) · [Learner](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/learner.md) · [Educator](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/educator.md) · [Administrator](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/administrator.md) · [Troubleshooting](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/help.md)
 
 These [draft guides](https://github.com/nissifield/flask-and-lamp/pull/144) cover RC2. Follow the setup instructions for the version you downloaded.
@@ -85,16 +87,22 @@ These [draft guides](https://github.com/nissifield/flask-and-lamp/pull/144) cove
 - **Classroom.** For a new RC2 installation, follow the [Ubuntu checklist](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/ubuntu-setup.md) and [guided setup](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/first-run.md). Use a Git checkout for recovery. Verify the HTTPS certificate before signing in. Stop if the browser shows a warning.
 - **Existing installation.** Keep the original project folder and storage. Read the [recovery guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/recovery.md) before changing versions.
 
+### Optional setup with an AI assistant
+
 **AI assistance is optional.** If you already use an assistant on your computer, try this setup prompt.
 
 ```text
-Help me set up https://github.com/nissifield/flask-and-lamp on Linux.
-Read the setup guide for my version. Check for an existing installation first.
-Keep existing files and accounts intact. Explain the choices in plain language.
-Ask before installing software or opening network access. Keep it local.
-Do not read passwords, family records or account files. Let me verify the
-certificate and sign in privately. Show me how to check that setup worked.
+Help me set up https://github.com/nissifield/flask-and-lamp on this computer.
+Read docs/assisted-setup.md first. Run python3 -B classroom/start.py --check.
+Keep any existing classroom and files intact. If this is a new setup,
+explain Demo and Blank and let me choose. Ask before installing system tools.
+Keep it local. Never read my passwords or account files or change browser trust.
+Verify the classroom, then show me how to finish privately in plain language.
 ```
+
+[What the assistant will do](docs/assisted-setup.md) · [Finish privately](docs/assisted-setup.md#finish-privately) · [Set up without AI](docs/first-run.md#choose-a-classroom-path)
+
+An assistant without computer access can walk you through the steps. You can use the classroom without AI after setup.
 
 ## Private access away from home
 
