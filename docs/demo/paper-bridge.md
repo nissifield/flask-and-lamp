@@ -8,7 +8,7 @@ A paper bridge spans two books. A parent moves a lesson to Wednesday, finds a pr
 
 To follow the example, extract the [full RC3 source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc3.zip) and open `docs/educator-demo.html` in a browser. Use fictional records. Confirm document requirements with your authority or school.
 
-The video combines separate tools. The searchable print shelf, practice quiz, control simulator and side-by-side My Lamp screens use a local presentation setup. These screens are not bundled with the release. The short focuses on the experiment and the educator invitation.
+The video combines separate tools. The searchable print shelf, practice quiz, control simulator and side-by-side My Lamp screens use a local presentation setup. Try these screens in the [interactive family demo](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/family-demo.zip). They are separate from the RC3 source ZIP. The short focuses on the experiment and the educator invitation.
 
 ## Full transcript
 
