@@ -2,6 +2,16 @@
 
 Use the [open issues](https://github.com/nissifield/flask-and-lamp/issues?q=is%3Aissue+is%3Aopen) for current decisions. This guide groups the checks for the development preview. The [RC3 review](release-candidate.md) covers the published prerelease.
 
+## What to try in the combined build
+
+Check a fresh copy with invented learners. Use the [published downloads](demo/README.md) to demonstrate RC3. Use this checkout to repeat the later checks below.
+
+1. [Check the computer](parent-setup.md). Find the recovery warning on a source ZIP. Verify the public certificate before trust. Compare [the two releases](upgrade.md) before changing a working installation.
+2. [Plan a week](parent-planner.md) for two learners. Add practice to the same week and confirm that the other learner’s tasks remain. Compare the class report in a separate signed-in Coach tab. Results still need an adult to check them.
+3. [Choose a portfolio](educator-demo.md), leave out private notes and review the output. End the session before switching adults. Try the [editable PDF practice files](../tests/pdf-forms.md) separately.
+4. [Record and check separate files](recovery-files.html) before trying [the complete recovery rehearsal](recovery-check.md). A file match cannot establish that a backup opens.
+5. Use the [family trial worksheet](family-trial.md) and [compare eight tasks offline](family-trial-results.html). Keep fictional rehearsals separate from independent trials. Record untested combinations honestly.
+
 ## Before relying on the software
 
 | Start with | What to try with fictional records | What still needs a person to check |

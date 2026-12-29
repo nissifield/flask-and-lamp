@@ -11,6 +11,14 @@ For family instructions, [choose a guide](README.md). Use fictional records and 
 
 **Documentation check at `a703989`.** A blank HTTPS classroom reopened at first setup in a fresh Podman project on the same host. Both ports verified against the original certificate after restoring both volumes. This check did not use learner accounts.
 
+## Combined build under review
+
+This branch joins the family preview through [#205](https://github.com/nissifield/flask-and-lamp/pull/205) and the public branch at `e5f33ef`. It keeps the newer classroom routes, planner, corrected worksheets and themes, plus the public demonstration downloads. [Choose checks by family task](issue-review.md). The earlier pull requests overlap. Compare commit ancestry and file changes before applying an older patch.
+
+On the integrated development build, the isolated HTTPS rehearsal retained the original issuer, matching planner and fictional 50% result after a restore to a separate project. A stale planner stopped staging. Both projects ran on one Linux host. The classroom logged a missing `ip` command during initialisation. The network isolation and browser checks passed. Recheck on different equipment.
+
+The permission-free Pixel 6 Pro test apps passed the parent planner and My Lamp rehearsals and were removed. They do not establish release signing, a managed device upgrade, remote controls or independent TalkBack use. The [workspace](workspace-validation.md) stays disabled. The local office round trip and isolated file restore checks do not prove live editing, moderation or hardware requirements.
+
 ## Reproduce the family pilot
 
 Use a disposable Linux x86-64 test account with Python 3.10+, rootless Podman, curl, OpenSSH client tools and a running systemd user session. The router simulation creates a temporary timer in that session. Use a machine with the Chromium system libraries installed. The classroom trial needs internet for downloads and free loopback ports 8080 and 8081. It creates its own project. Never run the trial against a household classroom.

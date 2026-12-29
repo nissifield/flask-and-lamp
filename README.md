@@ -145,12 +145,12 @@ With a compatible setup, the [parent app](docs/android.md) and [My Lamp](docs/my
 - Keep the classroom on your private network. Never forward its ports to the internet. Keep personal files out of the shared resource library. Keep independent households on separate installations.
 - Adults decide how to assess work. The RC3 planner can record a [private note about AI assistance](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/parent-planner.md#record-an-optional-declaration-about-assistance). It does not send submissions to an AI service for marking.
 - [Check what to leave out of a support request](docs/private-sharing.md).
-- **Back up the classroom, planner and offline evidence separately.** Keep readable exports private. Protect evidence backups with a passphrase and keep original photos separately. [Practise restoring fictional records](docs/guides/recovery.md) before relying on a backup.
+- **Back up the classroom, planner and offline evidence separately.** Keep readable exports private. Protect evidence backups with a passphrase and keep original photos separately. [Practise restoring fictional records](docs/recovery-check.md) before relying on a backup.
 
 ## What’s next
 
 - **Education partners.** We’re exploring [independent resource repositories](https://github.com/nissifield/flask-and-lamp/issues/196) and easier ways to arrange tutoring. Families will choose what to share.
-- **Forms and review packs.** We’re exploring [regional defaults, editable Word and PDF forms](https://github.com/nissifield/flask-and-lamp/issues/149) and a guided review pack. This preview can [export one supported Victorian subject plan](docs/australian-home-education.md#make-a-victorian-subject-plan-in-word) for editing in Word.
+- **Forms and review packs.** We’re exploring [regional defaults, editable Word and PDF forms](https://github.com/nissifield/flask-and-lamp/issues/149) and a guided review pack. This preview can [export one supported Victorian subject plan](docs/australian-home-education.md#make-a-victorian-subject-plan-in-word) for editing in Word. The [offline PDF editor](docs/pdf-practice.html) works only with its A4 and US Letter practice records.
 - **Optional hosting.** A hosted classroom is a long-term idea for families who prefer to skip server maintenance. The self-hosted option stays free.
 - **Decentralised Education and Family Sovereignty.** The [long-term roadmap](https://github.com/nissifield/flask-and-lamp/issues/135) covers portable records, independent recovery, signed curriculum packs and optional verification of portfolios. Families, churches and co-ops could run their own hubs and exchange approved resources privately. Joining a network would be optional.
 
