@@ -410,7 +410,11 @@ Filter by milestone, date or status, then select individual records. Choose a fa
 
 ### Compare a Kolibri result with paper work
 
-Open **Learning plan and progress → Review work and prepare a handover → Compare a Kolibri quiz or lesson** on the learner’s profile. Create a milestone first if needed. In the local classroom, sign in separately as the authorised coach and choose the class. Check **Coach → Quizzes** for a submission or **Coach → Lessons** for progress. Confirm the individual learner before recording anything. The planner has no classroom connection. It never needs a password, roster, screenshot or report upload.
+Open **Learning plan and progress → Review work and prepare a handover → Compare a Kolibri quiz or lesson** on the learner’s profile. Create a milestone first if needed. In the local classroom, sign in separately as the authorised coach and choose the class. Check **Coach → Quizzes** for a submission or **Coach → Lessons** for progress. Confirm the individual learner before recording anything. You never need to give the planner a classroom password, roster, screenshot or report upload.
+
+**Reopen a report in the browser.** In Kolibri Coach, choose a class and open a quiz or lesson summary. Before choosing a learner, copy the address. Under **Reopen a quiz or lesson report**, paste it and check the computer shown on the link. Only open a classroom you recognise. Sign in if needed and verify the learner. The planner never fetches results. The address clears on cancelling the comparison, changing profiles or signing out. Clear the clipboard and close the other tab on a shared computer.
+
+This shortcut recognises English Kolibri 0.19.5 summary links on HTTPS port 8080 using localhost, 127.0.0.1 or a private home IPv4 address. For other installations and the Android app use your classroom bookmark. Stop if there is a certificate warning.
 
 1. Choose a milestone. Enter a short task title and the edition and attempt if known. Use the same wording as on the paper so the references can be compared. Keep personal details out of references.
 2. Record what you actually saw and the work date, when known. Enter a whole percentage only if reported. A submitted quiz showing 0% gets a zero. A submitted but unmarked quiz keeps a blank score. A started or completed lesson has no score here. Choose **No attempt seen** for an absent result, or **Unknown or stale** when you cannot confirm it. Those choices and an unknown date allow inspection only.

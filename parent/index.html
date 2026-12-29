@@ -474,6 +474,13 @@
 <summary>Compare a Kolibri quiz or lesson</summary>
 <p id="coach-learner"></p>
 <p id="coach-local" hidden><a href="https://localhost:8080/en/coach/" target="_blank" rel="noopener noreferrer">Open Kolibri Coach on this computer in a new tab</a>. For other installations, use your usual classroom bookmark. Stop if you see a certificate warning.</p>
+<details id="coach-link-panel" hidden>
+<summary>Reopen a quiz or lesson report</summary>
+<p>Paste the report address from your own signed-in Coach tab. Use the class summary, before choosing a learner. Check the classroom address before opening. Your browser may keep a history.</p>
+<label>Local report address<input id="coach-address" type="text" maxlength="200" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="coach-address-note"></label>
+<p id="coach-address-note" role="status"></p>
+<a id="coach-report-link" hidden target="_blank" rel="noopener noreferrer"></a>
+</details>
 <p>In your local classroom open <b>Coach → Quizzes</b> or <b>Coach → Lessons</b>. Choose the class and activity, then check the learner and work date. Compare one observation here. Keep both accounts private and sign out of both tools afterwards.</p>
 <form id="coach-form" autocomplete="off">
 <label>Milestone<select id="coach-goal" required></select></label>

@@ -921,7 +921,41 @@ function coachOptions() {
     ...[...states, 'No attempt seen', 'Unknown or stale'].map(state => new Option(state, state)));
   coachScore();
 }
+// Accept only Kolibri 0.19.5 class summaries. A report address never
+// enters a record, the comparison form, a planner request or a downloaded copy.
+function coachLink() {
+  const address = el('coach-address').value;
+  const link = el('coach-report-link'), status = el('coach-address-note');
+  link.hidden = true;
+  link.removeAttribute('href');
+  link.textContent = '';
+  status.textContent = '';
+  if (!address || window.LampNative) return;
+  const match = /^https:\/\/(localhost|[0-9.]+):8080\/en\/coach\/#\/([a-f0-9]{32})\/(quizzes|lessons)\/([a-f0-9]{32})(?:\/(tabReport|tabReports|tabLearners))?\/?$/.exec(address);
+  function local(host) {
+    if (host === 'localhost' || host === '127.0.0.1') return true;
+    const octets = host.split('.');
+    if (octets.length !== 4 || octets.some(s => !/^(0|[1-9][0-9]{0,2})$/.test(s) || +s > 255)) return false;
+    const [a,b] = octets.map(Number);
+    return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+  }
+  if (!match || !local(match[1])) {
+    status.textContent = 'Use your local HTTPS class report on port 8080. For other addresses, open Coach from your bookmark.';
+    return;
+  }
+  const [, host, group, kind, activity] = match;
+  const quiz = kind === 'quizzes';
+  // Rebuild the summary route without learner identifiers or display options.
+  link.href = 'https://' + host + ':8080/en/coach/#/' + group + '/' + kind + '/' + activity;
+  link.textContent = 'Open ' + (quiz ? 'quiz' : 'lesson') + ' report on ' + host + ' in a new tab';
+  link.hidden = false;
+  status.textContent = 'Confirm the class and learner in Coach. The planner does not read results or save this address.';
+}
+el('coach-address').oninput = coachLink;
 function clearComparison() {
+  el('coach-link-panel').open = false;
+  el('coach-address').value = '';
+  coachLink();
   resetComparison();
   el('coach-form').reset();
   coachOptions();
@@ -1606,7 +1640,7 @@ function showPortfolio(goals) {
   showMarking(goals);
   resetPractice(goals);
   el('portfolio').hidden = !goals.length;
-  el('coach-local').hidden = !!window.LampNative;
+  el('coach-local').hidden = el('coach-link-panel').hidden = !!window.LampNative;
   el('coach-check').open = false;
   el('coach-learner').textContent = goals.length ? 'Check the classroom record for ' + plan.people[selected].name + '.' : '';
   el('coach-goal').replaceChildren(...goals.map((g, i) => new Option(g.task, i)));

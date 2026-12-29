@@ -144,6 +144,41 @@ def exercise(page, home, apply_week):
         expect(coach).to_have_attribute("href", "https://localhost:8080/en/coach/")
         expect(coach).to_have_attribute("rel", "noopener noreferrer")
         expect(coach).to_have_attribute("target", "_blank")
+        page.press("#coach-link-panel > summary", "Enter")
+        address, report = page.locator("#coach-address"), page.locator("#coach-report-link")
+        route = ":8080/en/coach/#/" + "b" * 32 + "/quizzes/" + "c" * 32
+        for host in ("localhost", "127.0.0.1", "192.168.0.8", "172.16.0.10", "10.0.0.8"):
+            summary = "https://" + host + route
+            address.fill(summary + "/tabReport")
+            expect(report).to_have_attribute("href", summary)
+            expect(report).to_have_attribute("rel", "noopener noreferrer")
+            expect(report).to_have_attribute("target", "_blank")
+            expect(report).to_contain_text(host)
+        for invalid in ("https://example.org" + route, "http://localhost" + route,
+                        "https://192.168.0.256" + route, summary + "/learners/" + "a" * 32,
+                        summary + "?extra=1", summary.replace("8080", "8443")):
+            address.fill(invalid)
+            expect(report).to_be_hidden()
+            assert report.get_attribute("href") is None
+        address.fill(summary.replace("quizzes", "lessons") + "/tabReports")
+        expect(report).to_have_attribute("href", summary.replace("quizzes", "lessons"))
+        # Intercept the tab before navigation. No classroom or network needed.
+        def mock_coach(route):
+            route.fulfill(content_type="text/html", body="<p>Fictional classroom</p>")
+
+        page.context.route("https://**/*", mock_coach)
+        try:
+            with page.context.expect_page() as opened:
+                report.press("Enter")
+            classroom = opened.value
+            expect(classroom.locator("p")).to_have_text("Fictional classroom")
+            assert classroom.evaluate("!window.opener && !document.referrer")
+            classroom.close()
+        finally:
+            page.context.unroute("https://**/*", mock_coach)
+        page.press("#coach-clear", "Enter")
+        expect(address).to_have_value("")
+        assert report.get_attribute("href") is None
         expect(page.locator("#work-kolibri")).to_contain_text("No score recorded")
         page.select_option("#work-filter", "Unreturned")
         expect(page.locator("#work-kolibri")).to_contain_text("Classroom progress is unknown")
