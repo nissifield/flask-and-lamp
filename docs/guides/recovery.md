@@ -2,17 +2,25 @@
 
 [All guides](README.md) · Family Preview RC2
 
-**Start with what you use.** A family using only paper and the offline organiser can stop after the first section. If the classroom computer failed, keep every surviving copy and go to [recover on another computer](#recover-on-another-computer).
+**Choose what to protect.** For paper and the offline organiser, use the first section. For the [planner alone](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#encrypted-planner-snapshot), follow the planner backup instructions. If the classroom computer failed, keep every surviving copy and go to [recover on another computer](#recover-on-another-computer).
 
 ## Keep each learner’s work
 
 1. Save paper work in a dated folder. Keep original photographs, scans and other files on protected storage. A note about where a file lives cannot replace it.
 2. In `docs/evidence-review.html`, check **Current learner**. Finish adding or saving any draft. Open **Protect or reopen a backup with pictures**.
-3. Enter a unique passphrase of at least 14 characters twice. Store it separately. There is no reset. To keep pictures, tick **Include this learner’s attached pictures and descriptions**. The limit is 12 resized pictures and 16 MiB in total.
+3. Enter a unique passphrase of at least 14 characters twice. Store it separately. There is no reset. Spaces at either end do not count towards the minimum. To keep pictures, tick **Include this learner’s attached pictures and descriptions**. The limit is 12 resized pictures and 16 MiB in total.
 4. Choose **Save encrypted backup**. Find the downloaded `.lamp` file. It includes all saved entries for that learner, even outside the review dates. Keep a second copy away from the computer.
 5. Leave the original tab open. In a fresh organiser tab, choose the file, enter the passphrase in the first box and select **Open as a separate learner**. Check a date, an observation and a picture. Repeat for each learner.
 
-**Keep working files private.** A readable evidence JSON file includes private notes and leaves out pictures. A PDF shows the chosen review pages and cannot reopen the working record. Save any standalone learning plans separately. Send only the copy you reviewed.
+### Which file should I open?
+
+| What you saved | How to use it |
+| --- | --- |
+| Encrypted `.lamp` backup | Reopen one learner’s work with the passphrase. Pictures are included only if you selected them. |
+| Evidence JSON | Use **Save or reopen a private working file**. Anyone with the file can read private notes. Pictures and print choices are left out. |
+| Review PDF | Open it in a PDF reader to check what you chose to share. It cannot restore the working record. |
+
+Keep original files, standalone plans and private backups separately. Send only the reviewed copy.
 
 ## Back up a classroom and planner
 
@@ -22,7 +30,7 @@ These steps cover the default local HTTPS classroom on Podman and a separate pri
 - **Certificates** — Protect the private keys that identify the classroom. Keep the original public `classroom.crt` separately.
 - **Planner** — Protect the saved `plan.json` with the week, goals and earlier attempts.
 
-The guided procedure makes **three encrypted copies**. Also protect the original login file, configuration, optional phone pairings and router settings separately. Keep the offline files above.
+The procedure makes **three encrypted copies**. Keep separate protected copies of the original login file, settings, phone pairing details, router configuration and offline files.
 
 ## Make and check the three copies
 

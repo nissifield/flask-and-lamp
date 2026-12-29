@@ -2,11 +2,11 @@
 
 *Flask and Lamp · Family Preview RC2* · [All guides](README.md)
 
-A tutor or co-op leader can work from a paper copy. The parent keeps the family records. Try this example with fictional work. You can do it without a classroom account.
+Practise a tutor or co-op handover with fictional work. Use a paper copy. The parent keeps the family records and logins.
 
 ## Agree on one question
 
-Ask the parent what the learner is practising, what help to offer and when to return feedback. Agree on a private way to exchange work. Ask for selected work only. The family keeps its logins, planner files and backups.
+Agree with the parent on the task, what help to offer, when to return feedback and how to exchange work privately.
 
 For this lesson, ask **Can the learner compare two results and explain what makes a test fair?**
 
@@ -31,12 +31,12 @@ If the learner used a tool or had help, ask them to explain their thinking. The 
 
 ## Ask for a selected handover
 
-A handover is a copy of the records the parent selects. Ask for just the work you need.
+Ask for a copy of just the work you need. The parent prepares it in the private planner. Never request a backup.
 
-1. In the private planner, the parent chooses one learner, opens **Learning plan and progress** and adds a milestone if needed. Under **Review work and prepare a handover**, they record the work and choose **Save record**.
-2. They set the dates, tick the relevant record and choose **Prepare for → Educator handover**. For example, enter “Maths tutor” under **Recipient role**, set **Return by** to Friday and ask “What should we practise next?”
-3. They choose **Ready for review** and read the preview. Feedback and next steps can reveal private details. Leave scores and task references out unless needed.
-4. They choose **Print selected handover** in the browser or **Save selected text**. The parent checks the saved or printed copy and delivers it privately. Nothing is sent automatically. Arrange a separate copy of the worksheet if needed.
+1. Choose one learner and open **Learning plan and progress**. Add a milestone if needed. Under **Review work and prepare a handover**, enter the work and choose **Save record**.
+2. Set the dates, tick the relevant record and choose **Prepare for → Educator handover**. Use a role such as “Maths tutor” instead of contact details. Add a return date and the question.
+3. Choose **Ready for review** and read the preview. Feedback and next steps can reveal private details. Leave scores and task references out unless needed.
+4. Choose **Print selected handover** in the browser or **Save selected text**. Check the copy and deliver it privately. Send the worksheet separately if needed. Nothing is sent automatically.
 
 ## Return a helpful comment
 

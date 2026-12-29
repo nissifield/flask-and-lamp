@@ -2,34 +2,38 @@
 
 [All guides](README.md) · Family Preview RC2
 
-**Save open work first.** Keep the original folder, accounts, certificates and backups. Never delete classroom storage or run the starter again to fix an existing classroom.
+**Save open work first.** Keep the original folder, accounts, certificates and backups. Never delete classroom storage or install a new classroom over an existing one.
 
 ## I can’t find a lesson or result
 
-**I see code instead of a lesson.** Download the [RC2 source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc2.zip). Extract everything. Open `docs/start-here.html` from that folder in a browser. Keep the other folders beside it.
+**I see code.** Extract the whole [RC2 ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc2.zip). Open `docs/start-here.html` in a browser.
 
-**The score is missing.** Check whether the learner used public practice, paper or a signed-in classroom quiz. Only the submitted classroom quiz creates a quiz result. Check the learner and class. Sign out before switching accounts. As the parent, open **Coach → Quizzes**. Leave a missing result unscored.
+**The score is missing.** Only a submitted classroom quiz creates a quiz result. Sign out of the learner account. As the parent, check the class and learner under **Coach → Quizzes**. Leave missing results unscored.
 
-**The plan is missing.** The private planner opens separately from the classroom. Use the same Linux account as before. If the one-use link has expired, close the old planner process after saving and [start a new session](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#open-a-private-session). Stop if an expected household profile is missing.
+**The plan is missing.** Open the planner with the original Linux account. For an expired link, save work, stop the planner with Ctrl+C and [start a new session](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#open-a-private-session). Stop if the expected profile is missing.
+
+**An activity is missing.** Check **Sheet for** and **Show**. Clear **Essentials only** to include optional work. To schedule a [saved lesson](materials.md#try-an-educators-lesson-pack), use **Plan this lesson**, then **Add to week**.
 
 ## I can’t save or print
 
-**The sample vanished.** Keep the original tab open if possible. Check **Current learner** and **Show all dates**. If you closed the tab, [reopen a saved file](recovery.md). Work kept only in a closed tab may be lost.
+**The sample vanished.** Check **Current learner** and **Show all dates**. Work kept only in a closed tab may be lost.
 
-**The picture is missing.** A JSON working file omits pictures. Check the original image or reopen a backup saved with pictures. Use a JPEG or PNG up to 4 MiB and add a description. After a failed replacement in RC2, check the previous picture before saving.
+**The backup won’t open.** Check [which file you have](recovery.md#which-file-should-i-open). For a `.lamp` file, use the first passphrase box only. Keep the original and try a known good copy.
 
-**Print is unavailable.** Finish any private draft. Select a sample within the dates, review the copy and tick the privacy confirmation. Use **Print or save PDF** on the page. After editing, check your choices again. For a cut-off worksheet, match the paper size and turn off browser headers and footers.
+**A picture is missing.** Evidence JSON omits pictures. Reopen a backup saved with pictures or attach the original JPEG or PNG, up to 4 MiB. Add a description. Check the previous picture after a failed replacement.
 
-**The wrong learner appears.** Stop before saving or printing. Cancel the print job. Check the learner, dates and selection. Remove any unwanted downloads and collect printed pages. Keep private notes and backup files with the adult.
+**Print is unavailable.** Complete the draft. Tick a sample within the dates, review the copy and confirm privacy. Choose **Print or save PDF**. Check the paper size and turn off browser headers and footers.
+
+**The wrong learner appears.** Stop. Cancel the print job and check the learner, dates and selection. Remove unwanted downloads and collect printed pages.
 
 ## I can’t connect
 
-**There’s a certificate warning.** Stop before signing in. Check the address, clock and Firefox profile. Ask the administrator to [verify the certificate](administrator.md#check-the-certificate-before-signing-in). Never bypass the warning.
+**Certificate warning.** Stop before signing in. Check the address, clock and Firefox profile. Ask the administrator to [verify the certificate](administrator.md#check-the-certificate-before-signing-in). Never bypass the warning.
 
-**The classroom is unavailable.** Try a paper lesson. On the original computer, use the original folder and account. Run `python3 classroom/start.py` and choose **3**. A stopped classroom needs its original start instructions. For a 502 error, interrupted setup or missing storage, follow [Return or recover](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/first-run.md#return-or-recover).
+**Classroom unavailable.** On the original computer, use the original folder and account. Run `python3 classroom/start.py` and choose **3**. For a stopped classroom, follow [the restart steps](administrator.md#return-to-the-classroom). For a 502 error, interrupted setup or missing storage, see [Return or recover](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/first-run.md#return-or-recover).
 
-**A second device won’t connect.** The address `localhost` means the device you’re using. Ask the administrator whether [home network access](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/classroom-https.md#open-the-classroom) is set up. Use the verified classroom address on the trusted network.
+**A second device won’t connect.** `localhost` means the device you’re using. Ask the administrator for the [verified home network address](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/classroom-https.md#open-the-classroom).
 
 ## Ask for help safely
 
-For an ordinary [bug report](https://github.com/nissifield/flask-and-lamp/issues/new/choose), include the version, device type, browser, steps with invented data and what you expected. Omit names, work samples, passwords, screenshots, logs and private links. If someone can see records they should not see, stop testing and [report it privately](https://github.com/nissifield/flask-and-lamp/security/advisories/new).
+If someone can see another person’s records, stop testing and [report it privately](https://github.com/nissifield/flask-and-lamp/security/advisories/new). For an ordinary [bug report](https://github.com/nissifield/flask-and-lamp/issues/new/choose), use [fictional details](../private-sharing.md). Omit names, work samples, passwords, logs and private links.

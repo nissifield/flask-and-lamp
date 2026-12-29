@@ -1,30 +1,36 @@
 # Flask and Lamp guides
 
-**Family Preview RC2** · [Get the release](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) · [Download the source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc2.zip)
+**Family Preview RC2** · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) · [Download the RC2 source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc2.zip)
 
-Use made-up names and practice work. These guides follow **family-preview-rc2**. If you downloaded `main` or another version, follow the instructions that came with it. Keep an existing installation and its records separate from this trial.
+**First visit?** Extract the whole ZIP. Open `docs/start-here.html` in a browser and choose **Try a lesson on paper**. Keep the folders together. No installation, account or internet connection is needed after downloading.
+
+Use made-up names and practice records. The lessons, assessments and PDFs demonstrate the software. Bring your own materials for teaching. Families can choose general or Christian resources.
 
 ## Start with one task
 
-- **[Parent guide](parent.md)** — Try a ten-minute picnic lesson, plan a week, save work and choose what to share.
-- **[Learner guide](learner.md)** — Share twelve slices, try a digital lesson and sign out. Give this page to the learner.
-- **[Educator guide](educator.md)** — Teach a paper bridge activity and return feedback without a family login.
-- **[Teaching materials](materials.md)** — Print a project or assessment, check the answer key and try a lesson pack.
-- **[Administrator guide](administrator.md)** — Set up the classroom, check the first result and manage access.
-- **[Backup and recovery](recovery.md)** — Make separate copies and check what came back.
-- **[Phones and family controls](devices.md)** — Choose an optional Android or router feature and understand its limits.
-- **[Troubleshooting](help.md)** — Find a missing score, reopen a file or get help safely.
+| I want to… | Open |
+| --- | --- |
+| Try a lesson, plan a week or share selected work | [Parent guide](parent.md) |
+| Give a learner simple instructions for paper and screen | [Learner guide](learner.md) |
+| Teach from a paper copy and return feedback privately | [Educator guide](educator.md) |
+| Find a printable project, answer guide or lesson pack | [Teaching materials](materials.md) |
+| Start the digital classroom or check a quiz result | [Administrator guide](administrator.md) |
+| Check that I can recover my records | [Backup and recovery](recovery.md) |
+| Use an optional Android app or router control | [Phones and family controls](devices.md) |
+| Find missing work or fix a connection | [Troubleshooting](help.md) |
 
 ## What do I need?
 
-**For paper or offline work**, extract the whole source ZIP. Open `docs/start-here.html` in a browser. Keep the folders together. The start page, printable lessons and evidence organiser work without a running classroom. Save your own files before closing a tab.
+| Task | What must be running? | Where is the work? |
+| --- | --- | --- |
+| Record a paper or practical activity | A browser with `docs/evidence-review.html` open | In that tab. [Save a separate file for each learner](recovery.md#keep-each-learners-work) before closing it. |
+| Save a week or import a lesson pack | The private planner, started by an adult | In the planner owner’s Linux account. A classroom login gives no access to it. |
+| Complete a digital lesson | The classroom computer and a connection to it | In Kolibri under the signed-in learner. Imported lessons work on the local network without internet. |
 
-**For digital lessons**, the classroom computer must be running. Other devices need a connection to it. Kolibri, the classroom software, stores lesson progress. Once the resources are imported, the home network can work without internet.
+The planner, classroom and offline files keep separate records. You can use them without phone controls, AI or a subscription.
 
-**For a saved weekly plan**, an adult starts the private planner separately. The classroom password does not open the planner. The planner, classroom and offline files each keep their own records.
+## Check your version
 
-You can use the learning tools without phone controls, an AI service or a subscription. The project is inspired by Christian faith. Choose activities that fit your family. The resources cover part of a teaching program.
+These guides follow **family-preview-rc2**. For a different version, follow the instructions in its folder. Try RC2 on a separate computer or Linux account. A second folder alone can still use the same saved records.
 
-## Find more material
-
-In the extracted folder, open `docs/year-map.html` for all four projects. Try `docs/teaching-links.html` for a shorter selection. Adults can find the [teaching guides](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/materials/README.md), [printable assessments](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/assessment.md) and [publisher example](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/provider-pilot.md) on GitHub. Links to GitHub need internet. To read these three references offline, open `materials/README.md`, `docs/assessment.md` or `docs/provider-pilot.md` in a text editor.
+Links to GitHub need internet. In the extracted RC2 folder you can read `materials/README.md`, `docs/assessment.md` and `docs/provider-pilot.md` in a text editor.
