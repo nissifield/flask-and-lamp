@@ -17,7 +17,7 @@
 
 (classroom_handlers) {
 	import allow_hosts
-	@portal path / /home.css /lamp.svg /guide.html /coop.html /coop.css /lessons.html /garden.html /providers.html /providers.css /sample-provider.json /sample-collection.json /sample-collection-correction.json /planning.html /planning.css /planning.js /assessment.html /assessment.css /assessment.js /term.html /term-two.html /term-three.html /term-four.html /term.css /term.js /lessons.css /preview/ /preview/*.png /preview/tour.css /preview/tour.js /family/ /family/family.css /family/family.js
+	@portal path / /theme.css /theme.js /home.css /lamp.svg /guide.html /coop.html /coop.css /lessons.html /garden.html /providers.html /providers.css /sample-provider.json /sample-collection.json /sample-collection-correction.json /planning.html /planning.css /planning.js /assessment.html /assessment.css /assessment.js /term.html /term-two.html /term-three.html /term-four.html /term.css /term.js /lessons.css /preview/ /preview/*.png /preview/tour.css /preview/tour.js /family/ /family/family.css /family/family.js
 	handle @portal {
 		root * /srv
 		header {

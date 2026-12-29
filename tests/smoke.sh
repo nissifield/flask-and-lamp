@@ -52,6 +52,8 @@ for step in 'Class coach' 'Device → Settings' 'Manage resources' 'Visible to l
   printf '%s\n' "$guide" | grep -Fq "$step" || { echo "Missing guide step: $step" >&2; exit 1; }
 done
 fetch_local -fsS "$base/home.css" >/dev/null
+fetch_local -fsS "$base/theme.css" | grep -q 'lamp-theme'
+fetch_local -fsS "$base/theme.js" | grep -q "flask-and-lamp.theme"
 fetch_local -fsS "$base/lamp.svg" >/dev/null
 fetch_local -fsS "$base/status/" >/dev/null
 destination=$(fetch_local -fsSL --proto-redir "=$scheme" -o /dev/null -w '%{url_effective}' "$base/redirectuser/")

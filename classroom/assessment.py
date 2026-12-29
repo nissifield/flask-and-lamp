@@ -11,6 +11,8 @@ from resources import questions
 
 PORTAL = Path(__file__).resolve().parents[1] / "portal"
 PAGE = PORTAL / "assessment.html"
+# Screen-only assets do not change the answer key or the archived paper edition.
+THEME = '<link rel="stylesheet" href="/theme.css">\n<script src="/theme.js"></script>\n'
 ARCHIVE = Path.home() / ".local/share/flask-and-lamp/assessments"
 
 
@@ -41,7 +43,7 @@ def learner_page():
     page = paste(page, "blanks", '<ol class="blanks">' + '<li>______</li>' * len(items) + '</ol>')
     page = re.sub(r'<span class="edition">[^<]*</span>', '<span class="edition"></span>', page)
     # The order and marking scheme are part of the edition. No answer flags in the learner HTML.
-    version = hashlib.sha256((page + json.dumps(questions)).encode()).hexdigest()[:12].upper()
+    version = hashlib.sha256((page.replace(THEME, "") + json.dumps(questions)).encode()).hexdigest()[:12].upper()
     code = "NEIGHBOR-" + version
     return code, page.replace('<span class="edition"></span>', f'<span class="edition">{code}</span>')
 
@@ -112,6 +114,7 @@ def archive(directory, code, page):
     if parent.is_symlink() or parent.stat().st_uid != os.getuid() or parent.stat().st_mode & 0o077:
         raise ValueError("Choose a private folder owned by this user.")
     # Inline local assets so an old pair of files still works after a portal update.
+    page = page.replace(THEME, "")
     for name in ("home.css", "assessment.css"):
         css = (PORTAL / name).read_text(encoding="utf-8")
         page = page.replace(f'<link rel="stylesheet" href="/{name}">', f"<style>{css}</style>")
