@@ -23,6 +23,12 @@
 <p>Edits save as drafts. Review and confirm each control before it affects a device.</p></div>
 <div><span id="mode-badge" class="badge">Drafts only</span><p id="saved" role="status"></p></div></div>
 <div id="message" role="status" tabindex="-1"></div>
+<dialog id="worksheet" aria-labelledby="worksheet-title" aria-describedby="worksheet-note">
+<div class="spread"><h2 id="worksheet-title"></h2>
+<button type="button" id="worksheet-close" autofocus>Close worksheet</button></div>
+<p id="worksheet-note">Save or print before closing or signing out. Your planner does not save these answers.</p>
+<div id="worksheet-page"></div>
+</dialog>
 <form id="planner-jump" aria-label="Planner shortcuts" class="line" hidden autocomplete="off">
 <label class="grow"><span id="jump-context"></span><select id="jump-to"></select></label>
 <button class="primary">Go</button>
@@ -223,6 +229,11 @@
 </select></label>
 <p id="paperwork-preview" role="status"></p>
 <p id="paperwork-guide"></p>
+<div id="worksheet-options" hidden>
+<p>Open a blank worksheet here without starting the classroom. No learner details are copied. Official links need internet.</p>
+<div id="worksheet-actions"></div>
+<p id="worksheet-help"></p>
+</div>
 <p>Browse without saving. To clear a choice, select No preference or Use household choice and save. Saving changes the guide for future work. Earlier plans, local drafts, reports and other profile overrides stay as they are.</p>
 <p>Everyone with planner access can see saved choices. They stay in the private plan and its backups. Back up and update older readers before saving.</p>
 <button id="paperwork-save" class="primary" disabled>Save preferences</button>
