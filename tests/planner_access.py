@@ -97,6 +97,10 @@ def check(page, directory):
         page.check("#work-marks")
         page.check("#work-tasks")
         preview = page.locator("#work-preview")
+        share = page.get_by_label("Include feedback · Repeat the count", exact=True)
+        expect(preview).not_to_contain_text("Repeat the count")
+        share.press("Space")
+        expect(share).to_be_focused()
         copy = preview.text_content()
         assert "Try again?" in copy and "0%" in copy and "Trial two" in copy
         assert "Private storage" not in copy
@@ -134,12 +138,16 @@ def check(page, directory):
         expect(page.locator("#work-filter")).to_have_value("Reviewed")
         expect(page.locator("#work-ref")).to_have_value("Trial two")
         page.press("#work-list input", "Space")
+        expect(preview).not_to_contain_text("Repeat the count")
+        share.press("Space")
         expect(preview).to_contain_text("Repeat the count")
         assert all(text not in preview.text_content() for text in
                    ("Try again?", "Tutor", "0%", "Trial two", "Private storage"))
         jump("people", "#people button[aria-current]")
         page.locator("#people button").last.press("Enter")
         expect(picker).to_have_accessible_name("Jump to · Lou")
+        expect(page.locator("#work-sharing")).to_be_empty()
+        expect(page.locator("#work-sharing-count")).to_be_empty()
         expect(picker).not_to_contain_text("Practice task")
         expect(picker.locator('option[value="progress-export"]')).to_have_count(0)
         jump("task", "#task")

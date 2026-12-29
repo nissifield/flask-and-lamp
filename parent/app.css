@@ -124,7 +124,10 @@ footer { margin-bottom:2rem }
 #work-list article { border-top:1px solid var(--line, #cad7ce); padding:.7rem 0 }
 #work-list button,#work-entry button { margin:.35rem .25rem .35rem 0 }
 #work-preview { background:var(--panel, #edf5f0); border:1px solid var(--line, #cad7ce); border-radius:.7rem }
-#work-message:empty { margin:0 }
+#work-message:empty,#work-sharing-count:empty { margin:0 }
+#work-sharing fieldset { border:1px solid var(--line, #cad7ce); border-radius:.7rem; margin:.6rem 0 }
+#work-sharing legend { max-width:100%; padding:0 .25rem }
+#work-sharing-count { font-weight:650 }
 
 #teach-week fieldset { margin-top:.8rem; border:1px solid var(--edge, #647b70) }
 #teach-days label { min-width:min(12rem,100%) }

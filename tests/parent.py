@@ -299,7 +299,15 @@ def review_work(page):
     page.fill("#handover-return", "2027-03-01")
     page.fill("#handover-questions", "Which example needs detail?")
     page.check("#work-list input")
-    preview = page.locator("#work-preview").text_content()
+    shared = page.locator("#work-preview")
+    expect(shared).not_to_contain_text("Explain leaf shape")
+    expect(shared).not_to_contain_text("2027-02-27")
+    expect(page.locator("#work-sharing")).not_to_contain_text("Private folder")
+    page.check("#share-0-0-feedback")
+    expect(shared).to_contain_text("Explain leaf shape")
+    expect(shared).not_to_contain_text("Draw a leaf")
+    page.check("#share-0-0-followup")
+    preview = shared.text_content()
     for included in ("Educator handover · Ready for review", "Explain leaf shape",
                      "Learner · 2027-02-27 · Draw a leaf", "Review period · 2027-02-23 to 2027-02-24",
                      "School coordinator", "Write a clear comparison", "Reviewer checks the conclusion",
@@ -338,7 +346,9 @@ def review_work(page):
         assert copy and copy["name"] == "family-portfolio.txt", recipient
         assert copy["text"].startswith(recipient + " · Draft")
         no_declaration(copy["text"])
-        for excluded in ("School coordinator", "Reviewer checks", "Which example", "0%", "Seed quiz A"):
+        expect(page.locator("#work-sharing input:checked")).to_have_count(0)
+        for excluded in ("School coordinator", "Reviewer checks", "Which example", "0%", "Seed quiz A",
+                         "Draw a leaf", "2027-02-27", "Explain leaf shape"):
             assert excluded not in copy["text"]
         expect(page.locator("#work-phase")).to_have_value("Draft")
         expect(page.locator("#handover-role")).to_have_value("")
@@ -805,6 +815,34 @@ def overview(browser, home):
                                 ("Learner feedback", "Print feedback slip")):
             page.select_option("#work-recipient", audience)
             expect(page.locator("#work-print")).to_have_text(label)
+            expect(page.locator("#work-sharing input:checked")).to_have_count(0)
+            page.click("#work-print")
+            plain = page.evaluate("window.printed").strip()
+            assert "Practical" in plain
+            assert "Check your diagram" not in plain and "Measure again" not in plain
+            page.press("#share-0-3-followup", "Space")
+            page.check("#work-tasks")
+            page.check("#work-marks")
+            page.check("#work-row-0-4 input")
+            expect(page.locator("#work-tasks")).not_to_be_checked()
+            expect(page.locator("#work-marks")).not_to_be_checked()
+            expect(page.locator("#share-0-3-followup")).to_be_checked()
+            expect(page.locator("#share-0-4-followup")).not_to_be_checked()
+            page.check("#share-0-4-feedback")
+            expect(page.locator("#work-sharing-count")).to_contain_text("Jay · 2 records selected · 2 of 4")
+            with page.expect_download() as event:
+                page.click("#work-export")
+            partial = event.value.path().read_text()
+            assert "Measure again" in partial and "Try another example" not in partial
+            assert partial.count("Check your diagram") == 1
+            for excluded in ("Jay", "2 of 4", "Private filing note", "Quiz edition", "70%", "Practice run"):
+                assert excluded not in partial
+            page.uncheck("#work-row-0-4 input")
+            page.check("#work-row-0-4 input")
+            expect(page.locator("#share-0-4-feedback")).not_to_be_checked()
+            expect(page.locator("#work-preview")).not_to_contain_text("Check your diagram")
+            page.uncheck("#work-row-0-4 input")
+            page.check("#share-0-3-feedback")
             page.click("#work-print")
             printed = page.evaluate("window.printed").strip()
             assert printed == page.locator("#work-preview").text_content()
@@ -817,6 +855,7 @@ def overview(browser, home):
         expect(page.locator("#progress-review")).to_be_hidden()
         page.emulate_media(media="screen")
         page.select_option("#work-filter", "Unreturned")
+        expect(page.locator("#work-sharing")).to_be_empty()
         expect(page.locator("#work-export")).to_be_disabled()
         expect(page.locator("#work-print")).to_be_disabled()
         expect(page.locator("#work-count")).to_have_text("1 record shown")

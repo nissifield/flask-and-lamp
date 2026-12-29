@@ -113,6 +113,9 @@ def review(page):
         expect(page.locator("#work-message")).to_have_text("Saved " + code + " review")
         page.locator("#work-list article").filter(has_text=feedback).locator("input").check()
         page.select_option("#work-recipient", "Learner feedback")
+        expect(page.locator("#work-sharing input:checked")).to_have_count(0)
+        page.get_by_label("Include feedback · " + feedback, exact=True).check()
+        page.get_by_label("Include follow-up · ", exact=False).check()
         with page.expect_download() as event:
             page.press("#work-export", "Enter")
         slip = event.value.path().read_text()

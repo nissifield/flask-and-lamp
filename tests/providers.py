@@ -159,6 +159,8 @@ def collection_exercise(page, home):
         expect(page.locator('#work-export')).to_be_disabled()
         expect(page.locator('#work-message')).to_be_focused()
         page.check('#work-row-0-0 input')
+        expect(page.locator('#work-preview')).not_to_contain_text(paper['feedback'])
+        page.check('#share-0-0-feedback')
         # Starting another request must never silently replace a prepared copy.
         unit.get_by_label('One question about this lesson').first.fill('Another question')
         page.once('dialog', lambda dialog: dialog.dismiss())

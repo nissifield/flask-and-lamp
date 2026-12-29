@@ -115,6 +115,8 @@ def exercise(page, home, apply_week):
         expect(page.locator("#work-export")).to_be_disabled()
         page.select_option("#work-recipient", "Learner feedback")
         page.check("#work-row-0-1 input")
+        expect(page.locator("#work-preview")).not_to_contain_text("Flat paper needed a shorter span")
+        page.check("#share-0-1-feedback")
         with page.expect_download() as event:
             page.press("#work-export", "Enter")
         copy = event.value.path().read_text()

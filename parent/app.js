@@ -1300,15 +1300,47 @@ submit('work-entry', () => {
   });
 });
 
-function describeWork(record, marks) {
+function describeWork(record, {marks, feedback, followup}) {
   const parts = [record.date, record.kind, record.status];
   if (marks && record.score !== null) parts.push(record.score + '%');
   const lines = [parts.join(' · ')];
-  if (record.feedback) lines.push('Feedback · ' + record.feedback);
-  if (record.next || record.followup) {
+  if (feedback && record.feedback) lines.push('Feedback · ' + record.feedback);
+  if (followup && (record.next || record.followup)) {
     lines.push(['Follow-up', record.role, record.followup, record.next].filter(Boolean).join(' · '));
   }
   return lines;
+}
+
+// These choices belong to this selection and recipient only. A newly
+// selected record must never inherit another record's sharing choices.
+function shareKey(check) {
+  return 'share-' + check.dataset.goal + '-' + check.dataset.record;
+}
+function showSharingOptions() {
+  el('work-marks').checked = el('work-tasks').checked = false;
+  const box = el('work-sharing'), goals = learningPeriod()?.goals || [];
+  const checked = new Set([...box.querySelectorAll('input:checked')].map(field => field.id));
+  box.replaceChildren();
+  for (const check of el('work-list').querySelectorAll('input:checked')) {
+    const goal = goals[check.dataset.goal], record = goal.records[check.dataset.record];
+    if (!record.feedback && !record.next && !record.followup) continue;
+    const group = node('fieldset');
+    group.append(node('legend', [record.date, record.ref, goal.task].join(' · ')));
+    function choice(id, text) {
+      const label = node('label'), field = node('input');
+      label.className = 'check';
+      field.type = 'checkbox';
+      field.id = shareKey(check) + '-' + id;
+      field.checked = checked.has(field.id);
+      label.append(field, node('span', text));
+      group.append(label);
+    }
+    if (record.feedback) choice('feedback', 'Include feedback · ' + record.feedback);
+    if (record.next || record.followup)
+      choice('followup', ['Include follow-up', record.role, record.followup, record.next].filter(Boolean).join(' · '));
+    box.append(group);
+  }
+  previewWork();
 }
 
 function resetRecipient() {
@@ -1320,6 +1352,7 @@ function resetRecipient() {
     el('work-recipient').value === 'Learner feedback' ? 'Print feedback slip' : 'Print selected portfolio';
   el('work-phase').selectedIndex = 0;
   el('work-marks').checked = el('work-tasks').checked = false;
+  el('work-sharing').replaceChildren();
 }
 
 function previewWork() {
@@ -1330,8 +1363,19 @@ function previewWork() {
     const record = goal.records[check.dataset.record];
     dates.push(record.date);
     if (el('work-tasks').checked) lines.push(goal.task, record.ref);
-    lines.push(...describeWork(record, el('work-marks').checked), '');
+    const key = shareKey(check);
+    lines.push(...describeWork(record, {
+      marks:el('work-marks').checked,
+      feedback:el(key + '-feedback')?.checked,
+      followup:el(key + '-followup')?.checked
+    }), '');
   }
+  // The learner and omission counts are a private check outside the output.
+  const extras = el('work-sharing').querySelectorAll('input');
+  const included = [...extras].filter(field => field.checked).length;
+  el('work-sharing-count').textContent = dates.length ?
+    plan.people[selected].name + ' · ' + countLabel(dates.length, 'record') + ' selected' +
+    (extras.length ? ' · ' + included + ' of ' + extras.length + ' feedback and follow-up items included' : '') : '';
   const heading = [el('work-recipient').value + ' · ' + el('work-phase').value];
   if (!el('handover').hidden && dates.length) {
     dates.sort();
@@ -1353,9 +1397,10 @@ function previewWork() {
 }
 el('work-recipient').onchange = () => {
   resetRecipient();
-  previewWork();
+  showSharingOptions();
 };
-el('work-phase').onchange = el('work-list').onchange = el('handover').oninput =
+el('work-list').onchange = showSharingOptions;
+el('work-phase').onchange = el('work-sharing').onchange = el('handover').oninput =
   el('work-tasks').onchange = el('work-marks').onchange = previewWork;
 el('work-clear-copy').onclick = () => {
   if ([...el('handover').querySelectorAll('input')].some(field => field.value) &&
@@ -1482,7 +1527,7 @@ function listWork() {
     check.dataset.record = j;
     label.append(check, node('span', 'Select ' + record.ref + ' · ' + goal.task));
     row.append(label);
-    for (const line of describeWork(record, true)) row.append(node('p', line));
+    for (const line of describeWork(record, {marks:true, feedback:true, followup:true})) row.append(node('p', line));
     if (record.note) {
       const note = node('p', 'Planner only · ' + record.note);
       note.className = 'private-note';
@@ -1529,7 +1574,7 @@ function listWork() {
     for (const action of row.querySelectorAll('button')) action.setAttribute('aria-describedby', label.lastChild.id);
     list.append(row);
   }
-  previewWork();
+  showSharingOptions();
 }
 el('work-filter').onchange = el('work-milestone').onchange = el('work-from').oninput = el('work-through').oninput = listWork;
 

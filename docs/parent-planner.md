@@ -406,7 +406,12 @@ Select the learner, check the teaching period and open **Learning plan and progr
 
 Each milestone holds up to 24 records. Back up before deleting one.
 
-Filter by milestone, date or status, then select individual records. Choose a family portfolio, learner feedback or educator handover, and mark the copy's review stage. The preview omits the profile name, device details and planner-only notes. Task text, references and scores are optional. Read the preview for personal details in free text before choosing **Save selected text**. This saves a separate file named `family-portfolio.txt`. Arrange delivery with the recipient yourself. Nothing is submitted to a school or written to Kolibri. The full progress report is a different file that includes the profile name.
+1. Filter by milestone, date or status. Select individual records and choose a family portfolio, learner feedback or educator handover.
+2. Tick **Include feedback** or **Include follow-up** separately for each record. Follow-up includes the role, any check-in date and the next step. Unticking a record clears both choices for that record.
+3. Choose whether to include milestone text, task references and scores. Changing the selection turns those options off. Check the learner and counts above the preview. These checks stay out of the copy.
+4. Mark the review stage and read the preview for personal details in free text. **Save selected text** creates a readable `family-portfolio.txt` file. Share it yourself. Nothing is submitted to a school or written to Kolibri.
+
+The selected copy omits the profile name, device details and planner-only notes. The full progress report is a different file that includes the profile name.
 
 ### Compare a Kolibri result with paper work
 
@@ -491,7 +496,7 @@ Each attempt or revision counts separately. A reviewer comment has its own count
 
 For unfinished milestones the overview shows the earliest matching follow-up date, or the most recent recorded next step when none has a date. **Find this record** takes you to the source. A past date is a prompt to check together whether the step happened. For digital work, compare the learner, assignment, edition and dates with the Kolibri coach report before entering or correcting a result. The [assessment guide](assessment.md) links to the quiz report instructions. The most recent matching Kolibri date here comes from manual entries. A gap in this list cannot establish whether a learner attempted the work.
 
-**Review matching records** takes you to the selection list. Choose **Learner feedback** for a printable feedback slip, or **Family portfolio** for a selected set of samples. Check the exact preview before printing in a browser or saving text. The overview, reminder counts, planner-only notes and declarations stay private. Changing the recipient resets the optional task and score choices. Filtering, printing and saving copies leave the original work unchanged.
+**Review matching records** takes you to the selection list. Choose **Learner feedback** for a printable feedback slip, or **Family portfolio** for a selected set of samples. Check the exact preview before printing in a browser or saving text. The overview, reminder counts, planner-only notes and declarations stay private. Changing recipient or filtering records clears all optional sharing choices. Filtering, printing and saving copies leave the original work unchanged.
 
 ### Prepare an educator handover without sharing a login
 

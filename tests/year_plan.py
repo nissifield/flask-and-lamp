@@ -192,6 +192,8 @@ def selected_copy(page, row):
     page.press(row + " input[type=checkbox]", "Space")
     page.press("#work-tasks", "Space")
     page.press("#work-marks", "Space")
+    expect(page.locator("#work-sharing input:checked")).to_have_count(0)
+    page.press("#work-sharing input[id$=-feedback]", "Space")
     with page.expect_download() as event:
         page.press("#work-export", "Enter")
     text = event.value.path().read_text().strip()
