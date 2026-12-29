@@ -12,6 +12,8 @@ The project is inspired by Christian faith and takes its name from Jesus' parabl
 
 **Choose a starting point** · [Print a lesson](#one-lesson-two-ways-to-learn) · [Plan a week](#plan-a-week-around-your-family) · [Review work](#review-work-and-share-progress) · [Set up the classroom](#get-started) · [Explore Android and family controls](#family-technology)
 
+**Trying [Family Preview RC2](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2)?** Open the [RC2 guides](docs/guides/README.md) for [parents](docs/guides/parent.md), [learners](docs/guides/learner.md), [educators](docs/guides/educator.md) and [administrators](docs/guides/administrator.md). Use the matching guide for your version. The instructions below describe `main` and the development preview.
+
 ## Can a paper bridge hold six pencils?
 
 [![Watch the learning week demo with a paper bridge, books and pencils](docs/demo/learning-week.jpg)](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/learning-week.mp4)
