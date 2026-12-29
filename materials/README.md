@@ -1,16 +1,21 @@
-# Print and teach offline
+# Printable demonstrations
 
-**Core projects for ages 7–10 · 40 weeks · 200 daily activities**
+> [!IMPORTANT]
+> **For demonstration only.** These sample lessons, activities, PDFs, assessments and answer guides show how to use Flask and Lamp. They are not intended for teaching children or assessing their progress. Use fictional records.
+
+[Start with a blank week](planning/family-week.pdf) or [use your own materials](../docs/own-materials.md).
+
+**Four example projects · 40 weeks · 200 sample activities**
 
 Try [A picnic for everyone](practice/picnic-for-everyone.pdf) with twelve marks and a pencil. For the adult, twelve shared equally among three gives four each. With four people, everyone gets three. Open a PDF and use **Download raw file** to save it before you go offline. The PDFs work without a server or classroom account. Keep completed sheets private. Printing a practice assessment does not send a score to Kolibri.
 
 **Credits and reuse** · Original activities, adult guides and worksheets are © 2026 Flask and Lamp contributors, [CC BY-SA 4.0](../LICENSES/CC-BY-SA-4.0.txt). You may print and adapt them. When sharing, keep attribution and licence details, identify changes and use the same or compatible terms for adaptations. Keep [CREDITS.html](../CREDITS.html) with individual PDFs and printouts. Both offline kits include this sheet. Check [separate terms and an example credit](../docs/permissions.md) for borrowed materials, fonts and images.
 
-## Plan a teaching year
+## Explore a sample teaching year
 
 Download the twelve-page map in [A4](planning/teaching-year-a4.pdf) or [US Letter](planning/teaching-year-letter.pdf). Start with one five-week block. Each entry describes preparation, prior knowledge and evidence of learning. The final pages include suggestions for starting partway through, supplementary teaching needs and a review sheet. This is a flexible sequence with coverage gaps. It has not been independently certified against a local curriculum.
 
-## Choose a term
+## Explore a sample term
 
 Each ten-week project combines Bible study, English, maths and science. Print the learner workbook for the children and keep the teaching guide with the adult. Each workbook has 21 pages and each guide has 11. Select the paper size you use.
 

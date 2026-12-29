@@ -4,13 +4,14 @@
 
 **Curious minds. Thoughtful learning. Together at home.**
 
-Flask and Lamp helps families and educators learn together with printable projects and a home-hosted classroom. Explore reading, mathematics, science and stories through hands-on activities and digital lessons.
+Flask and Lamp helps families plan home education, organise lessons and keep records of learning. You choose what to teach. The project is inspired by Christian faith and takes its name from Jesus’ parable in Matthew 25:1–13.
 
-The project is inspired by Christian faith and takes its name from Jesus' parable in Matthew 25:1–13. The starter classroom includes a Bible-based unit alongside other learning activities and resources.
+> [!IMPORTANT]
+> **The included learning materials are for demonstration only.** The lessons, activities, worksheets, PDFs, quizzes, assessments and answer guides show how Flask and Lamp works. They are not intended for teaching children or assessing their progress. Use fictional learners and practice records in this early preview.
 
-**Early preview** · These projects cover part of a home education program. Start with fictional accounts. The portal and parent guide are in English. The classroom has a language selector.
+**[Bring your own materials](docs/own-materials.md)** · [Blank week (PDF)](materials/planning/family-week.pdf) · [Set up an empty classroom](docs/setup-reference.md#set-up-a-blank-classroom-manually-instead) · [Import a lesson pack in Family Preview RC2](docs/own-materials.md#import-a-lesson-pack)
 
-**Choose a starting point** · [Print a lesson](#one-lesson-two-ways-to-learn) · [Plan a week](#plan-a-week-around-your-family) · [Review work](#review-work-and-share-progress) · [Set up the classroom](#get-started) · [Explore Android and family controls](#family-technology)
+**Explore the demo** · [Print a sample](#one-lesson-two-ways-to-learn) · [Plan a week](#plan-a-week-around-your-family) · [Review work](#review-work-and-share-progress) · [Set up the classroom](#get-started) · [Explore Android and family controls](#family-technology)
 
 ## Can a paper bridge hold six pencils?
 
@@ -24,11 +25,11 @@ Follow two fictional learners through a real screen recording of the [developmen
 
 ## One lesson, two ways to learn
 
-**[Start with a ten-minute picnic lesson](materials/practice/picnic-for-everyone.pdf)**. A pencil and twelve marks are enough. Share twelve orange slices among three people, then welcome a fourth guest. No account or installation is needed.
+**[Try the ten-minute picnic demo](materials/practice/picnic-for-everyone.pdf)**. A pencil and twelve marks are enough. Share twelve orange slices among three people, then welcome a fourth guest. No account or installation is needed.
 
-**[Browse 51 printable PDFs](materials/README.md)** including four projects for ages 7–10. Plan with the [40-week map](materials/planning/teaching-year-a4.pdf) or choose one project. The four projects offer 200 daily activities with separate adult guides. The map also identifies subjects that need more teaching.
+**[Browse 51 demonstration PDFs](materials/README.md)**. The [40-week example](materials/planning/teaching-year-a4.pdf) shows how four projects, 200 sample activities and separate adult guides fit together. The ages and timings illustrate how a plan can be organised.
 
-| Ten-week project | What you’ll do together |
+| Ten-week project | What the example shows |
 | --- | --- |
 | [Willow Bend](materials/terms/willow-bend-learner-a4.pdf) | Compare paper bridges and plan a riverside exhibition. |
 | [Harbour Lights](materials/terms/harbour-lights-learner-a4.pdf) | Research stories and publish a harbour newspaper. |
@@ -45,11 +46,11 @@ Practise sharing with counters at the kitchen table, build a paper bridge or ret
 
 ## Plan a week around your family
 
-The [printable books and offline kits](materials/README.md) are on `main`. The weekly learning planner, custom handouts and progress tools below are a **proof of concept** on the [development branch](https://github.com/nissifield/flask-and-lamp/tree/development/family-roadmap). Try the [guided setup](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/first-run.md) with fictional learners.
+The [printable books and offline kits](materials/README.md) are on `main`. To try the weekly planner, custom handouts and progress tools, use [Family Preview RC2](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) with fictional learners. [Start with an empty week or use your own lesson pack](docs/own-materials.md). The detailed links below follow the development branch.
 
 1. **[Plan around commitments](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#plan-a-family-week).** If Tuesday morning is for co-op, reserve the afternoon for flexible work. Plan one investigation for everyone, then choose who needs a demonstration, a prompt or time to try alone.
 2. **[Adjust the week](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#plan-a-family-week).** Check shared supplies, flag missing materials and swap two unfinished activities. Print a short day sheet or carry unfinished work into the next week.
-3. **[Send work home](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/curriculum.md#choose-a-week-on-paper).** Pick from 200 activities. Individual and custom sheets include a practice example and a place to finish. Print the matching teaching guide separately. Reprint a missing sheet using its activity code.
+3. **[Send work home](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/curriculum.md#choose-a-week-on-paper).** Try one of 200 sample activities. Individual and custom sheets include a practice example and a place to finish. Print the matching teaching guide separately. Reprint a missing sheet using its activity code.
 4. **[Give a child a My Lamp checklist](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/my-lamp.md#prepare-a-learning-day).** Select one learner’s tasks and add a reminder. Transfer the unencrypted day file privately to their Android device. The checklist works offline. Ticks clear when the child leaves and never sync back to the planner.
 5. **[Decide what to practise](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#choose-what-to-practise-next-week).** Review paper work alongside observations from Kolibri. An adult chooses what to revisit. Confirm a practice goal, then add it to a future week. Earlier attempts and feedback stay intact.
 
@@ -78,7 +79,7 @@ Follow the work on [printable packs](https://github.com/nissifield/flask-and-lam
 
 ## Learn together
 
-The starter unit connects the Good Samaritan with reading, equal sharing and plant growth. Families can also explore the printable projects above and import other resources. Using [Kolibri](https://learningequality.org/kolibri/about-kolibri/), parents can assign lessons and quizzes and review progress. The public practice activities do not require sign-in or save progress.
+The demo unit connects the Good Samaritan with reading, equal sharing and plant growth. Families can also explore the printable projects above and import other resources. Using [Kolibri](https://learningequality.org/kolibri/about-kolibri/), parents can assign lessons and quizzes and review progress. The public practice activities do not require sign-in or save progress.
 
 Host the classroom on a Linux computer and open it from a browser on your home network. You need internet for the initial download. Imported resources and progress stay on your server and remain available while the server and local network are running.
 
@@ -92,13 +93,13 @@ Screenshots use fictional accounts.
 
 ## Get started
 
-### Teach a lesson or open the guided setup
+### Try a demonstration or open the guided setup
 
-For a lesson without installation, open the [ten-minute picnic activity](materials/practice/picnic-for-everyone.pdf). For saved digital work and reports, start with a fictional classroom on one computer. You can leave AI assistants, phone apps and router controls out of setup.
+For a demonstration without installation, open the [ten-minute picnic activity](materials/practice/picnic-for-everyone.pdf). For saved digital work and reports, start with a fictional classroom on one computer. You can leave AI assistants, phone apps and router controls out of setup.
 
 ### Set up with the HTTPS guide
 
-**First classroom on Ubuntu?** [Prepare the computer](docs/ubuntu-setup.md), then follow the [first lesson and certificate guide](docs/first-run.md). It explains how to check the public certificate before signing in. **Returning?** Use the original project folder and Linux account. Run `python3 classroom/start.py` and choose **3**. Keep your existing files and certificate.
+**First classroom on Ubuntu?** [Prepare the computer](docs/ubuntu-setup.md), then follow the [first lesson and certificate guide](docs/first-run.md). It explains how to check the public certificate before signing in. **Returning to a demo classroom?** Use the original project folder and Linux account. Run `python3 classroom/start.py` and choose **3**. Keep your existing files and certificate.
 
 On other Linux systems, install [Podman](https://podman.io/docs/installation), Python 3.10 or later, curl and [podman-compose](https://pypi.org/project/podman-compose/) 1.6.0. Leave ports 8080 and 8081 free. Run as your regular user:
 
@@ -110,7 +111,7 @@ python3 classroom/start.py
 
 On Fedora, install Podman and pipx with `sudo dnf install podman pipx`, then install the Compose provider with `pipx install podman-compose==1.6.0`. Ensure `~/.local/bin` is on your PATH.
 
-For a **new classroom**, choose **2**. The guide starts HTTPS on this computer, checks both ports, installs the starter lessons and downloads three picture books. For an existing default classroom, choose **3**. Keep the original project and storage.
+For a **new demo classroom**, choose **2**. To skip sample accounts and lessons, follow [blank classroom setup](docs/setup-reference.md#set-up-a-blank-classroom-manually-instead) instead. Option **2** starts HTTPS on this computer, checks both ports, installs the starter lessons and downloads three picture books. For an existing guided demo, choose **3**. Keep the original project and storage.
 
 **Before signing in**, [verify the public certificate in a dedicated browser profile](docs/first-run.md#trust-this-classroom). Stop on any certificate warning. Then open [the portal](https://localhost:8080/) and select **Open classroom**. Keep the initial passwords in `~/.local/share/flask-and-lamp/accounts.json` private. This file does not track later changes. The [guided tour](https://localhost:8080/preview/) uses fictional accounts.
 
