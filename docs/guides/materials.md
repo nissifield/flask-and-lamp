@@ -2,11 +2,11 @@
 
 [All guides](README.md) · Family Preview RC2
 
-Start with the skill you want to see. For example, can the learner compare two measurements and explain the difference? Choose one task, try it and decide what would help next.
+Use the sample lessons, PDFs and assessments for demonstration only. Check the files, editions and print settings with fictional work. Choose your own resources for teaching.
 
 ## Find a printable project
 
-1. In the extracted RC2 folder, open `docs/year-map.html`. Choose a project and week. The four ten-week projects are aimed at ages 7–10. Check the starting skill and materials before choosing by age.
+1. In the extracted RC2 folder, open `docs/year-map.html`. Choose a project and week. Check the starting skill and materials. The four ten-week examples suggest ages 7–10.
 2. Open `materials/terms`. For the first project, choose `willow-bend-learner-a4.pdf` for the learner and `willow-bend-teaching-guide-a4.pdf` for yourself.
 3. Match the activity code in both files. Preview the selected pages and print one copy. Check that questions and answer spaces fit. Keep teaching notes and answers separate.
 4. If siblings are working together, try the [bridge activity](educator.md). Each learner can show a different skill. Record each response separately.
@@ -29,11 +29,13 @@ The paper review does not submit a classroom quiz. A coach may have edited a dig
 
 ## Try an educator’s lesson pack
 
-Practise in a separate planner using the fictional file `portal/sample-provider.json`. Before using an existing planner, [back it up](recovery.md) and check [version compatibility](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/upgrade.md).
+To prepare your own resource for a family, [design the learner copy and check its printout](../provider-design.md).
+
+Start a [separate practice planner](parent.md#plan-and-adjust-next-week) and use the fictional file `portal/sample-provider.json`. Before using an existing planner, [back it up](recovery.md) and check [version compatibility](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/upgrade.md).
 
 1. In **Provider library**, select the file and choose **Preview pack**. Review the publisher, edition, permissions and lesson. Preview checks the file format. Confirm the source yourself.
-2. Cancel if unsure. To keep the pack, confirm and choose **Save pack locally**. Keep the original file and matching guide.
-3. Open a lesson and choose **Print learner sheet**. To add it to a saved week, choose **Plan this lesson**. Check the learner, date and materials before adding it.
+2. Choose **Clear** if unsure. To continue, tick the confirmation and choose **Save pack locally**. Keep the original file and matching guide.
+3. Under **Saved packs**, open a lesson and choose **Print learner sheet**. To add it to a saved week, choose **Plan this lesson**. In RC2, copy the title and reference before changing **For whom?**. Changing the learner clears both. Check the activity, learner, reference and day before **Add to week**.
 
 Educators can use the [publisher guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/provider-format.md) to prepare a pack. Keep answer keys and learner records out of it.
 

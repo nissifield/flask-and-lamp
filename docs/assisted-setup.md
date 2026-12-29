@@ -2,6 +2,8 @@
 
 Use the [copyable prompt](../README.md#optional-setup-with-an-ai-assistant) in an assistant you trust on the Linux computer that will run the classroom. If the assistant cannot run commands, it can guide you one step at a time. [Set up without AI](first-run.md#choose-a-classroom-path) at any time. The classroom works without an AI account.
 
+Use the [development preview checkout](ubuntu-setup.md#get-the-project-folder) for these commands. Published RC2 has a [different terminal menu](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/first-run.md). For a [portable kit](portable-kit.md), verify it first and use the local wizard. That wizard loads the bundled software before starting Blank.
+
 ## Choose what to try
 
 | What you want | What happens |
@@ -16,14 +18,14 @@ Both classroom choices download software and keep access on this computer. The p
 
 ## Instructions for the assistant
 
-1. Confirm you are on the intended computer with the parent’s regular Linux account. For a new install, clone this version of the [official repository](https://github.com/nissifield/flask-and-lamp) with Git into a new folder. Keep it for future visits. Do not change an existing checkout, replace files or switch versions. If this guide or the options below are missing, stop and use the matching version’s manual instructions.
+1. Confirm you are on the intended computer with the parent’s regular Linux account. For a new install, use the [reviewed revision in a fresh Git folder](ubuntu-setup.md#install-the-missing-tools). Confirm it contains this guide and `python3 -B classroom/start.py --help` lists both `--check` and `--create`. Keep it for future visits. Do not change an existing checkout, replace files or switch versions. If this guide or the options below are missing, stop and use the matching version’s manual instructions.
 2. From the project folder, check first. Use Python 3.10 or newer. The check needs no keyboard input. Compare the reported memory and free space with the [trial budget](ubuntu-setup.md#choose-a-trial-computer).
 
    ```sh
    python3 -B classroom/start.py --check
    ```
 
-3. Give the parent a short summary. If tools are missing, follow [Ubuntu preparation](ubuntu-setup.md#install-the-missing-tools) or the [Linux instructions](../README.md#set-up-with-the-https-guide). Explain the proposed packages together and ask before installing. The parent enters any administrator password privately. Never run the classroom as root. Recheck after changes.
+3. Give the parent a short summary. If tools are missing, follow [Ubuntu preparation](ubuntu-setup.md#install-the-missing-tools) or the [Linux instructions](setup-reference.md#start-on-one-computer). Explain the proposed packages together and ask before installing. The parent enters any administrator password privately. Never run the classroom as root. Recheck after changes.
 4. Only **Ready for a new local classroom** permits a new installation. Explain both choices above and get one decision if the parent has not already chosen. Run **only the command they chose**. These commands start immediately and repeat the safety checks. Keep the terminal open while downloads finish.
 
    **Demo**
@@ -38,7 +40,7 @@ Both classroom choices download software and keep access on this computer. The p
    python3 -B classroom/start.py --create blank
    ```
 
-5. After success, repeat `--check`. Both HTTPS ports should verify against the saved public certificate. Report which step succeeded, what remains and how to reopen the classroom. Stop before sign-in. Do not request credentials, read account files, open private planner links, collect logs, change trust or expose the classroom to the network.
+5. After success, repeat `--check`. Check for **Verified both HTTPS ports** and read the next message too. A successful command may still report **Parent action needed** for Blank. Report which step succeeded, what remains and how to reopen the classroom. Stop before sign-in. Do not request credentials, read account files, open private planner links, collect logs, change trust or expose the classroom to the network.
 
 ### If the check finds an existing classroom
 
@@ -57,4 +59,4 @@ End screen sharing and pause the assistant’s access before handling passwords.
 3. **Demo** · In Files, press Ctrl+L, enter `~/.local/share/flask-and-lamp/` and open `accounts.json` privately. It contains initial passwords only. Try the learner quiz, sign out and [check the result as the parent](first-run.md#see-a-first-result).
 4. **Blank** · The first person to complete setup becomes administrator. Finish now on a private computer. Open **Parent guide**, then **Open classroom**. Choose **Group learning**, create a facility, disable guest access and self-registration, and require learner passwords. Save the administrator password privately. Use **Device → Channels → Import** to choose resources.
 
-On a later visit, use the bookmark while the classroom is running. For a deliberately stopped default HTTPS classroom, follow [the restart steps](first-run.md#return-or-recover) and run `--check` again. A blank classroom never needs the starter installer.
+On a later visit, use the bookmark while the classroom is running. For Blank, use `--check` again as needed. The terminal menu’s retry is for an interrupted Demo only. For a deliberately stopped default HTTPS classroom, follow [the restart steps](first-run.md#return-or-recover) and run `--check` again. A blank classroom never needs the starter installer.

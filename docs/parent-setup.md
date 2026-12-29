@@ -1,17 +1,20 @@
 # Open your first classroom
 
-This Linux preview runs on one computer. Use fictional records. A helper still needs to [prepare the computer](ubuntu-setup.md). Leave browser trust and passwords to the adult who will use it.
+**New classroom?** Use fictional records. The examples demonstrate the software. Ask a helper to [prepare one Linux computer](ubuntu-setup.md). The browser wizard is a development preview. If you downloaded [Family Preview RC2](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/first-run.md), use its terminal menu.
+
+**Used this before?** [Reopen your classroom](#come-back-tomorrow) or [recover your records](recovery.md). Keep the original folder, Linux account and certificate. Never start a new classroom to repair an old one.
 
 ## Start here
 
-1. Keep the extracted project folder on your computer. For a [USB kit](portable-kit.md), have your helper compare the ZIP with the trusted checksum **before extracting or running anything**. Never run the classroom from the removable drive.
+1. Keep the project folder on your computer. For a [USB kit](portable-kit.md), have your helper compare the ZIP with the trusted checksum **before extracting or running anything**. Never run the classroom from the removable drive.
 2. In Files, open **Start Flask and Lamp.sh** and choose **Run as a program**. If necessary, allow running it in Properties → Permissions. If your desktop opens a text editor instead, open Terminal in the folder and run `sh "Start Flask and Lamp.sh"`. Keep that window open.
-3. Choose **Check this computer**. The browser page is private to this computer. Keep its link private. The check looks for a running classroom and checks the tools and available space.
-4. On a new installation, choose **Blank** to add your own resources or **Demo** to practise with fictional accounts. Read the summary before starting. A regular download needs internet for the software and demo books. The USB kit offers Blank only. No optional services are installed. Keep the tab and launcher window open. The page shows the current task and elapsed time. Downloads can take several minutes.
-5. [Check the public certificate](first-run.md#trust-this-classroom) in a separate Firefox School profile. Compare the full fingerprint displayed in setup. Stop on any warning or mismatch. Keep setup open until you finish this check.
-6. In that profile open **https://localhost:8080/** and bookmark it. [Finish privately](assisted-setup.md#finish-privately). For Blank, the first person to finish becomes administrator. For Demo, try a learner quiz, sign out and check the result as a parent.
-7. If you want a shortcut, choose **Add classroom shortcut**. You can skip this and use **Start Flask and Lamp.sh** next time.
-8. Choose **Close setup**. The classroom stays running. The setup page also expires after 15 minutes of inactivity. Reopen the launcher to check an existing classroom. Refreshing the page discards the temporary setup link.
+3. If the page did not open, use the private link in the launcher window on this computer. Keep it out of messages and screenshots. Choose **Check this computer**. Read the report on existing services, tools and space.
+4. If you already have a classroom, stop here and [check the return instructions](#come-back-tomorrow). On a new installation choose **Blank classroom** to add your own resources or **Try the demo** for fictional accounts and three books. A Git installation needs internet. The verified USB kit offers Blank only.
+5. Read the summary, then choose **Set up blank classroom** or **Set up demo classroom**. Keep the tab and launcher window open. The page shows the current task and elapsed time. Downloads can take several minutes.
+6. [Check the public certificate](first-run.md#trust-this-classroom) in a separate Firefox School profile. Compare the full fingerprint displayed in setup. Stop on any warning or mismatch. Keep setup open until you finish this check.
+7. In School, open [https://localhost:8080/](https://localhost:8080/) and bookmark it. If setup opened in a different browser, type the address in School yourself. [Finish privately](assisted-setup.md#finish-privately). For Blank, the first person to finish becomes administrator. For Demo, try a learner quiz, sign out and check the result as a parent.
+8. To reopen from Applications next time, choose **Add classroom shortcut**. You can also skip this and use **Start Flask and Lamp.sh** again.
+9. Choose **Close setup**. The classroom stays running. The setup page expires after 15 minutes of inactivity. Refreshing the page discards the private setup link. Wait for any installation to finish before reopening the launcher.
 
 ## Come back tomorrow
 
@@ -25,13 +28,11 @@ profile and logins. Leave an already trusted certificate in place. If setup
 opened in another browser, switch to your School profile and use your
 bookmark. Stop if a certificate changed or the browser displays a warning.
 
-If the classroom stopped after a restart, keep its data and ask the original
-owner to [restart the existing containers](first-run.md#return-or-recover).
-Then check again. The shortcut does not run at login.
+If you deliberately paused the classroom, have the owner [restart the existing containers](first-run.md#return-or-recover). Reopen the launcher and check a known lesson or result. If the stop was unexpected, keep both data volumes and ask the owner to investigate before restarting. The shortcut does not run at login.
 
 ### If the shortcut is unavailable
 
-Use the script in the original folder. The shortcut works with a Linux
+Open **Start Flask and Lamp.sh** in the original folder and choose **Check this computer**. The shortcut works with a Linux
 Applications menu that reads desktop entries. Setup leaves an existing
 shortcut alone if it points somewhere else. Shared or unusual folder names
 and permissions can also prevent adding a shortcut.
@@ -44,9 +45,11 @@ to locate the entry. Keep your classroom, certificates and project folder.
 
 ## If setup pauses
 
-- Wait for any ongoing installation to finish. Keep all files and volumes. For a stopped classroom, interrupted demo or missing certificate, [return with the original owner](first-run.md#return-or-recover). Never start a new classroom to repair an old one.
+- Wait for any ongoing installation to finish. Keep all files and volumes. For a stopped classroom, interrupted demo or missing certificate, [return with the original owner](first-run.md#return-or-recover).
 - For a move to another computer, follow [backup and recovery](recovery.md). A kit carries software only. Protect both volumes and separately saved family records.
 - You can still open [the picnic demonstration](../materials/practice/picnic-for-everyone.pdf) offline.
+
+For a separate record of your work, see [what to back up](recovery.md#where-are-our-records).
 
 The wizard does not install system packages, set up a browser profile, change trust, update the classroom or restore a backup. The planner, Android apps and network controls have their own setup. There is no public installer download for this trial.
 
@@ -54,7 +57,7 @@ The wizard does not install system packages, set up a browser profile, change tr
 
 **Add collaborative documents, chat and video** is off and unavailable. A future workspace would let approved people edit a file together or talk during a lesson. It needs extra services. Continue with the classroom by itself when its checks pass.
 
-During a new setup, choose **Check this computer**, then **Compare requirements with this computer**. An assistant or terminal user can read the same local measurements with `python3 classroom/start.py --check`. This does not select, download or start any collaboration service.
+During a new setup, choose **Check this computer**, then **Compare requirements with this computer**. An assistant or terminal user can read the same local measurements with `python3 -B classroom/start.py --check`. This does not select, download or start any collaboration service.
 
 | What to compare | Minimum for collaboration | Recommended for collaboration | Your computer |
 | --- | --- | --- | --- |

@@ -1,10 +1,14 @@
-# Publish an offline curriculum
+# Publish an offline lesson pack
 
-An educator can prepare one small JSON file, check it locally and distribute it directly to a family. The family can inspect it before importing it. No hosted account, marketplace, payment system or contact with a tutor is needed to use the file. The [paper bridge example](../portal/sample-provider.json) contains two fictional lessons.
+Start with [Design learning packs for paper and screen](provider-design.md) to choose a format, prepare a repository listing and check the learner copy before sharing.
+
+Give a family a single lesson pack or a collection of units. Families can inspect the file before importing it. The [paper bridge example](../portal/sample-provider.json) is for demonstration only.
+
+**Parents** can go straight to [reviewing a pack](#review-a-family-import). **Publishers** can use the commands below. These tools work with local files. They do not follow repositories, verify an author or handle payments.
 
 ## Prepare a pilot edition
 
-Use Python 3.10 or later. Run from the project folder. The following commands create a new private folder and leave existing files intact.
+Use Python 3.10 or later. Run these commands from the project folder in the same terminal. Keep the private work folder outside Git and shared storage. Each output needs a new filename.
 
 ```sh
 work=$(mktemp -d "$HOME/lesson-edition.XXXXXXXX")
@@ -14,13 +18,13 @@ python3 classroom/provider.py build "$work/source.json" "$work/paper-bridges.jso
 python3 classroom/provider.py inspect "$work/paper-bridges.json"
 ```
 
-For your own edition, edit the source copy before building. Replace the fictional publisher and rights statement with your organisation’s approved wording. Pilot a complete lesson without devices or specialist materials. Check the goal, instructions, expected work and feedback. Keep lesson IDs stable between editions. Increment the version whenever you change content and give each exported file a distinct name.
+For your own edition, edit the source copy before building. Use the approved publisher name and rights statement. Keep lesson IDs stable and increase the version when content changes.
 
-Only the **built curriculum JSON** is for distribution. Choose a trusted distribution channel and verify the publisher independently. The publisher field is supplied by the author. The format does not authenticate an organisation or check distribution rights. Anyone holding the file can read the content.
+**Share only the built JSON file.** Anyone holding it can read its contents. Keep private notes, guides and records out of the distribution folder.
 
 ## Schema 1
 
-A standalone pack uses the fields below. A collection unit adds the publication details described later. Supply every list even when empty. Use UTF-8 JSON, at most 128 KiB for both the input and its compact edition. All text is printable single-line plain text. Keep each handbook, file attachment, private answer guide and learner record separate.
+A standalone pack uses the fields below. A collection unit adds the publication details described later. Include every field. Use empty lists only where allowed. Both the UTF-8 JSON input and its compact edition must fit within 128 KiB each. Use one line of non-blank, printable text per string. Keep attachments separate.
 
 | Curriculum field | Expected content |
 | --- | --- |
@@ -42,7 +46,7 @@ A standalone pack uses the fields below. A collection unit adds the publication 
 | `materials` | Up to 30 descriptions of needed supplies, each up to 200 characters |
 | `assessment` | Up to 25 learner-facing prompts in fixed order, each up to 600 characters |
 
-Describe optional tutoring in general terms. Adults arrange any contact through an independently verified channel. The format carries no scheduling, payment, advertising or tracking code. Validation rejects unknown fields, duplicate keys, malformed values and common signs of markup, links, contact information, secrets and labelled learner records. Ordinary names, unlabelled answers and sensitive prose can still pass validation. Have a second adult read the entire file before sharing.
+Describe tutoring in general terms. Adults arrange contact separately. The validator rejects unknown fields, duplicate keys and common signs of links, markup, credentials and personal records. Ordinary names, answers and sensitive details may still pass. Ask a second adult to review the whole file before sharing.
 
 ## Make a private marking guide
 
@@ -90,12 +94,21 @@ python3 classroom/provider.py worksheet "$work/original.json" "$work/learner-100
 python3 classroom/provider.py guide "$work/original.json" "$work/notes-100.json" "$work/adult-100.html" --unit bridge-evidence
 ```
 
-Prepare a new template for the corrected file before marking that edition. Do not reuse old notes with a new file. Compare the identifiers, version and edition code on the reprinted worksheets and separate guide. The code is the SHA-256 digest of the compact, sorted-key UTF-8 unit with a trailing line break. An editor can read it using `inspect`. A parent can see it in the collection preview. Ask a known publisher representative for a separate trusted list of codes and permission terms. A matching code identifies content. The name in the file cannot establish authorship.
+Prepare a new template for the corrected file before marking that edition. Do not reuse old notes with a new file. Compare the identifiers, version and edition code on the reprinted worksheets and separate guide. The code is the SHA-256 digest of the compact, sorted-key UTF-8 unit with a trailing line break. An editor can read it using `inspect`. A parent can see it in the collection preview. Ask a known publisher representative for a separate trusted list of codes and permission terms. A matching code identifies content. Confirm the publisher independently.
 
 ## Review a family import
 
-In **Provider library** preview the collection, examine each lesson and its history, and select only the units needed. Review any changed fields or removed lessons. All worksheets in a replaced unit gain the new edition label. Identical saved units are skipped when other units are available. Duplicate-only files, older or conflicting editions, changes to past notes and publisher or collection conflicts are rejected. Select **Clear** to cancel before saving. The library holds up to 12 units or packs and 256 KiB in the private planner. The latest library change can be undone in the same signed-in session. The planner leaves prior work, marks and weekly activity references as recorded.
+1. Choose a file in **Provider library** and select **Preview pack**. Check the publisher, rights, each lesson and any changes. Select only the units you need. **Clear** cancels before saving.
+2. Tick the confirmation and choose **Save pack locally**. Replacing a unit updates the edition label on all its worksheets. Saved work, marks and weekly references stay as recorded.
+3. Use **Undo last library change** in the same session to reverse the latest library change. Keep the original files and matching guides for earlier reprints.
 
-For screen-only editions, set `print` to `false`. The planner hides lesson printing, sheet saving and scheduling, and the publisher tool refuses printable worksheets and guides. These controls cannot prevent copying the original file. Even when printing is enabled, the adult must check permitted recipients, copy counts, reprints and distribution terms.
+### If the import stops
 
-Where a saved printable lesson offers tutoring, choose the learner and teaching period first. **Ask a tutor about this lesson** prepares a single question in the private handover. No evidence is selected initially. Select the minimum necessary records, check the preview for identifying free text and share only through an independently verified, supervised arrangement. Record any returned paper feedback manually as **Reviewer comment**. Nothing is sent or graded by the planner.
+- **Already saved.** The planner skips identical units if the collection also offers new or updated units. It rejects a file containing only duplicates.
+- **Conflicting edition.** Check for reused IDs, older versions, changes to past correction notes or a different publisher or collection. Keep the current file and check with the publisher before replacing anything.
+- **Library full.** The private library stores one edition per pack ID. It allows up to 12 units or packs and 256 KiB in total. Keep independent copies before removing a pack.
+- **Screen review only.** A collection unit with `print` set to `false` has no print, sheet download or scheduling controls. The publisher tool also refuses printable worksheets and guides. These controls cannot prevent copying a readable file. Check permitted recipients, copy counts and reprint rights separately.
+
+### Ask a tutor
+
+For a saved printable lesson with tutoring, choose the learner and teaching period first. **Ask a tutor about this lesson** opens a private handover with no records selected. Select only the necessary work, check the preview and share privately through a verified adult. Record feedback as a **Reviewer comment**. Nothing is sent or graded automatically.

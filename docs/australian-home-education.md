@@ -1,8 +1,14 @@
 # A week of home education in Australia
 
-[Download the offline teaching folder](../materials/pilot/australia.zip). Extract the whole ZIP and open `docs/australia.html` in a browser. The seven tools work locally with JavaScript enabled. They need no account, classroom or internet connection. Official links open only when you choose them.
+**Use the kit from this development copy.** The draft and Word tools below depend on its files. For the published preview, [follow the RC2 guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/australian-home-education.md).
 
-**Start with fictional work.** This is an early family planning tool. It cannot certify curriculum coverage, make registration decisions, book assessments or submit reports. Use the latest instructions from the relevant authority. Select your location in the folder. Victoria has a dedicated plan and review. For the other seven states and territories, open [the local worksheet](state-review.html). Keep the application draft separate from the progress draft. Check the official sources, select only the answers you want, then confirm the preview. To work on paper, select blank writing lines. Print before closing and reset both drafts before changing learners.
+1. Download the [Australian offline kit](../materials/pilot/australia.zip). Extract the whole folder and open `docs/australia.html` in a browser with JavaScript enabled. You can work offline. Official links need internet.
+2. Choose a location and use fictional details. The sample activities demonstrate the tools. For Victoria, choose the plan or review. For another state or territory, open [the local worksheet](state-review.html).
+3. Keep the application and progress drafts separate. Choose which answers to print and check the preview. For handwriting, select blank lines. Save the work you need before closing or clearing a draft. Reset both drafts before changing learners.
+
+**Check the latest instructions with the relevant authority.** These tools cannot certify curriculum coverage, decide registration, book assessments or submit reports.
+
+[Save state or territory drafts](#keep-both-state-or-territory-drafts) · [Save a Victorian plan](#continue-a-victorian-plan-later) · [Make a Word copy](#make-a-victorian-subject-plan-in-word) · [Review a changed week](#a-victorian-week-with-a-change-of-plan)
 
 ## Keep both state or territory drafts
 
@@ -30,7 +36,7 @@ Only the checked blank subject template works. If the authority has changed it, 
 ## Pick a starting point
 
 - **For a shared project**, open [The book rescue](learning-sequence.html). Choose a starting point for each child, from Foundation–Year 2, Years 3–6 or Years 7–10. Pick a day or try the five-day sequence. Print the learner tasks, separate assessment and adult guide as different jobs. The HTML file contains the answers. Keep it with the adult. These 15 lessons provide one example week per group.
-- **For a planned day**, open [Learning in practice](evidence-review.html), choose the learner and expand **Start with a My Lamp day**. Choose the original `my-lamp-day.json` from the development planner. Select one activity and confirm the learner yourself. The file omits learner names. Only the planned date and title enter a new draft. Correct the date, describe what happened and make your own judgement. Planned feedback and completion stay out. You can always enter observations directly without the app.
+- **For a planned day**, open [Learning in practice](evidence-review.html), choose the learner and expand **Start with a My Lamp day**. Choose the original `my-lamp-day.json` from [the planner in this checkout](my-lamp.md#prepare-a-learning-day). Select one activity and confirm the learner yourself. The file omits learner names. Only the planned date and title enter a new draft. Correct the date, describe what happened and make your own judgement. Planned feedback and completion stay out. You can always enter observations directly without the app.
 - **For a group**, use the [family co-op guide](../materials/families/learning-coop.pdf). Try the four afternoons with the three fictional households. A family can host without a device, offer time or lend supplies. Keep page 3 private. Use page 4 for the group plan. Print separately so a family’s worksheet never appears on the reverse of the shared copy.
 
 ## Try one week with three learners
@@ -91,4 +97,4 @@ Checked the [VRQA learning plan guidance](https://www2.vrqa.vic.gov.au/develop-h
 
 The application and review pages are working sheets. In Queensland, for example, use the department’s [reporting instructions](https://education.qld.gov.au/schools-and-educators/other-education/Pages/reporting.aspx) and approved process. For an optional assessment, confirm local participation arrangements. The practice prompt in the folder is original family work. It is not an official test.
 
-For the development version of the private planner, see [one-day handover to My Lamp](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/my-lamp.md#prepare-a-learning-day) and the [Australian teaching progression](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/australian-progression.md). Those features remain under review. The offline kit stands on its own.
+For an example of choosing different starting points, see the [Australian demonstration progression](australian-progression.md).

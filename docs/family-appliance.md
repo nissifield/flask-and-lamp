@@ -1,12 +1,12 @@
 # A family classroom with an optional OpenWrt and Pi kit
 
-A family should be able to build the whole system from public instructions, use it offline after setup and move it to new hardware. Offer the same features on a preconfigured kit. Charge for the tested hardware, assembly, onboarding, updates as a service and optional support. Publish the updates and recovery instructions for everyone. Avoid an activation service, a cloud account or a mandatory subscription.
+The classroom works without router controls. This guide is for an adult testing optional controls on spare equipment. A preconfigured kit is a proposal. For an ordinary classroom, [start with the family guides](README.md).
 
 ## What you can try today
 
 For saved drafts and reusable lists, open the separate [private family planner](parent-planner.md). It can refresh leases, control several devices independently and pair with one [Android parent phone](android.md). No external filtering account is required. The following table describes the public hub.
 
-Use test accounts on a trusted LAN. The prototype uses plain HTTP. From the portal select **Family hub**. Sign in to Kolibri for lessons, quizzes and reports. The device tool is a public, browser-only file builder. It does not discover devices, save a family inventory, install software, check whether rules took effect or grant administrative rights.
+Use fictional accounts. Start on one computer. Set up [HTTPS on both ports](classroom-https.md) before trying another device on a trusted home network. Keep any HTTP trial on the host computer only. From the portal select **Family hub**. Sign in to Kolibri for lessons, quizzes and reports. The device tool is a public, browser-only file builder. It does not discover devices, save a family inventory, install software, check whether rules took effect or grant administrative rights.
 
 | Family task | Choose in the hub | Enforcement boundary |
 | --- | --- | --- |

@@ -1,35 +1,43 @@
 # Use your own learning materials
 
-The included lessons, worksheets, PDFs and assessments demonstrate the software. They are not intended for teaching or grading. Use fictional learners and practice records in the preview.
+The included lessons, worksheets, PDFs and assessments demonstrate the software. Use made-up learner records to try the preview. Choose your own material for teaching and grading.
+
+| What you have | Where to use it |
+| --- | --- |
+| A book, worksheet or PDF | [Plan on paper](#start-on-paper) or [add a reference](#start-with-an-empty-week). Keep the original file separately. |
+| A provider’s lesson pack or collection | [Import the JSON file](#import-a-lesson-pack) into the private planner. |
+| A Kolibri channel | [Add digital resources](#start-with-an-empty-digital-classroom) to the classroom. |
 
 ## Start on paper
 
-Print the [blank family week](../materials/planning/family-week.pdf). Write down a goal, your own activities, what you need and when to review the work. No installation or login is needed.
+Print the [blank family week](../materials/planning/family-week.pdf). Write down a goal, your activities, what you need and when to review the work. No installation or login is needed.
 
 ## Start with an empty week
 
-The weekly planner and lesson pack importer are in [Family Preview RC2](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2). The copy on `main` does not include these tools. You can try the planner without setting up a classroom.
+The weekly planner and lesson importer are in [Family Preview RC2](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) and this development preview. You can try the planner without a classroom.
 
-1. Use a separate test computer or Linux account with no existing planner data. Extract the [RC2 ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc2.zip). A different folder alone does not separate saved plans.
-2. In the extracted folder, run `python3 parent/dashboard.py` with Python 3.10 or newer. Keep the terminal open. Open the private link printed in the terminal within five minutes. [More about private sessions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#open-a-private-session).
-3. Under **Household**, enter a fictional name and choose **Add profile**. Open **Plan my week → Set dates and choose a starting plan**.
-4. Choose your dates and **Empty week**, then **Preview week**. Check the sheet before choosing **Save this week**. Saving a new week replaces the working week. Keep a copy first if you need it.
-5. Open **Add an activity or record a new experience**. Choose who it is for first. Enter your activity and a reference such as a book title and page number. Choose a day and **Add to week**.
+1. Use a separate test computer or Linux account. A different folder alone can still open existing plans. For RC2, extract the [whole ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc2.zip).
+2. With Python 3.10 or newer, run `python3 parent/dashboard.py` from the project folder. Keep the terminal open. Open the private link within five minutes.
+3. Under **Household**, enter a made-up profile name and choose **Add profile**. Open **Plan my week → Set dates and choose a starting plan**.
+4. Set the dates, choose **Empty week**, then **Preview week**. **Save this week** replaces the working week for the whole household. Back up any plan you want to keep first.
+5. Open **Add an activity or record a new experience**. Choose **For whom?** first. Enter your activity. Under **Materials or resource reference**, enter a title and page number. Choose a day and **Add to week**.
 
-The sample plans remain available in the menu. An empty week adds none of their activities.
+An empty week leaves the sample plans available in the menu. It does not change classroom resources.
 
 ## Import a lesson pack
 
-Use the RC2 planner above. A pack is a small JSON file containing lesson instructions, goals, materials and optional questions.
+Use **Provider library** in the private planner. The importer accepts compatible JSON files up to 128 KiB. Download the file first. It cannot import a repository address, folder, ZIP or PDF.
 
-1. Get a [compatible JSON pack](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/provider-format.md) from an educator you trust. If it is in a GitHub repository, open the JSON file and choose **Download raw file**. You can also [try the fictional sample](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/portal/sample-provider.json).
-2. In **Provider library**, choose the file or paste its contents. Choose **Preview pack**. Nothing is added to your library yet.
-3. Check the source, edition, permissions and every lesson. The format check cannot verify the author. Choose **Clear** to cancel, or tick the confirmation and choose **Save pack locally**.
-4. Under **Saved packs**, expand the pack and a lesson. Choose **Print learner sheet** or **Plan this lesson**. The latter fills in a draft for shared work. Check the learner, title, reference and day before choosing **Add to week**. Changing **For whom?** clears the title and reference, so copy them first.
-5. Check the week, then **Sign out**. Everyone with access to this planner can see its saved packs. Keep learner records and private answer guides out of pack files.
+1. Obtain a [compatible file](provider-format.md) from a trusted source. On GitHub, open the JSON file and choose **Download raw file**. For practice, use `portal/sample-provider.json` in the project folder.
+2. Choose the file or paste its contents. Choose **Preview pack**. Check the edition, lessons and permissions. Confirm the publisher independently. A format check cannot verify identity.
+3. For a collection, tick only the units you want. Choose **Clear** to cancel. To continue, tick the confirmation and choose **Save pack locally**. Keep the original and its matching private guide.
+4. Expand the pack and lesson under **Saved packs**. For a printable edition, choose **Print learner sheet** in a browser or **Plan this lesson**. Check the learner, title, reference and day before **Add to week**.
+5. Check the week, then **Sign out**. Everyone with access to the planner can see saved packs.
 
-The planner reads compatible files up to 128 KiB. It does not sync a repository or import a folder, ZIP, PDF or web address. For an ordinary worksheet, keep the file separately and put its title and page in **Materials or resource reference**.
+**Changing learners.** In RC2, changing **For whom?** clears the activity title and reference. Copy both first. In this development preview, an unchanged pack title and reference stay together when you switch learners. Editing either field before switching clears both on the switch.
+
+**Replacing a pack.** Keep the original file for earlier reprints. The library stores one edition per ID, up to 12 packs or units and 256 KiB in total. Use **Undo last library change** in the same session if needed.
 
 ## Start with an empty digital classroom
 
-Follow [blank classroom setup](setup-reference.md#set-up-a-blank-classroom-manually-instead) on a fresh installation. This skips starter accounts and imported lessons. The public examples remain visible. Kolibri uses its own channels. Saving a pack in the planner does not add it to Kolibri.
+Use [blank classroom setup](setup-reference.md#set-up-a-blank-classroom-manually-instead) on a fresh installation. This skips starter accounts and lesson imports. The public examples remain visible. Import channels in Kolibri under **Device → Channels → Import**. The classroom and private planner have separate libraries.

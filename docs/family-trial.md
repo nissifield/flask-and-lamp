@@ -4,9 +4,11 @@ Use a separate copy of this worksheet for each adult. This is a proposed rehears
 
 ## Before inviting anyone
 
-Complete the [candidate review](pilot-review.md), including privacy, recovery and the owner's decision. Ask four to six adult volunteers across several households. Include a newcomer to self-hosting, new and experienced home educators and a mixed-age routine. Offer a general or Christian lesson without recording personal beliefs. Explain withdrawal, deletion and support. Obtain informed consent before proceeding.
+Complete the [candidate review](pilot-review.md), including privacy and recovery. **Wait for the owner’s approval before inviting anyone.** Then ask four to six adult volunteers across several households. Include a newcomer to self-hosting, new and experienced home educators and a mixed-age routine. Offer a general or Christian lesson without recording personal beliefs. Explain withdrawal, deletion and support. Obtain informed consent before proceeding.
 
-Use a disposable host and fictional profiles only. Provide an empty replacement environment, protected test drive and spare browser profile. Keep the household network and live records out of the exercise. Label demonstration files clearly. Set an agreed deletion date before taking notes. No real children, contact details, device identifiers, personal photos, recordings, credentials or logs belong on this sheet.
+Use fictional profiles on a disposable test computer. For the second-device check, use a separate disposable Git installation and [isolated test network](classroom-https.md#switch-an-existing-classroom). Keep the recovery exercise on the default one-computer setup. Provide a clean replacement computer, protected test drive, spare browser profile and independent test recovery key. Keep the key separate from the backup drive. Keep the household network and live records out of the exercise. Label demonstration files clearly.
+
+Agree on a deletion date before taking notes. Use a random session code. Never record names, contact details, device identifiers, personal photos, recordings, credentials or logs on this sheet. Use a fictional picture without people or location data.
 
 | Session code | Date | Branch and full commit | Host OS and build | Phone and browser versions | Printer and connection | Access method |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -17,16 +19,20 @@ Use a disposable host and fictional profiles only. Provide an empty replacement 
 Give one goal at a time. Allow the published instructions and the usual assistive technology. Leave the observer checklist out of sight.
 
 1. **Start.** Find a ten-minute activity with twelve marks and a pencil. Teach a pretend picnic, save one observation, close the activity and show where the observation is.
-2. **Set up.** Prepare the classroom on the supplied machine. Open it on a second device and explain how you know you reached the right classroom. Try one assigned lesson. Return after a restart.
-3. **Plan.** Alex wants to compare measurements. Sam wants to explain a design in a drawing. Put a shared paper bridge on Tuesday and an unrelated activity on Friday.
+2. **Set up.** Prepare a demo classroom on the supplied machine. Try one assigned lesson, submit a quiz and find the result after a restart. On the separate network trial, open the supplied test classroom on a second device. Explain how you know it is the right classroom.
+3. **Plan.** Alex wants to compare measurements. Sam wants to explain a design in a drawing. Save a goal for each learner. Put a shared paper bridge on Tuesday and an unrelated activity on Friday.
 4. **Adapt.** Tuesday is now unavailable. Build on Thursday using two books and folded paper. Keep Alex’s first sketch and the improved attempt. Leave Friday’s activity unfinished. Add an unexpected observation from a walk.
 5. **Review learning.** Compare the result of a fictional classroom quiz with your paper records. Decide whether to include that attempt. Explain which tasks happened, what you observed and what remains planned.
 6. **Choose a copy.** Prepare this week for Alex alone. Include a sample picture, omit an observation and keep a private reminder. Compare an activity view with an area view. Correct a date and check the final A4 copy. Explain any teaching gaps in your own words.
-7. **Recover.** With only your saved material, the guide and the clean replacement, recover the records. Find an original picture, earlier and later work, the goal and the classroom score. Identify anything missing before agreeing to switch over.
+7. **Back up.** Make recovery copies of the classroom, its certificates and the private planner. Save the offline records and original files separately. Explain where each copy is and how you will open it without the original computer.
+8. **Recover.** Keep the original computer off. On the isolated replacement, follow the recovery guide. Find the original picture, earlier and later work, the goal and the classroom score. Explain what is missing and whether you would switch over. Leave the original installation untouched.
 
 ## Observer checks
 
-Use the [offline start](start-here.html), [planner transfer](parent-planner.md#transfer-to-offline-evidence), [organiser](evidence-review.html) and [recovery guide](recovery.md) to prepare the fixtures. Include a distinctive private note, two similar learner labels, an unrelated photo and an out-of-range sample. Keep an independent list of the expected fictional values. Stage a second run with an original missing. The correct outcome for that run is to stop and identify the omission.
+- Prepare fictional examples using the [offline start](start-here.html), [planner transfer](parent-planner.md#transfer-to-offline-evidence), [organiser](evidence-review.html) and [recovery guide](recovery.md). Include a distinctive private note, similar learner labels, an unrelated photo and an out-of-range sample.
+- Before testing a second device, check the separate network trial has a verified backup.
+- Before restoring, check the backups against an independent [private comparison sheet](recovery-check.md). Keep the original computer off and the replacement disconnected from other devices.
+- Repeat with one original omitted from a separate test set. The correct outcome is to stop and identify the omission.
 
 For each task record U for unaided, H for human help, B for blocked, F for an incorrect outcome, or X for untested. Time from showing the task to a verified result. Count each hint and each fact typed again. Pause timing during unrelated interruptions. Ask the adult to describe what saved, where it lives and what they would do next. A helpful interface message is allowed.
 
@@ -38,6 +44,7 @@ For each task record U for unaided, H for human help, B for blocked, F for an in
 | Changed week | | | | | | |
 | Actual learning | | | | | | |
 | Selected pack | | | | | | |
+| Backup and separate files | | | | | | |
 | Fresh restore | | | | | | |
 
 Repeat critical selection and recovery choices using only the keyboard, a desktop screen reader and TalkBack where available. Check visible focus, spoken errors, portrait and landscape, 320 CSS pixels and 200% and 400% zoom. Check a real A4 print and applicable Letter sheets, including monochrome, margins, page order and missing-page replacement. Record pass, fail, blocked or untested separately for each combination. File a separate reproducible accessibility issue for each new barrier with the build, steps, impact, expected behaviour and retest.
@@ -46,7 +53,7 @@ Repeat critical selection and recovery choices using only the keyboard, a deskto
 
 ## Decide what to fix
 
-Report U divided by U + H + B + F for each task and list X separately. A task with no attempts remains untested. Target at least 80% unaided per task and zero disclosures or losses. Four unaided, one helped and one untested is 4/5 with one untested. Three unaided and one blocked is 3/4 and misses the target. Have a second observer score these examples before the trial. Prioritise safety failures, then the steps that cost the most time or help. Repeat after fixes on the same build and device class where possible, recording the new revision. A small trial cannot establish general readiness.
+Report U divided by U + H + B + F for each task and list X separately. A task with no attempts remains untested. Target at least 80% unaided per task and zero disclosures or losses. Four unaided, one helped and one untested is 4/5 with one untested. Three unaided and one blocked is 3/4 and misses the target. Have a second observer score these examples before the trial. Prioritise safety failures, then the steps that cost the most time or help. After a fix, repeat the task on the same device class if possible. Record both the original build and the new revision. A small trial cannot establish general readiness.
 
 ## Victorian context
 

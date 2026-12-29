@@ -1,8 +1,15 @@
 # Plan a child's study time
 
-Use a fictional profile first. The planner saves profiles, device assignments, internet pauses and domain lists. You can check how a new connection would behave and review OpenWrt drafts and plain domain lists. No router access or API key is required to open the planner. Schedules start as drafts. An owner can use [manual pauses](#pause-and-resume-on-demand) and weekly hours independently on several devices or run a separate ten-minute trial. Use the [local website filter](#filter-websites-locally) without a subscription. NextDNS publishing is optional.
+Start with one fictional learner on a private test computer. The planner works without a classroom, phone, router connection or API key. Anyone who opens the planner can see every profile.
 
-![An example tablet with a weekday bedtime and a games list](parent-planner.png)
+1. [Open a private session](#open-a-private-session). In **Household**, enter a short fictional label under **New profile** and choose **Add profile**.
+2. [Set a goal](#review-learning-with-one-learner), then [plan a week](#plan-a-family-week). Choose **Empty week** for your own activities. The included projects are demonstrations.
+3. After teaching, [record what happened](#return-paper-review-and-hand-over). You can [check a classroom result](#compare-a-kolibri-result-with-paper-work) separately.
+4. Choose a [dated report](#make-a-dated-progress-report), a [copy for another adult](#prepare-an-educator-handover-without-sharing-a-login) or a [transfer for the offline organiser](#transfer-to-offline-evidence). Check every page before sharing.
+
+Look for **Saved at** after each change and check the entry itself. A preview or a file download alone does not save your work in the planner. Keep a [protected planner backup](#encrypted-planner-snapshot). Sign out before someone else uses the device.
+
+For optional [device controls](#manage-several-devices), start with a spare device. Schedules start as drafts. The [local website filter](#filter-websites-locally) works without a subscription. NextDNS publishing is optional.
 
 ## Move around a long plan
 
@@ -41,7 +48,7 @@ Everyone with access to the private planner can see the choices. They are saved 
 
 Save your current file and check that you can open it before changing location. The planner shows the saved choice and any unsaved preview above the worksheet. The file itself can cover a different location or an earlier edition.
 
-1. In **Open an earlier worksheet after a move**, choose the tool that made the file. **Family week** can reopen a general planning file from any of its examples.
+1. In **Open an earlier worksheet after a move**, choose the tool that made the file and select **Open earlier tool**. **Family week** can reopen a general planning file from any of its examples.
 2. Open the saved file in that tool. Check the saved location and edition before confirming. This replaces work inside the worksheet. It leaves your private planner preferences alone.
 3. For new paperwork, close the old tool and open a blank worksheet for the new location. Keep the earlier file. Project worksheet editions describe the layout of the family tool. Check current authority forms separately.
 
@@ -61,7 +68,9 @@ If the planner runs on a **separate server**, open a fresh terminal on the lapto
 ssh -t -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 adult@server 'python3 ~/flask-and-lamp/parent/dashboard.py'
 ```
 
-Open the entire link printed in the terminal within five minutes. Use a fresh tab and keep the terminal open. The link works once. The session lasts up to one hour. Choose **Sign out** before leaving the device. If you reload the page or close the tab, stop the old process with Ctrl+C and run the command again.
+Open the full link printed in the terminal in a fresh browser tab within five minutes. **Keep the link private.** Keep it out of messages, issues and screenshots. It works once. Keep the terminal open.
+
+The session lasts up to one hour. Save edits and any open worksheets before signing out. If you reload or close the tab, stop the old process in the terminal with Ctrl+C and run the command again.
 
 The HTTP listener is restricted to loopback. The remote connection travels inside SSH. Keep the listener off public networks and out of the classroom proxy. A Kolibri login alone cannot open the planner. Avoid shared operating system accounts, shared browser profiles and saved links. Anyone with access to the server account can read its files.
 
@@ -81,6 +90,8 @@ Choose **Flask and Lamp Planner** in the applications menu. Use your normal SSH 
 Use the [Android parent app](android.md) to open the same planner on a trusted phone over home Wi-Fi or [Tailscale](android.md#pair-over-tailscale). The phone service is optional. Sign out of one client before opening the other.
 
 ## Manage several devices
+
+![An example tablet with a weekday bedtime and a games list](parent-planner.png)
 
 Give each tablet or computer a clear name, then match the Wi-Fi address on the device before assigning it. A shared list or a profile’s hours are a draft. Approve each device individually. An assigned device with no approved controls keeps its usual access.
 
@@ -107,7 +118,7 @@ The standard setup uses the DNS service already running on OpenWrt. A family can
 
 ### Block adult sites with HaGeZi NSFW
 
-In the 0.2.2 parent app or desktop planner, select a profile and choose **Block adult sites with HaGeZi NSFW**. You can use this on its own or with custom lists. Under **Filter on your router**, review and apply the filter separately to each intended device. The review shows the current list size and version. Approval includes future automatic list updates. For a previously paired device, a key issued before this feature cannot accept the new list. If verification fails, check the service and lease before replacing an old restricted key. For a combined key, first record both settings, then disconnect both controls and remove only that key before pairing again.
+In the parent app or desktop planner, select a profile and choose **Block adult sites with HaGeZi NSFW**. You can use this on its own or with custom lists. Under **Filter on your router**, review and apply the filter separately to each intended device. The review shows the current list size and version. Approval includes future automatic list updates. For a previously paired device, a key issued before this feature cannot accept the new list. If verification fails, check the service and lease before replacing an old restricted key. For a combined key, first record both settings, then disconnect both controls and remove only that key before pairing again.
 
 The server uses the [HaGeZi NSFW domain list](https://github.com/hagezi/dns-blocklists#nsfw) under its [upstream license](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE). No feed is bundled with the app or source. The complete list stays on the server. Custom allow entries take priority and use ordinary router DNS. For false positives, add a narrow exception and review the change on that device. The preview includes the current feed. Plain exports and NextDNS carry custom lists only. Removing the checkbox edits a draft. Apply the revised custom blocks, or choose **Disable filter** if the feed was the only block list.
 
@@ -115,12 +126,12 @@ DNS filtering works by domain and subdomain. It cannot distinguish individual pa
 
 #### Set up once on the server
 
-Use a reserved private server address, Python 3, systemd user services and the distribution's Unbound package with `unbound` and `unbound-checkconf` on PATH. The existing OpenWrt router should remain the regular resolver. Replace both example IPv4 addresses.
+Use a reserved private server address, Python 3, systemd user services and the distribution's Unbound package with `unbound` and `unbound-checkconf` on PATH. The existing OpenWrt router should remain the regular resolver. Replace the example server (`192.168.1.42`) and router (`192.168.1.1`) with your own private IPv4 addresses, including in the test command.
 
 ```sh
-python3 parent/install_hagezi.py --host 192.168.4.30 --router 192.168.4.1
+python3 parent/install_hagezi.py --host 192.168.1.42 --router 192.168.1.1
 systemctl --user status flask-and-lamp-hagezi.service flask-and-lamp-hagezi-refresh.timer
-dig @192.168.4.30 -p 15353 lamp-nsfw.test A +short
+dig @192.168.1.42 -p 15353 lamp-nsfw.test A +short
 ```
 
 The test returns `127.0.0.3` on the server. Permit TCP and UDP port 15353 from the router on the private LAN only. Keep it off the internet. The dedicated [Unbound](https://unbound.docs.nlnetlabs.nl/en/latest/manpages/unbound.conf.html) instance accepts the server and router addresses, disables query logging, and forwards remaining requests to the router. Never set the router’s default DNS upstream to this service, which would create a loop. The server checks the official feed every eight hours, validates the domain count and syntax, and runs `unbound-checkconf` before replacing its private cache. Failed downloads retain the last validated list. Use `systemctl --user start flask-and-lamp-hagezi-refresh.service` for a manual refresh. Disable or replace all affected device filters before retiring the resolver.
@@ -174,15 +185,15 @@ Select **Refresh devices** to read the current IPv4 DHCP leases from OpenWrt. Wh
 
 ### One-time setup for a router owner
 
-Use a dedicated OpenSSH key on the server and a [Dropbear forced command](https://github.com/mkj/dropbear/blob/DROPBEAR_2025.89/manpages/dropbear.8) on the router. The extra restrictions disable terminal and forwarding access. This credential continues to work until revoked. The example assumes OpenWrt with Dropbear, SSH port 22 and dnsmasq writing to `/tmp/dhcp.leases`. Replace both example addresses below. Run once on the server as the planner owner, with an empty router directory.
+Use a dedicated OpenSSH key on the server and a [Dropbear forced command](https://github.com/mkj/dropbear/blob/DROPBEAR_2025.89/manpages/dropbear.8) on the router. The extra restrictions disable terminal and forwarding access. This credential continues to work until revoked. The example assumes OpenWrt with Dropbear, SSH port 22 and dnsmasq writing to `/tmp/dhcp.leases`. Replace `192.168.1.1` with your router address and `192.168.1.42` with your server address throughout. Run once on the server as the planner owner, with an empty router directory.
 
 ```sh
 umask 077
 dir="$HOME/.local/share/flask-and-lamp/parent/router"
 mkdir -p "$dir"
 ssh-keygen -t ed25519 -N '' -C flask-lamp-leases -f "$dir/leases_ed25519"
-printf '%s\n' '{"host":"192.168.4.1","port":22,"exclude":["192.168.4.30"]}' > "$dir/config.json"
-ssh-keyscan -t ed25519 192.168.4.1 > "$dir/known_hosts"
+printf '%s\n' '{"host":"192.168.1.1","port":22,"exclude":["192.168.1.42"]}' > "$dir/config.json"
+ssh-keyscan -t ed25519 192.168.1.1 > "$dir/known_hosts"
 ssh-keygen -lf "$dir/known_hosts"
 printf 'command="/bin/cat /tmp/dhcp.leases",no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty %s\n' "$(cat "$dir/leases_ed25519.pub")" > "$dir/lease-access.txt"
 ```
@@ -191,10 +202,10 @@ Verify the host fingerprint independently against a trusted login or console bef
 
 ### Manual import without a router key
 
-While the planner is stopped, pipe an authorised dnsmasq lease export into the importer. This example omits the router and classroom server. Substitute their actual addresses.
+While the planner is stopped, pipe an authorised dnsmasq lease export into the importer. The two exclusions omit the router and classroom server. Substitute their actual addresses and the path to your private export.
 
 ```sh
-python3 parent/dashboard.py --leases --exclude 192.168.4.1 --exclude 192.168.4.30 < /private/path/to/dhcp.leases
+python3 parent/dashboard.py --leases --exclude 192.168.1.1 --exclude 192.168.1.42 < /private/path/to/dhcp.leases
 ```
 
 A suggestion reflects a past lease. Compare it with the address displayed on the learner's device for the current Wi-Fi network. Check whether [Deco uses access point mode](https://www.tp-link.com/us/support/faq/1842/) and whether OpenWrt sees separate addresses before considering a trial. If several devices share one address, stop. Avoid selecting network infrastructure or an adult's management device. A shared tablet needs one shared profile. A changed private address needs a new assignment.
@@ -312,8 +323,8 @@ For example, select NSFW for all managed profiles and turn on **Block social net
 Install the optional [Social Networks feed](https://github.com/hagezi/dns-blocklists#social) using the same private addresses as the NSFW setup. Replace both example addresses. Run the combined setup only after both individual resolvers are installed. The combined listener forwards unblocked queries to the NSFW listener.
 
 ```sh
-python3 parent/install_hagezi.py --mode social --host 192.168.4.30 --router 192.168.4.1
-python3 parent/install_hagezi.py --mode both --host 192.168.4.30 --router 192.168.4.1
+python3 parent/install_hagezi.py --mode social --host 192.168.1.42 --router 192.168.1.1
+python3 parent/install_hagezi.py --mode both --host 192.168.1.42 --router 192.168.1.1
 ```
 
 Allow the router and server only on UDP and TCP ports 15353 (NSFW), 15354 (Social) and 15355 (both). Do not expose these listeners publicly. Each runs a separate Unbound service with query logging disabled. The original NSFW listener is unchanged. Social and combined modes independently fetch the [upstream domains](https://github.com/hagezi/dns-blocklists/blob/main/wildcard/social-onlydomains.txt) every eight hours under the [upstream GPL v3 license](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE). No feed ships in the apps. Social targets social networks, excluding messaging and streaming as categories. It cannot reliably block an app, cached lookups, other DNS services, IPv6 or cellular traffic.
@@ -331,13 +342,13 @@ Check that the listeners have stopped before removing their firewall allowances.
 
 ## Review learning with one learner
 
-A profile can hold a learning plan without a paired device. Use a separate profile for each learner. Everyone who can unlock the parent planner can read all profiles. Avoid sensitive notes and identifying details.
+Select the learner and open **Learning plan and progress**. Under **What will you practise?**, enter a short goal. Set a **Review date** and choose **Add milestone**. A milestone is one goal to revisit together. Save each edit before starting another.
 
-Open **Learning plan and progress**, choose a specific task and a date to revisit it. Add up to 46 milestones per teaching period. Save one revision at a time. The next review uses the earliest unfinished date. Pick **Complete** only after looking at the work together. The report includes saved milestones for the selected profile, without addresses or filtering rules. It is a plain text file. Protect it and delete obsolete copies separately. Removing a milestone or profile also removes its goals from the current plan.
+The next review uses the earliest unfinished date. Mark a milestone **Complete** only after looking at the work together. Removing one deletes its work history. Removing a profile also removes its individual weekly activities. Removing the last profile clears the working week. Back up before deleting.
 
 Open **Plan a term** under **Learning plan and progress**. Choose Willow Bend, Harbour Lights, The Clockwork Fair or Mountain Mail. Each learner has space for all four terms and six extra milestones. Choose the date of the first review, usually the Friday of week one. Open **Allow for breaks** and enter extra weeks off before any review. For example, two weeks off before week five move reviews five through ten by 14 days. Check the dates, remaining spaces and selected learner, then choose **Add ten milestones**. Edit dates individually for holidays. This needs ten available spaces. The planner checks for existing milestones by the project name and “· Week” prefix. Keep that prefix when editing to prevent duplicate imports. Add an individual milestone manually to replace a deleted week.
 
-Before adding the fourth term, back up the private plan and update the server, desktop planner and Android client together. Older builds may reject more than 36 milestones. The 1 MiB request limit still applies to the entire household plan, including work records. Keep entries concise. If a save fails, check the saved plan before retrying. Completed milestones count towards capacity. Removing one deletes its work history. A progress export summarises the selected learner’s milestones by project, without private records. It cannot restore the plan.
+Before adding the fourth term, back up the private plan and update the server, desktop planner and Android client together. Older builds may reject more than 36 milestones. The 1 MiB request limit still applies to the entire household plan, including work records. Keep entries concise. If a save fails, check the saved plan before retrying. Completed milestones count towards capacity. A progress export summarises the selected learner’s milestones by project, without private records. It cannot restore the plan.
 
 These manual entries live in the private planner's `plan.json`. Include it in a separate protected planner backup. Restoring the classroom volume alone will not restore them. Check the class coach's lesson and quiz records separately. Signing out of the planner does not sign out of Kolibri.
 
@@ -353,35 +364,39 @@ Each period has 46 milestone spaces per learner. All years share the 1 MiB house
 
 ### Plan a family week
 
-If an appointment takes up part of a teaching day, choose morning or afternoon for flexible work. Check the preview after a move or swap. The planner gives extra activities to full days first. Add an optional **Start time** in local time. To move an activity within its day, set its new time on the sheet and choose **Save time**. Choose **Clear time** to leave it flexible.
+**Keep a copy before replacing the week.** There is one working sheet for the whole household. Use **Save sheet as text** for each view you need. It saves the selected view only. For recovery, [back up the planner](#encrypted-planner-snapshot). Update all devices before adding start times or support notes. Older versions may reject the plan.
 
-Under **Gather materials and choose alternatives**, open **Check shared equipment**. Choose a reusable item and enter how many you have. Use the same label on each sheet. The check allows one per unfinished activity, including a shared activity. It counts a repeated label once per activity. Add missing times to resolve possible overlaps. Check group quantities and consumable supplies yourself. The number clears on a change of sheet or a save. It stays off copies.
+1. Open **Plan my week → Set dates and choose a starting plan**. Set the first date, teaching days and review day. Choose **Empty week** or a demonstration week. When part of a day is busy, choose the available morning or afternoon. The project examples put extra activities on full days first.
+2. Choose **Preview week**. Check the dates and any activities that will be left out. Choose **Save this week** only when ready to replace the household sheet.
+3. Open **Add an activity or record a new experience**. Choose **For whom?** first. **Shared only** puts the activity on every learner’s sheet. For an individual task, choose a learner first. You can then select **Use a saved goal** or add support notes. Check the activity, materials, day, type and minutes. Choose **Add to week**.
+4. Under **Sheet for**, choose a learner. Use **Show** to check a single day or the whole week. Select **Finish** after the activity, or tick **Already finished** when adding an unexpected experience. A shared activity has one completion mark. [Record each learner’s work](#return-paper-review-and-hand-over) separately.
 
-Start times and minutes help you spot overlapping adult help, fixed appointments and activities outside your morning or afternoon. Morning ends at noon. An activity can start exactly when another finishes. Split overnight activities across days. Warnings cover unfinished work and follow **Essentials only**. Check untimed work and actual supplies yourself. The sheet shows start times. The warning leaves out other learners’ names and activity details.
+**Timing and support.** Add an optional local **Start time**. On an unfinished task, choose **Save time** to change it or **Clear time** to leave it flexible. Morning ends at noon. One activity can start when another finishes. Split overnight activities across days. Warnings cover unfinished work and follow **Essentials only**. Check untimed tasks yourself.
 
-Back up the working plan before adding times. Older planners that do not recognise the new field cannot open a timed plan. Update all copies of the planner first. Add any timing reminder the learner needs when preparing a My Lamp day.
+For individual work, choose **Model together**, **Try with prompts** or **Try alone**. Record an independent alternative if two learners might need help together. The warning hides other learners’ names and tasks. Private support notes stay off learner copies.
 
-For individual work, choose **Model together**, **Try with prompts** or **Try alone**. Record an independent alternative for times when two learners need help together. Check the warnings on the adult plan. The support notes stay off the child’s copy. Update the planner on any device that will open a plan using these new fields.
+**Equipment.** Open **Gather materials and choose alternatives → Check shared equipment**. Use the same label for each reusable item. Enter how many you have. The check counts one per unfinished activity across sheets, even for shared work or a repeated label. Add start times to check overlaps. Check quantities for groups and consumable supplies yourself. The number clears when you change sheets or save. It stays off copies.
 
-Try the [four-day walkthrough](weekly-pilot.md). Choose a shared project, add individual practice, check which activities need an adult and print a separate sheet for each learner. The weekly sheet includes names. Use the selective handover below when preparing a copy for another adult.
+**Change the plan.** Choose one learner and open **Swap two activities** to exchange unfinished, flexible tasks on different days. Check adult help, appointments and supplies on both days, then choose **Save swap**. **Undo last week change** reverses the most recent saved change. See the [four-day walkthrough](weekly-pilot.md) for moving a day or carrying work forward.
 
-Use the same material name on each sheet, such as “Laptop”. If more than one sheet uses it on a day, the planner reminds you to check quantities or arrange turns. Open **Check materials** to change the supply status. A task marked as missing still needs attention. Check quantities, synonyms and timing by hand. A repeated name alone cannot tell you how many are available or whether two learners need them at once.
-
-Choose one learner and open **Swap two activities** to trade unfinished, flexible activities between days. The preview shows the new totals and flags competing requests for adult help without naming another learner. Check fixed appointments and supplies, then save or leave the preview. **Undo last week change** reverses the most recent saved week change.
-
-In a browser choose a single day, then **Print a short day sheet**. Choose up to three activities and check the preview, including material notes. The planner adds no profile name. Check the words you entered and confirm the printer shows one page. Choose fewer tasks if the text is long. Use the full sheet for supply substitutions and the rest of the week.
+**Print a copy.** The full learner sheet includes the learner’s name. For a browser copy without that heading, select a single day and open **Print a short day sheet**. Choose up to three activities. Check the preview, including materials and any names you typed. Tick the confirmation, choose **Print short day sheet** and check that it fits one page. Use the full sheet for supply substitutions or [prepare a handover](#prepare-an-educator-handover-without-sharing-a-login) for another adult.
 
 ### Give one learner a day in My Lamp
 
 In **Plan my week**, choose one day and a learner under **Show** and **Sheet for**. Check the learner’s name even if you recently switched profiles. Open **Prepare a day for My Lamp**. Tick only suitable unfinished activities, including any shared tasks. **Essentials only** hides optional work. Add a short reminder or feedback, then review the actual wording. The app omits profile fields and material lists. Names you type into a title or message are still visible. A change to the weekly sheet clears this draft.
 
-Choose **Save My Lamp day** in the development browser planner or parent app 0.2.7-pilot. Transfer only the unencrypted JSON file privately. See the [child instructions](my-lamp.md#prepare-a-learning-day) for opening, clearing and deleting the copy. Ticks stay on the child’s screen until they leave. Review work together and record it separately. Printing a learner sheet is still available without a phone.
+Include any timing reminder the learner needs. Tick the privacy check and choose **Save My Lamp day** in the browser planner or compatible parent app. Transfer only the unencrypted JSON file privately. See the [child instructions](my-lamp.md#prepare-a-learning-day) for opening, clearing and deleting the copy. Ticks stay on the child’s screen until they leave. Review work together and record it separately. Printing a learner sheet is still available without a phone.
 
 ### Return paper, review and hand over
 
-Open a learner's **Learning plan and progress → Review work and prepare a handover** after saving a milestone. Keep the physical sheet in a secure folder. Use a short reference such as “Bridge A · first try” so you can find it again. Record the date, type of work and review status. Choose **Unreturned** for a missing sheet. A blank score means unscored. Enter zero only for an actual zero result.
+Select the learner, check the teaching period and open **Learning plan and progress → Review work and prepare a handover**. [Add a milestone](#review-learning-with-one-learner) first if needed.
 
-Use the planner-only note for a filing reminder. Add learner feedback, a next step, who will help and a follow-up date. **Edit record** corrects an entry. Give another attempt a new reference to preserve the original. **Reuse feedback** starts a new record for the same milestone. **Plan next step** fills the milestone form for you to check and save. Each milestone supports up to 24 records. Removing the milestone removes all its records. Keep a protected backup before deleting work.
+1. Under **Record work**, choose the milestone. Enter a short reference under **Task and edition or attempt**. Keep the original sheet in a secure folder.
+2. Choose the work date, evidence type and review status. Use **Unreturned** for a missing sheet. Leave the score blank for unscored work. Enter zero only for an actual zero.
+3. Put the filing reminder in **Planner only**. Feedback and next steps may appear on copies. Add who will help and when. Choose **Save record** and check **Review saved work**.
+4. To correct a mistake, choose **Edit record**, then **Save correction**. For a new attempt, create a separate record with a new reference. **Reuse feedback** starts another record for that milestone. **Plan next step** fills the milestone form for you to check and save.
+
+Each milestone holds up to 24 records. Back up before deleting one.
 
 Filter by milestone, date or status, then select individual records. Choose a family portfolio, learner feedback or educator handover, and mark the copy's review stage. The preview omits the profile name, device details and planner-only notes. Task text, references and scores are optional. Read the preview for personal details in free text before choosing **Save selected text**. This saves a separate file named `family-portfolio.txt`. Arrange delivery with the recipient yourself. Nothing is submitted to a school or written to Kolibri. The full progress report is a different file that includes the profile name.
 
@@ -407,9 +422,11 @@ Use the **development browser planner** to make a private adult file for the [of
 2. For a shared paper bridge, tick the plan and choose this learner’s goal. Even a ticked lesson remains a plan. For actual learning, select the individual attempts. Where relevant choose the same weekly activity for each attempt. This association applies to this copy. Once the working week is replaced, its plans are unavailable here. A record without a related weekly plan uses its milestone for grouping.
 3. A recorded **0%** remains distinct from an unscored attempt. Assigned and unreturned tasks, reviewer comments, declarations, planner-only notes, account details and device data are excluded. For each Kolibri attempt enter the date you actually checked it in the coach report. Leave out a stale or uncertain result. Only saved feedback for the learner or reviewer can supply the observation. Fill in missing observations in the organiser.
 4. Review **Check the adult copy**, including shared wording, resources, feedback and the learner’s name. Correct unsuitable text in the planner first. The file is **readable, unencrypted family data**. Use **Clear transfer** to cancel. Changing learner, teaching period or dates clears the selection. Confirm and choose **Save links and download adult copy**. Check that your browser saved `adult-evidence.json` in a private location.
-5. In the organiser open the adult transfer, choose an item and verify both the original learner and the destination. A name alone cannot establish identity. Supply actual dates and teaching details yourself. Save the evidence privately before closing the tab. Review each item separately before including it in a pack. Remove unnecessary download and transfer copies. Keep the protected backup and original work separately.
+5. In the organiser, select the learner and open **Bring in a private plan or reviewed work**. Under **Adult transfer file**, choose the download. Select one record and check both the source and destination. A name alone cannot establish identity.
+6. Choose **Review in form** and confirm the learner only if you are sure. Enter the actual date, activity, observation and relevant learning areas. Choose **Add sample**. If you only have a date and observation, choose **Keep private draft**. A draft cannot be printed. Check each sample separately before choosing it for a review copy.
+7. Under **Protect or reopen a backup with pictures**, save an encrypted backup for that learner. Reopen it in a second tab before closing the first. Keep the passphrase and originals separately. Remove unwanted transfer files and downloads.
 
-The compact `lamp-adult-evidence-v1` JSON holds one learner label and opaque identifier plus 1–200 selected records within 1 MiB. Each record contains an ID, activity ID, type, title, goal text, planned date, work date, areas, materials, activity, observation, source and optional check date. Empty fields are explicit. The planner has no area tags, so choose any applicable areas in the organiser. A correction preserves the attempt ID. Add a separate attempt to keep both versions. A rescheduled task keeps its identifier and a repeated week starts fresh. Private IDs help recognise repeated copies from this planner. They do not authenticate the sender. A learner day file contains no such links.
+The adult file (`lamp-adult-evidence-v1`) holds one learner’s label and ID and 1–200 selected records within 1 MiB. It includes the activity and record IDs, type, title, goal, planned and actual dates, materials, activity, observation, source and any check date. Add learning areas in the organiser. A correction preserves the attempt ID. Add a separate attempt to keep both versions. A rescheduled task keeps its identifier and a repeated week starts fresh. Private IDs help recognise repeated copies from this planner. They do not authenticate the sender. A learner day file contains no such links.
 
 ### Make a dated progress report
 
@@ -435,11 +452,12 @@ Changing dates, changing learners or teaching years, saving the plan or choosing
 
 Under **Review work and prepare a handover**, open **Review the week and choose practice**. Choose a learner and a starting date. Compare seven days of paper and digital records with the original work. Check missing or older observations in Kolibri before deciding. A score of zero is a recorded result.
 
-Try **Keep**, **Practise**, **Defer** or **Drop** in the preview. Only **Practise** creates a saved goal when you confirm. Choose a review date. To add one milestone to the current sheet later, open **Plan my week** and **Use a saved goal**.
+1. Choose **Keep**, **Practise**, **Defer** or **Drop**. Only **Practise** creates a saved goal. The other choices are temporary. Set a review date.
+2. For a new sheet, tick **Preview a new week** and set minutes per activity. To keep the existing sheet, leave this unticked.
+3. Choose **Add selected practice milestones**. To schedule one later, open **Plan my week**, add an activity for that learner and choose **Use a saved goal**.
+4. If you requested a new week, review the proposal. It includes just that learner’s practice with adult help on available days up to the review date. Adjust the days and preview again if needed. Changing learners, periods or review dates clears the suggestion.
 
-To start a new sheet, tick **Preview a new week** and set minutes per activity. Saving the milestones opens a separate proposal for the following week. It places only the selected learner’s practice on available days up to the review date, with adult help. Check the dates, adjust the teaching days and preview again if needed. Changing learners, periods or review dates clears the suggestion.
-
-**Save this week** replaces the household sheet, including fixed events and sibling tasks. Keep a copy of your existing week first. Cancelling that replacement leaves the saved practice milestones available in the learner’s profile. The other choices are temporary. The original attempts and current week stay intact.
+**Save this week** replaces the household sheet, including fixed events and sibling tasks. Keep a copy first. Cancelling the replacement keeps the saved practice milestones, original attempts and current week.
 
 ### Review several submissions
 
@@ -487,10 +505,15 @@ The declaration stays with one work record in the private planner and protected 
 
 ### Use a provider pack
 
-Open **Provider library** in the private planner. Try the [fictional bridge pack](../portal/sample-provider.json) or a [compatible pack](provider-format.md) from a trusted educator. Select a JSON file or paste its contents. Choose **Preview pack**, check the publisher, edition, permissions, lessons and questions, then confirm and choose **Save pack locally**. Preview checks the format. It cannot authenticate the publisher or decide if content suits your learner. Leave private answer guides out of the library.
+Download a [compatible pack](provider-format.md) or the [fictional example](../portal/sample-provider.json) as a JSON file. Updates are manual. Keep private guides and learner records separate. Everyone with planner access can see saved lessons.
 
-Each pack can contain up to 100 lessons in 128 KiB. The household library in `plan.json` holds up to 12 packs and 256 KiB combined. The whole planner save request must fit within 1 MiB. Only a higher numbered version from the same named publisher can replace a saved ID through the importer. **Undo last library change** restores the previous library during this session. Replacing or removing a pack leaves scheduled activities and exported copies unchanged. Keep original files for older editions.
+1. Open **Provider library**. Choose the file or paste its contents. Select **Preview pack**. For a collection, tick just the units you want.
+2. Check the publisher independently. Review the edition, permissions, lesson content, questions and any changes. Choose **Clear** to cancel. Otherwise tick the confirmation and select **Save pack locally**.
+3. Expand a saved lesson. A screen-only unit leaves out printing, saving a learner sheet and scheduling. For a printable lesson, choose **Print learner sheet** in a browser or **Save learner sheet** for plain text. Check the prompts and edition before sharing.
+4. To schedule a printable lesson, create a profile and choose **Plan this lesson**. Save a week if prompted. Choose **For whom?** before editing. The original title and edition stay in place when you choose a learner. Changing learners after editing either field clears both. Check the day and choose **Add to week**.
 
-Expand a saved lesson. Check the learner view and use **Print learner sheet** in a browser or **Save learner sheet** for a plain text file, including on Android. Each sheet includes one lesson and its assessment prompts, without tutoring offers or family records. **Plan this lesson** fills a weekly activity with the lesson title and edition reference. Create a profile first. Save a week if needed. Choose **For whom?** before editing the lesson. The original title and edition stay in place when you choose a learner. If you have edited either field, changing the learner clears both fields to keep private details separate. Check the day and choose **Add to week**.
+Each file can be up to 128 KiB. A collection holds up to 12 units, each with up to 100 lessons. The household library holds up to 12 packs or units and 256 KiB combined. The whole planner save request must fit within 1 MiB.
+
+Only a later version from the same named publisher and collection can replace a saved unit through the importer. **Undo last library change** restores the previous library during this session. Scheduled activities and earlier exports stay unchanged. Keep original files and matching guides for reprints.
 
 If the pack offers tutoring, open **Optional tutoring for adults to review**. For a paper enquiry, open **Plan my week → Ask an educator about tutoring** in the learning portal. Verify the provider and decide what to share. The planner sends no messages or records to the provider and makes no booking.

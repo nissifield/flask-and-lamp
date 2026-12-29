@@ -5,6 +5,8 @@ already has the required tools. It does not move family records, install Linux,
 download learning channels or set up optional services. Keep the original ZIP
 on the drive. Run the classroom from an extracted copy on the computer.
 
+Already have a kit? [Check the copy](#helper--check-the-copy-before-anyone-opens-it) before opening the launcher. [Return after a restart](#come-back-after-a-restart) or [prepare a replacement](#what-to-keep-for-a-replacement-computer) if you have an existing classroom. The ordinary source ZIP and printed activity kits do not include classroom images.
+
 ## Before you start
 
 - Use the [Linux setup guide](ubuntu-setup.md) to prepare the computer with
@@ -22,8 +24,8 @@ on the drive. Run the classroom from an extracted copy on the computer.
 
 Use a trusted, reviewed Git revision. Inspect the files to be distributed first.
 Only committed project files go into the ZIP. Never commit family data or secrets.
-Check that the two exact images pinned in compose.yaml are already available
-locally under your own Podman account. The builder never pulls missing images.
+Check that both images pinned in `compose.yaml` are already available
+locally under your own rootless Podman account. Use a clean checkout and a new ZIP filename. Leave enough temporary space for both image archives. The builder never pulls missing images.
 
 ```sh
 python3 -B classroom/portable.py build ../classroom-kit.zip
@@ -48,8 +50,7 @@ sha256sum classroom-kit.zip
 ```
 
 Extract into a new, empty folder on the computer. Keep the original ZIP
-outside it. For a stronger check, a helper can run this command from an
-already trusted release. Replace the paths and the final placeholder with the
+outside it. Have a helper run this command from an already trusted copy of this preview. Select the extracted **Flask-and-Lamp** folder itself. Replace the paths and the final placeholder with the
 64-character SHA-256 supplied separately by the builder.
 
 ```sh
@@ -61,13 +62,14 @@ This reads the ZIP and extracted files without running the other folder’s
 code. It checks the exact manifest, revision, processor type, every packaged
 file and both image archives. A modified manifest can agree with modified
 files. The trusted ZIP comparison catches that change. A normal check without
-`--kit` uses only the local manifest and ignores generated Python bytecode.
-The stronger check requires a clean extraction. If it stops, keep existing
-files untouched and check a fresh copy with the helper.
+`--kit` uses only the local manifest and ignores `.pyc` files in `__pycache__`.
+
+With `--kit`, expect **Original ZIP checksum, manifest and all files match**. Even an extra Python cache file can fail this check. Keep the folder unchanged. Run Python with `-B` to avoid writing new cache files. Keep downloads, notes and configuration files elsewhere. Adding a local network `.env` override inside this folder will break verification. On a mismatch, leave the original untouched and check a fresh extraction with the helper.
 
 For a new classroom, open the extracted folder and follow the
-[setup wizard](parent-setup.md). Choose **Blank**. For a recovery rehearsal,
-a helper can instead run this command from the checked folder.
+[setup wizard](parent-setup.md). Choose **Blank classroom**. The wizard checks the local manifest and loads both images. It does not compare with the original ZIP. Skip the numbered Demo installer.
+
+For a recovery rehearsal, skip the wizard. A helper can run this command from the checked folder.
 
 ```sh
 python3 -B classroom/portable.py load --kit "/path/to/classroom-kit.zip" TRUSTED_SHA256
@@ -109,19 +111,15 @@ stop and check a fresh extraction. An ordinary GitHub source ZIP cannot do this.
 
 For a replacement, compare the original kit ZIP to its trusted checksum before
 running any code. Use the same processor type. Verify and load the kit as above,
-then follow the recovery guide without starting the new-classroom wizard.
+then [stage the backups](recovery.md#stage-on-a-replacement-host) without starting the new-classroom wizard.
 The separate backup keys, receipt and public certificate are still required.
 
-Before replacing a computer, have a helper
-use the [recovery guide](recovery.md). Keep the following items independently
-of the original computer.
+Keep these items away from the original computer.
 
 - Keep the matching ZIP and its trusted checksum, plus a record of the operating
   system, processor, Podman and Compose versions. Retain the host installers
   and their dependencies separately where their terms allow.
-- Save protected copies of the classroom and HTTPS volumes. Store planner
-  exports, evidence files, work samples and photo originals separately. Keep
-  private recovery keys and passphrases away from the drive.
+- Save protected copies of the classroom volume, HTTPS volume and private `plan.json`. Check the [separate files](recovery.md#where-are-our-records), including `.lamp`, `.lamp-plan`, `.lamp-state`, work samples and original photos. Keep private recovery keys and passphrases away from the drive.
 - Keep a paper recovery checklist. Record a few dates and lesson results to
   compare after restoring. Confirm the restored classroom, planner and evidence
   agree before relying on the new computer.
@@ -136,7 +134,13 @@ use a disposable computer with empty rootless Podman storage, registry access
 blocked and no household data. Verify the copied ZIP, extract and load it.
 Check the printed revision, both image IDs and the processor in portable.json.
 Run the blank setup. Check the classroom with [the smoke test](../tests/smoke.sh)
-on both origins. Restart, check again and record the build and devices used.
+on both ports with the original public certificate. For the default local HTTPS classroom, run this from its folder.
+
+```sh
+PORTAL_SCHEME=https PORTAL_IP=localhost CURL_CA_BUNDLE="$HOME/.local/share/flask-and-lamp/classroom.crt" sh tests/smoke.sh
+```
+
+[Restart and check again](#come-back-after-a-restart). Record the build and devices used.
 
 The initial Linux x86-64 rehearsal used Podman 6.2.1 and podman-compose
 1.6.0 with empty, isolated rootless storage. The two registries were blocked
@@ -152,6 +156,4 @@ smoke test. The certificate differed from the first test classroom's.
 The automated checks also build and load a kit using the runner’s image
 cache. That check alone cannot establish offline operation.
 
-Testing on a disconnected replacement
-computer, restoring progress from fictional records and an independent adult
-trial are still pending.
+A disconnected replacement computer, recovery of fictional progress on that replacement and an independent adult trial still need testing.

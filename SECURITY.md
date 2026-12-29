@@ -4,6 +4,8 @@ If someone can see another learner’s work, bypass a parent control or reach a 
 
 Please leave the details out of public issues, pull requests and comments. If the private form is unavailable, wait until you have a private channel. Never test someone else’s installation or try to retrieve additional data.
 
+For everyday troubleshooting, [prepare a short report with invented details](docs/private-sharing.md).
+
 ## What helps
 
 - The affected component and public version, branch or short commit.

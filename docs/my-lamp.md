@@ -1,6 +1,10 @@
 # My Lamp for a child’s Android phone
 
-**My Lamp** shows a day of learning chosen by an adult and this device’s home internet time. **Flask and Lamp** is the separate parent app. Keep the parent app and its test builds disabled or uninstalled on the learner phone.
+**My Lamp** shows a day of learning chosen by an adult and this device’s home internet time. **Flask and Lamp** is the separate parent app.
+
+## Before handing over the phone
+
+Use a fictional learner first. Keep the parent app on an adult’s device. Screen-time sharing is optional. Tell the learner what you plan to share before turning it on. After a lesson, sign out of the classroom, then close the screen before another child uses the device.
 
 ## What a child sees
 
@@ -45,12 +49,14 @@ If a reply goes missing, tap **Retry**. This only checks the status. Wait for **
 
 ## Set up a home build
 
+The examples use `192.168.1.42` for the server, `192.168.1.51` for the child’s device and `100.64.1.2` for the server on Tailscale. Check and substitute your own addresses before running any commands.
+
 First set up the [HTTPS classroom](classroom-https.md), a LAN [phone gateway](android.md) and [manual or weekly controls](parent-planner.md) for the child's own reserved Wi-Fi address. Pair on home Wi-Fi. An enrolled phone can check home internet status, share the optional activity summary and request extra time on either network when the [gateway supports both](android.md#enable-both-connections). The home router still enforces its rules only on the home network. An approval requires a verified Wi-Fi lease. Away from home, use Tailscale to reach the household server. Local access needs no VPN.
 
 For a dual build, enable both gateway connections and [both classroom origins](classroom-https.md) first. Append the Tailscale address and its separate public gateway certificate to the build command. Use your own server’s values.
 
 ```sh
-child/build.sh 192.168.4.30 /private/lan.crt /private/classroom.crt 100.64.1.2 /private/tail.crt
+child/build.sh 192.168.1.42 /private/lan.crt /private/classroom.crt 100.64.1.2 /private/tail.crt
 ```
 
 [Check the signed update against the installed APK](android-upgrade.md) before installing it over the existing app to preserve the child pairing. The classroom checks the home address first and can open over Tailscale even if the phone gateway is unavailable. When switching networks during a lesson, reopen the classroom and sign in again. The app keeps each origin’s sign-in separate.
@@ -58,7 +64,7 @@ child/build.sh 192.168.4.30 /private/lan.crt /private/classroom.crt 100.64.1.2 /
 Use JDK 17 and Android SDK 35 as in the [Android build instructions](android.md#build-and-test). Obtain the gateway’s public LAN certificate and classroom public CA from the trusted server over authenticated SSH. Verify the fingerprints. Supply the server’s private address and the two public files, replacing the examples below.
 
 ```sh
-child/build.sh 192.168.4.30 /private/location/server.crt /private/location/classroom.crt
+child/build.sh 192.168.1.42 /private/location/server.crt /private/location/classroom.crt
 ```
 
 Sign `child/build/My-Lamp-unsigned.apk` on the trusted signing host. Keep the signed build private to this home. It contains the server address and public certificates. A changed address, replaced gateway certificate or new classroom authority requires a matching build. Use the same signing key and package for an in-place update.
@@ -66,13 +72,13 @@ Sign `child/build/My-Lamp-unsigned.apk` on the trusted signing host. Keep the si
 Install the signed app over USB. Verify the learner phone’s current lease and that its Wi-Fi address is reserved. While holding that phone, run the following on the server with the **child device’s** address. Open the app or tap **Retry** within 90 seconds.
 
 ```sh
-python3 parent/child_access.py arm 192.168.4.50
+python3 parent/child_access.py arm 192.168.1.51
 ```
 
 The first pairing request from the matching address claims that short window. Enroll only on a trusted LAN and phone. The app generates a private bearer and encrypts it with Android Keystore. The server stores a digest bound to the existing approved device tag and address. No parent invitation or password is shared. To revoke access or replace a lost pairing, run the following on the server.
 
 ```sh
-python3 parent/child_access.py revoke 192.168.4.50
+python3 parent/child_access.py revoke 192.168.1.51
 ```
 
 Revoking the app does not disable router controls. Removing the pause pairing also removes the child credential. Before handing over the phone, check for adult accounts or sensitive files, disable USB debugging and remove any installation permissions granted for setup.

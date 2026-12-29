@@ -1,10 +1,14 @@
 # Encrypted classroom on the home LAN
 
+**On one computer?** [Verify the classroom in a separate browser profile](first-run.md#trust-this-classroom). Leave network settings alone.
+
+**Adding a device?** [Choose the connection](#choose-the-right-setup), [check the public certificate](#check-the-public-certificate) and [open a lesson on the second device](#open-the-classroom). For a warning or unexpected change, [stop and check recovery](#recovery). [Tailscale](#optional-private-tailscale-access) is optional.
+
 The classroom uses port 8080. Embedded activities use a separate origin on port 8081. Enable HTTPS on both ports together and use the same address on each. The planner and Android gateway keep their own authentication and certificates. Keep all three services private.
 
 ## Choose the right setup
 
-- **New classroom on one computer** · Run `python3 classroom/start.py` and choose **2**. This starts both HTTPS ports on loopback, checks the classroom and exports the public certificate. [Trust this classroom](first-run.md#trust-this-classroom) before signing in.
+- **New demo on one computer** · In a prepared Git checkout, run `python3 -B classroom/start.py` and choose **2**. This starts both HTTPS ports on loopback, checks the classroom and exports the public certificate. [Trust this classroom](first-run.md#trust-this-classroom) before signing in.
 - **Another household device** · Set up the accounts locally first. Follow the steps below to enable a specific home address. Changing the address is a separate decision.
 - **Optional name** · After HTTPS works, use [a name such as lamp.home.arpa or your own certificate](classroom-names.md). The guide explains private DNS and renewing certificates you supply.
 
@@ -12,9 +16,11 @@ The base Compose file alone supports a disposable HTTP preview on IPv4 loopback.
 
 ## Switch an existing classroom
 
-Use the steps below only if another device needs access or you are upgrading an existing HTTP preview. Have everyone sign out. Keep a verified classroom backup, the original Compose settings and an independent way to reach the server. Keep the same project directory, engine, Linux user and project name. A different project creates empty storage.
+Use the steps below only if another device needs access or you are upgrading an existing HTTP preview. Have everyone sign out. Keep a verified classroom backup, the original Compose settings and an independent way to reach the server. Keep the same project directory, engine, Linux user and project name. Before changing an existing HTTPS setup, check that the original `classroom.crt` and fingerprint are available. A different project creates empty storage.
 
-For home Wi-Fi, set `PORTAL_IP` in the project’s `.env` to the computer’s reserved private IPv4 address, for example `PORTAL_IP=192.168.1.42`. Preserve any other settings. Check that your shell has no conflicting overrides. After you set this address, the local start guide will detect a custom configuration. Use the commands below with your actual address for the shared classroom. Leave the address unset to stay on this computer only. Keep both ports private and disable port forwarding. Use the same Compose files on future starts. Preserve any existing LAN override before the HTTPS file.
+A portable kit expects an unchanged folder. Adding `.env` there will break verification. Keep that trial local.
+
+For a standard Git installation on home Wi-Fi, set `PORTAL_IP` in the project’s `.env` to the computer’s reserved private IPv4 address, for example `PORTAL_IP=192.168.1.42`. Preserve any other settings. Check that your shell has no conflicting overrides. After you set this address, the local start guide will detect a custom configuration. Use the commands below with your actual address for the shared classroom. Leave the address unset to stay on this computer only. Keep both ports private and disable port forwarding. Use the same Compose files on future starts. Preserve any existing LAN override before the HTTPS file.
 
 ### Rootless Podman
 
@@ -53,7 +59,7 @@ A failed comparison requires investigation before changing any trusted certifica
 
 Use this check if the browser cannot find the exported file or you are preparing a second computer.
 
-1. On the classroom computer, check the **Verified both HTTPS ports** message and its SHA-256 fingerprint. Keep the terminal visible. If the original public certificate is missing or has changed on an existing classroom, stop and follow [recovery](#recovery).
+1. On the classroom computer, check the **Verified both HTTPS ports** message and its SHA-256 fingerprint. For Docker, use the OpenSSL fingerprint only after the smoke test and any comparison with the saved certificate succeed. Keep the terminal visible. If the original public certificate is missing or has changed on an existing classroom, stop and follow [recovery](#recovery).
 2. In Ubuntu Files, press **Ctrl+L**, enter `~/.local/share/flask-and-lamp/` and press Enter. Copy **only** `classroom.crt` into a new, empty folder in Documents if the browser cannot open a hidden folder. Keep the original. Never copy the whole folder, login file, backup or private key to the second computer.
 3. For a second computer, transfer only this public file using a trusted method such as a personal USB drive. Verify the copy against the **original computer's terminal**. Use the certificate details in Firefox, or open Terminal in the folder containing the copy and [display the fingerprint with OpenSSL](https://docs.openssl.org/master/man1/openssl-x509/).
 
@@ -77,7 +83,9 @@ On a second computer connected to the home network, bookmark `https://192.168.1.
 
 For recovery, restore the matching volumes and Compose settings before starting the services. Test with the previously exported public certificate. A changed issuer warrants investigation. If an override is missing, restart with the original HTTPS files. If the root changed unexpectedly, stop and recover the matching certificate volume from trusted storage. Never delete the marker or reset trust to bypass the check.
 
-For rootless Podman, stop the whole project before exporting either volume. Alongside the [classroom backup](recovery.md), export `flask-and-lamp_classroom_tls` with `podman volume export` to private encrypted storage. This archive contains signing keys. Keep it separate from the public certificate. Restore with `podman volume import` into a newly created empty volume named for the recovery project, before starting its portal. Verify the restored service with the saved public root and check a known classroom result. Keep the original offline during a restore. The database archive alone cannot recover trust.
+For the default local HTTPS classroom with a saved private planner, [make all three encrypted copies](recovery.md#make-the-three-copies). Keep browser downloads and original work separately.
+
+For a manual rootless Podman backup, stop the whole project before exporting either volume. Alongside the [classroom backup](recovery.md), export `flask-and-lamp_classroom_tls` with `podman volume export` to private encrypted storage. Use the correct project prefix if you changed the name. The exported archive is **unencrypted** and contains signing keys. Keep it separate from the public certificate. Restore with `podman volume import` into a newly created empty volume named for the recovery project, before starting its portal. Verify the restored service with the saved public root and check a known classroom result. Keep the original offline during a restore. A saved public `classroom.crt` alone cannot rebuild the authority. The database archive alone cannot recover trust.
 
 ## Rehearse with fictional accounts
 
@@ -110,7 +118,7 @@ systemctl --user enable --now flask-and-lamp-classroom@8080.socket flask-and-lam
 ss -Hln4t | grep -F "$TAIL_IP%tailscale0:"
 ```
 
-For rootless Podman substitute `podman-compose` for `docker compose`. Check that both 8080 and 8081 show the exact server address with `%tailscale0`. The companion publishes only on 127.0.0.1 ports 18080 and 18081. The [device-bound user sockets](https://www.freedesktop.org/software/systemd/man/latest/systemd.socket.html#BindToDevice=) [forward encrypted TCP](https://www.freedesktop.org/software/systemd/man/latest/systemd-socket-proxyd.html) to those two loopback ports. A user timer checks each minute for missing listeners after a delayed start or interface replacement. It acts only when the original address is present on `tailscale0`. Check `loginctl show-user "$USER" -p Linger` to verify that the user manager remains available after sign-out.
+For rootless Podman substitute `podman-compose` for `docker compose` in both startup and shutdown commands. Check that both 8080 and 8081 show the exact server address with `%tailscale0`. The companion publishes only on 127.0.0.1 ports 18080 and 18081. The [device-bound user sockets](https://www.freedesktop.org/software/systemd/man/latest/systemd.socket.html#BindToDevice=) [forward encrypted TCP](https://www.freedesktop.org/software/systemd/man/latest/systemd-socket-proxyd.html) to those two loopback ports. A user timer checks each minute for missing listeners after a delayed start or interface replacement. It acts only when the original address is present on `tailscale0`. Check `loginctl show-user "$USER" -p Linger` to verify that the user manager remains available after sign-out.
 
 From an authorized tailnet device, open `https://<server-tail-IP>:8080/` using the same verified classroom CA. Open a lesson and embedded activity and sign out. On the LAN, verify the original bookmark still works. An offline tailnet does not stop the LAN classroom.
 

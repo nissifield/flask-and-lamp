@@ -2,20 +2,22 @@
 
 **Fictional recovery rehearsal only.** Use a separate test installation. Keep this sheet private. Never write passwords, personal details, network addresses or key material here. [Pilot approval and consent](family-trial.md#before-inviting-anyone) are required before involving another family.
 
+Start with the [backup inventory](recovery.md#where-are-our-records). Use the same software revision for the copy and restore. This preview’s checklist has 14 questions. Keep all answers on private paper.
+
 ## Before copying
 
 Prepare these examples on the test computer. Use the [family week](parent-planner.md#plan-a-family-week), [offline organiser](evidence-review.html) and [starter classroom](first-run.md). The two planner profiles and the classroom account are separate. For this rehearsal only, **Sample Learner** represents Alex. Sam has a separate planner profile and evidence file. No classroom link is created by the planner. Use made-up drawings. The sample lesson and quiz demonstrate recovery only.
 
 1. Make one paper copy of this sheet per run. Check each expected value on the source and correct the **Before** column if needed. Leave **After** blank. Keep the sheet away from the computer and the backup drive.
-2. Save Tuesday’s week as text **before** moving the activity. Save the changed week in the planner. Protect the original text file separately. Save an encrypted evidence file for each learner and include the picture for Alex. Keep the original drawing file separately.
+2. Save Tuesday’s week as text **before** moving the activity. Save the changed week in the planner. Protect the original text file separately. Save a separate encrypted `.lamp` file for each learner. Include Alex’s picture. Check both copies reopen before closing the tabs. Keep the original drawing file separately.
 3. If using encrypted subject or worksheet drafts, save one file of each type used. Record one expected answer per draft on private paper. For a worksheet, note the saved location and an answer from both the application and progress drafts. Keep passphrases separately.
-4. [Make the three encrypted copies](recovery.md#make-the-three-copies). Preserve the independent receipt, public certificate and separate files. Keep the original computer off and unavailable during the comparison.
+4. [Make the three encrypted copies](recovery.md#make-the-three-copies). Preserve the independent receipt, public certificate and separate files. [Verify the three copies](recovery.md#check-the-three-copies-before-restoring) before staging. Keep the original computer off and unavailable during the comparison.
 
 ## On the isolated replacement
 
 Follow [Stage on a replacement host](recovery.md#stage-on-a-replacement-host) and [Isolated comparison](recovery.md#isolated-comparison). Stop on any failed key, trust or staging check. Mark unfinished rows **unchecked**. Never bypass a warning to complete this sheet.
 
-For each row record what actually opened, then mark **match**, **different**, **missing** or **unchecked**. The numbers follow `python3 -B classroom/family_restore.py compare`. Only a match gets a `y`. For row 14 this includes confirming that neither file type was used. Press Enter for every other result. The command does not save your answers.
+For each row record what actually opened, then mark **match**, **different**, **missing** or **unchecked**. The numbers follow `python3 -B classroom/family_restore.py compare`. Only a match gets a `y`. For row 14, check every draft that was used. If neither file type was used, confirm that before answering `y`. Press Enter for every other result. The command does not save your answers.
 
 | # | Before · expected on the test copy | After · found and result |
 | --- | --- | --- |
@@ -47,7 +49,7 @@ Use only disposable copies. Keep the known good set and the source untouched.
 
 ## Record the run
 
-- Date and exact Git revision ____________________
+- Date and exact Git or verified kit revision ____________________
 - OS and version ____________________
 - Target · same host / clean virtual machine / replacement hardware ____________________
 - Original host unavailable throughout comparison · yes / no

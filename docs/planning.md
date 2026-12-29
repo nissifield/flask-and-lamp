@@ -1,24 +1,29 @@
 # Make a paper plan for one learner
 
-Open **Plan my week** at `/planning.html`. Start with **Family week**. Every regional example is optional. The browser uses the format you select. It does not look up your location or learner records.
+Use one tab per fictional learner. Choose either route.
 
-1. Give this copy a topic or week heading. Keep names, private work, comments and results off the public page. Add them in your own folder after printing.
-2. Open **Reuse a topic and week across plans**. The learning goal, shared task, teaching days, language or year level and an optional evidence reference print across planning examples. Use a neutral folder label and keep the original work separate. The tutoring enquiry stays separate.
-3. Choose a review period, date format, programme or reviewer role only if useful. Edit the six prompts, add up to four custom fields or untick the ones you want to leave out. Each can have a short entry or a blank line for handwriting. A reminder under the prompts stays off the printout. Your heading, prompt changes and schedule stay with the selected example while this page is open.
-4. Check **Preview below**. Choose A4 or US Letter, confirm the paper size in the browser and check for extra pages after long edits. Print or save a PDF before leaving. Without JavaScript you can print a blank family sheet. Without a printer, copy the headings by hand.
-5. **Reset this example** restores its prompts and schedule. The five shared fields and paper size stay as they are. **Clear all drafts** resets everything. Use it before preparing a second learner’s sheet.
+- On the running classroom’s home page, choose **Plan my week**.
+- In the [private browser planner](parent-planner.md#open-a-blank-worksheet), choose **Where do you need to prepare paperwork? → Family week · all examples**. Keep the planner running. This route works without the classroom or internet.
+
+Both routes open the same worksheet. **There is no automatic save.** The worksheet cannot read or update a learner profile. To keep a working schedule in the private planner, [plan a family week](parent-planner.md#plan-a-family-week) there instead.
+
+1. Under **Planning format**, choose **Family week** or an optional regional example. No location is detected. Keep names, personal work, comments and results off the sheet.
+2. Add a topic or week heading. Open **Reuse a topic and week across plans** for the goal, shared task, teaching days, language or year level and a neutral folder reference. These entries print across examples except the tutoring enquiry.
+3. Open **Set this sheet’s schedule and labels** for review dates and roles. Under **Edit, add or omit prompts**, change the six headings, add up to four or untick any you want to leave out. Leave lines blank to write by hand. The reminder stays off the printout.
+4. Check **Preview below**. Choose A4 or US Letter and select **Print or save PDF**. Confirm the same size in the print dialog, turn off headers and footers and check for extra pages. Without JavaScript the portal can print a blank family sheet. You can also copy the headings by hand.
 
 ## Keep an editable copy for later
 
-Open **Save or reopen an editable copy**. Confirm **Save all drafts for this learner** to download an unencrypted JSON file. This includes every visited format, hidden and unticked entries, local reminders and the tutor draft. Anyone with the file can read it. Use protected storage on a trusted computer. For sharing, preview and print just the intended sheet.
+Open **Save or reopen an editable copy** before leaving, reloading or signing out.
 
-To resume, open the planning page and select a trusted JSON copy. Check the format shown in the confirmation. Continuing replaces every draft in this tab. Cancel to keep the current work. Save that work first if you need both. The editor rejects unknown fields, invalid dates, incompatible versions and files over 128 KiB before replacing anything. Reopening keeps the saved headings and entries even if the example wording changed. Official links and guidance always come from the current page. Under **Edit, add or omit prompts**, open **Compare with the current example** when headings differ. Compare just the headings, including your own additions. You can change a heading manually without replacing its answer. Differences may reflect family edits or an updated example. They do not establish which version is correct. After six months the source reminder asks you to recheck the example. Confirm local instructions before relying on it.
+- **Save.** Choose **Save all drafts for this learner** and confirm. This downloads a readable, unencrypted JSON file with **every** visited format, even hidden entries, unticked answers, reminders and tutoring drafts. Store it privately. Share only the checked printout or PDF.
+- **Reopen.** Choose **Open a planning copy** and select a trusted file up to 128 KiB. Check the saved format and edition against the current ones. Confirming replaces **all** drafts in this tab. Save any work you need first, or cancel. Unknown fields, invalid dates and incompatible formats are rejected before replacement.
+- **Check headings.** Saved wording and entries stay intact. Under **Edit, add or omit prompts**, choose **Compare with the current example** when headings differ. You can edit a heading without replacing its answer. Differences can come from your edits or a revised example. Official links come from the current page and require internet.
+- **Reset one example.** **Reset this example** clears that format’s entries, schedule and reminders. Both Philippine copies reset together. Shared fields and paper size stay.
+- **Change location.** Switching formats keeps shared entries. For a fresh start, save the old file, check it opens, select the new format and choose **Start a separate blank copy in this format**. Confirming clears every draft and shared field in the tab.
+- **Change learner.** Save and check the first learner’s work. Choose **Clear all drafts** and confirm. Downloads and print jobs remain. Remove any unwanted copies separately.
 
-The planner shows the saved format and worksheet edition beside the current format before replacing any drafts. Older format 1 files did not record an edition. Their earlier prompts stay marked **edition unknown**, even if you edit and save again. An edition identifies project prompts only. Check current requirements separately. New downloads use format 2. Keep the original if you also use an older planner.
-
-After a move, save your old work, select the new format and choose **Start a separate blank copy in this format**. Confirm only after checking the download. This clears every format, shared field and reminder in the tab. Simply switching formats keeps the shared topic and week.
-
-The browser never saves automatically. Closing, leaving or reloading discards unsaved changes. Clearing the tab leaves downloaded files and printer queues intact. Remove those separately. Official links open in another tab and require internet access. Preparing a draft does not request an external page, update the private planner, book an assessment or submit a report.
+New files use format 2. Keep the original for older software. A format 1 file stays marked **edition unknown** even after editing and saving. An edition identifies the project’s prompts. Check local requirements separately. Preparing a draft never books an assessment or submits a report.
 
 ## Try a fictional bridge project
 
