@@ -148,6 +148,16 @@ def check(page, root):
             expect(frame.locator('#area')).to_have_value(preset)
             expect(frame.locator('#alias')).to_have_value('')
             expect(frame.locator('#family')).to_be_visible()
+            if preset == 'ph':
+                frame.locator('#alias').fill('Fictional student')
+                frame.locator('#privateNote').fill('Earlier private reminder')
+                frame.locator('#vault summary').press('Enter')
+                frame.locator('#key').fill('fictional family file')
+                frame.locator('#repeat').fill('fictional family file')
+                with page.expect_download() as result:
+                    frame.locator('#save').press('Enter')
+                family_file = result.value.path().read_bytes()
+                assert b'Earlier private reminder' not in family_file
             close_sheet(opener)
         page.select_option('#paperwork-person', 'general')
 
@@ -155,6 +165,23 @@ def check(page, root):
         page.press('#earlier-worksheets summary', 'Enter')
         earlier = page.locator('#earlier-open')
         expect(earlier).to_be_disabled()
+        expect(actions.get_by_role('button', name='Learning plan and portfolio')).to_have_count(0)
+        page.select_option('#earlier-tool', label='Learning plan and portfolio (.lamp-family)')
+        earlier.press('Enter')
+        expect(frame.locator('#file')).to_be_visible()
+        frame.locator('#key').fill('fictional family file')
+        frame.locator('#file').set_input_files(dict(name='prior.lamp-family', buffer=family_file,
+                                                   mimeType='application/octet-stream'))
+        page.once('dialog', lambda dialog: dialog.accept())
+        frame.locator('#open').press('Enter')
+        expect(frame.locator('#saved')).to_contain_text('Opened the saved draft')
+        expect(frame.locator('#area')).to_have_value('ph')
+        expect(frame.locator('#alias')).to_have_value('Fictional student')
+        expect(frame.locator('#privateNote')).to_have_value('Earlier private reminder')
+        close_sheet(earlier)
+        expect(page.locator('#paperwork-person')).to_have_value('general')
+        expect(page.locator('#paperwork-saved')).to_contain_text('Victoria')
+
         page.select_option('#earlier-tool', label='Australia · Tasmania')
         earlier.press('Enter')
         expect(page.locator('#worksheet-context')).to_contain_text('General planning only')
@@ -180,7 +207,7 @@ def check(page, root):
         assert file.read_text() == original
         assert page.url == base + '/'
         blanks = [r for r in requests if '/worksheets/' in r.url]
-        assert len(blanks) == 17
+        assert len(blanks) == 18
         for request in blanks:
             assert request.method == 'GET' and request.post_data is None
             assert not urlsplit(request.url).query
@@ -218,6 +245,8 @@ def fallback(browser, native=False):
         else:
             expect(page.locator('#worksheet-help')).to_contain_text('unavailable')
             expect(actions.locator('button')).to_have_text(['Family week · all examples'])
+            expect(page.locator('#earlier-tool option')).to_have_text([
+                'Choose an earlier tool', 'Family week · all examples'])
     finally:
         page.close()
         server.terminate()

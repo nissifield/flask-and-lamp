@@ -72,8 +72,15 @@ networks:
                 result = run(*CLI, "verify", copies, "--work", stage, "--root", ca, "--same-as", plan,
                              "--required-gib", "1", "--receipt", receipt, data=b"CHECK\n")
                 assert b"matched the selected private file" in result and not list(stage.iterdir())
-                run(*CLI, "stage", copies, "--work", stage, "--project", target, "--root", ca,
-                    "--required-gib", "1", "--receipt", receipt, data=(target + "\n").encode())
+                command = (*CLI, "stage", copies, "--work", stage, "--project", target, "--root", ca,
+                           "--required-gib", "1", "--receipt", receipt, "--same-as")
+                confirm = (target + "\n").encode()
+                failed = run(*command, plan.with_name("earlier.json"), data=confirm, success=False)
+                assert b"differs" in failed and not list(stage.iterdir())
+                for suffix in ("_classroom", "_classroom_tls"):
+                    assert subprocess.run(["podman", "volume", "exists", target + suffix]).returncode == 1
+                print("Stale planner stopped before staging either volume", flush=True)
+                run(*command, plan, data=confirm)
                 assert (stage / "planner/plan.json").read_bytes() == plan.read_bytes()
                 compare_planner(stage / "planner/plan.json", home / "profiles/original-week.txt")
                 release_test_agents(home)

@@ -39,6 +39,7 @@ If your location is missing, choose **No preference · other location**. Use **G
 
 In the browser planner, open **Where do you need to prepare paperwork?** and check the profile and preview. Pick a worksheet before or after saving your choice. The browser starts a blank copy without sending a name, private answers or records into it.
 
+- For Australia or the Philippines, **Learning plan and portfolio** opens a blank family draft. Choose **Save or reopen a private family draft** to save an encrypted `.lamp-family` file. Keep its passphrase separately. It cannot be reset. Changing steps clears the passphrase fields and file choice. Wait for a save or open action to finish before changing steps. Check that the new file reached Downloads before confirming it. If the browser blocked the download, leave the tab open and try again.
 - For Victoria, choose **Victorian subject plan** to plan ahead or **Evidence and review** to record completed work.
 - For other Australian locations, **State or territory worksheet** opens the selected location. Keep your application and review notes separate.
 - Choose the Singapore primary example or Philippine school portfolio to start with those prompts. Check school instructions separately.
@@ -54,11 +55,12 @@ Everyone with access to the private planner can see the choices. They are saved 
 
 Save your current file and check that you can open it before changing location. The planner shows the saved choice and any unsaved preview above the worksheet. The file itself can cover a different location or an earlier edition.
 
-1. In **Open an earlier worksheet after a move**, choose the tool that made the file and select **Open earlier tool**. **Family week** can reopen a general planning file from any of its examples.
-2. Open the saved file in that tool. Check the saved location and edition before confirming. This replaces work inside the worksheet. It leaves your private planner preferences alone.
-3. For new paperwork, close the old tool and open a blank worksheet for the new location. Keep the earlier file. Project worksheet editions describe the layout of the family tool. Check current authority forms separately.
+1. In **Open an earlier worksheet after a move**, choose the tool that made the file. Choose **Learning plan and portfolio (.lamp-family)** for a private family draft or **Family week** for a general planning file.
+2. Select **Open earlier tool**. For a family draft, enter the passphrase, choose your file and select **Open draft**. For other files, use the tool’s own open button.
+3. Check the saved location and any edition shown before confirming. This replaces work inside the worksheet. It leaves your private planner preferences alone.
+4. For new paperwork, close the old tool and open a blank worksheet for the new location. Keep the earlier file. Project worksheet editions describe the layout of the family tool. Check current authority forms separately.
 
-**For the host.** Keep `parent`, `docs` and `portal` from the same build. The browser requests one of four blank project pages from the private planner. The worksheet opens in a separate browser frame that cannot read the surrounding planner. A state or programme code may appear after `#` in the frame address. The server receives only the blank page path. Missing files can limit which buttons appear.
+**For the host.** Keep `parent`, `docs` and `portal` from the same build. The browser requests one of five blank project pages from the private planner. The worksheet opens in a separate browser frame that cannot read the surrounding planner. A state, programme or section code may appear after `#` in the frame address. The server receives only the blank page path. Missing files can limit which buttons appear.
 
 ## Open a private session
 

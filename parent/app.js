@@ -289,6 +289,7 @@ const paperwork = (() => {
       earlier.push({name, title, preset});
       picker.add(new Option(title, String(earlier.length - 1)));
     }
+    add('family-pack', 'Learning plan and portfolio (.lamp-family)', 'vault');
     add('subject', 'Victorian subject plan');
     add('review', 'Evidence and review');
     for (const [code, label] of Object.entries(choices)) {

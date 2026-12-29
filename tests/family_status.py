@@ -78,6 +78,7 @@ class Report(unittest.TestCase):
         self.assertIn("Planner copy · missing", text)
         self.assertIn("every learner · partial", text)
         self.assertIn("(.lamp-state) · unknown", text)
+        self.assertIn("(.lamp-family) · unknown", text)
         self.assertIn("(.lamp-plan) · unknown", text)
         self.assertIn("referenced files · missing", text)
         self.assertIn(f"Last full restore test · {self.now.date()}", text)
@@ -89,10 +90,11 @@ class Report(unittest.TestCase):
             self.assertTrue(command.args[-1].startswith("https://localhost:"))
 
     def test_separate_draft_inventory(self):
-        self.notes.write_text("subjects unused\nworksheets partial\nplans 2001-04-05\n")
+        self.notes.write_text("subjects unused\nworksheets partial\nportfolios missing\nplans 2001-04-05\n")
         text = self.report()
         self.assertIn("(.lamp-plan) · unused", text)
         self.assertIn("(.lamp-state) · partial", text)
+        self.assertIn("(.lamp-family) · missing", text)
         self.assertIn("Standalone plans · 2001-04-05 · stale", text)
 
     def test_certificate_failure_old_file_and_stopped_planner(self):

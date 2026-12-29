@@ -94,11 +94,54 @@ def compare_samples(page, folder):
     page.close()
 
 
+def portfolio(browser, before, after):
+    page = open_page(browser, "educator-demo.html")
+    page.press("nav [data-step=family]", "Enter")
+    page.select_option("#area", "vic")
+    page.fill("#alias", "Alex")
+    page.fill("#privateNote", "Blue folder")
+    page.fill("#goal", "Compare lengths")
+    page.press("nav [data-step=review]", "Enter")
+    page.select_option("#kind", "plan")
+    page.check("[value=goal]")
+    page.press("nav [data-step=family]", "Enter")
+    page.press("#vault summary", "Enter")
+    phrase = "portfolio rehearsal only"
+    for field in ("#key", "#repeat"):
+        page.fill(field, phrase)
+    with page.expect_download() as event:
+        page.press("#save", "Enter")
+    assert event.value.suggested_filename.endswith(".lamp-family")
+    event.value.save_as(before)
+    page.close()
+
+    after.write_bytes(before.read_bytes())
+    page = open_page(browser, "educator-demo.html")
+    page.press("nav [data-step=family]", "Enter")
+    page.select_option("#area", "ph")
+    page.press("#vault summary", "Enter")
+    page.set_input_files("#file", after)
+    page.fill("#key", phrase)
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.press("#open", "Enter")
+    expect(page.locator("#saved")).to_contain_text("Opened the saved draft")
+    expect(page.locator("#area")).to_have_value("vic")
+    expect(page.locator("#alias")).to_have_value("Alex")
+    expect(page.locator("#privateNote")).to_have_value("Blue folder")
+    expect(page.locator("#goal")).to_have_value("Compare lengths")
+    page.press("nav [data-step=review]", "Enter")
+    page.select_option("#kind", "plan")
+    expect(page.locator("[value=goal]")).not_to_be_checked()
+    expect(page.locator("#paper")).not_to_contain_text("Blue folder")
+    page.close()
+
+
 def rehearse(browser, home):
     before = home / "before"
     after = home / "after"
     before.mkdir()
     after.mkdir()
+    portfolio(browser, before / "Alex.lamp-family", after / "Alex.lamp-family")
     save_samples(open_page(browser, "evidence-review.html"), before)
     frozen = {p.name: p.read_bytes() for p in before.iterdir()}
     for name in ("Alex.lamp", "Sam.lamp"):
@@ -118,4 +161,4 @@ if __name__ == "__main__":
         browser = getattr(driver, os.environ.get("LAMP_BROWSER", "chromium")).launch()
         rehearse(browser, Path(work))
         browser.close()
-    print("Two private learner copies, observations, picture and missing original checked offline")
+    print("Two private learner copies, portfolio, observations, picture and missing original checked offline")

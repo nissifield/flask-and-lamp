@@ -5,20 +5,24 @@ import json
 import math
 from pathlib import Path
 from statistics import median
+from tempfile import TemporaryDirectory
 import unittest
 
+TRIAL_SECONDS = 15 * 60
 WORKLOADS = ("core", "editing", "lesson")
 FIELDS = ("second", "used_mib", "cpu_percent", "free_mib", "upload_mbps",
           "download_mbps", "kolibri_ms", "edit_ms")
 
 
-def summarize(rows, workload):
+def summarize(rows, workload, *, trial=False):
     """Use a matched one-second series, excluding the first minute from steady state."""
     if workload not in WORKLOADS:
         raise ValueError("Unknown workload")
     metrics = FIELDS[1:-1] if workload == "core" else FIELDS[1:]
     series = {key: [] for key in metrics}
     for index, row in enumerate(rows):
+        if trial and index >= TRIAL_SECONDS:
+            raise ValueError("Trial exceeds 15 minutes")
         if tuple(row) != FIELDS or row["second"] != str(index):
             raise ValueError("Invalid columns or sampling gap")
         if workload == "core" and row["edit_ms"] != "":
@@ -29,6 +33,8 @@ def summarize(rows, workload):
                 raise ValueError("Invalid measurement")
             series[key].append(value)
     seconds = len(series["used_mib"])
+    if trial and seconds != TRIAL_SECONDS:
+        raise ValueError("Incomplete trial")
     if seconds < 120:
         raise ValueError("Need a minute each of startup and steady-state samples")
     return {
@@ -38,6 +44,39 @@ def summarize(rows, workload):
                           "steady_p95": sorted(values[60:])[math.ceil(.95 * (seconds - 60)) - 1]}
                     for key, values in series.items()},
     }
+
+
+def read_trace(path, workload, *, trial=False):
+    with path.open(newline="", encoding="utf-8") as stream:
+        rows = csv.DictReader(stream, strict=True)
+        if tuple(rows.fieldnames or ()) != FIELDS:
+            raise ValueError("Invalid or duplicate columns")
+        return summarize(rows, workload, trial=trial)
+
+
+def compare(core, editing, lesson):
+    """Compare one matched trio against provisional latency targets only."""
+    if editing.samefile(lesson):
+        raise ValueError("Supply separate editing and call traces")
+    runs = {name: read_trace(path, name, trial=True)
+            for name, path in zip(WORKLOADS, (core, editing, lesson))}
+    baseline = runs["core"]["metrics"]["kolibri_ms"]["steady_p95"]
+    if baseline == 0:
+        raise ValueError("Cannot compare against a zero lesson latency")
+    comparisons = {}
+    for name in ("editing", "lesson"):
+        metrics = runs[name]["metrics"]
+        ratio = metrics["kolibri_ms"]["steady_p95"] / baseline
+        impact = (ratio - 1) * 100
+        if not math.isfinite(impact):
+            raise ValueError("Invalid latency comparison")
+        comparisons[name] = {
+            "kolibri_p95_change_percent": round(impact, 3),
+            "kolibri_p95_within_25_percent_increase": ratio <= 1.25,
+            "edit_p95_under_1000_ms": metrics["edit_ms"]["steady_p95"] < 1000,
+        }
+    return {"schema": 1, "status": "observation-only", "runs": runs,
+            "provisional_latency_checks": comparisons}
 
 
 class TestTrace(unittest.TestCase):
@@ -65,17 +104,68 @@ class TestTrace(unittest.TestCase):
                 summarize(self.samples, "lesson")
 
 
+class TestComparison(unittest.TestCase):
+    def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.paths = [Path(folder.name) / f"{name}.csv" for name in WORKLOADS]
+        self.write(0, 100, "")
+        self.write(1, 125, 999)
+        self.write(2, 126, 1000)
+
+    def write(self, index, latency, edit, seconds=900, header=FIELDS):
+        with self.paths[index].open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(header)
+            for i in range(seconds):
+                writer.writerow((i, 500, 50, 200, 6, 9, 5000 if i < 60 else latency, edit))
+
+    def test_steady_state_limits(self):
+        result = compare(*self.paths)
+        self.assertEqual(result["status"], "observation-only")
+        checks = result["provisional_latency_checks"]
+        self.assertEqual(checks["editing"], {
+            "kolibri_p95_change_percent": 25,
+            "kolibri_p95_within_25_percent_increase": True,
+            "edit_p95_under_1000_ms": True,
+        })
+        self.assertEqual(checks["lesson"]["kolibri_p95_change_percent"], 26)
+        self.assertFalse(checks["lesson"]["kolibri_p95_within_25_percent_increase"])
+        self.assertFalse(checks["lesson"]["edit_p95_under_1000_ms"])
+
+    def test_reject_short_long_and_reused_runs(self):
+        with self.assertRaises(ValueError):
+            compare(self.paths[0], self.paths[1], self.paths[1])
+        for seconds in (120, 899, 901):
+            self.write(1, 125, 999, seconds=seconds)
+            with self.assertRaises(ValueError):
+                compare(*self.paths)
+
+    def test_reject_invalid_baselines(self):
+        for latency, edit in ((0, ""), (100, 999)):
+            self.write(0, latency, edit)
+            with self.assertRaises(ValueError):
+                compare(*self.paths)
+        self.write(0, 100, "", header=FIELDS + ("edit_ms",))
+        with self.assertRaises(ValueError):
+            read_trace(self.paths[0], "core")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workload", nargs="?", choices=WORKLOADS)
     parser.add_argument("trace", nargs="?", type=Path)
+    parser.add_argument("--compare", nargs=3, type=Path, metavar=("CORE", "EDITING", "LESSON"),
+                        help="Compare three matched 15-minute CSV traces")
     args = parser.parse_args()
-    if not args.workload and not args.trace:
+    if args.compare and args.workload:
+        parser.error("Choose a single workload or --compare")
+    if not args.compare and not args.workload:
         unittest.main()
-    if not args.trace:
+    if not args.compare and not args.trace:
         parser.error("Supply a lab CSV")
     try:
-        with args.trace.open(newline="") as stream:
-            print(json.dumps(summarize(csv.DictReader(stream), args.workload), indent=2))
+        result = compare(*args.compare) if args.compare else read_trace(args.trace, args.workload)
+        print(json.dumps(result, indent=2, allow_nan=False))
     except (OSError, TypeError, ValueError, csv.Error):
-        parser.error("Incomplete or invalid lab trace. Check the format in docs/workspace.md.")
+        parser.error("Incomplete or invalid lab trace. Check docs/workspace-validation.md.")

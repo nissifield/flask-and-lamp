@@ -33,6 +33,7 @@ CHECKS = (
     "Coach report shows the expected quiz result for that learner",
     "Login, session, device and settings review complete",
     "Separate .lamp-plan and .lamp-state drafts reopened, or confirmed unused",
+    "Each .lamp-family portfolio reopened with the right learner, location and notes, or confirmed unused",
 )
 
 
@@ -112,7 +113,7 @@ def save(args, folder, volume):
     destination = folder.stat()
     print("Stop both services and planner writers first. Keep older copies. Save each receipt separately.")
     print("This copies the classroom, private certificate volume and planner only.")
-    print("Keep .lamp, .lamp-plan and .lamp-state downloads, originals and settings separately.")
+    print("Keep .lamp, .lamp-plan, .lamp-state and .lamp-family downloads, originals and settings separately.")
     print("Check the public recipient against the independent key record.", args.fingerprint)
     if input("After checking the drive, space, outage and recipient, type SAVE or Enter to cancel. ") != "SAVE":
         return 1
@@ -143,7 +144,7 @@ def save(args, folder, volume):
         backup.backup(name, folder, args.fingerprint, create=False)
     print(certificate.run(sys.executable, "-B", str(PLANNER), "backup", str(folder), args.fingerprint,
                           "--plan", plan, capture=True))
-    print("Keep these four lines independently. Copy offline .lamp, .lamp-plan and .lamp-state files, originals and settings separately.")
+    print("Keep these four lines independently. Copy offline .lamp, .lamp-plan, .lamp-state and .lamp-family files, originals and settings separately.")
     return 0
 
 
@@ -165,8 +166,11 @@ def check_target(args, volume):
             raise ValueError
 
 
-def verify_planner(planner, same_as):
-    command = [sys.executable, "-B", str(PLANNER), "verify", str(planner[0]), planner[1]]
+def check_planner(planner, same_as, destination=None):
+    action = "restore" if destination is not None else "verify"
+    command = [sys.executable, "-B", str(PLANNER), action, str(planner[0]), planner[1]]
+    if destination is not None:
+        command.append(str(destination))
     if same_as is not None:
         command.extend(["--same-as", str(same_as.absolute())])
     try:
@@ -179,8 +183,9 @@ def verify_planner(planner, same_as):
         print("Planner format checked. The date and latest work still need checking.")
     else:
         print("Planner matched the selected private file exactly.")
-    print("Three copies opened. No classroom was started, no volumes created and no planner saved.")
-    print("Recovery is still unconfirmed. Rehearse a restore and compare offline evidence and originals separately.")
+    if destination is None:
+        print("Three copies opened. No classroom was started, no volumes created and no planner saved.")
+        print("Recovery is still unconfirmed. Rehearse a restore and compare offline evidence and originals separately.")
 
 
 def check_or_stage(args, folder):
@@ -222,12 +227,17 @@ def check_or_stage(args, folder):
         with backup.verified(*tls, tls_root=root, quiet=True) as authority:
             print("Checking the planner receipt, recovery key and format.")
             if checking:
-                verify_planner(planner, args.same_as)
+                check_planner(planner, args.same_as)
                 return 0
             plan = work / "planner"
             plan.mkdir(mode=0o700)
-            certificate.run(sys.executable, "-B", str(PLANNER), "restore", str(planner[0]), planner[1], str(plan),
-                            timeout=300)
+            try:
+                check_planner(planner, args.same_as, plan)
+            except subprocess.CalledProcessError:
+                # Only discard the empty directory we just created. Leave partial work isolated.
+                if not any(plan.iterdir()):
+                    plan.rmdir()
+                raise
             print("Importing into new volumes. Do not start the classroom.")
             for name, stream in ((volume, data), (volume + "_tls", authority)):
                 subprocess.run(["podman", "volume", "create", name], check=True, capture_output=True)
@@ -254,8 +264,7 @@ def main():
         else:
             if mode == "stage":
                 action.add_argument("--project", required=True, help="new rehearsal project")
-            else:
-                action.add_argument("--same-as", type=Path, help="compare against this private saved planner")
+            action.add_argument("--same-as", type=Path, help="require a byte match with this private saved planner")
             action.add_argument("--receipt", required=True, type=Path, help="four independently trusted lines")
             action.add_argument("--root", required=True, type=Path, help="original public classroom certificate")
             action.add_argument("--work", required=True, type=Path, help="empty directory on private encrypted storage")

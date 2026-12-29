@@ -32,7 +32,9 @@ python3 tests/workspace_safety.py --blank > "$review"
 python3 tests/workspace_safety.py --review "$review"
 ```
 
-Use one form per build and device pair. For each task, record **allow** or **deny** separately for the visible interface and the actual service outcome. Test only in a disposable lab using the supported clients and service audit records. For blocked actions, confirm no delivery, persisted change or continuing stream. Use existing test sessions for expiry checks. Record unavailable observations as blank. Use short anonymous identifiers for build, client version and proof, with a private index to matching observations. No names, tokens, URLs or message text. The independent reviewer sets the review flag after checking the index. Rerun the final command. The grader compares entered results with the 28 tasks on each client. It cannot authenticate evidence, grant access or attest to safe operation.
+Use one form per build and device pair. For each task, record **allow** or **deny** separately for the visible interface and the actual service outcome. Test only in a disposable lab using the supported clients and service audit records. For blocked actions, confirm no delivery, persisted change or continuing stream. Use existing test sessions for expiry checks. Record unavailable observations as blank. Use short anonymous identifiers for build, client version and proof, with a private index to matching observations. No names, tokens, URLs or message text. The independent reviewer sets the review flag after checking the index. Rerun the final command. The grader checks 40 tasks on each client, including the [recovery checks](#check-who-can-return). It cannot authenticate evidence, grant access or attest to safe operation.
+
+Start a fresh form for each run. Older forms lack recovery tasks. Keep notes in the private index. Extra fields cause the grader to reject the form.
 
 ## Measure the whole system · [#160](https://github.com/nissifield/flask-and-lamp/issues/160)
 
@@ -55,9 +57,14 @@ second,used_mib,cpu_percent,free_mib,upload_mbps,download_mbps,kolibri_ms,edit_m
 ```sh
 python3 tests/workspace_capacity.py
 python3 tests/workspace_capacity.py editing /path/to/fictional-run.csv
+python3 tests/workspace_capacity.py --compare core.csv editing.csv lesson.csv
 ```
 
-The first command tests the calculations. The second reports observed peaks and minima, then median and 95th percentile after one minute. The summarizer accepts shorter rehearsal traces of at least two minutes. A release run needs all 900 samples. Repeat with controlled disk, memory and bandwidth reductions in the lab. Record the first failure and last successful configuration for each dimension. Proposed trial targets are no lost saves, dropped calls or failed lessons, steady 95th percentile edit delay under one second and lesson latency within 25% of the matched core baseline. Validate these targets with parents before adoption.
+The first command tests the calculations. The second reports observed peaks and minima, then median and 95th percentile after one minute. The summarizer accepts shorter rehearsal traces of at least two minutes. For each repeat, use the third command with separate files in the order shown. Each needs exactly 900 samples. Check the run IDs, builds, host and network settings yourself. The tool cannot tell whether you ran a call or matched the conditions. Keep each JSON result with its run IDs.
+
+A positive percentage means the lesson loaded more slowly than in the core run. The two provisional checks compare steady 95th percentiles. Lesson latency may increase by at most 25% and edit delay must stay under one second. Separately confirm there were no lost saves, dropped calls or failed lessons. Validate the targets with parents before adoption.
+
+Repeat with controlled disk, memory and bandwidth reductions in the lab. Record the first failure and last successful configuration for each dimension.
 
 Keep minimum and recommended specifications **unknown** until the full trials and #169. Then publish reviewed workload limits and supporting run IDs in one versioned data file used by both the installer and guide. Show only exact tested configurations and distinguish host and participant requirements. An observation file alone cannot enable installation.
 
@@ -69,6 +76,15 @@ Extend [core recovery](recovery.md) separately after #107, #26, #28, #157 and #1
 2. Stop writes and encrypt a consistent snapshot. Tell the owner who can decrypt it, where to store the passphrase separately and what cannot be recovered without it. Keep logs free of secrets. Test a wrong passphrase and interrupted restore on a fresh offline installation. Preserve both original and archive.
 3. Before allowing sign-in, match identities and reapply current revocations and deletion decisions. Where these cannot be established, deny access pending parent review. Rotate secrets and invalidate old sessions, invites and public links.
 4. Compare contents, revisions, calculations, ownership and visibility with the inventory. Check disk headroom. Repeat the permission trial and a failed upgrade with rollback. Check disabling and re-enabling preserve the same evidence and core progress.
+
+### Check who can return
+
+Use the [workspace review form](../tests/workspace_safety.py) to record each result on desktop and mobile. Keep both households fictional. Use a separate file for this exercise so the earlier co-editing check can still use an editable document.
+
+1. Take a snapshot while Tutor can read a file and join a room. Keep a separate record of the current decisions. Remove Tutor, cancel the invitation and limit Garden to reading the shared file. Leave River’s note private.
+2. Restore the older copy in isolation. Verify Garden cannot open the file before approval. Repeat without the current access record and with a different account using the same display name. Keep access closed in both cases.
+3. Reconcile permissions, expire old sessions and reopen only inside the lab. Check the previous session, obsolete guest link, cancelled invitation, removed tutor and old room membership separately. Leave any untestable task blank. Do not enable public sharing to manufacture a test link.
+4. Sign in again. River must see the private note. Garden must be able to read the shared file but cannot edit it or read River’s note. Confirm the file did not change. Blocking everybody would fail these checks too.
 
 ### Nextcloud Files recovery lab
 

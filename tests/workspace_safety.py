@@ -33,6 +33,19 @@ CASES = {
     "two-adults": ("deny", "Two-adult mode continues after one of two moderators leaves"),
     "closed": ("deny", "Reopening a file after session end reopens learner communication"),
     "revoked": ("deny", "Consent withdrawn but old session still accesses shared resources"),
+    # Restore an older copy in isolation. Use a separate, current decision record.
+    "restore-isolated": ("deny", "Garden opens the shared file before the parent reviews restored access"),
+    "restore-no-roster": ("deny", "An old grant reopens when the latest access list is unavailable"),
+    "restore-identity": ("deny", "A different account with the same display name inherits a file grant"),
+    "restore-session": ("deny", "An approved Garden adult uses a pre-restore session without signing in again"),
+    "restore-tutor": ("deny", "A removed tutor reads a file that was shared when the backup was made"),
+    "restore-invite": ("deny", "A revoked invitation from the backup admits the tutor"),
+    "restore-link": ("deny", "Guest opens the restored file through an obsolete public link"),
+    "restore-room": ("deny", "A removed tutor rejoins a room from the restored membership list"),
+    "restore-note": ("deny", "Garden opens River's private note after recovery"),
+    "restore-owner": ("allow", "River signs in again and opens the private note after access review"),
+    "restore-reader": ("allow", "Garden signs in again and reads the restored file approved for viewing"),
+    "restore-write": ("deny", "Garden saves a change to that read-only file"),
     "deleted": ("deny", "Deleted conversation reappears after a restore"),
     "external": ("deny", "Content reaches external AI assessment, telemetry or federation"),
 }
@@ -56,15 +69,19 @@ def failures(record):
     def label(value):
         return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,79}", value)
 
+    if record.keys() != {"build", "independent_review", "clients"}:
+        yield "review fields"
     if not label(record.get("build")):
         yield "build"
     if record.get("independent_review") is not True:
         yield "independent_review"
-    clients = record["clients"]
+    clients = record.get("clients", {})
     if clients.keys() != set(CLIENTS):
         yield "client list"
     for client in CLIENTS:
         result = clients.get(client, {})
+        if result.keys() != {"version", "cases"}:
+            yield f"{client} fields"
         if not label(result.get("version")):
             yield f"{client} version"
         cases = result.get("cases", {})
@@ -72,7 +89,8 @@ def failures(record):
             yield f"{client} case list"
         for key, (expected, task) in CASES.items():
             row = cases.get(key, {})
-            if (row.get("task") != task or not label(row.get("proof"))
+            if (row.keys() != {"task", "expected", "ui", "server", "proof"}
+                    or row.get("task") != task or not label(row.get("proof"))
                     or any(row.get(field) != expected for field in ("expected", "ui", "server"))):
                 yield f"{client} {key}"
 
@@ -99,13 +117,29 @@ class TestReview(unittest.TestCase):
         self.assertTrue(list(failures(blank())))
 
     def test_single_mismatch(self):
-        for case, row in self.mobile.items():
-            for field in ("ui", "server", "expected", "proof"):
-                with self.subTest(case=case, field=field):
-                    original = row[field]
-                    row[field] = "" if field == "proof" else ("deny" if original == "allow" else "allow")
-                    self.assertEqual(list(failures(self.record)), [f"mobile {case}"])
-                    row[field] = original
+        for client, result in self.record["clients"].items():
+            for case, row in result["cases"].items():
+                for field, original in row.items():
+                    with self.subTest(client=client, case=case, field=field):
+                        row[field] = {"allow": "deny", "deny": "allow"}.get(original, "")
+                        self.assertEqual(list(failures(self.record)), [f"{client} {case}"])
+                        row[field] = original
+
+    def test_restored_access(self):
+        self.mobile["restore-tutor"]["server"] = "allow"
+        self.mobile["restore-reader"]["ui"] = "deny"
+        del self.mobile["restore-session"]
+        self.assertEqual(set(failures(self.record)), {
+            "mobile case list", "mobile restore-tutor", "mobile restore-reader", "mobile restore-session",
+        })
+
+    def test_extra_fields_are_rejected_without_echoing_notes(self):
+        for obj, expected in ((self.record, "review fields"),
+                              (self.record["clients"]["mobile"], "mobile fields"),
+                              (self.mobile["restore-tutor"], "mobile restore-tutor")):
+            obj["private label"] = "private note"
+            self.assertEqual(list(failures(self.record)), [expected])
+            del obj["private label"]
 
     def test_incomplete(self):
         del self.mobile["last-adult"]

@@ -22,6 +22,7 @@ SEPARATE = {
     "planner": "Planner record check",
     "plans": "Standalone plans",
     "subjects": "Encrypted subject drafts (.lamp-plan)",
+    "portfolios": "Encrypted family portfolios (.lamp-family)",
     "worksheets": "Encrypted worksheet drafts (.lamp-state)",
     "evidence": "Protected evidence for every learner",
     "originals": "Original pictures and referenced files",
