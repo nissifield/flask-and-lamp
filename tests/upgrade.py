@@ -5,6 +5,7 @@ import errno
 import json
 import multiprocessing
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -204,6 +205,67 @@ def rehearse(work, prior):
     assert snapshot(frozen) == baseline
 
 
+def check_host(work):
+    """Compare clean fictional releases without running either server."""
+    old, new = work / "Fictional-host", work / "Fictional-update"
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env["GIT_CONFIG_NOSYSTEM"] = "1"
+
+    def git(folder, *args):
+        return subprocess.check_output(["git", *args], cwd=folder, env=env, stderr=subprocess.DEVNULL)
+
+    def commit(folder):
+        git(folder, "add", ".")
+        git(folder, "-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", "Fixture")
+        return git(folder, "rev-parse", "HEAD").decode().strip()
+
+    old.mkdir()
+    git(old, "init", "-q")
+    for name in ("parent/plans.py", "docs/evidence-review.html", "compose.https.yaml",
+                 "Caddyfile", "classroom/certificate.py"):
+        (old / name).parent.mkdir(exist_ok=True)
+        (old / name).write_text("private-marker")
+    shutil.copyfile(ROOT / "compose.yaml", old / "compose.yaml")
+    (old / ".gitignore").write_text(".env\n")
+    installed = commit(old)
+    shutil.copytree(old, new)
+    script = new / "classroom/upgrade_check.py"
+    shutil.copyfile(ROOT / "classroom/upgrade_check.py", script)
+    (new / "parent/plans.py").write_text("changed")
+    target = commit(new)
+
+    def run(message, *, current=old, revision=target, space="1", success=False):
+        def contents():
+            return {p: (p.stat().st_mtime_ns, p.read_bytes()) for d in (old, new)
+                    for p in d.rglob("*") if p.is_file()}
+        frozen = contents()
+        result = subprocess.run([sys.executable, "-B", script, "--current", current, "--current-id", installed,
+                                 "--target-id", revision, "--storage", old, "--required-gib", space],
+                                env=env, capture_output=True, text=True, timeout=15)
+        assert result.returncode == (0 if success else 1), result.returncode
+        log = result.stdout + result.stderr
+        assert message in log and ("Pause here" in log) == success, log
+        assert all(private not in log for private in ("Fictional", "private-marker", str(work)))
+        assert frozen == contents()
+        return log
+
+    log = run("Planner · changed", success=True)
+    assert installed in log and target in log and "Offline evidence organiser · same tracked files" in log
+    run("Below the requested", space="1000000000")
+    run("recorded revision", revision=installed)
+    run("full 40-character", revision="main")
+    run("root of a Git checkout", current=old / "parent")
+    (old / ".env").write_text("private-marker")
+    run("custom Compose")
+    (old / ".env").unlink()
+    (old / "private-marker").touch()
+    run("clean, complete")
+    (old / "private-marker").unlink()
+    (new / "compose.yaml").write_text("    image: latest\n")
+    run("clean, complete")
+    run("pinned classroom", revision=commit(new))
+
+
 def refuse_bad_copies(work):
     path = work / "Fictional-invalid.json"
     for raw in (b'{"people":', b'{"people":[],"people":[],"lists":[]}', b"null", b"\xff"):
@@ -231,6 +293,7 @@ if __name__ == "__main__":
     os.umask(0o077)
     with tempfile.TemporaryDirectory() as folder:
         os.environ["HOME"] = folder
+        check_host(Path(folder))
         rehearse(Path(folder), args.prior_checkout)
         refuse_bad_copies(Path(folder))
-    print("Planner interrupted saves, compatibility and clean rollback passed")
+    print("Host source checks, planner interrupted saves, compatibility and clean rollback passed")
