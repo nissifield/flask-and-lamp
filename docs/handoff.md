@@ -1,5 +1,12 @@
 # Flask and Lamp pilot handoff
 
+## Start without sample lessons · 29 December 2026
+
+[Use your own materials](own-materials.md) separates a blank Kolibri installation on `main` from the private weekly planner and pack importer in Family Preview RC2. The public demonstration pages remain available.
+
+- In RC2, Chromium, Firefox and WebKit each saved an empty week, a manually entered task and a lesson from a new fictional JSON pack at 320 pixels. The saved plan contained only the two requested tasks. The existing provider tests also checked rejection, undo and sign-out.
+- A disposable HTTPS classroom reached setup with no facilities, users or imported channels. Local Podman DNS failed to resolve the classroom by name. A temporary internal address let both HTTPS ports pass the smoke test before and after restart. No browser trust store was changed. The manual wizard and a third-party channel import were not completed in this check.
+
 ## HTTPS setup and certificate recovery · 29 December 2026
 
 Use [the guided setup](first-run.md) for a new loopback classroom and [the LAN instructions](classroom-https.md) to change the binding. Keep the original project name and back up both volumes. An older LAN installation must include the HTTPS override when the portal is recreated. Existing running services do not change until upgraded.
@@ -132,7 +139,7 @@ python tests/pilot.py
 python tests/multi_router.py
 ```
 
-To repeat the cross-browser checks, start the [local stack](../README.md#set-up-with-the-https-guide) first. Use the same virtual environment, with the Playwright system libraries available.
+To repeat the cross-browser checks, start the [local classroom](first-run.md#choose-a-classroom-path) first. Use the same virtual environment, with the Playwright system libraries available.
 
 ```sh
 python -m playwright install --only-shell chromium firefox webkit
