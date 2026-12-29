@@ -1,5 +1,13 @@
 # Flask and Lamp pilot handoff
 
+## Victorian subject plan · 29 December 2026
+
+The [offline Word copy](australian-home-education.md#make-a-victorian-subject-plan-in-word) covers part of [#152](https://github.com/nissifield/flask-and-lamp/issues/152). The parent supplies the original blank DOCX. The kit includes no government template. The editor checks the exact file before reading the document. If the authority revises it, review the layout, field mapping, external links and archive format before accepting another edition.
+
+- [Browser tests](../tests/victoria_plan.py) use an invented document in a temporary copy of the page. Run them alongside the Australian kit, linked evidence and evidence review checks. Use fictional data.
+- The actual [VRQA subject template](https://www2.vrqa.vic.gov.au/develop-home-education-learning-plan) was also checked locally in Chromium, Firefox and WebKit. LibreOffice 26.8 opened and rendered all three copies. Checks covered a long answer, line breaks, accented characters, omitted areas, identity fields and preservation of the other document parts.
+- Microsoft Word, real phones, assistive technology and physical printing still need checks. The copy cannot be loaded back into the planner. The PDF option prints the worksheet. Regional defaults and PDF form filling remain open under [#149](https://github.com/nissifield/flask-and-lamp/issues/149).
+
 ## HTTPS setup and certificate recovery · 29 December 2026
 
 Use [the guided setup](first-run.md) for a new loopback classroom and [the LAN instructions](classroom-https.md) to change the binding. Keep the original project name and back up both volumes. An older LAN installation must include the HTTPS override when the portal is recreated. Existing running services do not change until upgraded.
