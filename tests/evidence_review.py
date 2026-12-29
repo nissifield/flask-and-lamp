@@ -44,6 +44,27 @@ def backup_focus(browser):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             if height == 195:
                 expect(page.locator("#status")).to_be_focused()
+            page.fill("#secret", "fictional example only")
+            expect(page.locator("#secret")).not_to_have_attribute("aria-invalid", "true")
+            page.press("#protect", "Enter")
+            repeat = page.locator("#repeatSecret")
+            expect(repeat).to_be_focused()
+            expect(repeat).to_have_attribute("aria-invalid", "true")
+            expect(repeat).to_have_accessible_name("Repeat for a new backup. Both passphrases must match. Repeat the first passphrase.")
+            expect(page.locator("#secret")).to_have_accessible_name("Passphrase · 14 or more characters")
+            # Check the next paint too. Native focus scrolling can run after focusin.
+            assert repeat.evaluate("""el => new Promise(resolve => requestAnimationFrame(() => {
+                const box = el.getBoundingClientRect();
+                const message = document.querySelector('#status').getBoundingClientRect();
+                resolve(box.top > message.bottom && box.bottom <= innerHeight &&
+                        el.contains(document.elementFromPoint(box.x + box.width/2, box.y + box.height/2)));
+            }))"""), (width, height, zoom)
+            repeat.fill("different example")
+            expect(repeat).to_have_accessible_name("Repeat for a new backup")
+            page.press("#protect", "Enter")
+            page.press("#backup summary", "Enter")
+            expect(repeat).not_to_have_attribute("aria-invalid", "true")
+            expect(repeat).to_have_value("")
             page.close()
 
 
@@ -363,6 +384,19 @@ def check(page, path, engine):
     expect(page.locator("#imagebox")).to_be_visible()
     resized = base64.b64decode(page.locator("#thumb").get_attribute("src").split(",", 1)[1])
     assert b"fictional-place" not in resized and resized.startswith(b"\xff\xd8")
+    # Rejecting a replacement must keep the existing picture and its description together.
+    page.fill("#caption", "Original description")
+    original = page.locator("#thumb").get_attribute("src")
+    page.set_input_files("#photo", {"name": "broken.png", "mimeType": "image/png",
+                                    "buffer": b"invalid"})
+    expect(page.locator("#error")).to_contain_text("valid JPEG or PNG")
+    expect(page.locator("#imagebox")).to_be_visible()
+    assert page.locator("#thumb").get_attribute("src") == original
+    expect(page.locator("#caption")).to_have_value("Original description")
+    # A successful replacement needs a fresh description, even for a similar file.
+    page.set_input_files("#photo", {"name": "new.png", "mimeType": "image/png", "buffer": png})
+    expect(page.locator("#caption")).to_have_value("")
+    expect(page.locator("#caption")).to_be_focused()
     page.fill("#caption", "Illustration for a sample")
     page.press("#rubric > summary", "Enter")
     page.select_option("#judgement", index=2)

@@ -329,6 +329,7 @@ function fitMessage() {
 }
 window.addEventListener('resize', fitMessage);
 const status = text => {
+  clearPassphraseError();
   banner.textContent = text;
   banner.scrollTop = 0;
   fitMessage();
@@ -1048,14 +1049,19 @@ by('photo').onchange = async () => {
   const token = ++generation;
   dirty = loading = true;
   by('add').disabled = true;
-  imageState();
+  // Keep the previous picture and description together until a replacement decodes.
+  by('imagebox').hidden = true;
   try {
     const src = await resizePicture(file);
     if (token !== generation) return;
     imageState(src);
+    by('caption').value = '';
     by('caption').focus();
   } catch {
-    if (token === generation) error('Choose a valid JPEG or PNG up to 4 MiB and 16 megapixels. No picture was added.');
+    if (token !== generation) return;
+    by('imagebox').hidden = !picture;
+    error('Choose a valid JPEG or PNG up to 4 MiB and 16 megapixels. ' +
+      (picture ? 'The previous picture and description are still here.' : 'No picture was added.'));
   } finally {
     if (token === generation) {
       loading = false;
@@ -1137,7 +1143,19 @@ function cancelPending() {
   revision++;
   if (subtle && by('backupControls').disabled) clearAccess();
 }
+function clearPassphraseError() {
+  for (const field of [by('secret'), by('repeatSecret')]) {
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-label');
+  }
+}
+function editPassphrase() {
+  if (by('secret').hasAttribute('aria-invalid') || by('repeatSecret').hasAttribute('aria-invalid')) status('');
+}
+by('secret').addEventListener('input', editPassphrase);
+by('repeatSecret').addEventListener('input', editPassphrase);
 function clearAccess() {
+  clearPassphraseError();
   if (operation && subtle && by('backupControls').disabled) status('Backup cancelled. No file opened or saved.');
   operation++;
   by('secret').value = by('repeatSecret').value = by('protectedFile').value = '';
@@ -1216,9 +1234,17 @@ async function backupAction(opening) {
   const file = by('protectedFile').files[0];
   if (opening && !file) return status('Choose an encrypted backup to reopen.');
   const secret = by('secret').value;
-  if (secret.trim().length < 14 || (!opening && secret !== by('repeatSecret').value)) {
-    status('Use at least 14 characters. For a new backup both passphrases must match.');
-    by('secret').focus();
+  const short = secret.trim().length < 14;
+  if (short || (!opening && secret !== by('repeatSecret').value)) {
+    const field = by(short ? 'secret' : 'repeatSecret');
+    status(short ? 'Use at least 14 characters. Spaces at the start and end do not count.' : 'Both passphrases must match. Repeat the first passphrase.');
+    field.setAttribute('aria-invalid','true');
+    // Orca may skip a live message or description during a change of focus.
+    field.setAttribute('aria-label',field.labels[0].textContent + '. ' + banner.textContent);
+    // Avoid an asynchronous browser scroll hiding the field behind the sticky error.
+    field.scrollIntoView({block:'center',behavior:'instant'});
+    field.focus({preventScroll:true});
+    revealFocus();
     return;
   }
   const include = by('withPictures').checked;

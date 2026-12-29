@@ -20,7 +20,7 @@ Inspired by Jesus’ parable of the ten virgins in Matthew 25:1–13, the name r
 
 The starter classroom includes a Good Samaritan Bible lesson, reading comprehension, equal-sharing mathematics and an introduction to plant growth. It uses [Kolibri](https://learningequality.org/kolibri/about-kolibri/) to organise lessons, quizzes and progress reports. Once resources have been imported, they can be accessed without internet while your server and local network are running.
 
-Flask and Lamp is designed to support parents in educating and discipling their children. It is an early preview and a supplement to your family's wider learning, worship and fellowship; it is not a complete homeschooling curriculum.
+Flask and Lamp is designed to support parents in educating and discipling their children. This is an early preview. The bundled teaching materials demonstrate the software. They are not intended for use as classroom lessons or assessments.
 
 **Early preview.** Start on one computer with fictional accounts. The portal and parent guide are in English. The classroom has its own language selector. Each family runs its own server.
 
@@ -35,12 +35,12 @@ Preview the [Bible lesson](../portal/preview/page0.png), [learner dashboard](../
 Use [Podman](https://podman.io/docs/installation) as your regular Linux user with [podman-compose](https://pypi.org/project/podman-compose/) 1.6.0, curl and Python 3.10 or later. Leave ports 8080 and 8081 free. On Fedora, install Podman with `sudo dnf install podman pipx` and the Compose provider with `pipx install podman-compose==1.6.0`. Make sure `~/.local/bin` is on your PATH. Run the commands below on the server. Other devices need only a browser.
 
 ```sh
-git clone https://github.com/nissifield/flask-and-lamp.git
+git clone --single-branch --branch family-preview-rc2 https://github.com/nissifield/flask-and-lamp.git
 cd flask-and-lamp
 python3 classroom/start.py
 ```
 
-You can also [download the ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/heads/main.zip), extract it and run the last command inside the extracted folder.
+For offline lessons, [download the RC2 source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc2.zip), extract the whole folder and open <code>docs/start-here.html</code>. Guided recovery needs a Git checkout to identify the version.
 
 ### Install the starter classroom
 
@@ -60,11 +60,21 @@ The four lessons cover Bible study with an optional prayer, reading comprehensio
 
 ### Set up a blank classroom manually instead
 
-1. Open [Flask and lamp](https://localhost:8080/) on that computer. Select **Parent guide** for the walkthrough. Keep this address bookmarked.
-2. The first visitor to finish classroom setup becomes administrator. Select **Group learning** for managed accounts. Disable guest access and self-registration and require learner passwords. These are choices in the wizard.
-3. Import one small resource and create a class. Preview materials before assigning them. The three home activities work separately and never save progress.
+Use this route on a **fresh computer or isolated test installation** to skip the starter accounts, lessons and books. It leaves the public demo pages available. It does not clear an existing classroom. If you already have a classroom, keep its storage and use **Device → Channels → Import** to add resources.
 
-From the same project directory use `podman-compose -f compose.yaml -f compose.https.yaml stop` to pause and `podman-compose -f compose.yaml -f compose.https.yaml start` to resume. Run `python3 classroom/start.py` and choose **3** to check the running default classroom. Keep diagnostics and logins private.
+[Install the prerequisites](first-run.md#choose-a-classroom-path) and stop before the numbered menu. In the project folder, run these commands as your regular Linux user. Stop at the first error. The checks are for a new, default local installation only.
+
+```sh
+python3 classroom/preflight.py &&
+podman-compose -f compose.yaml -f compose.https.yaml up -d --wait --wait-timeout 180 &&
+python3 classroom/certificate.py
+```
+
+1. [Verify the certificate](first-run.md#trust-this-classroom) before opening the portal. Keep both ports on this computer. The first person to complete setup becomes the administrator.
+2. Read the portal’s **Parent guide**. Choose **Open classroom**, then **Group learning** and create a new facility. Disable guest access and self-registration. Require learner passwords. Save your administrator password privately. There is no starter login file.
+3. To try an import, choose **Device → Channels → Import** and select a Kolibri channel from an available source. Check one resource before assigning it to a fictional learner. The [planner’s lesson packs](own-materials.md#import-a-lesson-pack) are separate.
+
+To pause, sign out and run `podman-compose -f compose.yaml -f compose.https.yaml stop`. To resume, use the same Linux account and folder. Run `podman-compose -f compose.yaml -f compose.https.yaml start`, wait for the services and run `python3 classroom/certificate.py` again. Stop if verification fails. Skip the numbered starter menu for this manual installation.
 
 ## Family hub
 
@@ -78,7 +88,7 @@ Use the [Android parent app](../docs/android.md) or a laptop to [manage several 
 
 The [private family planner](../docs/parent-planner.md) runs separately on a trusted Linux account. Use `python3 parent/dashboard.py` on the server or install the [Linux laptop shortcut](../docs/parent-planner.md#linux-laptop-shortcut). Refresh DHCP leases with a dedicated read-only key, save device assignments, build shared domain lists, preview overnight pauses and review disabled OpenWrt drafts. Saved drafts leave the network unchanged. [Apply local website lists](../docs/parent-planner.md#filter-websites-locally) to one spare device using OpenWrt and the existing router DNS service. No additional account is required. For [manual pauses](../docs/parent-planner.md#pause-and-resume-on-demand), pair one device once, then pause it for 30 minutes or resume early. You can add [weekly hours](../docs/parent-planner.md#run-a-weekly-schedule-on-one-device) to the same pairing after a separate review. A separate [ten-minute trial](../docs/parent-planner.md#test-one-device-on-openwrt) is available. Both cover new IPv4 internet connections. Use [NextDNS list review](../docs/parent-planner.md#publish-custom-lists-to-nextdns) offline or start the planner with `--nextdns` to publish to a dedicated profile. Publishing does not change device routing.
 
-Run the [disposable family test](../docs/handoff.md#reproduce-the-family-pilot) to exercise the classroom, router and parent controls with fictional accounts. See the [OpenWrt and Raspberry Pi pilot](../docs/family-appliance.md) for a test plan, software and book credits, and the proposed hardware kit. The original project files still need an open source license.
+Run the [disposable family test](../docs/handoff.md#reproduce-the-family-pilot) to exercise the classroom, router and parent controls with fictional accounts. See the [OpenWrt and Raspberry Pi pilot](../docs/family-appliance.md) for a test plan, software and book credits, and the proposed hardware kit. See [project licences and exclusions](permissions.md) for original code, teaching materials, documentation and separately reviewed components.
 
 ## Other devices and families
 

@@ -42,6 +42,25 @@ def open_copy(page, data, result, accept=None):
     expect(page.locator('#file-status')).to_contain_text(result)
 
 
+def clear_drafts(page, *, accept):
+    # An unchanged title alone cannot prove that the cancel path actually ran.
+    # Require the intended prompt before proceeding to another file or learner.
+    seen = []
+
+    def choose(dialog):
+        seen.append((dialog.type, dialog.message))
+        if accept:
+            dialog.accept()
+        else:
+            dialog.dismiss()
+
+    page.once('dialog', choose)
+    page.press('#clear-all', 'Enter')
+    assert seen == [('confirm', 'Clear all drafts and reminders for this learner? Downloaded files will remain.')]
+    if accept:
+        expect(page.locator('#notice')).to_have_text('All drafts cleared.')
+
+
 def check_copies(page):
     model, paper = page.locator('#model'), page.locator('#paper')
     page.fill('#local-note', 'Private index reminder')
@@ -58,16 +77,17 @@ def check_copies(page):
     page.press('#files summary', 'Enter')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     saved = save(page)
-    assert saved['schema'] == 'flask-lamp-planning-1'
+    assert saved['schema'] == 'flask-lamp-planning-2'
+    assert all(draft['edition'] == 1 for draft in saved['formats'].values())
     assert saved['formats']['portfolio']['note'] == 'Private index reminder'
     assert 'https://' not in json.dumps(saved)
     page.fill('#sheet-name', 'Unsaved title')
     open_copy(page, saved, 'Cancelled', accept=False)
     expect(paper).to_contain_text('Unsaved title')
-    page.once('dialog', lambda d: d.dismiss())
-    page.click('#clear-all')
+    clear_drafts(page, accept=False)
     expect(paper).to_contain_text('Unsaved title')
     for keys, bad in [
+        (['formats', 'ph', 'edition'], 'old'), (['formats', 'portfolio', 'edition'], 2),
         (['current'], '__proto__'), (['schema'], 'unknown'), (['common', 'check-0'], 1),
         (['common', 'when-1'], '2028-02-31'), (['formats', 'sg', 'settings', 'period'], 'automatic'),
         (['formats', 'ph', 'sources'], []), (['formats', 'portfolio', 'note'], 'x' * 401),
@@ -81,8 +101,7 @@ def check_copies(page):
         item[keys[-1]] = bad
         open_copy(page, invalid, 'Invalid planning copy')
         expect(paper).to_contain_text('Unsaved title')
-    page.once('dialog', lambda d: d.accept())
-    page.click('#clear-all')
+    clear_drafts(page, accept=True)
     expect(page.locator('#local-note')).to_have_value('')
     page.press('#files summary', 'Enter')
     open_copy(page, saved, 'Opened', accept=True)
@@ -234,8 +253,7 @@ def check(page):
     expect(page.locator('#when-1')).to_have_value('')
     model.select_option('ph')
     expect(paper).to_contain_text('Revision · folder C')
-    page.once('dialog', lambda d: d.accept())
-    page.click('#clear-all')
+    clear_drafts(page, accept=True)
     expect(model).to_have_value('family')
     expect(page.locator('#goal')).to_have_value('')
     expect(page.locator('#evidence')).to_have_value('')
@@ -249,6 +267,44 @@ def check(page):
         expect(paper).to_contain_text('Describe a bridge')
         for token in ['Compare bridges', 'folder C', 'Folder A', '2028-05-12']:
             expect(paper).not_to_contain_text(token)
+    # Reopen an earlier edition after a move. Current examples must never
+    # silently give the earlier user's answers a new source edition.
+    page.press('#files summary', 'Enter')
+    model.select_option('sg')
+    earlier = save(page)
+    earlier['schema'] = 'flask-lamp-planning-1'
+    for draft in earlier['formats'].values():
+        del draft['edition']
+    model.select_option('ph')
+    prompts = []
+
+    def accept(dialog):
+        prompts.append(dialog.message)
+        dialog.accept()
+
+    page.once('dialog', accept)
+    open_copy(page, earlier, 'Opened')
+    assert all(word in prompts[-1] for word in ['Singapore', 'Philippines', 'edition unknown'])
+    expect(page.locator('#worksheet-origin')).to_contain_text('edition unknown')
+    migrated = save(page)
+    assert all(draft['edition'] is None for draft in migrated['formats'].values())
+    model.select_option('ph')
+    page.once('dialog', lambda dialog: dialog.dismiss())
+    page.press('#new-format', 'Enter')
+    expect(page.locator('#calendar')).to_have_value('Thursday co-op')
+    page.once('dialog', accept)
+    page.press('#new-format', 'Enter')
+    expect(model).to_be_focused()
+    expect(model).to_have_value('ph')
+    expect(page.locator('#calendar')).to_have_value('')
+    expect(page.locator('#worksheet-origin')).to_contain_text('worksheet edition 1')
+    page.press('#files summary', 'Enter')
+    fresh = save(page)
+    assert list(fresh['formats']) == ['ph'] and fresh['formats']['ph']['edition'] == 1
+    open_copy(page, migrated, 'Opened', accept=True)
+    expect(model).to_have_value('sg')
+    expect(page.locator('#calendar')).to_have_value('Thursday co-op')
+    assert save(page) == migrated
     assert page.evaluate('localStorage.length + sessionStorage.length') == 0
     assert all(url.startswith('blob:') for url in requests), requests
     assert not errors, errors

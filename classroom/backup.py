@@ -165,7 +165,7 @@ def check_database(stream):
 
 
 @contextmanager
-def verified(archive, checksum, *, tls_root=None):
+def verified(archive, checksum, *, tls_root=None, quiet=False):
     if not re.fullmatch(r"[a-fA-F0-9]{64}", checksum):
         raise ValueError("Use the independently recorded SHA-256 value.")
     # Respect a designated protected workspace. Never silently fall back if it goes away.
@@ -173,7 +173,8 @@ def verified(archive, checksum, *, tls_root=None):
     with archive.open("rb", buffering=0) as encrypted, tempfile.TemporaryFile(dir=scratch, buffering=0) as clear:
         if digest(encrypted) != checksum.lower():
             raise ValueError("Archive differs from the independently recorded checksum.")
-        subprocess.run([*GPG, "--decrypt"], stdin=encrypted, stdout=clear, check=True)
+        subprocess.run([*GPG, "--decrypt"], stdin=encrypted, stdout=clear, check=True,
+                       stderr=subprocess.DEVNULL if quiet else None)
         clear.seek(0)
         authority = "caddy/pki/authorities/local/root"
         required = ({"db.sqlite3", ".node_id"} if tls_root is None else

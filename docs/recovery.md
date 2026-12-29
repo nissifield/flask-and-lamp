@@ -6,7 +6,7 @@
 
 Start on the computer that runs the classroom. Use option **5** in `python3 classroom/start.py` for a read-only check. If the classroom or internet is down, [try a paper lesson](start-here.html) while you recover. Save any work still in browser tabs before closing them.
 
-The guide below covers the default local HTTPS installation, rootless Podman, one private planner and a Git checkout. It uses **three separate encrypted copies** plus the files the family keeps independently. If you use only paper and local files, follow the parent rows below. For a different configuration or one missing component, keep the other copies and use the individual procedures further down.
+The guide below covers the default local HTTPS installation, rootless Podman, one private planner and either a Git checkout or the [complete portable kit](portable-kit.md). It uses **three separate encrypted copies** plus the files the family keeps independently. If you use only paper and local files, follow the parent rows below. For a different configuration or one missing component, keep the other copies and use the individual procedures further down.
 
 | Who checks | What to find | What to do and verify |
 | --- | --- | --- |
@@ -42,7 +42,17 @@ Set `BACKUP_DIR` to your private archive folder and `NOTES` to that checklist. O
 
 The check reads local file dates and, for scheduled classroom copies, checks the local receipt and digest. It cannot open offline files or see browser trust. The optional checklist reports only what a parent recorded. A date alone cannot prove a working restore. A stopped on-demand planner or a custom address can appear unavailable. Follow [Return or recover](first-run.md#return-or-recover) before starting anything. The report never changes trust or starts a service.
 
+## Prepare a private comparison sheet
+
+Before copying, write down what you expect to recover. Use the [fictional before-and-after sheet](recovery-check.md) for a rehearsal. Keep your own list private, outside Git and away from the host and backup drive. Save a separate copy of the original week before moving an activity. The working week only shows the latest plan.
+
 ## Make the three copies
+
+**Before scheduling downtime**, run `python3 -B classroom/family_restore.py check` in the original Git checkout or the complete portable kit. Compare the displayed revision with your installation notes. This checks the source revision and GnuPG. For a kit, it also checks all files and both image archives. It does not test your recovery key or create a copy.
+
+**Portable kit.** Before running any code, compare the whole ZIP against the checksum you obtained independently from the trusted builder. Keep the same trusted ZIP for recovery. The manifest alone cannot identify the publisher. Do not change files in the kit. If a check fails, keep your records, stop and verify a fresh extraction in a separate folder. Do not start another classroom.
+
+If you started from an ordinary source ZIP, keep that folder and the running installation intact. Do not initialise a new repository or substitute a different revision. Have a helper identify the exact original version and compare it with a separate trusted Git checkout. If unsure, use the individual backup procedures for the [classroom](#encrypted-podman-backups), [certificate volume](classroom-https.md#recovery) and [planner](parent-planner.md#encrypted-planner-snapshot).
 
 1. Use the same host account. Keep the [recovery key](#encrypted-podman-backups) and its passphrase off the backup host. Independently verify the full public fingerprint with the key holder. Secure a second copy of the original **public** `classroom.crt` and note the source revision and image versions. Keep a known good older set.
 2. Set `BACKUP_DIR` to an existing private folder (mode 0700) outside Git on mounted storage and `RECOVERY_FINGERPRINT` to that public fingerprint. Allow enough space for all copies, growth and previous versions. The example stops below 8 GiB free. Choose your own threshold after checking the actual size. Add `--mount "$DRIVE"` for a removable disk.
@@ -60,9 +70,31 @@ Save the four receipt lines beginning with `revision` and ending with the planne
 
 After the attempt, restart the original project with `podman-compose -p flask-and-lamp -f compose.yaml -f compose.https.yaml start`. Check it with option 3 in the startup guide. Restore only previously enabled writers. Arrange a separate outage before rehearsing a restore.
 
+## Check the three copies before restoring
+
+Ask the recovery key holder to do this on a separate trusted Linux computer with Python 3, OpenSSL and GnuPG, plus Git for a source checkout. Keep the secret key off the original host. Use the exact trusted checkout or verified kit recorded on the receipt. This check can run offline without Podman.
+
+- Set `BACKUP_DIR` to the private folder with the three encrypted files, `RECEIPT` to your independent four-line record and `PUBLIC_ROOT` to the original public certificate.
+- Set `WORK` to an empty folder only you can access (mode 0700), on encrypted storage outside Git. Temporary files contain readable records. Allow room for both uncompressed volumes and a database copy. Replace 8 with your free-space requirement in GiB.
+- If you have a separate frozen copy of the saved plan, add `--same-as "$PLAN"` to compare it byte for byte. Use the private file from the same point in time. Even a formatting change will count as a difference.
+
+```sh
+python3 -B classroom/family_restore.py verify "$BACKUP_DIR" \
+  --work "$WORK" --receipt "$RECEIPT" --root "$PUBLIC_ROOT" --required-gib 8
+```
+
+Type **CHECK** to continue or press Enter to cancel. The check opens all three copies, checks the classroom database, compares the public issuer and validates the planner. It creates no volumes and saves no readable planner. A difference or failure means you should keep both versions, check the dates, keys and files privately and resolve the problem before updating or relying on the set. Keep the work folder protected if interrupted.
+
+A pass alone cannot confirm the latest lesson, prove that HTTPS works or check the separate evidence and originals. Continue with a rehearsal and the [comparison sheet](recovery-check.md).
+
 ## Stage on a replacement host
 
-Use an isolated account and machine. Obtain the exact trusted source revision from the receipt, the [prerequisites](first-run.md) plus Git and GnuPG, and the pinned container images. Download these while still online if needed or transfer them from trusted media. Check the source is unchanged with `git status --short`. Do not run the starter installer. Keep the original server off, disconnect the replacement from other devices and disable remote access and workers. A restored classroom carries its original identity and sessions.
+Use an isolated account and machine. Prepare the [prerequisites](first-run.md) and GnuPG in advance. Download missing tools while online or transfer them from trusted media. Match the exact revision on your receipt.
+
+- **Source checkout.** Obtain Git, the unchanged checkout and the pinned container images. Check for local changes with `git status --short`.
+- **Portable installation.** Use the independently checked kit on matching hardware. Verify and load the images as described in the [kit guide](portable-kit.md). This path does not need Git.
+
+Do not run the starter installer. Keep the original server off, disconnect the replacement from other devices and disable remote access and workers. A restored classroom carries its original identity and sessions.
 
 Have the recovery key holder test access to the secret key on this machine. Set `BACKUP_DIR` to the private archive folder, `RECEIPT` to the independent receipt file and `PUBLIC_ROOT` to the original public certificate. Use an empty owner-only `WORK` directory on encrypted storage outside Git. Allow room there for both uncompressed volume archives, a database copy and the plaintext planner, plus room on Podman storage for restored volumes. If both share a disk, allow the combined amount. Set `--required-gib` accordingly. Protect temporary and container storage throughout.
 
@@ -89,7 +121,7 @@ Check the sign-in and coach report with the original fictional accounts. Initial
 python3 -B classroom/family_restore.py compare
 ```
 
-Write down any outstanding items. A successful startup or a complete checklist alone does not establish recovery. Sign out and stop the trial with `podman-compose -p lamptrial -f compose.yaml -f compose.https.yaml down`. Confirm it is stopped before returning to the original. Protect all staged volumes, plaintext files and credentials. Retire only the identified disposable copies after the original or replacement has been checked. Never use a blanket volume removal command.
+Enter `y` only after checking each item yourself against the separate list. Press Enter for anything missing, out of date or unchecked. Write down outstanding items before closing the terminal. An interrupted checklist leaves the remaining checks unconfirmed. A successful startup or a complete checklist alone does not establish recovery. Sign out and stop the trial with `podman-compose -p lamptrial -f compose.yaml -f compose.https.yaml down`. Confirm it is stopped before returning to the original. Protect all staged volumes, plaintext files and credentials. Retire only the identified disposable copies after the original or replacement has been checked. Never use a blanket volume removal command.
 
 Switching to replacement hardware is a separate owner decision. Review existing sessions, passwords, old pairings, trust and revocations. Retain the earlier system offline, use one identity at a time and recheck the sign-in, actual records and linked originals before resuming edits. For reversal, stop the replacement first and account for any new edits before resuming the old host.
 

@@ -22,9 +22,11 @@ def check(root):
     plan = fixture(directory)
     original = directory / "plan.json"
     plan["week"]["windows"] = {"0": "Afternoon"}
-    plan["week"]["tasks"][0].update(support="Model together", alternative="Sort markers")
+    plan["week"]["tasks"][0].update(at="14:10", support="Model together", alternative="Sort markers")
 
+    plan["paperwork"] = "au-vic"
     learner = plan["people"][0]
+    learner["paperwork"] = "ph-school"
     first = dict(period="2027-08-15", goals=learner.pop("goals"))
     learner.update(period="2028-08-15", history=[first], goals=[
         dict(task="Repeat rainfall", target="2028-09-02", stage="Planned")])
@@ -46,15 +48,26 @@ def check(root):
     assert archive.stat().st_mode & 0o777 == 0o600
     data = archive.read_bytes()
     assert b"Fictional workbook" not in data and b"Sort markers" not in data
+    assert b"au-vic" not in data and b"ph-school" not in data
     assert hashlib.sha256(data).hexdigest() == digest
+    verify = (*CLI, "verify", archive, digest)
     recover = (*CLI, "restore", archive, digest, dest)
     for home in ("sender", "unrelated"):
         use_keyring(root, home)
+        run(*verify, success=False)
         run(*recover, success=False)
     use_keyring(root, "custodian")
     archive.write_bytes(data[:-1])
     run(*recover, success=False)
+    run(*verify, success=False)
     archive.write_bytes(data)
+    assert b"No planner was saved" in run(*verify)
+    run(*verify, "--same-as", original)
+    plan["week"]["windows"]["0"] = "Morning"
+    original.write_text(json.dumps(plan))
+    mismatch = subprocess.run([*verify, "--same-as", original], capture_output=True)
+    assert mismatch.returncode == 4 and b"Morning" not in mismatch.stderr and not mismatch.stdout
+    original.write_bytes(before)
     assert not list(dest.iterdir())
     run(*recover)
     recovered = dest / "plan.json"

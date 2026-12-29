@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up your classroom · Flask and Lamp</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:clamp(.9rem,4vw,3rem);max-width:46rem;background:#faf7ee;color:#183a36;font:1.05rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-weight:650}
+h1{font: bold clamp(2rem,5vw,3rem)/1.15 Georgia,serif;margin:1.25rem 0 .5rem}
+h2{font-size:1.25rem}
+main{border-block:1px solid #b0c3b8;margin:1rem 0;padding:.75rem 0}
+fieldset{border:0;padding:0;margin:1rem 0;min-width:0}
+legend{font-weight:700}
+label,details,pre{display:block;padding:1rem;border-radius:.6rem;background:white;margin:.7rem 0;border:1px solid #acbdb5}
+pre{font:inherit;white-space:pre-wrap}
+button,a{font:inherit;font-weight:650;padding:.65rem 1rem;display:inline-block;border:2px solid #115750;color:white;background:#115750;cursor:pointer;border-radius:.6rem;max-width:100%}
+.secondary{background:none;color:#115750}
+button:disabled{opacity:.65;cursor:default}
+:focus-visible,label:focus-within{outline:3px solid #a84709;outline-offset:3px}
+input{width:1.2rem;height:1.2rem;accent-color:#115750;vertical-align:middle}
+summary{cursor:pointer;font-weight:bold}
+#workspace{margin:1rem 0;padding:.85rem 1rem;background:#fff;border:1px solid #acbdb5;border-radius:.6rem}
+#workspace label,#workspace details{margin:0;padding:0;border:0}
+#workspace p{margin:.4rem 0}
+#workspace summary{color:#115750;padding:.5rem 0}
+#workspace dl{margin:.7rem 0;display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr))}
+#workspace dl div{border-top:1px solid #acbdb5;padding-top:.4rem}
+#workspace dt{font-weight:700}
+#workspace dd{margin:0}
+#workspace h2{margin:.8rem 0 .4rem}
+[hidden]{display:none!important}
+</style>
+<header><span>Flask and Lamp</span><span>On this computer only</span></header>
+<h1 id="heading" tabindex="-1">Set up your classroom</h1>
+<p id="intro">Check this computer first. If a classroom is already running, we’ll help you return to it. Checking won’t install anything.</p>
+<main>
+<section id="requirements">
+<h2>What you’ll need</h2>
+<p>Use a regular account on Linux (x86-64 or ARM64), Python 3.10+, curl, rootless Podman and podman-compose 1.6.0. See docs/ubuntu-setup.md for help.</p>
+<p>For the classroom alone, aim for 4 GiB of memory and 20 GiB free for a small trial. We stop below 1 GiB free. Exact minimums and download sizes are still being tested. Allow extra space for lessons and a separate backup.</p>
+</section>
+<p id="status" role="status"></p>
+<div id="working" hidden>
+<progress aria-label="Setup in progress"></progress> <span id="elapsed" role="timer"></span>
+<p>Keep this tab and the launcher window open. Downloads can take several minutes. We can’t predict the finish time. If interrupted, wait for the current task to finish before checking again.</p>
+</div>
+<pre id="report" hidden></pre>
+<button id="check">Check this computer</button>
+<section id="workspace" aria-labelledby="workspace-label" hidden>
+<label><input type="checkbox" id="collaboration" disabled autocomplete="off" aria-describedby="workspace-status">
+<b id="workspace-label">Add collaborative documents, chat and video</b></label>
+<p id="workspace-status"><b>Unavailable.</b> Shared editing and calls would need extra services. Continue with just the classroom when its checks pass.</p>
+<details>
+<summary>Compare requirements with this computer</summary>
+<dl>
+<div><dt>Minimum</dt><dd>Unknown for collaboration</dd></div>
+<div><dt>Recommended</dt><dd>Unknown for collaboration</dd></div>
+</dl>
+<h2>Your computer</h2>
+<dl id="hardware">
+<div><dt>Operating system</dt><dd>Unknown</dd></div>
+<div><dt>Processor</dt><dd>Unknown</dd></div>
+<div><dt>Installed memory</dt><dd>Unknown</dd></div>
+<div><dt>Free classroom storage</dt><dd>Unknown</dd></div>
+</dl>
+<p>These local readings cannot tell us whether editing and calls will work together. If a reading is missing, check your system settings or ask a helper.</p>
+<h2>What still needs testing</h2>
+<p><b>At home</b> · Download size, setup time and extra space for files, updates and backups are unknown. Internet needs and upload and download speeds are untested.</p>
+<p><b>For each participant</b> · Supported browsers, video quality and the number of simultaneous editors and callers are unknown. Sharing sound or video would need a microphone or camera.</p>
+<p>Setup runs no speed test and never uses your camera or microphone. The option stays off until hardware needs, safety, recovery and guided setup are verified. No extra software or accounts are added.</p>
+</details>
+</section>
+<section id="choose" hidden>
+<fieldset>
+<legend>How would you like to start?</legend>
+<label><input type="radio" name="mode" value="blank" checked> <b>Blank classroom</b><br>Bring your own resources. Finish your administrator login privately right away.</label>
+<label id="trial"><input type="radio" name="mode" value="demo"> <b>Try the demo</b><br>Download three books and create fictional accounts. The sample activities demonstrate the software.</label>
+</fieldset>
+<p id="summary"></p>
+<button id="install">Set up blank classroom</button>
+</section>
+<section id="ready" hidden>
+<h2>Before you sign in</h2>
+<p id="return-help" hidden>Already trusted this certificate in your School profile? Keep that setting and use the same profile. Check the saved fingerprint before signing in. If setup was interrupted, follow the report above first.</p>
+<p>Use a separate Firefox School profile. In Settings → Privacy &amp; Security → View Certificates → Authorities, import the public classroom.crt above. Press Ctrl+H in Files to show hidden folders.</p>
+<p>Check every pair of the fingerprint against the one above before trusting it for websites. Stop on a mismatch or browser warning. Never share passwords or files.</p>
+<label><input id="trust" type="checkbox"> I checked the fingerprint and I’m in my School profile.</label>
+<a id="open" hidden href="https://localhost:8080/" target="_blank" rel="noopener noreferrer">Open my classroom</a>
+<p>If you set up trust in another profile, type <b>https://localhost:8080/</b> there instead. Bookmark it to return.</p>
+<p id="blank-help">For a fresh blank classroom choose <b>Parent guide</b>, then <b>Open classroom → Group learning</b>. Create a facility, disable guest access and self-registration and require learner passwords. See docs/assisted-setup.md.</p>
+<h2>Next time</h2>
+<p>Add an optional shortcut to your Linux Applications menu. It checks the running classroom before you sign in. It won’t install or restart anything. Keep this folder on this computer.</p>
+<button class="secondary" id="shortcut">Add classroom shortcut</button>
+<p id="shortcut-status" role="status"></p>
+</section>
+</main>
+<details id="help"><summary>Restore a backup or try a paper lesson</summary>
+<p>Restoring or moving an existing classroom? Leave setup and follow docs/recovery.md with your original installation and backup. Never start blank over an existing classroom.</p>
+<p>For an offline activity open materials/practice/picnic-for-everyone.pdf in this folder.</p>
+</details>
+<button class="secondary" id="finish">Close setup</button>
+<noscript>JavaScript is required for this page. Use the terminal menu in docs/first-run.md instead.</noscript>
+<script>
+const el = id => document.getElementById(id);
+const key = location.hash.slice(1);
+history.replaceState(null, "", "/");
+let portable = false;
+function showWorkspace(visible, report='') {
+  el('workspace').hidden = !visible;
+  el('collaboration').checked = false;
+  el('collaboration').disabled = true;
+  const rows = (visible ? report : '').split('\n');
+  for(const term of el('hardware').querySelectorAll('dt')) {
+    // Only copy display text from the local check. Never make install decisions here.
+    const prefix = term.textContent+' · ';
+    const row = rows.find(line => line.startsWith(prefix));
+    term.nextElementSibling.textContent = row?.slice(prefix.length) || 'Unknown';
+  }
+}
+function choice() {
+  const demo = document.querySelector('input[name=mode]:checked').value === 'demo';
+  el('summary').textContent = (portable ? 'Load the images from this kit.' : 'Download the classroom software if needed. Internet is required.') +
+    ' Start HTTPS on local ports 8080 and 8081. Save classroom data and certificates on this computer.' +
+    (demo ? ' Store initial demo passwords in your private home folder.' : ' No accounts will be created.');
+  el('install').textContent = demo ? 'Set up demo classroom' : 'Set up blank classroom';
+}
+document.querySelectorAll('input[name=mode]').forEach(input => input.onchange = choice);
+el('trust').onchange = () => el('open').hidden = !el('trust').checked;
+function send(action) {
+  return fetch('/'+action,{method:'POST',body:'',headers:{'X-Setup-Key':key}});
+}
+let busy = false;
+let expiry;
+function expire() {
+  showWorkspace(false);
+  el('heading').textContent = 'Reopen the launcher';
+  el('intro').textContent = 'This private setup link is no longer available. Wait for any installation to finish, then open the launcher again.';
+  el('intro').hidden = false;
+  el('report').textContent = el('status').textContent = '';
+  el('trust').checked = false;
+  for(const id of ['check','requirements','choose','ready','open','report','finish']) el(id).hidden = true;
+  el('heading').focus();
+}
+function keepOpen(event) {
+  event.preventDefault();
+  event.returnValue = true;
+}
+async function step(action) {
+  if(busy) return;
+  busy = true;
+  showWorkspace(false);
+  clearTimeout(expiry);
+  const installing = action === "blank" || action === "demo";
+  if(installing) window.addEventListener('beforeunload',keepOpen);
+  for(const id of ['choose','ready','check','report','intro']) el(id).hidden = true;
+  el('finish').disabled = true;
+  el('heading').textContent = installing ? 'Setting up your classroom' : action==='finish' ? 'Closing setup' : 'Checking this computer';
+  el('status').textContent = 'Please wait…';
+  el('working').hidden = action==='finish';
+  el('elapsed').textContent = '0 seconds elapsed';
+  const start = Date.now();
+  let polling = false;
+  const timer = setInterval(async () => {
+    const seconds = Math.floor((Date.now()-start)/1000);
+    el('elapsed').textContent = Math.floor(seconds/60)+' min '+seconds%60+' sec elapsed';
+    if(polling) return;
+    polling = true;
+    try {
+      const response = await send('progress');
+      if(response.ok) {
+        const {progress} = await response.json();
+        if(progress && !el('working').hidden && el('status').textContent!==progress) el('status').textContent=progress;
+      }
+    } catch { /* Wait for the original request. Never repeat an installation. */ }
+    finally { polling = false; }
+  }, 1000);
+  try {
+    const response = await send(action);
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    const state = data.stage;
+    if(state!=='done') expiry = setTimeout(expire, data.idle*1000);
+    portable = data.portable;
+    el('heading').textContent = {choose:'Choose your classroom',paused:'Setup paused',ready:'Classroom verified',done:'Setup closed'}[state];
+    el('status').textContent = state==='done' ? 'You can close this tab. Closing setup leaves a running classroom in place.' : '';
+    showWorkspace(action==='check' && !data.returning && ['choose','paused'].includes(state), data.message);
+    el('report').textContent = data.message;
+    el('report').hidden = !data.message;
+    el('requirements').hidden = !['choose','paused'].includes(state);
+    el('choose').hidden = state!=='choose';
+    el('ready').hidden = state!=='ready';
+    el('trust').checked = false;
+    el('open').hidden = true;
+    el('return-help').hidden = !data.returning;
+    el('blank-help').hidden = action!=='blank';
+    if (data.returning && state==='ready') el('heading').textContent = 'Welcome back';
+    if (data.returning && state==='paused') el('status').textContent = 'Keep your classroom and certificate files. If you stopped the classroom, see Return or recover in docs/first-run.md. Start only the original containers.';
+    el('check').hidden = state!=='paused';
+    el('check').textContent = 'Check again';
+    el('trial').hidden = portable;
+    if(portable) document.querySelector('[value=blank]').checked = true;
+    choice();
+    el('finish').hidden = state==='done';
+    el('help').hidden = state==='done';
+  } catch {
+    el('heading').textContent = 'Setup is unavailable';
+    el('status').textContent = 'If another window is working, wait for it to finish. Otherwise reopen the launcher to check the classroom. Keep all existing files.';
+    el('finish').hidden = true;
+  }
+  window.removeEventListener('beforeunload',keepOpen);
+  clearInterval(timer);
+  el('working').hidden = true;
+  busy = false;
+  el('finish').disabled = false;
+  el('heading').focus();
+}
+el('shortcut').onclick = async () => {
+  if(busy) return;
+  el('shortcut').disabled = el('finish').disabled = true;
+  try {
+    const response = await send('shortcut');
+    if(!response.ok) throw Error();
+    const data = await response.json();
+    clearTimeout(expiry);
+    expiry = setTimeout(expire, data.idle*1000);
+    el('shortcut-status').textContent = data.message;
+  } catch {
+    el('shortcut-status').textContent = 'Could not confirm the shortcut. Use Start Flask and Lamp.sh to check again.';
+  }
+  el('finish').disabled = false;
+};
+el('check').onclick = () => step('check');
+el('install').onclick = () => step(document.querySelector('input[name=mode]:checked').value);
+el('finish').onclick = () => step('finish');
+if(!key) expire();
+else if(document.documentElement.dataset.return==='true') step('check');
+</script>
+</html>

@@ -12,6 +12,41 @@ Use the planner’s print buttons to prepare the selected week, lesson or handov
 
 Before saving a [publisher collection](provider-pilot.md), back up the planner and [update every reader](upgrade.md). Keep the original files and matching private guides for older reprints. Only one edition of each unit stays in the library.
 
+## Choose a paperwork guide
+
+Open **Where do you need to prepare paperwork?** under Household, or use **Jump to → Paperwork preferences**. Skip this step to keep using general planning. The planner never chooses a location for you.
+
+1. Browse the household options. The preview points to the Australian offline worksheets, a Singapore primary example or a Philippine school portfolio example. Other families can use **Family week** on the classroom planning page.
+2. To make an exception, select a learner first. Under their name, choose another option or **General planning only**. The other profiles keep their own settings.
+3. Back up and [update the planner and its readers](upgrade.md) first. Choose **Save preferences**. Check the profile name and saved choice before preparing a copy. To clear the household setting, save **No preference**. To clear a learner exception, save **Use household choice** for that learner.
+
+If your location is missing, choose **No preference · other location**. Use **General planning only** for a learner who needs a different approach from the household. The public source suggestion link needs internet and a GitHub account to comment. Never post a child’s records. **Skip without saving** discards a preview and keeps the saved choices.
+
+### Open a blank worksheet
+
+In the browser planner, open **Where do you need to prepare paperwork?** and check the profile and preview. Pick a worksheet before or after saving your choice. The browser starts a blank copy without sending a name, private answers or records into it.
+
+- For Victoria, choose **Victorian subject plan** to plan ahead or **Evidence and review** to record completed work.
+- For other Australian locations, **State or territory worksheet** opens the selected location. Keep your application and review notes separate.
+- Choose the Singapore primary example or Philippine school portfolio to start with those prompts. Check school instructions separately.
+- Use **Family week · all examples** for a blank family sheet or to browse other examples. You can leave the regional preference empty.
+
+Keep the private planner running. Its browser worksheets work without the classroom or internet. Official links need internet. The Android app and older installations may show directions only. In that case use [the downloaded Australian folder](australian-home-education.md) or [the classroom planning page](planning.md).
+
+Save or print with the worksheet’s own buttons before closing, signing out or letting the planner session expire. **Save preferences** keeps your choice only. Keep downloaded answers private. If you move, keep the old file and start a new copy. Check current forms with your school or authority before using any example.
+
+Everyone with access to the private planner can see the choices. They are saved in the owner’s local `plan.json` and its planner backups. They stay out of the learner’s My Lamp day, printed copies and progress exports. Older backups retain earlier choices. Sign out before sharing a device.
+
+### After a move or change of programme
+
+Save your current file and check that you can open it before changing location. The planner shows the saved choice and any unsaved preview above the worksheet. The file itself can cover a different location or an earlier edition.
+
+1. In **Open an earlier worksheet after a move**, choose the tool that made the file. **Family week** can reopen a general planning file from any of its examples.
+2. Open the saved file in that tool. Check the saved location and edition before confirming. This replaces work inside the worksheet. It leaves your private planner preferences alone.
+3. For new paperwork, close the old tool and open a blank worksheet for the new location. Keep the earlier file. Project worksheet editions describe the layout of the family tool. Check current authority forms separately.
+
+**For the host.** Keep `parent`, `docs` and `portal` from the same build. The browser requests one of four blank project pages from the private planner. The worksheet opens in a separate browser frame that cannot read the surrounding planner. A state or programme code may appear after `#` in the frame address. The server receives only the blank page path. Missing files can limit which buttons appear.
+
 ## Open a private session
 
 If the browser and planner are on the **same computer**, run this from the repository with Python 3.10 or newer. No SSH tunnel is needed.
@@ -318,7 +353,13 @@ Each period has 46 milestone spaces per learner. All years share the 1 MiB house
 
 ### Plan a family week
 
-If an appointment takes up part of a teaching day, choose morning or afternoon for flexible work. Check the preview after a move or swap. The planner gives extra activities to full days first. Check fixed times and the actual length of the remaining work yourself. Add any timing reminder the learner needs when preparing a My Lamp day.
+If an appointment takes up part of a teaching day, choose morning or afternoon for flexible work. Check the preview after a move or swap. The planner gives extra activities to full days first. Add an optional **Start time** in local time. To move an activity within its day, set its new time on the sheet and choose **Save time**. Choose **Clear time** to leave it flexible.
+
+Under **Gather materials and choose alternatives**, open **Check shared equipment**. Choose a reusable item and enter how many you have. Use the same label on each sheet. The check allows one per unfinished activity, including a shared activity. It counts a repeated label once per activity. Add missing times to resolve possible overlaps. Check group quantities and consumable supplies yourself. The number clears on a change of sheet or a save. It stays off copies.
+
+Start times and minutes help you spot overlapping adult help, fixed appointments and activities outside your morning or afternoon. Morning ends at noon. An activity can start exactly when another finishes. Split overnight activities across days. Warnings cover unfinished work and follow **Essentials only**. Check untimed work and actual supplies yourself. The sheet shows start times. The warning leaves out other learners’ names and activity details.
+
+Back up the working plan before adding times. Older planners that do not recognise the new field cannot open a timed plan. Update all copies of the planner first. Add any timing reminder the learner needs when preparing a My Lamp day.
 
 For individual work, choose **Model together**, **Try with prompts** or **Try alone**. Record an independent alternative for times when two learners need help together. Check the warnings on the adult plan. The support notes stay off the child’s copy. Update the planner on any device that will open a plan using these new fields.
 
@@ -394,7 +435,11 @@ Changing dates, changing learners or teaching years, saving the plan or choosing
 
 Under **Review work and prepare a handover**, open **Review the week and choose practice**. Choose a learner and a starting date. Compare seven days of paper and digital records with the original work. Check missing or older observations in Kolibri before deciding. A score of zero is a recorded result.
 
-Try **Keep**, **Practise**, **Defer** or **Drop** in the preview. Only **Practise** creates a saved goal when you confirm. Choose a review date, then open **Plan my week** and **Use a saved goal** to put it on the timetable. The other choices are temporary. The original attempts and current week stay intact.
+Try **Keep**, **Practise**, **Defer** or **Drop** in the preview. Only **Practise** creates a saved goal when you confirm. Choose a review date. To add one milestone to the current sheet later, open **Plan my week** and **Use a saved goal**.
+
+To start a new sheet, tick **Preview a new week** and set minutes per activity. Saving the milestones opens a separate proposal for the following week. It places only the selected learner’s practice on available days up to the review date, with adult help. Check the dates, adjust the teaching days and preview again if needed. Changing learners, periods or review dates clears the suggestion.
+
+**Save this week** replaces the household sheet, including fixed events and sibling tasks. Keep a copy of your existing week first. Cancelling that replacement leaves the saved practice milestones available in the learner’s profile. The other choices are temporary. The original attempts and current week stay intact.
 
 ### Review several submissions
 
@@ -422,6 +467,14 @@ Select one learner, set the date filters and choose individual records. Under **
 
 Mark the copy **Draft**, **Ready for review** or **Reviewed**. These labels record your own assessment of the copy. They do not confirm delivery or approval. **Print selected handover** in a browser prints just the preview, including space for the reviewer to write back. On a phone, use **Save selected text** and print the file from a trusted device. The role and questions live only in the current tab until you print or save a copy. Changing the recipient, switching profiles or saving the plan clears these details, the review stage and the optional sharing choices.
 
+**Clear copy draft** unticks the records, clears the handover fields and resets sharing choices. If you typed handover details, confirm to discard them or cancel to keep editing. This leaves your saved work, filters and record editor alone. Use **Clear transfer** and **Clear report** separately for those previews.
+
+Before handing over a device, back up any work in the offline organiser. Check that the backup opens. Close private tabs and sign out of both the planner and classroom. Anyone who can open the planner can see every learner. Switching profiles only changes the view.
+
+- The selected text and adult transfer JSON are readable files. Remove spare copies from Downloads, shared folders and the bin after checking your protected copy. Clearing the browser’s download list leaves the files on disk.
+- Check every print preview for names and page headers. Collect the pages and check the print queue. A saved PDF or copy already given to someone stays separate. Agree when to return or delete it.
+- Clearing a draft or signing out leaves backups intact. Restoring an older plan can bring back earlier records. Check the learner and dates again before sharing.
+
 Use **Reviewer comment** to record a response from paper, conversation or your existing school channel. Enter the feedback, agreed next step, responsible role and check-in date. Use **Plan next step**, check the new milestone and choose **Add milestone** to schedule it. A family working independently can use **Family portfolio** throughout. No account, invitation, Kolibri coach access or shared planner credentials are needed.
 
 ### Record an optional declaration about assistance
@@ -438,6 +491,6 @@ Open **Provider library** in the private planner. Try the [fictional bridge pack
 
 Each pack can contain up to 100 lessons in 128 KiB. The household library in `plan.json` holds up to 12 packs and 256 KiB combined. The whole planner save request must fit within 1 MiB. Only a higher numbered version from the same named publisher can replace a saved ID through the importer. **Undo last library change** restores the previous library during this session. Replacing or removing a pack leaves scheduled activities and exported copies unchanged. Keep original files for older editions.
 
-Expand a saved lesson. Check the learner view and use **Print learner sheet** in a browser or **Save learner sheet** for a plain text file, including on Android. Each sheet includes one lesson and its assessment prompts, without tutoring offers or family records. **Plan this lesson** fills a weekly activity with the lesson title and edition reference. Create a profile first. If needed, save a week, then check the date, learner and materials before adding the activity.
+Expand a saved lesson. Check the learner view and use **Print learner sheet** in a browser or **Save learner sheet** for a plain text file, including on Android. Each sheet includes one lesson and its assessment prompts, without tutoring offers or family records. **Plan this lesson** fills a weekly activity with the lesson title and edition reference. Create a profile first. Save a week if needed. Choose **For whom?** before editing the lesson. The original title and edition stay in place when you choose a learner. If you have edited either field, changing the learner clears both fields to keep private details separate. Check the day and choose **Add to week**.
 
 If the pack offers tutoring, open **Optional tutoring for adults to review**. For a paper enquiry, open **Plan my week → Ask an educator about tutoring** in the learning portal. Verify the provider and decide what to share. The planner sends no messages or records to the provider and makes no booking.

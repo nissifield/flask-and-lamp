@@ -1,6 +1,6 @@
 """Guide a family through the default local classroom without handling passwords."""
+import argparse
 import os
-import shutil
 import stat
 import subprocess
 import sys
@@ -8,6 +8,7 @@ import sys
 import certificate
 from certificate import PROJECT, run
 import preflight
+import portable
 import family_status
 
 
@@ -41,7 +42,7 @@ def login_file():
     return True
 
 
-def check_classroom(secure):
+def check_classroom(secure, *, require_saved=False):
     # Never direct a parent to an unrelated service on these ports.
     users = run("podman", "ps", "-a", "--filter", "volume=" + PROJECT + "_classroom",
                 "--format", "{{.Names}}", capture=True)
@@ -50,9 +51,10 @@ def check_classroom(secure):
     name = certificate.portal(PROJECT, "127.0.0.1")
     if secure:
         try:
-            certificate.verify(name, "localhost", certificate.default_output())
+            certificate.verify(name, "localhost", certificate.default_output(), require_saved=require_saved or login_file())
         except (OSError, ValueError, subprocess.SubprocessError):
-            print("HTTPS verification failed. Check both ports and the saved root. Keep existing trust settings.")
+            print("HTTPS verification failed. Stop before signing in. Keep existing trust settings.")
+            print("Check both ports and the saved public certificate. See Recovery in docs/classroom-https.md.")
             raise
     else:
         if os.path.lexists(certificate.default_output()) or not certificate.legacy_preview(name):
@@ -67,14 +69,22 @@ def check_classroom(secure):
     return results[0]
 
 
-def first_report(secure):
+def browser_steps(secure):
     if secure:
-        print("In a dedicated browser profile, verify and trust only the public certificate shown above.")
-        print("Follow Trust this classroom in docs/first-run.md. Stop if the fingerprint differs.")
+        print("Before signing in, use a separate Firefox profile for school. Browser trust is manual.")
+        print("First visit in this profile? Open Settings → Privacy & Security → View Certificates.")
+        print("Choose Authorities → Import. Select the public classroom.crt file shown above.")
+        print("Compare the entire SHA-256 fingerprint with this terminal before trusting it for websites.")
+        print("Cancel if you cannot confirm a match. See Trust this classroom in docs/first-run.md.")
+        print("Stop on any certificate warning. Never enter a password while a warning remains.")
         print("Open https://localhost:8080/ on this computer and choose Open classroom.")
     else:
         print("Existing local HTTP preview only. Keep this on the same computer with fictional accounts.")
         print("Open http://127.0.0.1:8080/ on this computer and choose Open classroom.")
+
+
+def first_report(secure):
+    browser_steps(secure)
     print("Use your existing passwords. The starter’s initial logins are in", ACCOUNT)
     print("Open this file privately. Never paste it into chat or a support ticket.")
     print("1. As learner, open The Good Samaritan. Finish the activity, try the quiz and sign out.")
@@ -84,28 +94,130 @@ def first_report(secure):
     return 0
 
 
-def guide(returning):
-    if sys.version_info < (3, 10) or not all(shutil.which(tool) for tool in ("curl", "sh")):
-        return stop("Ask a helper for Python 3.10 or later, curl and a Linux shell. See docs/first-run.md.")
-    if preflight.main([], returning=returning):
-        return stop(RECOVERY if returning else "Use option 3 for an existing classroom. Otherwise see docs/first-run.md.")
+def new_project_available():
+    return not login_file() and not run(
+        "podman", "ps", "-a", "--filter", "label=io.podman.compose.project=" + PROJECT,
+        "--format", "{{.ID}}", capture=True)
+
+
+def checked_kit():
+    try:
+        return portable.verify()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        print("Kit check failed. Keep your classroom and trust settings. Check the original ZIP in docs/portable-kit.md.")
+        return False
+
+
+def kit_services(manifest):
+    """Read only the kit image IDs, states and named mounts. Never recreate containers."""
+    states = set()
+    for service, directory, suffix in (("kolibri", "/kolibri", "classroom"), ("portal", "/data", "classroom_tls")):
+        volume = f"{PROJECT}_{suffix}"
+        name = f"{PROJECT}_{service}_1"
+        template = ('{{.Image}} {{.State.Status}} {{range .Mounts}}{{if eq .Destination "'
+                    + directory + '"}}{{.Name}}{{end}}{{end}}')
+        details = run("podman", "container", "inspect", "--format", template, name, capture=True).split()
+        if len(details) != 3 or details[0] != manifest["images"][service]["id"] or details[2] != volume:
+            raise ValueError("Unexpected classroom container")
+        run("podman", "volume", "exists", volume)
+        states.add(details[1])
+    if states <= {"stopped", "exited"}:
+        return stop("Both classroom containers are stopped. If you paused them, follow Return or recover "
+                    "in docs/first-run.md to start the existing pair. Never run setup again to restart.")
+    if states != {"running"}:
+        return stop("The classroom is only partly available. " + RECOVERY)
+    return 0
+
+
+def assisted_check():
+    kit = portable.present(certificate.ROOT)
+    if kit:
+        manifest = checked_kit()
+        if not manifest:
+            return 1
+    # Never guess that an empty classroom is an interrupted demo, or save a
+    # replacement certificate during a check. Keep setup and checking separate.
+    if os.path.lexists(certificate.default_output()):
+        if preflight.main([], returning=True, assisted=True):
+            return stop(RECOVERY)
+        if kit:
+            try:
+                if kit_services(manifest):
+                    return 1
+            except (OSError, ValueError, subprocess.SubprocessError):
+                return stop("Could not match both classroom images and volumes to this kit. " + RECOVERY)
+        state = check_classroom(True, require_saved=True)
+        if state == "LAMP_EMPTY":
+            if login_file():
+                return stop("The login file and classroom disagree. " + RECOVERY)
+            print("Parent action needed. No classroom accounts yet.")
+            print("For a blank classroom, finish the private setup in docs/assisted-setup.md.")
+            if not kit:
+                print("For an interrupted demo, keep the files and see Return or recover in docs/first-run.md.")
+            return 0
+        if login_file():
+            print("Existing local classroom verified. Keep your current logins private.")
+        else:
+            print("Configured classroom found. Use your existing administrator account.")
+            print("If you expected demo logins, stop and review docs/first-run.md.")
+        print("After checking browser trust, open https://localhost:8080/ on this computer.")
+        return 0
+    if preflight.main([], assisted=True):
+        return stop("Setup paused. Review the checks above with the owner. See docs/assisted-setup.md.")
+    if not new_project_available():
+        return stop(RECOVERY)
+    print("Ready for a new local classroom. Nothing has been installed.")
+    if kit:
+        print("Use the setup wizard to check this kit and install a blank classroom.")
+        return 0
+    print("Demo downloads three books and creates fictional accounts. Blank leaves account setup to you.")
+    print("Both download software and use HTTPS on this computer only. Confirm your choice before creating one.")
+    return 0
+
+
+def guide(returning, *, create=None):
+    kit = portable.present(certificate.ROOT)
+    if kit and returning:
+        # A blank kit never has an interrupted demo to retry. Returning must
+        # not create a certificate, download books or provision accounts.
+        if not os.path.lexists(certificate.default_output()):
+            return stop("Cannot find the original classroom certificate. " + RECOVERY)
+        return assisted_check()
+    if kit:
+        if create != "blank":
+            return stop("Use the portable setup wizard for a new blank classroom. See docs/portable-kit.md.")
+        if not checked_kit():
+            return 1
+    if preflight.main([], returning=returning, assisted=create is not None):
+        if create is not None:
+            return stop("No classroom created. Keep existing files. Run python3 classroom/start.py --check.")
+        return stop(RECOVERY if returning else "Setup stopped before installation. Try option 1 for a paper lesson.")
     secure = True
     if not returning:
-        print("This creates a classroom on this computer only. Internet is needed for the software and three books.")
-        print("It enables HTTPS on ports 8080 and 8081 and exports a public certificate.")
-        print("You decide whether to trust it in a dedicated browser profile.")
-        print("It creates sample accounts and stores their initial passwords privately in", ACCOUNT)
-        print("Allow space for downloads and backups. Keep this terminal open until setup finishes.")
-        if input("Type START to continue, or press Enter to cancel. ").strip() != "START":
-            print("Cancelled before installation.")
-            return 0
-        # Repeat the gates after the user has had time to read the prompt.
-        if preflight.main([]) or login_file() or run(
-                "podman", "ps", "-a", "--filter", "label=io.podman.compose.project=" + PROJECT,
-                "--format", "{{.ID}}", capture=True):
+        if not kit and not (certificate.ROOT / ".git").exists():
+            print("This folder lacks the Git history needed for guided backup and recovery.")
+            print("For a lasting classroom, press Enter to cancel and follow docs/ubuntu-setup.md.")
+            print("An extracted ZIP still works for offline lessons and temporary testing.")
+        if create is None:
+            print("This creates a classroom on this computer only. Internet is needed for the software and three books.")
+            print("It enables HTTPS on ports 8080 and 8081 and exports a public certificate.")
+            print("You decide whether to trust it in a dedicated browser profile.")
+            print("It creates sample accounts and stores their initial passwords privately in", ACCOUNT)
+            print("Allow space for downloads and backups. Keep this terminal open until setup finishes.")
+            if input("Type START to continue, or press Enter to cancel. ").strip() != "START":
+                print("Cancelled before installation.")
+                return 0
+            # Repeat the gates after the user has had time to read the prompt.
+            if preflight.main([]):
+                return stop(RECOVERY)
+        if not new_project_available():
             return stop(RECOVERY)
         print("Starting the classroom. Downloads may take several minutes.", flush=True)
-        run(*COMPOSE, "up", "-d", "--wait", "--wait-timeout", "180", timeout=1200)
+        try:
+            run(*COMPOSE, "up", "-d", "--wait", "--wait-timeout", "180", timeout=1200)
+        except (OSError, subprocess.SubprocessError):
+            return stop("The classroom did not finish starting. Check the connection, available space and Podman "
+                        "networking before continuing. " + RECOVERY)
 
     print("Checking the local classroom and account setup.", flush=True)
     if returning:
@@ -122,6 +234,12 @@ def guide(returning):
         return stop("A classroom already exists. " + RECOVERY)
     if login_file():
         return stop("A login file exists but setup is incomplete. " + RECOVERY)
+    if create == "blank":
+        print("Blank classroom started. No sample accounts, lessons or books were installed.")
+        browser_steps(True)
+        print("Finish setup privately now. The first person to finish becomes administrator.")
+        print("Follow the Parent guide for Group learning. See docs/assisted-setup.md.")
+        return 0
     if returning:
         print("This running classroom has no accounts or facility and no initial login file.")
         print("Retry only if this is your interrupted starter. It downloads three books, creates")
@@ -134,13 +252,37 @@ def guide(returning):
     print("Preparing lessons and initial accounts. Keep this terminal open.", flush=True)
     environment = dict(os.environ, COMPOSE_PROJECT_NAME=PROJECT, COMPOSE_PATH_SEPARATOR=":",
                        COMPOSE_FILE="compose.yaml:compose.https.yaml" if secure else "compose.yaml")
-    run(sys.executable, "classroom/install.py", timeout=1800, env=environment)
+    try:
+        run(sys.executable, "classroom/install.py", timeout=1800, env=environment)
+    except (OSError, subprocess.SubprocessError):
+        return stop("The lesson download or account setup stopped. Keep existing files. "
+                    "Follow Return or recover in docs/first-run.md before retrying.")
     if not login_file() or check_classroom(secure) != "LAMP_READY":
         return stop(RECOVERY)
     return first_report(secure)
 
 
-def main():
+def assisted(argv):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--check", action="store_true",
+                        help="check a new installation or verify a running local HTTPS classroom without installing")
+    action.add_argument("--create", action="append", choices=("demo", "blank"),
+                        help="create a new local HTTPS classroom after the owner chooses demo or blank")
+    args = parser.parse_args(argv)
+    if args.create and len(args.create) != 1:
+        parser.error("Choose either demo or blank once.")
+    try:
+        if args.check:
+            return assisted_check()
+        return guide(False, create=args.create[0])
+    except (EOFError, KeyboardInterrupt, OSError, ValueError, subprocess.SubprocessError):
+        return stop("Could not confirm setup. Do not retry installation or change browser trust. " + RECOVERY)
+
+
+def main(argv=()):
+    if argv:
+        return assisted(argv)
     print("Flask and Lamp")
     print("1  Try a ten-minute paper lesson offline")
     print("2  Set up a new local HTTPS classroom")
@@ -168,4 +310,4 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))

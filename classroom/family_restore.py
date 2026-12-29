@@ -14,37 +14,64 @@ import backup
 import certificate
 import family_status
 import preflight
+import portable
 
 
 PLANNER = certificate.ROOT / "parent/plan_backup.py"
 CHECKS = (
-    "Both learners and their separate goals",
-    "Original plan, changed date and unfinished activity",
-    "First and later attempts, adult observation and private note",
-    "Each learner’s protected evidence reopened separately with no print choices",
-    "Selected picture, full original and each referenced file opened",
-    "Learner enrolment, classroom lesson, book and coach score",
+    "Recovery key and passphrases worked away from the original host",
     "Both HTTPS ports verified with the original public certificate",
+    "Both learners and their separate goals",
+    "Original plan opened from its separate copy",
+    "Latest planner change, new date and unfinished activity",
+    "First and later attempts with their dates",
+    "Adult observation and private note in the right learner’s records",
+    "Each learner’s protected evidence reopened separately with no print choices",
+    "Saved picture and description in the right learner’s evidence",
+    "Full originals and referenced files opened from separate storage",
+    "Learner enrolment, completed lesson and book",
+    "Coach report shows the expected quiz result for that learner",
     "Login, session, device and settings review complete",
 )
 
 
 def compare():
-    print("Open each item and compare with the independent record. Never enter names, scores or secrets.")
+    print("Use your independent before-and-after sheet. See docs/recovery-check.md for a fictional example.")
+    print("Enter y only for a match. Press Enter for missing, different or unchecked items.")
+    print("Never enter names, scores or secrets. This checklist cannot inspect your records.")
     missed = []
-    for check in CHECKS:
-        if input(check + " · matched? [y/N] ").strip().lower() != "y":
-            missed.append(check)
+    rows = [f"{index}. {check}" for index, check in enumerate(CHECKS, 1)]
+    for index, row in enumerate(rows):
+        try:
+            answer = input(row + " · matched? [y/N] ")
+        except (EOFError, KeyboardInterrupt):
+            print("\nStopped. Remaining checks are unconfirmed.")
+            missed.extend(rows[index:])
+            break
+        if answer.strip().lower() != "y":
+            missed.append(row)
     if missed:
         print("Incomplete recovery. Keep originals and resolve these checks before switching over.")
-        for check in missed:
-            print(" -", check)
+        for row in missed:
+            print(" -", row)
         return 1
     print("All comparisons reported by parent. Record the date. No services or access settings changed.")
     return 0
 
 
 def revision():
+    # Never borrow an enclosing repository's identity or fall back to Git
+    # after a damaged kit. Check every file, including both image archives.
+    if portable.present(certificate.ROOT):
+        if os.path.lexists(certificate.ROOT / ".git"):
+            raise ValueError
+        try:
+            return portable.verify(quiet=True)["revision"]
+        except (KeyError, TypeError, AttributeError, RecursionError) as exc:
+            raise ValueError from exc
+    root = certificate.run("git", "rev-parse", "--show-toplevel", capture=True)
+    if Path(root).resolve() != certificate.ROOT:
+        raise ValueError("Expected the classroom checkout")
     return certificate.run("git", "rev-parse", "--verify", "HEAD", capture=True)
 
 
@@ -136,32 +163,66 @@ def check_target(args, volume):
             raise ValueError
 
 
-def stage(args, folder, volume):
+def verify_planner(planner, same_as):
+    command = [sys.executable, "-B", str(PLANNER), "verify", str(planner[0]), planner[1]]
+    if same_as is not None:
+        command.extend(["--same-as", str(same_as.absolute())])
+    try:
+        certificate.run(*command, timeout=300)
+    except subprocess.CalledProcessError as exc:
+        if exc.returncode == 4:
+            print("The saved planner differs from this backup. Keep both and compare the changes privately.")
+        raise
+    if same_as is None:
+        print("Planner format checked. The date and latest work still need checking.")
+    else:
+        print("Planner matched the selected private file exactly.")
+    print("Three copies opened. No classroom was started, no volumes created and no planner saved.")
+    print("Recovery is still unconfirmed. Rehearse a restore and compare offline evidence and originals separately.")
+
+
+def check_or_stage(args, folder):
+    checking = args.action == "verify"
     print("Checking the recorded software revision, private files and original public certificate.")
     classroom, tls, planner = receipts(folder, args.receipt)
+    info = args.root.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_size > 65536:
+        raise ValueError
     root = args.root.read_bytes()
     certificate.public_root(root.decode("ascii"))
     work = backup.private(args.work)
     if any(work.iterdir()) or shutil.disk_usage(work).free < args.required_gib * 2**30:
         raise ValueError
-    plan = work / "planner"
-    print("Checking space, new volumes and local Podman settings.")
-    check_target(args, volume)
-    print("Isolate this computer and keep the original server off. Never run both copies.")
-    print("Creates", volume, "and", volume + "_tls", "plus a readable planner in the chosen empty workspace.")
-    print("Use protected storage. Nothing starts. On interruption keep partial targets isolated and retry under new names.")
-    if input("Type the new project name to stage both volumes or press Enter to cancel. ") != args.project:
-        return 1
-    check_target(args, volume)
-    if any(work.iterdir()):
+    destination = work.stat()
+    if checking:
+        print("Open the three copies in temporary space on this private drive. Podman is not needed.")
+        if input("Use encrypted storage. Type CHECK to continue or press Enter to cancel. ") != "CHECK":
+            return 1
+    else:
+        volume = args.project + "_classroom"
+        print("Checking space, new volumes and local Podman settings.")
+        check_target(args, volume)
+        print("Isolate this computer and keep the original server off. Never run both copies.")
+        print("Creates", volume, "and", volume + "_tls", "plus a readable planner in the chosen empty workspace.")
+        print("Use protected storage. Nothing starts. On interruption keep partial targets isolated and retry under new names.")
+        if input("Type the new project name to stage both volumes or press Enter to cancel. ") != args.project:
+            return 1
+        check_target(args, volume)
+    # Recheck removable storage after the adult has considered the prompt.
+    if (not os.path.samestat(destination, backup.private(args.work).stat()) or any(work.iterdir())
+            or shutil.disk_usage(work).free < args.required_gib * 2**30 or checked_folder(args) != folder):
         raise ValueError
     # Explicit storage is required. Do not fall back to the system temporary folder.
     os.environ["TMPDIR"] = str(work)
     print("Checking the classroom receipt, recovery key and database.")
-    with backup.verified(*classroom) as data:
+    with backup.verified(*classroom, quiet=True) as data:
         print("Checking the certificate receipt, recovery key and original issuer.")
-        with backup.verified(*tls, tls_root=root) as authority:
+        with backup.verified(*tls, tls_root=root, quiet=True) as authority:
             print("Checking the planner receipt, recovery key and format.")
+            if checking:
+                verify_planner(planner, args.same_as)
+                return 0
+            plan = work / "planner"
             plan.mkdir(mode=0o700)
             certificate.run(sys.executable, "-B", str(PLANNER), "restore", str(planner[0]), planner[1], str(plan),
                             timeout=300)
@@ -178,7 +239,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("compare", help="compare restored records with a private checklist")
-    for mode in ("save", "stage"):
+    commands.add_parser("check", help="check the checkout and tools before scheduling downtime")
+    for mode in ("save", "verify", "stage"):
         action = commands.add_parser(mode)
         action.add_argument("folder", type=Path, help="existing private backup directory")
         action.add_argument("--required-gib", type=int, required=True, help="chosen free space requirement")
@@ -188,7 +250,10 @@ def main():
             action.add_argument("--project", default=certificate.PROJECT)
             action.add_argument("--plan", type=Path, default=Path.home() / ".local/share/flask-and-lamp/parent/plan.json")
         else:
-            action.add_argument("--project", required=True, help="new rehearsal project")
+            if mode == "stage":
+                action.add_argument("--project", required=True, help="new rehearsal project")
+            else:
+                action.add_argument("--same-as", type=Path, help="compare against this private saved planner")
             action.add_argument("--receipt", required=True, type=Path, help="four independently trusted lines")
             action.add_argument("--root", required=True, type=Path, help="original public classroom certificate")
             action.add_argument("--work", required=True, type=Path, help="empty directory on private encrypted storage")
@@ -196,7 +261,24 @@ def main():
     try:
         if args.action == "compare":
             return compare()
-        if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,49}", args.project) or args.required_gib < 1:
+        try:
+            commit = revision()
+        except (OSError, ValueError, subprocess.SubprocessError):
+            print("Use the original Git checkout or a complete, independently trusted portable kit. A source ZIP is insufficient.")
+            print("Keep the existing classroom. See Make the three copies in docs/recovery.md.")
+            return 1
+        if not shutil.which("gpg"):
+            print("Install GnuPG before using guided recovery. See docs/recovery.md.")
+            return 1
+        if args.action == "check":
+            print("GnuPG found. Compare this revision with your independent installation record:", commit)
+            print("This checks the project and tools only. Still check your key, drive and planner.")
+            return 0
+        if args.required_gib < 1:
+            raise ValueError
+        if args.action == "verify":
+            return check_or_stage(args, checked_folder(args))
+        if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,49}", args.project):
             raise ValueError
         if preflight.custom_config():
             print("This guide requires the default local configuration. Use manual recovery for custom setups.")
@@ -206,10 +288,13 @@ def main():
             if not re.fullmatch("[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", args.fingerprint):
                 raise ValueError
             return save(args, folder, args.project + "_classroom")
-        return stage(args, folder, args.project + "_classroom")
+        return check_or_stage(args, folder)
     except (OSError, ValueError, EOFError, KeyboardInterrupt, subprocess.SubprocessError, sqlite3.Error, tarfile.TarError):
         print("Incomplete. Check the last step, private drive, free space and keys. Keep earlier copies.")
-        print("Leave any staged data isolated. See docs/recovery.md before retrying.")
+        if args.action == "verify":
+            print("Do not rely on this backup set. See docs/recovery.md before retrying.")
+        else:
+            print("Leave any staged data isolated. See docs/recovery.md before retrying.")
         return 1
 
 

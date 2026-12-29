@@ -1,5 +1,6 @@
 """Validate the single private teaching week. Scheduling never changes network policy."""
 from datetime import date, timedelta
+import re
 
 
 # Keep these codes and comma-separated item positions aligned with learning.js.
@@ -30,7 +31,7 @@ def validate_week(week, people):
     check(isinstance(week["tasks"], list) and len(week["tasks"]) <= 60)
     names = {p["name"] for p in people}
     for task in week["tasks"]:
-        check(isinstance(task, dict) and set(task) - {"supplies", "support", "alternative", "evidenceId"} == {
+        check(isinstance(task, dict) and set(task) - {"supplies", "support", "alternative", "evidenceId", "at"} == {
             "name", "task", "material", "day", "mode", "optional", "done", "minutes"})
         text(task["name"], 48)
         check(not task["name"] or task["name"] in names)
@@ -51,3 +52,8 @@ def validate_week(week, people):
         check(task["mode"] in ("Together", "Independent", "Adult help", "Fixed", "Outing"))
         check(type(task["optional"]) is bool and type(task["done"]) is bool)
         check(type(task["minutes"]) is int and 1 <= task["minutes"] <= 480)
+        if "at" in task:
+            text(task["at"], 5)
+            check(re.fullmatch(r"[0-2][0-9]:[0-5][0-9]", task["at"]))
+            hour, minute = map(int, task["at"].split(":"))
+            check(hour * 60 + minute + task["minutes"] <= 1440)

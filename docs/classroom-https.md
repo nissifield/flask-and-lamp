@@ -12,9 +12,9 @@ The base Compose file alone supports a disposable HTTP preview on IPv4 loopback.
 
 ## Switch an existing classroom
 
-Have everyone sign out. Keep a verified classroom backup, the original Compose settings and an independent way to reach the server. Keep the same project directory, engine, Linux user and project name. A different project creates empty storage.
+Use the steps below only if another device needs access or you are upgrading an existing HTTP preview. Have everyone sign out. Keep a verified classroom backup, the original Compose settings and an independent way to reach the server. Keep the same project directory, engine, Linux user and project name. A different project creates empty storage.
 
-For home Wi-Fi, set `PORTAL_IP` in the project’s `.env` to the computer’s reserved private IPv4 address, for example `PORTAL_IP=192.168.1.42`. Preserve any other settings. Check that your shell has no conflicting overrides. Leave the address unset to stay on this computer only. Keep both ports private and disable port forwarding. Use the same Compose files on future starts. Preserve any existing LAN override before the HTTPS file.
+For home Wi-Fi, set `PORTAL_IP` in the project’s `.env` to the computer’s reserved private IPv4 address, for example `PORTAL_IP=192.168.1.42`. Preserve any other settings. Check that your shell has no conflicting overrides. After you set this address, the local start guide will detect a custom configuration. Use the commands below with your actual address for the shared classroom. Leave the address unset to stay on this computer only. Keep both ports private and disable port forwarding. Use the same Compose files on future starts. Preserve any existing LAN override before the HTTPS file.
 
 ### Rootless Podman
 
@@ -49,11 +49,27 @@ if test -e "$ca"; then cmp "$candidate" "$ca"; else ln "$candidate" "$ca"; fi
 
 A failed comparison requires investigation before changing any trusted certificate.
 
+## Check the public certificate
+
+Use this check if the browser cannot find the exported file or you are preparing a second computer.
+
+1. On the classroom computer, check the **Verified both HTTPS ports** message and its SHA-256 fingerprint. Keep the terminal visible. If the original public certificate is missing or has changed on an existing classroom, stop and follow [recovery](#recovery).
+2. In Ubuntu Files, press **Ctrl+L**, enter `~/.local/share/flask-and-lamp/` and press Enter. Copy **only** `classroom.crt` into a new, empty folder in Documents if the browser cannot open a hidden folder. Keep the original. Never copy the whole folder, login file, backup or private key to the second computer.
+3. For a second computer, transfer only this public file using a trusted method such as a personal USB drive. Verify the copy against the **original computer's terminal**. Use the certificate details in Firefox, or open Terminal in the folder containing the copy and [display the fingerprint with OpenSSL](https://docs.openssl.org/master/man1/openssl-x509/).
+
+   ```sh
+   openssl x509 -in classroom.crt -noout -fingerprint -sha256
+   ```
+
+4. Compare all 32 pairs of characters. Ignore differences in capitalisation and separators. A mismatch can mean the wrong classroom, a replaced file or a different signing authority. **Cancel** if they differ or you cannot compare. Check with the original installer. Never dismiss a browser warning or replace the trusted root just to reconnect.
+
 ## Open the classroom
 
-Transfer only the public `classroom.crt` through a trusted channel such as an existing authenticated SSH connection. Compare its SHA-256 fingerprint with the value displayed on the server. A trusted CA can issue certificates for other sites too. Prefer a dedicated browser profile. In Firefox, open Settings → Privacy & Security → Certificates → View Certificates → Authorities, import the certificate there and trust it for websites. Use this profile only for the classroom. Remove the trust entry when retiring the server.
+Use [the School profile instructions](first-run.md#trust-this-classroom) on each computer. Trust the verified public certificate for websites only in that profile. A root can issue certificates for other websites. Browser trust is manual. Phone apps use separate setup instructions.
 
-Bookmark `https://192.168.1.42:8080/` with the actual address. Plain HTTP requests will fail. If the browser warns, stop and check the address, clock and trusted certificate before signing in. For an SSH tunnel that forwards both ports, use `https://localhost:8080/`. A numeric loopback address can select the LAN certificate instead. Confirm the lesson opens, then sign out.
+On a second computer connected to the home network, bookmark `https://192.168.1.42:8080/` with the actual address. Here `localhost` would mean the second computer itself. Open a downloaded activity as well as the classroom. If a warning appears, stop before signing in. Check the clock, original address, profile and whether the server still verifies both ports. If the address changed, have the owner check the reservation and the [portal settings](#switch-an-existing-classroom). Plain HTTP will fail. For an SSH tunnel that forwards both ports, use `https://localhost:8080/`. A numeric loopback address can select the LAN certificate instead. Sign out when finished.
+
+**When retiring a device or classroom**, sign out. In each School profile open **Settings → Privacy & Security → Certificates → View Certificates → Authorities**. Identify the classroom root by its saved fingerprint, then use **Delete or Distrust** for that entry. Removing a downloaded file alone leaves browser trust in place.
 
 ## Recovery
 

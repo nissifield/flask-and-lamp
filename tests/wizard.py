@@ -1,0 +1,237 @@
+"""Exercise setup with a temporary home and simulated classroom checks."""
+from http.client import HTTPConnection
+import json
+import os
+import shlex
+import shutil
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from unittest.mock import Mock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "classroom"))
+import wizard
+
+
+def ok():
+    return subprocess.CompletedProcess([], 0, "Verified")
+
+
+class Wizard(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.home = Path(temp.name)
+        self.entry = self.home / ".local/share/applications/flask-and-lamp-classroom.desktop"
+        env = patch.dict(os.environ, HOME=temp.name, XDG_DATA_HOME="")
+        env.start()
+        self.addCleanup(env.stop)
+        self.server = wizard.create_server()
+        self.addCleanup(self.server.server_close)
+        self.server.timeout = 1
+        self.session = self.server.session
+        self.session.portable = False
+        mock = patch.object(wizard, "run", Mock(return_value=ok()))
+        self.run_setup = mock.start()
+        self.addCleanup(mock.stop)
+
+    def request(self, path, status=200, **headers):
+        server = self.server
+        worker = threading.Thread(target=server.handle_request)
+        worker.start()
+        client = HTTPConnection(server.address, timeout=2)
+        try:
+            defaults = {"X-Setup-Key": server.key, "Origin": "http://" + server.address}
+            client.request("POST", "/" + path, headers=defaults | headers)
+            response = client.getresponse()
+            self.assertEqual(response.status, status)
+            data = response.read()
+            if data:
+                result = json.loads(data)
+                return result.get("stage", result.get("progress"))
+        finally:
+            client.close()
+            worker.join()
+
+    def test_only_local_authorized_session(self):
+        self.assertEqual(self.server.server_address[0], "127.0.0.1")
+        self.request("check", 403, Origin="null")
+        self.request("check", 403, Host="elsewhere.example")
+        self.request("check", 403, **{"X-Setup-Key": "wrong"})
+        self.request("blank", 409)
+        self.request("anything", 409)
+        with self.session.lock:
+            self.request("check", 409)
+        self.session.last -= wizard.IDLE
+        self.request("check", 410)
+        self.run_setup.assert_not_called()
+
+    def test_workspace_stays_off_even_after_check(self):
+        self.assertEqual(self.request("check"), "choose")
+        self.request("workspace", 409)
+        self.request("blank?collaboration=1", 409)
+        self.assertEqual(self.request("finish"), "done")
+        self.run_setup.assert_called_once_with("classroom/start.py", "--check")
+
+    def test_once(self):
+        self.assertEqual(self.request("check"), "choose")
+        self.assertEqual(self.request("demo"), "ready")
+        self.request("blank", 409)
+        self.request("check", 409)
+        self.assertEqual(self.request("finish"), "done")
+        self.request("check", 410)
+        self.assertEqual(self.run_setup.call_count, 2)
+
+    def test_existing(self):
+        cert = wizard.certificate.default_output()
+        cert.parent.mkdir(parents=True)
+        cert.touch()
+        self.assertEqual(self.request("check"), "ready")
+        self.request("blank", 409)
+        self.run_setup.assert_called_once_with("classroom/start.py", "--check")
+
+    def test_shortcut_only_after_verification(self):
+        self.request("shortcut", 409)
+        self.request("check")
+        self.request("shortcut", 409)
+        self.request("blank")
+        self.request("shortcut", 403, **{"X-Setup-Key": "wrong"})
+        self.assertFalse(self.entry.exists())
+        self.assertEqual(self.request("shortcut"), "ready")
+        self.assertEqual(self.request("shortcut"), "ready")
+        self.assertEqual(self.run_setup.call_count, 2)
+        text = self.entry.read_text()
+        self.assertNotIn(self.server.key, text)
+        self.assertNotIn("localhost", text)
+        command = shlex.split(next(line[5:] for line in text.splitlines() if line.startswith("Exec=")))
+        self.assertEqual(command, ["/bin/sh", str(wizard.ROOT / "Start Flask and Lamp.sh"), "--return"])
+        if shutil.which("desktop-file-validate"):
+            subprocess.run(["desktop-file-validate", self.entry], check=True)
+        self.assertEqual(self.request("finish"), "done")
+
+    def test_shortcut_forwards_only_return_to_wizard(self):
+        root = self.home / "Classroom folder"
+        (root / "classroom").mkdir(parents=True)
+        name = "Start Flask and Lamp.sh"
+        shutil.copy(wizard.ROOT / name, root / name)
+        (root / "classroom/wizard.py").write_text("import sys; assert sys.argv[1:] == ['--return']")
+        with patch.object(wizard, "ROOT", root):
+            wizard.install_shortcut()
+        command = next(line[5:] for line in self.entry.read_text().splitlines() if line.startswith("Exec="))
+        subprocess.run(shlex.split(command), cwd=self.home, check=True)
+
+    def test_never_replace_another_entry_or_follow_links(self):
+        self.entry.parent.mkdir(parents=True)
+        self.entry.write_text("another app")
+        with self.assertRaises(ValueError):
+            wizard.install_shortcut()
+        self.assertEqual(self.entry.read_text(), "another app")
+        self.entry.unlink()
+        self.entry.symlink_to(self.home / "unrelated")
+        with self.assertRaises(ValueError):
+            wizard.install_shortcut()
+        self.assertFalse((self.home / "unrelated").exists())
+        (self.home / "alias").symlink_to(self.home)
+        with patch.dict(os.environ, XDG_DATA_HOME=str(self.home / "alias")):
+            with self.assertRaises(ValueError):
+                wizard.install_shortcut()
+        self.assertFalse((self.home / "applications").exists())
+
+    def test_ambiguous_paths(self):
+        for unsafe in ("name%u", 'name"quote', "name\nExec=argument", "$HOME"):
+            folder = self.home / unsafe
+            folder.mkdir()
+            (folder / "Start Flask and Lamp.sh").touch()
+            with patch.object(wizard, "ROOT", folder), self.assertRaises(ValueError):
+                wizard.install_shortcut()
+        with patch.dict(os.environ, XDG_DATA_HOME=str(self.home / "../external")):
+            with self.assertRaises(ValueError):
+                wizard.install_shortcut()
+        self.assertFalse(self.entry.exists())
+
+    def test_custom_data_folder_and_shared_source(self):
+        custom = self.home / "Private apps"
+        root = self.home / "Shared"
+        root.mkdir(mode=0o700)
+        script = root / "Start Flask and Lamp.sh"
+        script.touch()
+        script.chmod(0o666)
+        with patch.dict(os.environ, XDG_DATA_HOME=str(custom)), patch.object(wizard, "ROOT", root):
+            with self.assertRaises(ValueError):
+                wizard.install_shortcut()
+            script.chmod(0o700)
+            wizard.install_shortcut()
+        self.assertFalse(self.entry.exists())
+        self.assertTrue((custom / "applications" / self.entry.name).is_file())
+
+    def test_progress_only_during_work(self):
+        self.request("progress", 409)
+        with self.session.lock:
+            self.session.progress = "Loading"
+            self.request("progress", 403, Origin="null")
+            self.assertEqual(self.request("progress"), "Loading")
+            self.request("finish", 409)
+        self.run_setup.assert_not_called()
+
+    def test_return_never_creates(self):
+        self.session.return_only = True
+        self.assertEqual(self.request("check"), "paused")
+        self.request("blank", 409)
+        self.request("demo", 409)
+        self.run_setup.assert_not_called()
+        cert = wizard.certificate.default_output()
+        cert.parent.mkdir(parents=True)
+        cert.touch()
+        self.run_setup.side_effect = [subprocess.CompletedProcess([], 1), ok()]
+        self.assertEqual(self.request("check"), "paused")
+        cert.unlink()
+        self.assertEqual(self.request("check"), "paused")
+        cert.touch()
+        self.assertEqual(self.request("check"), "ready")
+        self.run_setup.assert_called_with("classroom/start.py", "--check")
+
+    def test_certificate_appears_between_check_and_create(self):
+        self.request("check")
+        cert = wizard.certificate.default_output()
+        cert.parent.mkdir(parents=True)
+        cert.touch()
+        self.assertEqual(self.request("blank"), "paused")
+        self.request("demo", 409)
+        self.run_setup.assert_called_once_with("classroom/start.py", "--check")
+
+    def test_offline(self):
+        self.session.portable = True
+        self.assertEqual(self.request("check"), "choose")
+        self.request("demo", 409)
+        self.assertEqual(self.request("blank"), "ready")
+        self.assertEqual([item.args for item in self.run_setup.call_args_list][-2:],
+                         [("classroom/portable.py", "load"), ("classroom/start.py", "--create", "blank")])
+
+    def test_corrupt_source_never_offers_install(self):
+        self.session.portable = True
+        self.run_setup.return_value = subprocess.CompletedProcess([], 1, "Kit check failed")
+        self.assertEqual(self.request("check"), "paused")
+        self.request("blank", 409)
+        self.run_setup.assert_called_once_with("classroom/start.py", "--check")
+
+    def test_damaged_kit(self):
+        self.session.portable = True
+        self.run_setup.side_effect = [ok(), ok(), subprocess.CompletedProcess([], 1)]
+        self.request("check")
+        self.assertEqual(self.request("blank"), "paused")
+        self.request("blank", 409)
+        self.run_setup.assert_called_with("classroom/portable.py", "load")
+
+    def test_retry_requires_recheck(self):
+        self.run_setup.side_effect = [ok(), OSError(), ok()]
+        self.request("check")
+        self.assertEqual(self.request("demo"), "paused")
+        self.request("demo", 409)
+        self.assertEqual(self.request("check"), "choose")
+
+
+if __name__ == "__main__":
+    unittest.main()

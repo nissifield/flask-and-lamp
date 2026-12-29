@@ -10,15 +10,63 @@ A family should be able to reopen last year’s work and keep the same device ap
 | First saved change to a new year | Keeps earlier goals and records under `history` and dates the current goals with `period` | Rejects the entire plan, even when only one learner changed |
 | Saved unit from a publisher collection | Checks the unit edition, rights and known publisher | Rejects the added publication fields. The same applies to the previous multi-year reader at `890ee26`. |
 | First confirmed adult evidence export | Retains private links on the selected learner and records | Older releases including `cbea6df` cannot read the added identifiers. Keep a snapshot from before the first transfer. |
+| Saved paperwork preference | Reads optional household and profile choices | Rejects these fields. Update all readers before saving a preference. |
 | Plan from a different release | Check it separately | Check that exact reader on a copy |
 
 An earlier period has a start date and its own goals. Start dates increase. A new current period may have no goals yet. Opening the dashboard alone does not add these fields. Once saved, use matching planner, client assets, gateway and worker versions together. An old reader that cannot validate the file may also interrupt scheduled renewals. Never strip history, merge the goals by hand or submit an older browser tab’s stale plan.
 
 ## Decide whether to proceed
 
-Run option **5** in `python3 classroom/start.py` and check the [support record](pilot-support.md). Check available space for the previous installation, new images, archives and an isolated working copy. Download and verify the matching release before taking services offline. If the operating system, data reader, certificate or recovery key is uncertain, stop here. Never accept a changed certificate to make an update work.
+On a version with a status menu, run option **5** in `python3 classroom/start.py` and check the [support record](pilot-support.md). Check available space for the previous installation, new images, archives and an isolated working copy. Download and verify the matching release before taking services offline. If the operating system, data reader, certificate or recovery key is uncertain, stop here. Never accept a changed certificate to make an update work.
 
 Confirm a [recovery rehearsal](recovery.md) first. Keep a copy of each learner’s offline files and the organiser version that opens them. Before switching, show the owner exactly which host, versions, outage and unsaved changes are involved. Wait for confirmation. After either update or rollback verify both HTTPS ports, reopen the same lesson and coach result, inspect the original and changed dates and reopen one picture and its private note. Keep the previous state until every comparison passes.
+
+## Compare two releases without stopping the classroom
+
+For an isolated rehearsal with fictional records, keep the current and proposed versions in **separate, trusted Git folders**. Verify the candidate independently before running its code. Use the full 40-character commit IDs from the original installation record and the reviewed candidate record. Copying both IDs from the folders you are checking defeats the comparison.
+
+Run this from the proposed version’s folder. Replace the example paths and IDs. For `--storage`, use the existing classroom storage folder on the host. The 20 GiB figure is an example. Budget for the new images, archives, a second working copy and room for growth.
+
+```sh
+python3 -B classroom/upgrade_check.py \
+  --current "/path/to/current/checkout" \
+  --current-id "FULL_INSTALLED_COMMIT_ID" \
+  --target-id "FULL_REVIEWED_COMMIT_ID" \
+  --storage "/path/to/classroom/storage" --required-gib 20
+```
+
+- **STOP** means leave the services running. Check the folder, recorded revision, free space or local changes. Preserve changes. Never reset a checkout to clear a warning.
+- **Source comparison complete** means both Git revisions matched and the selected disk met your budget. The check lists the two image pins in each release. Compare them with the review records. Rehearse any change to the planner, evidence organiser or HTTPS setup on a copy. Even when the files match, check the actual running images, local settings, original certificate and separate backup drive.
+- **Pause here.** The check cannot verify signatures, ignored files, a running installation or backup contents. It never starts an update. For custom setups or ordinary source ZIP downloads, arrange a separate review.
+
+For a three-copy set, [check that each copy opens](recovery.md#check-the-three-copies-before-restoring) and compare the frozen planner before staging the rehearsal.
+
+Record the time needed for a rehearsal and for returning to the earlier release. Agree on a stop time and a latest time to start rollback with the owner. If the restore is incomplete or the owner has not confirmed the outage, leave the installation unchanged.
+
+## Compare two portable kits
+
+Use this only for two [portable classroom kits](portable-kit.md).
+Keep each original ZIP and its extracted folder separate. Use the two
+independently saved SHA-256 checksums and full revision IDs. Run from a
+trusted version of the helper. Replace the paths, identifiers and free-space
+budget below.
+
+```sh
+python3 -B classroom/upgrade_check.py \
+  --current "/path/to/installed/Flask-and-Lamp" --current-id INSTALLED_COMMIT_ID \
+  --current-kit "/path/to/original.zip" ORIGINAL_SHA256 \
+  --target-folder "/path/to/proposed/Flask-and-Lamp" --target-id PROPOSED_COMMIT_ID \
+  --target-kit "/path/to/proposed.zip" PROPOSED_SHA256 \
+  --storage "/path/to/classroom/storage" --required-gib 20
+```
+
+The check reads both ZIPs and both folders without running their code or
+loading images. It reports changes to the planner, evidence organiser,
+classroom, container archives and other packaged files. It cannot prove that
+an older version will open newer records. If anything differs unexpectedly,
+leave the current classroom running. Even after a successful check, rehearse
+the protected backups, certificate and separate records before agreeing
+on downtime. Keep the previous software with its matching recovery copies.
 
 ## Before the outage
 
@@ -50,7 +98,7 @@ Retain the frozen copy unchanged. Record its location privately. Make an indepen
 | 0 | Current validation passed, as did any requested comparisons. Verify the intended release separately. |
 | 1 | File or format check failed. Preserve the input and investigate on a separate copy. |
 | 2 | Command usage error. Check `--help`. |
-| 3 | `--previous` found teaching periods, evidence links or collection metadata. Keep the current reader or recover its predecessor’s matching snapshot. |
+| 3 | `--previous` found teaching periods, evidence links, paperwork preferences or collection metadata. Keep the current reader or recover its predecessor’s matching snapshot. |
 | 4 | `--same-as` found different plan bytes. Save both versions and account for every change before proceeding. |
 
 The helper reports no plan values. It does not authenticate the backup or compare other files. Compare those separately. Never assume that a restored key or approval is still authorised.
@@ -78,7 +126,7 @@ Use the prior release only with the matching restored state. Check any changes t
 
 ## Reproduce with invented data
 
-From the candidate checkout on Linux, run the disposable rehearsal. It needs Python and GNU `cp`. It creates a private temporary home and uses no network, signed apps or genuine credentials.
+From the candidate checkout on Linux, run the disposable rehearsal. It needs Git, Python, GNU `cp` and at least 1 GiB free on the temporary storage drive. It creates a private temporary home and uses no network, signed apps or genuine credentials.
 
 ```sh
 python3 -B tests/upgrade.py
@@ -90,4 +138,4 @@ To exercise the actual previous validator too, supply an absolute path to a **tr
 python3 -B tests/upgrade.py --prior-checkout "$PRIOR_CHECKOUT"
 ```
 
-The test simulates a full disk on file flush and terminates a writer immediately before and after replacement. It checks the old or new plan on restart, the teaching week, a zero score versus an unreturned task, another learner’s result, unchanged approvals and key markers, and a clean recovery without overwriting the newer copy. It does not simulate power loss, validate real key material, migrate a classroom database or test a device installation. Those checks require separate evidence before release.
+The test compares two temporary Git repositories and checks that a wrong revision, local changes, a missing image pin or insufficient space stops the comparison without changing files. It then simulates a full disk on file flush and terminates a writer immediately before and after replacement. It checks the old or new plan on restart, the teaching week, a zero score versus an unreturned task, another learner’s result, unchanged approvals and key markers, and a clean recovery without overwriting the newer copy. It does not simulate power loss, validate real key material, migrate a classroom database or test a device installation. Those checks require separate evidence before release.

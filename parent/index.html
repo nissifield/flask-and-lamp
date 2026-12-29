@@ -14,7 +14,8 @@
 <button id="logout" hidden>Sign out</button></header>
 <main>
 <div id="locked">
-<h1 tabindex="-1">Planner locked</h1>
+<h1 tabindex="-1" aria-describedby="lock-reminder">Planner locked</h1>
+<p id="lock-reminder">Signing out leaves saved copies in place. Before handing over this device, save any offline work and close private tabs. Sign out of the classroom separately. Check Downloads and the printer.</p>
 <p>Use the private link from the server terminal. If you have already used it, restart the planner for a fresh link.</p>
 </div>
 <div id="workspace" hidden>
@@ -22,6 +23,13 @@
 <p>Edits save as drafts. Review and confirm each control before it affects a device.</p></div>
 <div><span id="mode-badge" class="badge">Drafts only</span><p id="saved" role="status"></p></div></div>
 <div id="message" role="status" tabindex="-1"></div>
+<dialog id="worksheet" aria-labelledby="worksheet-title" aria-describedby="worksheet-context worksheet-note">
+<div class="spread"><h2 id="worksheet-title"></h2>
+<button type="button" id="worksheet-close" autofocus>Close worksheet</button></div>
+<p id="worksheet-context"></p>
+<p id="worksheet-note">Save or print before closing or signing out. Your planner does not save these answers.</p>
+<div id="worksheet-page"></div>
+</dialog>
 <form id="planner-jump" aria-label="Planner shortcuts" class="line" hidden autocomplete="off">
 <label class="grow"><span id="jump-context"></span><select id="jump-to"></select></label>
 <button class="primary">Go</button>
@@ -35,7 +43,7 @@
 <form id="week-settings" autocomplete="off">
 <label>First day of the week<input id="teach-start" type="date" required min="0001-01-01" max="9999-12-25"></label>
 <fieldset><legend>Days available</legend>
-<p>Choose when flexible work can happen. For a co-op morning, choose Afternoon only. Check minutes and fixed appointment times yourself. These choices follow the day positions when the start date changes.</p>
+<p>Choose when flexible work can happen. For a co-op morning, choose Afternoon only. Add start times to check for overlaps. Morning ends at noon. These choices follow the day positions when the start date changes.</p>
 <div id="teach-days" class="line"></div></fieldset>
 <label>Review together on<select id="teach-review" required></select></label>
 <label>Starting plan<select id="teach-template">
@@ -67,6 +75,7 @@
 <div class="line">
 <label>Day<select id="teach-day"></select></label>
 <label>Activity type<select id="teach-mode"><option>Together</option><option>Independent</option><option>Adult help</option><option>Outing</option><option>Fixed</option></select></label>
+<label>Start time (optional)<input id="teach-at" type="time"></label>
 <label>Minutes<input id="teach-minutes" type="number" min="1" max="480" required value="25"></label>
 </div>
 <label class="check"><input id="teach-optional" type="checkbox">Optional</label>
@@ -102,6 +111,14 @@
 <p>Choose what is ready or what to do if an item is missing. Each choice saves for matching items on the days and activities shown. Shared items change for everyone. Nothing moves automatically.</p>
 <p>Check quantities and take turns with shared equipment. Ask before substituting anything for a fixed appointment.</p>
 <div id="teach-items"></div>
+<fieldset id="teach-capacity" hidden>
+<legend>Check shared equipment</legend>
+<p>Count one reusable item per unfinished activity with the same label, across all sheets for these days. For group activities, check how many each person needs separately. Paper, spoken and worked alternatives are left out.</p>
+<label>Equipment to check<select id="teach-equipment"></select></label>
+<label>How many are available?<input id="teach-units" type="number" min="0" max="60" step="1" inputmode="numeric" autocomplete="off"></label>
+<p id="teach-demand" role="status"></p>
+<p>This check clears when you change the sheet. It stays off printed and saved copies.</p>
+</fieldset>
 </details>
 <details id="teach-copy">
 <summary>Prepare a day for My Lamp</summary>
@@ -210,6 +227,40 @@
 <button class="primary">Add profile</button>
 </form>
 </section>
+<section class="private-note">
+<details id="paperwork">
+<summary>Where do you need to prepare paperwork?</summary>
+<p>Optional. No location is detected. If your location is missing, use general planning.</p>
+<button id="paperwork-skip" type="button">Skip without saving</button>
+<form id="paperwork-form" autocomplete="off">
+<label>Household default<select id="paperwork-home"><option value="">No preference · other location</option></select></label>
+<label id="paperwork-override"><span id="paperwork-profile"></span><select id="paperwork-person">
+<option value="">Use household choice</option>
+<option value="general">General planning only</option>
+</select></label>
+<p id="paperwork-preview" role="status"></p>
+<p id="paperwork-guide"></p>
+<p id="paperwork-suggest" hidden>Missing a location? <a href="https://github.com/nissifield/flask-and-lamp/issues/151" target="_blank" rel="noopener noreferrer">Suggest a public source</a> (internet and GitHub sign-in needed to comment). Keep names, personal details and family files out of public posts.</p>
+<div id="worksheet-options" hidden>
+<p>Open a blank worksheet here without starting the classroom. No learner details are copied. Official links need internet.</p>
+<div id="worksheet-actions"></div>
+<p id="worksheet-help"></p>
+<details id="earlier-worksheets">
+<summary>Open an earlier worksheet after a move</summary>
+<p>Choose the tool you used before. Open your file inside it and check the location and edition. This leaves your saved preferences alone.</p>
+<label>Earlier worksheet<select id="earlier-tool"></select></label>
+<button id="earlier-open" type="button" aria-haspopup="dialog">Open earlier tool</button>
+</details>
+</div>
+<p>Browse without saving. To clear a choice, select No preference or Use household choice and save. Saving changes the guide for future work. Earlier plans, local drafts, reports and other profile overrides stay as they are.</p>
+<p>Everyone with planner access can see saved choices. They stay in the private plan and its backups. Back up and update older readers before saving.</p>
+<button id="paperwork-save" class="primary" disabled>Save preferences</button>
+<button id="paperwork-reset" type="button">Undo changes</button>
+</form>
+<p id="paperwork-status" role="status"></p>
+</details>
+<p id="paperwork-saved"></p>
+</section>
 <section>
 <h2>Shared lists</h2>
 <p>Create a list once and choose which profiles use it.</p>
@@ -254,6 +305,7 @@
 <section>
 <div class="spread"><h2 id="heading" tabindex="-1"></h2>
 <div><button id="rename">Rename</button> <button class="quiet" id="remove">Remove</button></div></div>
+<p class="paperwork-current private-note" hidden></p>
 <details id="learning"><summary>Learning plan and progress</summary>
 <p>Anyone with planner access can read these milestones. Save each change before editing another milestone. Choose one profile per learner. Record classroom work by hand after reviewing it together.</p>
 <label id="period-choice" hidden>Teaching period<select id="period-view"></select></label>
@@ -342,6 +394,7 @@
 </div>
 <p>These choices affect this copy only. Use <b>Start a new teaching year</b> separately to repeat any unfinished milestones.</p>
 </fieldset>
+<p class="paperwork-current private-note" hidden></p>
 <h3>Check the exact copy</h3>
 <div id="report-preview" class="report-copy" role="region" aria-label="Dated report preview" tabindex="0"></div>
 <p>The detailed report includes the profile name, milestone text, work references and recorded scores. Check every line for personal details. Keep the file or printout private.</p>
@@ -367,10 +420,11 @@
 <p id="transfer-message" tabindex="-1" role="status"></p>
 <div id="transfer-results" hidden>
 <div id="transfer-options"></div>
+<p class="paperwork-current private-note" hidden></p>
 <h3>Check the adult copy</h3>
 <p id="transfer-state" role="status"></p>
 <div id="transfer-preview" class="report-copy" role="region" aria-label="Adult transfer preview" tabindex="0"></div>
-<details><summary>Exact file including private links</summary><pre id="transfer-file" tabindex="0"></pre></details>
+<details id="transfer-exact"><summary>Exact file including private links</summary><pre id="transfer-file" tabindex="0"></pre></details>
 <p>This unencrypted JSON file includes the learner’s name. Check free text for other people, addresses or private information. Planner-only notes and declarations stay out. Keep this file private, open it in the offline evidence organiser and remove extra copies from Downloads.</p>
 <p>On first use for each item the planner saves random links with your records. Back up before continuing. Earlier planner versions cannot read the added links. Saving refreshes the planner and clears other previews.</p>
 <label class="check"><input type="checkbox" id="transfer-check" disabled>I checked the learner, dates and every item. Save private links and download this adult copy.</label>
@@ -395,6 +449,11 @@
 <p id="practice-context" role="status"></p>
 <div id="practice-list"></div>
 <label id="practice-date" hidden>Review new practice on<input id="practice-target" type="date" max="9999-12-31"></label>
+<div id="practice-schedule" hidden>
+<label class="check"><input type="checkbox" id="practice-week">Preview a new week with just these practice activities after saving</label>
+<label id="practice-length" hidden>Minutes per practice activity<input id="practice-minutes" type="number" min="1" max="480" value="15" required></label>
+<p id="practice-explain" hidden>Uses your available days and adult help. The working week stays unchanged until you separately confirm a replacement. Save a copy of the old week first.</p>
+</div>
 <div id="practice-preview"></div>
 <p id="practice-message" tabindex="-1" role="status"></p>
 <p>Only the practice wording and review date become new planned milestones. Check the wording before saving. All original records and weekly activities stay in place. To schedule a milestone, choose <b>Use a saved goal</b> when adding an activity in <b>Plan my week</b>.</p>
@@ -554,12 +613,15 @@
 <pre id="work-preview" aria-label="Copy preview" tabindex="0"></pre>
 <button type="button" id="work-export" disabled>Save selected text</button>
 <button type="button" id="work-print" hidden disabled>Print selected handover</button>
-<p>Nothing is sent. Give the copy directly to your chosen recipient. Keep your planner login private. Protect or delete copies separately.</p>
+<button type="button" id="work-clear-copy" aria-describedby="work-clear-help">Clear copy draft</button>
+<p id="work-clear-help">Clearing the draft removes your selection and copy details. Saved records, downloads and printouts stay in place.</p>
+<p>Nothing is sent. The saved text is unencrypted. Give only the checked copy to your recipient. Keep your planner login private.</p>
 <p>When comments come back, choose <b>Reviewer comment</b> under Evidence. Record the response, next step, responsible person and follow-up date.</p>
 </div>
 </details>
 <div id="milestones"></div>
 <p>Save a private text copy only on a trusted device. It includes this profile’s name and saved milestones.</p>
+<p class="paperwork-current private-note" hidden></p>
 <button type="button" id="progress-export">Save progress report</button>
 <button type="button" id="jump-back">Back to planner shortcuts</button>
 </details>

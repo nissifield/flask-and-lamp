@@ -50,15 +50,20 @@ def backup(path, directory, fingerprint):
     print(hashlib.sha256(encrypted).hexdigest(), target.name)
 
 
+def decrypted(archive, checksum):
+    data = private_copy(archive)
+    if hashlib.sha256(data).hexdigest() != checksum.lower():
+        raise ValueError
+    clear = subprocess.check_output([*GPG, "--max-output", str(8 * 1024 * 1024), "--decrypt"],
+                                    input=data, stderr=subprocess.DEVNULL)
+    return checked(clear)
+
+
 def restore(archive, checksum, directory):
     target = private(directory)
     if target == DATA.resolve() or any(target.iterdir()):
         raise ValueError
-    data = private_copy(archive)
-    if hashlib.sha256(data).hexdigest() != checksum.lower():
-        raise ValueError
-    clear = subprocess.check_output([*GPG, "--max-output", str(8 * 1024 * 1024), "--decrypt"], input=data)
-    publish(target / "plan.json", checked(clear))
+    publish(target / "plan.json", decrypted(archive, checksum))
     print("Private plan recovered. Compare both years before returning to service.")
 
 
@@ -71,9 +76,12 @@ def main():
     save.add_argument("directory", type=Path, help="existing private directory outside Git")
     save.add_argument("fingerprint", help="full verified recovery key fingerprint")
     save.add_argument("--plan", type=Path, default=DATA / "plan.json")
+    verify = commands.add_parser("verify", help="open a protected planner in memory without saving a readable file")
     load = commands.add_parser("restore")
-    load.add_argument("archive", type=Path)
-    load.add_argument("checksum", help="SHA-256 from a separate trusted record")
+    for action in (load, verify):
+        action.add_argument("archive", type=Path)
+        action.add_argument("checksum", help="SHA-256 from a separate trusted record")
+    verify.add_argument("--same-as", type=Path, help="also require the exact saved private planner")
     load.add_argument("directory", type=Path, help="empty private recovery directory outside Git")
     args = parser.parse_args()
     try:
@@ -82,6 +90,11 @@ def main():
             print("Saved planner passed the snapshot checks.")
         elif args.action == "backup":
             backup(args.plan, args.directory, args.fingerprint)
+        elif args.action == "verify":
+            data = decrypted(args.archive, args.checksum)
+            if args.same_as is not None and data != private_copy(args.same_as):
+                parser.exit(4, "Planner copies differ. Keep both and check which changes are missing.\n")
+            print("Planner archive opened and passed the format checks. No planner was saved.")
         else:
             restore(args.archive, args.checksum, args.directory)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, OverflowError,

@@ -1,5 +1,31 @@
 # Flask and Lamp pilot handoff
 
+
+
+## Victorian subject plan · 29 December 2026
+
+The [offline Word copy](australian-home-education.md#make-a-victorian-subject-plan-in-word) covers part of [#152](https://github.com/nissifield/flask-and-lamp/issues/152). The parent supplies the original blank DOCX. The kit includes no government template. The editor checks the exact file before reading the document. If the authority revises it, review the layout, field mapping, external links and archive format before accepting another edition.
+
+- [Browser tests](../tests/victoria_plan.py) use an invented document in a temporary copy of the page. Run them alongside the Australian kit, linked evidence and evidence review checks. Use fictional data.
+- The actual [VRQA subject template](https://www2.vrqa.vic.gov.au/develop-home-education-learning-plan) was also checked locally in Chromium, Firefox and WebKit. LibreOffice 26.8 opened and rendered all three copies. Checks covered a long answer, line breaks, accented characters, omitted areas, identity fields and preservation of the other document parts.
+- Microsoft Word, real phones, assistive technology and physical printing still need checks. The copy cannot be loaded back into the planner. The PDF option prints the worksheet. Regional defaults and PDF form filling remain open under [#149](https://github.com/nissifield/flask-and-lamp/issues/149).
+
+## Family Preview RC2 · 29 December 2026
+
+- Follow the [candidate guide](release-candidate.md) for a tagged Git checkout. The detailed setup reference previously selected main. The launcher now warns before a new installation from an extracted folder because guided recovery needs the Git revision. All 19 setup tests and the capacity checks passed locally.
+- A failed replacement used to clear the picture and description in the editing form. The offline Chromium regression reproduced the loss, then passed after the fix. A valid replacement requires a fresh description. The Australian kit contains the same organiser. Only that file changed inside the kit.
+- On Fedora, the first disposable recovery trial hit container DNS timeouts alongside exhausted file watchers. Releasing temporary test agents and restarting the test portal restored service. The revised rehearsal only creates its test keyrings when needed and releases them before the restored classroom starts. A fresh unattended run verified the original HTTPS issuer, a fictional 50% score, the saved planner and an offline restored classroom. The host limits stayed unchanged.
+- See the [RC2 release record](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) for checks on the published revision. Independent recovery, privacy review, signed upgrades, physical printing and assistive technology trials remain open.
+
+
+## Start without sample lessons · 29 December 2026
+
+[Use your own materials](own-materials.md) separates a blank Kolibri installation on `main` from the private weekly planner and pack importer in Family Preview RC2. The public demonstration pages remain available.
+
+- In RC2, Chromium, Firefox and WebKit each saved an empty week, a manually entered task and a lesson from a new fictional JSON pack at 320 pixels. The saved plan contained only the two requested tasks. The existing provider tests also checked rejection, undo and sign-out.
+- A disposable HTTPS classroom reached setup with no facilities, users or imported channels. Local Podman DNS failed to resolve the classroom by name. A temporary internal address let both HTTPS ports pass the smoke test before and after restart. No browser trust store was changed. The manual wizard and a third-party channel import were not completed in this check.
+
+
 ## HTTPS setup and certificate recovery · 29 December 2026
 
 Use [the guided setup](first-run.md) for a new loopback classroom and [the LAN instructions](classroom-https.md) to change the binding. Keep the original project name and back up both volumes. An older LAN installation must include the HTTPS override when the portal is recreated. Existing running services do not change until upgraded.
@@ -7,6 +33,24 @@ Use [the guided setup](first-run.md) for a new loopback classroom and [the LAN i
 - An isolated Podman installation started with both HTTPS ports. After a restart the guide verified the same public root and recognised the existing accounts. Chromium opened an embedded activity, a book and a quiz, then a separate coach session verified the result. Both sessions signed out.
 - A temporary Android client on a physical Pixel 6 Pro trusted only the disposable classroom root. It reached both ports over USB forwarding. Caddy renewed the server certificates with an accelerated renewal window in the test configuration. The client accepted the new certificate on both ports. With the database restored under a different root the client rejected both connections. Restoring the matching database and certificate volumes restored access. The temporary client and port mappings were removed. System trust was unchanged.
 - [Guard checks](../tests/https_guard.py) cover LAN HTTP refusal, missing overrides, renewal and restoration. [Name checks](../tests/classroom_names.py) used local resolution and a temporary certificate chain. Both named sites, IP and localhost worked in separate Podman trials.
+
+### Assisted local setup · 29 December 2026
+
+The [assistant guide](assisted-setup.md) and [setup prompt](../README.md#optional-setup-with-an-ai-assistant) use the same local installer as the menu. A new check can recommend an installation. Only an explicit creation command can start one. The returning check requires the existing public certificate and never offers an automatic retry. The owner handles browser trust and signs in privately.
+
+- For #111, the [setup tests](../tests/start.py) cover both modes without terminal input, existing storage, stopped services, an interrupted import, changed trust, incorrect network bindings, missing tools, ambiguous choices and the original menu.
+- Two temporary rootless Podman projects with separate test homes passed both HTTPS checks. Blank reached setup with no accounts, facilities or channels. Demo created three fictional accounts, four lessons and a six-question quiz. Rechecking worked and repeat creation stopped. The local container DNS service failed, so the disposable portals used an internal host entry and the demo classroom used the host’s resolver. No host network settings or browser trust stores changed.
+- Still open under #111 and #31 are independent Ubuntu installation, a parent completing the trust and login steps, and returning to saved work after a physical reboot. No other device, hosted AI account, live records or network sharing were involved in the local rehearsal.
+
+### Local wizard and USB rehearsal · #111, #162 and #173
+
+The [parent launcher](parent-setup.md) uses the same preflight and HTTPS verification as assisted setup. The [kit](portable-kit.md) includes the launcher, committed files and images for a blank installation. Check the ZIP independently before running it. The optional workspace stays unavailable until the full stack has measured requirements.
+
+- [Wizard checks](../tests/wizard.py) cover origin, session, expiry, duplicate clicks, existing storage, unreadable kits and safe retry. [Browser checks](../tests/wizard_browser.py) use a simulated installer on a 320-pixel viewport across Chromium, Firefox and WebKit.
+- A disposable Linux x86-64 Podman project with a private test home passed a blank installation through the local setup endpoint and the HTTPS smoke test. The wizard recognised the running classroom and paused on a stopped classroom. After a manual restart the same certificate and both origins verified again.
+- A desktop browser reuses accessible controls and the existing CLI without extra GUI dependencies. Compare it to a native launcher with an independent adult. Still needed are a verified distribution, dependency setup, independent USB and reboot trials, full replacement hardware recovery, screen-reader feedback and timing. No public kit or installer support claim.
+
+### Further HTTPS checks
 
 Check real household Wi-Fi, family browser trust setup, Docker Compose and renewal of externally supplied certificates independently. No public certificate was ordered or DNS changed. Use the [name guide](classroom-names.md) before adopting a domain.
 
@@ -337,7 +381,7 @@ python tests/pilot.py
 python tests/multi_router.py
 ```
 
-To repeat the cross-browser checks, start the [local stack](../README.md#start-on-one-computer) first. Use the same virtual environment, with the Playwright system libraries available.
+To repeat the cross-browser checks, start the [local classroom](first-run.md#choose-a-classroom-path) first. Use the same virtual environment, with the Playwright system libraries available.
 
 ```sh
 python -m playwright install --only-shell chromium firefox webkit
@@ -459,11 +503,30 @@ The portal, parent guide and three starter activities run with Kolibri 0.19.5. F
 - Stopped the original before [restoring a full archive](recovery.md) into a fresh Compose volume. Kolibri had no external route. A fresh browser context allowed localhost requests only. The original learner reopened the PDF and the first coach saw the saved completion. The second coach created a new visible lesson offline. The other learner finished it and the second report showed **Completed by 1 of 1**. Restarting the original preserved its first report without the trial changes.
 - At 375 CSS pixels, the slide-out menu's swipe zone intercepted a center click. The button's right edge and keyboard activation worked. Fast scrolling through the PDF could miss pages. Zooming in and revisiting pages completed it. The updated guide fit 320, 375, 768 and 1280 CSS pixels with visible keyboard focus. The smoke test checks guide text and routing. Classroom interactions were tested separately.
 
+## Family Preview RC2 guide checks
+
+The [family guides](guides/README.md) follow [RC2 at f7996e8](https://github.com/nissifield/flask-and-lamp/tree/f7996e8a39aa0852b915c875a5f8f1baf1b741df). Keep the version visible when sharing them. Check the release links, screen labels, working files and recovery steps again before adapting them to a different build.
+
+The picnic lesson and private backup passed in Chromium, Firefox and WebKit. A fictional planner week was saved and changed at 320 CSS pixels in Chromium. Setup, assessment, provider, linked evidence and planner upgrade checks passed. The local Podman DNS service could not start when the host ran out of file watchers. In a disposable test network with a fixed internal address for Kolibri, the HTTPS smoke test, learner and coach sign-out, planner comparison and offline restore of a fictional 50% quiz score passed. The default network setup still needs a repeat on this host. No change to the published build or household settings was required.
+
+Physical printing, screen readers, phone use, manual browser certificate import and independent recovery on replacement hardware still need a walkthrough with these guides.
+
 ## Next session
 
 1. Repeat the family walkthrough on a physical phone. Check touch targets, sign-out, zoom, assistive technology and translated guidance. Verify importing through the administrator interface.
-2. Before using personal data, test encrypted access, protected backup storage and recovery on a separate host. Review privacy defaults. Confirm a license for the original project files before accepting contributions.
+2. Before using personal data, test encrypted access, protected backup storage and recovery on a separate host. Review privacy defaults. Check [project terms and contributor permissions](permissions.md) before accepting contributions.
 3. With families, decide which parental controls are useful, including resource approvals, schedules and individual guardian access. Keep learners informed about what adults see.
 4. For redundancy, define acceptable downtime and data loss. Test recovery to a replacement host before adding automatic failover. Simulate a failed primary and a network partition. Verify only one writer, content availability, progress integrity and safe return of the original host.
 
 Additional parental controls and automatic failover remain planned. The current deployment has one server and one persistent classroom volume.
+
+## Family workflow review · 29 December 2026
+
+This development work uses fictional data. It does not change either published preview.
+
+- **Recovery (#107).** [Compare 13 separate results](recovery-check.md) with the original list. [Recovery tests](../tests/family_restore.py) passed with disposable encrypted copies. A missing original, missing key, stale planner, wrong quiz result or interrupted checklist keeps the result incomplete. Only the adult can confirm a match. Independent recovery without access to the original computer is still open.
+- **Private handover (#28, #30).** [Clear copy draft](parent-planner.md#prepare-an-educator-handover-without-sharing-a-login) keeps saved work. [Keyboard tests](../tests/planner_access.py) cover cancellation, confirmation and focus return. [Transfer checks](../tests/adult_transfer.py) cover the private file preview. A downloaded copy survives sign-out. Independent privacy and spoken-feedback checks remain open.
+- **Lesson packs (#43, #54).** [Plan this lesson](parent-planner.md#use-a-provider-pack) now retains the original title and edition when an adult selects one learner. The [two-profile test](../tests/providers.py) reproduced the cleared title before the change. It now checks that private edits and support choices stay out of a sibling’s task. No activities are added before the adult confirms.
+- **Before downtime (#26).** [Compare trusted releases](upgrade.md#compare-two-releases-without-stopping-the-classroom) before stopping any service. [Upgrade checks](../tests/upgrade.py) covered local changes, revision and disk mismatches, interrupted saves and rollback with fictional files. The source check cannot authenticate a release or verify a running service. The complete host and signed Android upgrade trials remain open.
+- **Test environment.** A local portal and classroom passed the smoke test in a disposable project with a temporary internal address for Kolibri because local container DNS was unavailable. The automated tests do not cover an independent family, a physical printer or a production deployment.
+- **Separate RC2 phone check (#15, #79).** On [f7996e8](https://github.com/nissifield/flask-and-lamp/tree/f7996e8a39aa0852b915c875a5f8f1baf1b741df), the permission-free [child rehearsal](../tests/child_device/run.sh) passed on a Pixel 6 Pro with Android 17. It covered a simulated picker, invalid file, cancelled choice, hidden checklist, request expiry, offline classroom and accessibility controls. The temporary package was removed. Live pairing, the actual picker and TalkBack still need separate tests. Keep this result separate from the RC1 tasks in #131.

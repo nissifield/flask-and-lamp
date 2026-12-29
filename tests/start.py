@@ -124,6 +124,103 @@ class Guide(unittest.TestCase):
         self.assertNotIn('secret-fixture', log.getvalue())
         return log.getvalue()
 
+    def assistant(self, *args, expected=0):
+        log = StringIO()
+        self.actions.clear()
+        with (patch('builtins.input', side_effect=AssertionError('Unexpected menu prompt')),
+              redirect_stdout(log), redirect_stderr(log)):
+            result = start.main(list(args))
+        self.assertEqual(result, expected, log.getvalue())
+        self.assertNotIn('secret-fixture', log.getvalue())
+        return log.getvalue()
+
+    def test_assisted_check_and_demo(self):
+        self.assertIn('Ready for a new', self.assistant('--check'))
+        self.assertEqual(os.listdir(self.home), [])
+        self.assertFalse(self.actions)
+        self.assertIn('Coach', self.assistant('--create', 'demo'))
+        self.assertEqual(self.actions, ['start', 'install'])
+        original = self.file.read_bytes()
+        original_open = Path.open
+
+        def private_open(path, *args, **kwargs):
+            self.assertNotEqual(path, self.file)
+            return original_open(path, *args, **kwargs)
+
+        with patch.object(Path, 'open', private_open):
+            self.assertIn('Existing local classroom verified', self.assistant('--check'))
+        self.assertFalse(self.actions)
+        for choice in ('blank', 'demo'):
+            self.assistant('--create', choice, expected=1)
+            self.assertFalse(self.actions)
+        self.assertEqual(original, self.file.read_bytes())
+
+    def test_assisted_blank_and_manual_account(self):
+        log = self.assistant('--create', 'blank')
+        self.assertEqual(self.actions, ['start'])
+        self.assertEqual(self.verified, ['https'])
+        self.assertIn('first person', log)
+        self.assertNotIn('The Good Samaritan', log)
+        self.assertFalse(self.file.exists())
+        self.assertIn('Parent action needed', self.assistant('--check'))
+        self.assertFalse(self.actions)
+        self.state = 'LAMP_READY'
+        self.assertIn('administrator account', self.assistant('--check'))
+        self.assertFalse(self.actions)
+        self.assertFalse(self.file.exists())
+        self.assistant('--create', 'demo', expected=1)
+        self.assertFalse(self.actions)
+
+    def test_assisted_interruption_never_retries(self):
+        self.interrupt = 'before'
+        self.assistant('--create', 'demo', expected=1)
+        self.assertIn('interrupted demo', self.assistant('--check'))
+        self.assertFalse(self.actions)
+        install.save_accounts(self.file, {'fictional': 'secret-fixture'})
+        self.assertIn('disagree', self.assistant('--check', expected=1))
+        self.assertFalse(self.actions)
+
+    def test_assisted_check_preserves_trust_and_storage(self):
+        self.assistant('--create', 'demo')
+        self.ca = self.roots[1]
+        self.assistant('--check', expected=1)
+        self.assertEqual(self.cert.read_text(), self.roots[0])
+        self.assertFalse(self.actions)
+        self.ca = self.roots[0]
+        self.service = ''
+        self.assistant('--check', expected=1)
+        self.assertFalse(self.actions)
+        self.service = 'flask-and-lamp_kolibri_1'
+        self.address = '0.0.0.0'
+        self.assistant('--check', expected=1)
+        self.cert.unlink()
+        self.assistant('--check', expected=1)
+        self.assertFalse(self.cert.exists())
+        self.assertFalse(self.actions)
+        self.assertEqual(self.verified, ['https', 'https'])
+
+    def test_assisted_creation_rechecks_conflicts(self):
+        self.assistant('--check')
+        self.service = 'pre-existing-project'
+        for args in (('--check',), ('--create', 'demo'), ('--create', 'blank')):
+            self.assistant(*args, expected=1)
+            self.assertFalse(self.actions)
+        self.service = ''
+        with patch('shutil.which', return_value=None):
+            self.assertIn('Missing podman', self.assistant('--check', expected=1))
+        with patch.dict(os.environ, {'PORTAL_IP': '192.0.2.10'}):
+            self.assertIn('Custom', self.assistant('--create', 'blank', expected=1))
+        with patch('subprocess.check_output', side_effect=['wrong version', 'true ' + self.home]):
+            self.assertIn('1.6.0', self.assistant('--create', 'demo', expected=1))
+        self.assertFalse(self.actions)
+
+    def test_assisted_arguments_are_explicit(self):
+        for args in (['--c', 'demo'], ['--create'], ['--create', 'other'],
+                     ['--check', '--create', 'blank'], ['--create', 'blank', '--create', 'demo']):
+            with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
+                start.main(args)
+        self.assertFalse(self.actions)
+
     def test_offline_and_optional(self):
         with patch('shutil.which', side_effect=AssertionError('should not need installed tools')):
             self.assertIn('start-here.html', self.visit(['1']))
@@ -137,6 +234,86 @@ class Guide(unittest.TestCase):
             report.assert_called_once_with([])
         self.assertFalse(self.actions)
 
+    def test_extracted_source_warns_before_installation(self):
+        with patch.object(certificate, "ROOT", Path(self.home)):
+            log = self.visit(["2", ""])
+            self.assertIn("guided backup and recovery", log)
+            self.assertIn("docs/ubuntu-setup.md", log)
+            self.assertIn("Cancelled before installation", log)
+            self.assertFalse(self.actions)
+            # A linked Git worktree has a .git file instead of a directory.
+            (Path(self.home) / ".git").touch()
+            self.assertNotIn("lacks the Git history", self.visit(["2", ""]))
+
+    def test_portable_menu_keeps_demo_off(self):
+        with patch.object(certificate, "ROOT", Path(self.home)):
+            (Path(self.home) / "portable-images").mkdir()
+            self.assertIn("portable setup wizard", self.visit(["2"], expected=1))
+            self.assertFalse(self.actions)
+
+            self.assertIn("portable setup wizard", self.assistant("--create", "demo", expected=1))
+            self.assertFalse(self.actions)
+            with patch("start.portable.verify", side_effect=ValueError):
+                self.assertIn("Kit check failed", self.assistant("--create", "blank", expected=1))
+                self.assertFalse(self.actions)
+            with patch("start.portable.verify") as verify:
+                self.assistant("--create", "blank")
+                verify.assert_called_once_with()
+                self.assertEqual(self.actions, ["start"])
+
+    def test_portable_return_preserves_blank_and_manual_accounts(self):
+        self.assistant("--create", "blank")
+        original = self.cert.read_bytes()
+        with patch.object(start.portable, "present", return_value=True), \
+                patch.object(start.portable, "verify", return_value={"revision": "fixture"}) as verify, \
+                patch.object(start, "kit_services", return_value=0) as services:
+            self.assertIn("No classroom accounts", self.visit(["3"]))
+            self.assertFalse(self.actions)
+            self.state = "LAMP_READY"
+            self.assertIn("existing administrator", self.visit(["3"]))
+            self.assertIn("existing administrator", self.assistant("--check"))
+            self.assertEqual(verify.call_count, 3)
+            self.assertEqual(services.call_count, 3)
+            self.assertFalse(self.actions)
+            self.assertFalse(self.file.exists())
+            self.assertEqual(self.cert.read_bytes(), original)
+            self.cert.unlink()
+            self.assertIn("original classroom certificate", self.visit(["3"], expected=1))
+            self.assertFalse(self.cert.exists())
+
+    def test_damaged_kit_stops_before_service_checks(self):
+        self.assistant("--create", "blank")
+        original = self.cert.read_bytes()
+        with patch.object(start.portable, "present", return_value=True), \
+                patch.object(start.portable, "verify", side_effect=ValueError), \
+                patch.object(start.preflight, "main", side_effect=AssertionError):
+            self.assertIn("Kit check failed", self.assistant("--check", expected=1))
+            self.assertIn("Kit check failed", self.visit(["3"], expected=1))
+            self.assertFalse(self.actions)
+            self.assertEqual(self.cert.read_bytes(), original)
+
+    def test_portable_stopped_changed_or_partial(self):
+        self.assistant("--create", "blank")
+        original = self.cert.read_bytes()
+        manifest = {"images": {"kolibri": {"id": "a" * 64}, "portal": {"id": "b" * 64}}}
+        for state, image, volume, expected in [
+            ("stopped", "b", "classroom_tls", "Both classroom containers are stopped"),
+            ("running", "b", "classroom_tls", "only partly available"),
+            ("exited", "c", "classroom_tls", "Could not match"),
+            ("exited", "b", "other_volume", "Could not match"),
+        ]:
+            details = ["a" * 64 + " exited flask-and-lamp_classroom", "",
+                       image * 64 + f" {state} flask-and-lamp_{volume}", ""]
+            with patch.object(start.portable, "present", return_value=True), \
+                    patch.object(start.portable, "verify", return_value=manifest), \
+                    patch.object(start, "run", side_effect=details) as commands:
+                self.assertIn(expected, self.assistant("--check", expected=1))
+                for call in commands.call_args_list:
+                    self.assertIn(call.args[:3], [("podman", "volume", "exists"),
+                                                 ("podman", "container", "inspect")])
+            self.assertEqual(self.cert.read_bytes(), original)
+            self.assertFalse(self.actions)
+
     def test_new_and_return(self):
         self.visit(['2', ''])
         self.assertFalse(self.actions)
@@ -145,6 +322,11 @@ class Guide(unittest.TestCase):
         self.assertIn("https://localhost:8080/", log)
         digest = hashlib.sha256(certificate.public_root(self.ca)).digest().hex(":").upper()
         self.assertIn("SHA-256 fingerprint: " + digest, log)
+        self.assertIn("separate Firefox profile", log)
+        self.assertIn("Authorities", log)
+        self.assertLess(log.index(digest), log.index("Compare the entire SHA-256"))
+        self.assertLess(log.index("Stop on any certificate warning"), log.index("https://localhost:8080/"))
+        self.assertIn("classroom.crt", log)
         self.assertEqual(self.cert.read_text(), self.ca)
         self.assertFalse(self.cert.stat().st_mode & 0o077)
         self.assertEqual(self.verified, ["https", "https"])
@@ -156,6 +338,26 @@ class Guide(unittest.TestCase):
         self.assertIn('Sample Learner', self.visit(['3']))
         self.assertFalse(self.actions)
         self.assertEqual(self.file.read_bytes(), original)
+
+    def test_missing_prerequisites_together(self):
+        with patch("shutil.which", return_value=None):
+            log = self.visit(["2"], 1)
+        for hint in ("Missing curl.", "Missing sh.", "Missing podman.", "Missing podman-compose.",
+                     "1.6.0", "docs/ubuntu-setup.md", "option 1"):
+            self.assertIn(hint, log)
+        self.assertNotIn("Use option 3", log)
+        self.assertFalse(self.actions)
+        self.assertFalse(os.listdir(self.home))
+
+    def test_return_with_lost_public_certificate(self):
+        self.visit(["2", "START"])
+        self.cert.unlink()
+        log = self.visit(["3"], 1)
+        self.assertIn("HTTPS verification failed", log)
+        self.assertIn("docs/classroom-https.md", log)
+        self.assertNotIn("https://localhost:8080/", log)
+        self.assertFalse(self.cert.exists())
+        self.assertFalse(self.actions)
 
     def test_preserve_existing_certificate_and_tls_volume(self):
         self.extra_volume = 0
@@ -177,6 +379,11 @@ class Guide(unittest.TestCase):
             self.visit(["3"], 1)
             self.assertFalse(self.cert.exists())
         self.assertEqual(self.verified, ["https"])
+        # A verified starter interrupted before any logins still permits a first export.
+        self.ca = self.roots[0]
+        self.visit(["3", ""])
+        self.assertEqual(self.cert.read_text(), self.ca)
+        self.assertFalse(self.actions)
 
     def test_concurrent_certificate_export(self):
         self.interrupt = "conflict"

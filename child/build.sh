@@ -55,5 +55,7 @@ mkdir -p build
 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$platform:$tools/core-lambda-stubs.jar" -d "$work/classes" "$work/java/org/flaskandlamp/child/R.java" src/org/flaskandlamp/child/*.java
 jar cf "$work/app.jar" -C "$work/classes" .
 "$tools/d8" --min-api 28 --lib "$platform" --output "$work" "$work/app.jar"
-jar uf "$work/raw.apk" -C "$work" classes.dex
+# Keep the ZIP timestamp independent of the build time and local time zone.
+TZ=UTC touch -t 198001010000.02 "$work/classes.dex"
+TZ=UTC jar uf "$work/raw.apk" -C "$work" classes.dex
 "$tools/zipalign" -f 4 "$work/raw.apk" build/My-Lamp-unsigned.apk

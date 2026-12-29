@@ -1,16 +1,21 @@
-# Print and teach offline
+# Printable demonstrations
 
-**Core projects for ages 7–10 · 40 weeks · 200 daily activities**
+> [!IMPORTANT]
+> **For demonstration only.** These sample lessons, activities, PDFs, assessments and answer guides show how to use Flask and Lamp. They are not intended for teaching children or assessing their progress. Use fictional records.
+
+[Start with a blank week](planning/family-week.pdf) or [use your own materials](../docs/own-materials.md).
+
+**Four example projects · 40 weeks · 200 sample activities**
 
 Try [A picnic for everyone](practice/picnic-for-everyone.pdf) with twelve marks and a pencil. For the adult, twelve shared equally among three gives four each. With four people, everyone gets three. Open a PDF and use **Download raw file** to save it before you go offline. The PDFs work without a server or classroom account. Keep completed sheets private. Printing a practice assessment does not send a score to Kolibri.
 
-**Credits and reuse** · Open [CREDITS.html](../CREDITS.html) from the top level of either extracted offline kit. Keep this printable sheet with the edition you use. Check [permissions and sources](../docs/permissions.md) before copying or adapting a resource.
+**Credits and reuse** · Original activities, adult guides and worksheets are © 2026 Flask and Lamp contributors, [CC BY-SA 4.0](../LICENSES/CC-BY-SA-4.0.txt). You may print and adapt them. When sharing, keep attribution and licence details, identify changes and use the same or compatible terms for adaptations. Keep [CREDITS.html](../CREDITS.html) with individual PDFs and printouts. Both offline kits include this sheet. Check [separate terms and an example credit](../docs/permissions.md) for borrowed materials, fonts and images.
 
-## Plan a teaching year
+## Explore a sample teaching year
 
 Download the twelve-page map in [A4](planning/teaching-year-a4.pdf) or [US Letter](planning/teaching-year-letter.pdf). Start with one five-week block. Each entry describes preparation, prior knowledge and evidence of learning. The final pages include suggestions for starting partway through, supplementary teaching needs and a review sheet. This is a flexible sequence with coverage gaps. It has not been independently certified against a local curriculum.
 
-## Choose a term
+## Explore a sample term
 
 Each ten-week project combines Bible study, English, maths and science. Print the learner workbook for the children and keep the teaching guide with the adult. Each workbook has 21 pages and each guide has 11. Select the paper size you use.
 
@@ -20,6 +25,12 @@ Each ten-week project combines Bible study, English, maths and science. Print th
 | **Harbour Lights** · Make a harbour newspaper | [A4](terms/harbour-lights-learner-a4.pdf) · [US Letter](terms/harbour-lights-learner-letter.pdf) | [A4](terms/harbour-lights-teaching-guide-a4.pdf) · [US Letter](terms/harbour-lights-teaching-guide-letter.pdf) |
 | **The Clockwork Fair** · Solve a mystery at a travelling toy fair | [A4](terms/clockwork-fair-learner-a4.pdf) · [US Letter](terms/clockwork-fair-learner-letter.pdf) | [A4](terms/clockwork-fair-teaching-guide-a4.pdf) · [US Letter](terms/clockwork-fair-teaching-guide-letter.pdf) |
 | **Mountain Mail** · Find a mountain postal route | [A4](terms/mountain-mail-learner-a4.pdf) · [US Letter](terms/mountain-mail-learner-letter.pdf) | [A4](terms/mountain-mail-teaching-guide-a4.pdf) · [US Letter](terms/mountain-mail-teaching-guide-letter.pdf) |
+
+### Replacement page for Willow Bend
+
+**29 December 2026 · Week 1, Wednesday** · An earlier US Letter learner pack gave away the step count in the field notes. Check page 3 for “Show where your steps took you.” If yours differs, [download the corrected US Letter learner pack](terms/willow-bend-learner-letter.pdf) and reprint only page 3. The A4 pack and adult guide are unchanged. This correction follows the [existing activity source](https://github.com/nissifield/flask-and-lamp/blob/6714a833af40a922b0eee92a54b3a09e5f594bc1/portal/term.html#L120).
+
+[Report a problem](https://github.com/nissifield/flask-and-lamp/issues/new) with the project, paper size, week and page. Leave out names, completed work and private records.
 
 ## One project for siblings
 
@@ -52,6 +63,8 @@ Use the blank facilitator sheet on paper or open [the optional offline scorecard
 For a lost worksheet, print [Thursday’s experiment](pilot/bridge-replacement.pdf). The kit also includes the blank family week, learner pages and separate teaching notes.
 
 ## Plan and review
+
+[Download the Australian offline kit](pilot/australia.zip). Extract the whole folder and open `docs/australia.html` to try the planning and review tools. Follow the [offline guide](../docs/australian-home-education.md) for the fictional walkthrough.
 
 Start with a [blank family week](planning/family-week.pdf). The regional sheets are optional practice examples. Confirm local arrangements with your school or authority. These are not official reporting forms. See the [source notes and review limits](https://github.com/nissifield/flask-and-lamp/blob/afeb04146848f0c39c55b0c1bc79e7b849ecf8e3/docs/planning.md).
 

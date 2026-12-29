@@ -45,7 +45,7 @@ The approval holds below take precedence over the work order. Follow [#59](https
 | #23, #24 | Optional RAM and disk targets, simulated ARM64 checks, interrupted import and retry on an isolated x86-64 installation | Physical Raspberry Pi, recovery after a power cut and first use by another adult. |
 | #25, #26 | [Scheduled status, failure notice and verified classroom restore](recovery.md), independent [planner snapshot](parent-planner.md#encrypted-planner-snapshot), [upgrade and rollback rehearsal](upgrade.md) | The isolated timer and notification receiver passed. Check visible notices, a real outage and device rollback on spare equipment. |
 | #27 | First-run instructions and checks for pairing, timeouts, extra time, pause removal and connection recovery | Check unsupported firmware and onboarding comprehension with a new operator. |
-| #28, #29, #32 | [Release review](review.md), parent package asset comparison, attribution and household-build rejection | Independent privacy and licensing review, owner’s licence choice and signing approval. |
+| #28, #29, #32 | [Release review](review.md), parent package asset comparison, attribution and household-build rejection | Independent privacy and licensing review, package-specific rights and signing approval. |
 | #30, #31 | [Keyboard shortcuts and print safeguards](parent-planner.md#move-around-a-long-plan), Orca spot checks and Pixel accessibility tree checks. [Pilot guide](weekly-pilot.md) uses fictional records. | Full screen reader journeys, physical printing and consent before any independent family trial. |
 
 ## Teaching week and collaboration

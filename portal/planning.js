@@ -204,7 +204,10 @@ function preview() {
   get('file-status').textContent = '';
   const prompts = promptValues();
   comparePrompts(prompts);
-  drafts.set(promptKey(), {prompts, note: get('local-note').value});
+  const previous = drafts.get(promptKey());
+  const edition = previous ? previous.edition : worksheetEdition;
+  drafts.set(promptKey(), {prompts, note: get('local-note').value, edition});
+  get('worksheet-origin').textContent = originLabel(current, edition);
   drafts.get(current).settings = values(current === 'tutor' ? ['sheet-name'] : settings);
   get('sheet-kind').textContent = model.selectedOptions[0].textContent;
   get('paper-name').textContent = get('sheet-name').value.trim() || (tutor ? 'Tutoring enquiry' : 'Our plan');
@@ -276,7 +279,15 @@ checkpoints.forEach((name, i) => {
 });
 // Only user-entered data is portable. The current page supplies all guidance, links and controls.
 let generation = 0;
-const copySchema = 'flask-lamp-planning-1';
+const copySchema = 'flask-lamp-planning-2';
+const previousSchema = 'flask-lamp-planning-1';
+// Edition identifies the project's prompts, never a regulator's form or a source review.
+const worksheetEdition = 1;
+function originLabel(format, edition) {
+  const name = [...model.options].find(option => option.value === format).textContent;
+  return name + (edition === null ? ' · earlier worksheet edition unknown' :
+    ' · Flask and Lamp worksheet edition ' + edition);
+}
 const copyLimit = 128 * 1024;
 const common = [...shared, 'size', 'ph-copy', 'competency', 'school',
   ...checkpoints.flatMap((_, i) => ['check-' + i, 'when-' + i, 'prep-' + i])];
@@ -308,19 +319,23 @@ function validateCopy(data) {
     }
   }
   exact(data, ['schema', 'current', 'common', 'formats']);
-  valid(data.schema === copySchema && typeof data.current === 'string' && Object.hasOwn(sheets, data.current));
+  const legacy = data.schema === previousSchema;
+  valid((legacy || data.schema === copySchema) && typeof data.current === 'string' && Object.hasOwn(sheets, data.current));
   fields(data.common, common);
   valid(object(data.formats) && Object.hasOwn(data.formats, data.current));
   if (data.common['ph-copy'] === 'index') valid(Object.hasOwn(data.formats, 'portfolio'));
   for (const [key, draft] of Object.entries(data.formats)) {
+    const fieldsForDraft = legacy ? ['prompts', 'note'] : ['prompts', 'note', 'edition'];
     if (key === 'portfolio') {
       valid(Object.hasOwn(data.formats, 'ph'));
-      exact(draft, ['prompts', 'note']);
+      exact(draft, fieldsForDraft);
     } else {
       valid(Object.hasOwn(sheets, key));
-      exact(draft, ['prompts', 'note', 'settings']);
+      exact(draft, [...fieldsForDraft, 'settings']);
       fields(draft.settings, key === 'tutor' ? ['sheet-name'] : settings);
     }
+    if (legacy) draft.edition = null;
+    else valid(draft.edition === null || draft.edition === worksheetEdition);
     text(draft.note, 400, true);
     valid(Array.isArray(draft.prompts) && draft.prompts.length >= 6 && draft.prompts.length <= maxPrompts);
     for (const row of draft.prompts) {
@@ -345,7 +360,8 @@ get('save-copy').onclick = () => {
   }
   const file = new Blob([JSON.stringify(data)], {type:'application/json'});
   if (file.size > copyLimit) return copyStatus('Reduce the entries to fit 128 KiB. No file created.');
-  if (!confirm('Save an unencrypted file of ALL drafts, hidden fields and notes for this learner?')) return;
+  if (!confirm(get('worksheet-origin').textContent +
+      '. Save an unencrypted file of ALL drafts, hidden fields and notes for this learner?')) return;
   const link = document.createElement('a');
   link.href = URL.createObjectURL(file);
   link.download = 'family-planning.json';
@@ -368,8 +384,10 @@ get('load-copy').onchange = async event => {
     return;
   }
   if (generation !== token) return;
-  const name = [...model.options].find(option => option.value === data.current).textContent;
-  if (!confirm('Open “' + name + '” and replace ALL drafts in this tab? Unsaved changes will be lost.')) {
+  const active = data.current === 'ph' && data.common['ph-copy'] === 'index' ? 'portfolio' : data.current;
+  const name = originLabel(data.current, data.formats[active].edition);
+  if (!confirm('Saved format · ' + name + '. Current format · ' + get('worksheet-origin').textContent +
+      '. Open the saved format and replace ALL drafts in this tab? Unsaved changes will be lost.')) {
     copyStatus('Cancelled. No drafts changed.');
     return;
   }
@@ -420,6 +438,17 @@ function update(event) {
 get('editor').addEventListener('input', update);
 get('editor').addEventListener('change', update);
 get('reset-sheet').onclick = resetExample;
+get('new-format').onclick = () => {
+  const format = current;
+  if (!confirm('Start a blank copy for ' + originLabel(format, worksheetEdition) +
+      '? Save first if you need any earlier work. All drafts and shared fields in this tab will clear.')) return;
+  clearAll();
+  drafts.clear();
+  model.value = format;
+  switchModel();
+  get('notice').textContent = 'New copy started. Earlier downloads are unchanged.';
+  model.focus();
+};
 get('clear-all').onclick = () => {
   if (confirm('Clear all drafts and reminders for this learner? Downloaded files will remain.')) clearAll();
 };

@@ -90,6 +90,7 @@ function lock() {
   referenceRows.length = 0;
   providerLibrary.clear();
   learningWeek.clear();
+  paperwork.clear();
   key = '';
   earlierPeriod = '';
   plan = leases = null;
@@ -145,14 +146,38 @@ function warn(error) {
   if (target.id === 'message') target.focus();
 }
 
-async function update(change, next = selected, done = () => {}) {
+async function savePlan(change, apply) {
   if (busy) return;
   busy = true;
   const draft = structuredClone(plan);
   el('workspace').setAttribute('aria-busy', 'true');
   el('dns-review').disabled = true;
+  // A save replaces the sheet. Avoid checking stale equipment times meanwhile.
+  el('teach-capacity').disabled = true;
   try {
     change(draft, draft.people[selected]);
+    if (new TextEncoder().encode(JSON.stringify(draft)).length > 1024 * 1024) {
+      throw Error('The household plan exceeds 1 MiB. Nothing was saved. Keep your earlier work and shorten this change.');
+    }
+    const saved = await api('save', draft);
+    el('message').textContent = '';
+    el('saved').textContent = 'Saved at ' + new Date().toLocaleTimeString();
+    apply(saved);
+  } catch (error) {
+    warn(error);
+  } finally {
+    busy = false;
+    el('workspace')?.removeAttribute('aria-busy');
+    if (key) {
+      el('dns-review').disabled = false;
+      el('teach-capacity').disabled = false;
+    }
+  }
+}
+
+function update(change, next = selected, done = () => {}) {
+  return savePlan((draft, person) => {
+    change(draft, person);
     if (draft.week && plan.people[selected]) {
       const old = plan.people[selected].name;
       if (draft.people.length < plan.people.length) {
@@ -162,10 +187,8 @@ async function update(change, next = selected, done = () => {}) {
         for (const t of draft.week.tasks) if (t.name === old) t.name = draft.people[selected].name;
       }
     }
-    if (new TextEncoder().encode(JSON.stringify(draft)).length > 1024 * 1024) {
-      throw Error('The household plan exceeds 1 MiB. Nothing was saved. Keep your earlier work and shorten this change.');
-    }
-    plan = await api('save', draft);
+  }, saved => {
+    plan = saved;
     if (next !== selected || plan.people.length !== el('people').childElementCount) {
       earlierPeriod = '';
       activeMac = null;
@@ -179,18 +202,10 @@ async function update(change, next = selected, done = () => {}) {
       resetCoverage();
     }
     selected = Math.max(0, Math.min(next, plan.people.length - 1));
-    el('message').textContent = '';
-    el('saved').textContent = 'Saved at ' + new Date().toLocaleTimeString();
     render();
     if (pairings.sites.length) queueMicrotask(refreshControls);
     done();
-  } catch (error) {
-    warn(error);
-  } finally {
-    busy = false;
-    el('workspace')?.removeAttribute('aria-busy');
-    if (key) el('dns-review').disabled = false;
-  }
+  });
 }
 
 function submit(id, handler) {
@@ -199,6 +214,187 @@ function submit(id, handler) {
     handler();
   };
 }
+// Keep planning preferences inside the authenticated workspace. No location lookups,
+// browser storage, public links or changes to a learner's existing work.
+const paperwork = (() => {
+  let home = el('paperwork-home'), individual = el('paperwork-person'), save = el('paperwork-save');
+  function clear() {
+    home = individual = save = null;
+  }
+  let worksheets = [], earlier = [];
+  function openWorksheet(name, title, preset) {
+    const frame = document.createElement('iframe');
+    frame.title = title;
+    frame.referrerPolicy = 'no-referrer';
+    frame.setAttribute('sandbox', 'allow-scripts allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox');
+    // Only a format code stays in the frame fragment. No child, saved plan,
+    // session link or access token enters the worksheet.
+    frame.src = '/worksheets/' + name + (preset ? '#' + preset : '');
+    el('worksheet-title').textContent = title;
+    const option = select => select.selectedOptions[0].text;
+    const chosen = individual.value ? option(individual) : home.value ? option(home) : 'General planning';
+    const saved = el('paperwork-saved').textContent || 'General planning';
+    el('worksheet-context').textContent = 'Saved choice · ' + saved +
+      (save.disabled ? '' : '. Unsaved preview · ' + chosen) +
+      '. Check the location and edition inside any file you open.';
+    el('worksheet-page').replaceChildren(frame);
+    el('worksheet').showModal();
+  }
+  function closeWorksheet(event) {
+    event.preventDefault();
+    if (!confirm('Close this worksheet? Any answers you have not saved or printed will be lost.')) return;
+    el('worksheet-page').replaceChildren();
+    el('worksheet').close();
+    el('worksheet-context').textContent = el('worksheet-title').textContent = '';
+  }
+  el('worksheet-close').onclick = el('worksheet').oncancel = closeWorksheet;
+  function showWorksheets(choice) {
+    const actions = el('worksheet-actions');
+    actions.replaceChildren();
+    el('worksheet-options').hidden = !worksheets.length;
+    if (!worksheets.length) return;
+    let missing = false;
+    function offer(name, title, preset = '') {
+      if (!worksheets.includes(name)) {
+        missing = true;
+        return;
+      }
+      const launch = button(title, () => openWorksheet(name, title, preset));
+      launch.setAttribute('aria-haspopup', 'dialog');
+      actions.append(launch);
+    }
+    if (choice === 'au-vic') {
+      offer('subject', 'Victorian subject plan');
+      offer('review', 'Evidence and review');
+    } else if (choice.startsWith('au-')) {
+      offer('areas', 'State or territory worksheet', choice.slice(3));
+    } else if (choice === 'sg-primary') {
+      offer('week', 'Singapore primary example', 'sg');
+    } else if (choice === 'ph-school') {
+      offer('week', 'Philippine school portfolio', 'ph');
+    }
+    if (worksheets.includes('week')) offer('week', 'Family week · all examples');
+    el('worksheet-help').textContent = missing ?
+      'A matching worksheet is unavailable here. Use the manual instructions above or ask the host to check the installation.' : '';
+  }
+  function earlierTools(choices) {
+    const picker = el('earlier-tool');
+    picker.add(new Option('Choose an earlier tool', ''));
+    picker.onchange = () => { el('earlier-open').disabled = !picker.value; };
+    function add(name, title, preset = '') {
+      if (!worksheets.includes(name)) return;
+      earlier.push({name, title, preset});
+      picker.add(new Option(title, String(earlier.length - 1)));
+    }
+    add('subject', 'Victorian subject plan');
+    add('review', 'Evidence and review');
+    for (const [code, label] of Object.entries(choices)) {
+      if (code.startsWith('au-') && code !== 'au-vic') add('areas', label, code.slice(3));
+    }
+    add('week', 'Family week · all examples');
+    el('earlier-worksheets').hidden = !earlier.length;
+    el('earlier-open').onclick = () => {
+      const tool = earlier[picker.selectedIndex - 1];
+      if (tool) openWorksheet(tool.name, tool.title, tool.preset);
+    };
+  }
+  function setup(choices, available) {
+    worksheets = !window.LampNative && Array.isArray(available) ? available : [];
+    // Older planners can still show a week and handle time requests.
+    if (!choices || !Object.keys(choices).length) {
+      el('paperwork').hidden = true;
+      return;
+    }
+    earlierTools(choices);
+    for (const [code, label] of Object.entries(choices)) {
+      home.add(new Option(label, code));
+      individual.add(new Option(label, code));
+    }
+  }
+  function preview() {
+    const person = plan.people[selected];
+    const target = individual.value ? individual : home;
+    const choice = target.value;
+    const label = choice ? target.selectedOptions[0].text : 'General planning';
+    const changed = home.value !== (plan.paperwork || '') || individual.value !== (person?.paperwork || '');
+    const text = (person?.name || 'Household') + ' · ' + label +
+      (individual.value ? ' · Profile choice' : ' · Household choice');
+    save.disabled = !changed;
+    el('paperwork-reset').disabled = !changed;
+    el('paperwork-preview').textContent = (changed ? 'Preview only · ' : 'Current · ') + text;
+    el('paperwork-status').textContent = '';
+    el('paperwork-suggest').hidden = (!!choice && choice !== 'general') || !!window.LampNative;
+    let guide = 'Use Family week here or on the classroom planning page. You can leave the region blank.';
+    if (choice.startsWith('au-')) {
+      guide = 'In the Australian offline kit, open docs/australia.html and select ' +
+        label.split(' · ')[1] + '. ' + (choice === 'au-vic' ?
+        'Use the Victorian plan for a new draft and the evidence organiser for review.' :
+        'Keep the application worksheet separate from your review notes.') +
+        ' The worksheets work offline. Official links need internet.';
+    } else if (choice === 'sg-primary' || choice === 'ph-school') {
+      guide = 'On the classroom planning page, choose ' + (choice === 'sg-primary' ?
+        'Singapore for the primary planning example.' :
+        'Philippines for a school portfolio example. Check the format with your school.') +
+        ' A separate classroom page needs the classroom running. Check current instructions separately.';
+    }
+    showWorksheets(choice);
+    el('paperwork-guide').textContent = guide;
+    return choice ? text : '';
+  }
+  function render() {
+    if (el('paperwork').hidden) return;
+    const person = plan.people[selected];
+    el('earlier-worksheets').open = false;
+    el('earlier-tool').selectedIndex = 0;
+    el('earlier-open').disabled = true;
+    home.value = plan.paperwork || '';
+    individual.value = person?.paperwork || '';
+    el('paperwork-override').hidden = !person;
+    el('paperwork-profile').textContent = person ? 'For ' + person.name + ' only' : '';
+    const current = preview();
+    el('paperwork-saved').textContent = current;
+    for (const note of document.querySelectorAll('.paperwork-current')) {
+      note.textContent = current ? 'Current planning preference · ' + current + '. Excluded from copies.' : '';
+      note.hidden = !current;
+    }
+  }
+  function setChoice(record, value) {
+    if (value) record.paperwork = value;
+    else delete record.paperwork;
+  }
+  home.onchange = individual.onchange = preview;
+  el('paperwork-skip').onclick = () => {
+    if (busy) return;
+    render();
+    el('paperwork').open = false;
+    el('paperwork').querySelector('summary').focus();
+  };
+  el('paperwork-reset').onclick = () => { render(); home.focus(); };
+  submit('paperwork-form', async () => {
+    if (busy || save.disabled) return;
+    home.disabled = individual.disabled = save.disabled = el('paperwork-reset').disabled = true;
+    try {
+      await savePlan((draft, person) => {
+        setChoice(draft, home.value);
+        if (person) setChoice(person, individual.value);
+      }, saved => {
+        // Preserve in-progress editors and their existing object references.
+        setChoice(plan, saved.paperwork);
+        if (plan.people[selected]) setChoice(plan.people[selected], saved.people[selected].paperwork);
+        render();
+        el('paperwork-status').textContent = 'Preferences saved. Existing work is unchanged.';
+      });
+    } finally {
+      if (key) {
+        home.disabled = individual.disabled = false;
+        if (home.value !== (plan.paperwork || '') || individual.value !== (plan.people[selected]?.paperwork || ''))
+          preview();
+      }
+    }
+  });
+  return {setup, render, clear};
+})();
+
 submit('add-person', () => update(d => {
   d.people.push({name: el('person').value, devices: [], pauses: [], lists: []});
 }, plan.people.length, () => {
@@ -1123,6 +1319,15 @@ el('work-recipient').onchange = () => {
 };
 el('work-phase').onchange = el('work-list').onchange = el('handover').oninput =
   el('work-tasks').onchange = el('work-marks').onchange = previewWork;
+el('work-clear-copy').onclick = () => {
+  if ([...el('handover').querySelectorAll('input')].some(field => field.value) &&
+      !confirm('Discard the handover details and clear your selection? Saved work will stay unchanged.')) return;
+  for (const box of el('work-list').querySelectorAll('input:checked')) box.checked = false;
+  el('work-recipient').selectedIndex = 0;
+  resetRecipient();
+  previewWork();
+  el('work-history-title').focus();
+};
 function validHandoverDate() {
   const field = el('handover-return');
   return el('handover').hidden || !field.value || field.reportValidity();
@@ -1289,12 +1494,15 @@ function resetPractice(goals) {
 }
 
 function showPractice() {
+  learningWeek.discardPractice();
   const first = el('practice-start'), target = el('practice-target'), list = el('practice-list');
   const context = el('practice-context');
   list.replaceChildren();
   el('practice-preview').replaceChildren();
   el('practice-message').textContent = context.textContent = target.value = '';
-  el('practice-save').disabled = el('practice-date').hidden = true;
+  el('practice-save').disabled = el('practice-date').hidden = el('practice-schedule').hidden = true;
+  el('practice-week').checked = false;
+  el('practice-minutes').value = '15';
   if (el('practice-review').hidden) return;
   if (!first.value || !first.validity.valid) {
     context.textContent = 'Choose a valid start date with room for a follow-up after the week.';
@@ -1337,7 +1545,11 @@ function previewPractice() {
     preview.append(node('p', choice + ' · ' + row.querySelector('span').textContent +
       (choice === 'Practise' && task ? ' → ' + task : '')));
   }
-  el('practice-date').hidden = !tasks.length;
+  el('practice-date').hidden = el('practice-schedule').hidden = !tasks.length;
+  if (!tasks.length) el('practice-week').checked = false;
+  const schedule = el('practice-week').checked;
+  el('practice-length').hidden = el('practice-explain').hidden = !schedule;
+  const start = dateOffset(el('practice-start').value, 7);
   const unique = new Set(person.goals.map(g => workKey(g.task)));
   const before = unique.size;
   for (const task of tasks) unique.add(workKey(task));
@@ -1345,7 +1557,9 @@ function previewPractice() {
     tasks.includes('') ? 'Enter a milestone for each practice item.' :
     unique.size !== before + tasks.length ? 'Choose distinct wording for each new milestone or use the existing goal.' :
     person.goals.length + tasks.length > milestoneLimit ? 'Too many milestones for this teaching year.' :
-    !target.value || !target.validity.valid ? 'Choose a review date after this week.' : '';
+    !target.value || !target.validity.valid ? 'Choose a review date after this week.' :
+    schedule && (!start || !dateOffset(start,6)) ? 'Choose an earlier week to preview seven days.' :
+    schedule && !el('practice-minutes').validity.valid ? 'Choose 1 to 480 whole minutes per activity.' : '';
   el('practice-message').textContent = problem ||
     [person.name, countLabel(tasks.length, 'new milestone'), 'Review on ' + target.value].join(' · ');
   el('practice-save').disabled = !!problem;
@@ -1353,6 +1567,7 @@ function previewPractice() {
 }
 el('practice-start').oninput = showPractice;
 el('practice-list').onchange = el('practice-list').oninput = el('practice-target').oninput = previewPractice;
+el('practice-week').onchange = el('practice-minutes').oninput = previewPractice;
 el('practice-save').onclick = () => {
   if (busy || earlierPeriod || el('practice-review').hidden) return;
   const additions = previewPractice();
@@ -1362,10 +1577,13 @@ el('practice-save').onclick = () => {
     el('practice-message').focus();
     return;
   }
+  const schedule = el('practice-week').checked;
+  const start = dateOffset(el('practice-start').value, 7), minutes = +el('practice-minutes').value;
   update((_, person) => person.goals.push(...additions), selected, () => {
     el('practice-review').open = true;
     el('practice-message').textContent = 'Added ' + countLabel(additions.length, 'practice milestone') + '.';
     el('practice-message').focus();
+    if (schedule) learningWeek.previewPractice(start, additions, minutes);
   });
 };
 
@@ -1651,6 +1869,7 @@ const adultTransfer = (() => {
     save.disabled = check.disabled = true;
     check.checked = false;
     get('preview').replaceChildren();
+    get('exact').open = false;
     get('file').textContent = get('state').textContent = '';
   }
   function clear() {
@@ -1845,6 +2064,7 @@ function shortcuts(person, goals) {
   add('Learning plan and progress', 'learning');
   add('Plan my week', 'week-panel');
   add('Choose a profile', 'people');
+  if (!el('paperwork').hidden) add('Paperwork preferences', 'paperwork');
   add('Provider library', 'provider-library');
   if (!el('period-report').hidden) add('Dated progress report', 'period-report');
   if (!el('adult-transfer').hidden) add('Transfer to offline evidence', 'adult-transfer');
@@ -1950,6 +2170,7 @@ function showGoals(person) {
 }
 
 function render() {
+  paperwork.render();
   providerLibrary.render();
   learningWeek.render();
   const person = plan.people[selected];
@@ -2086,6 +2307,7 @@ async function openPlanner() {
   const data = await api('open');
   key = data.key;
   plan = data.plan;
+  paperwork.setup(data.paperwork, data.worksheets);
   pairings = data.pairings || {weekly: [data.weekly].filter(Boolean), sites: [data.sites].filter(Boolean)};
   el('nextdns-option').open = data.nextdns;
   el('nextdns-option').hidden = Boolean(window.LampNative);

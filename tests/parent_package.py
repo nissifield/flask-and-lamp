@@ -63,9 +63,14 @@ def changed(data, field, content):
 if __name__ == "__main__":
     data = GENERIC.read_bytes()
     digest = check(data)
+    with ZipFile(GENERIC) as parent:
+        assert parent.getinfo("classes.dex").date_time == (1980, 1, 1, 0, 0, 2)
     rejected(changed(data, "assets/NOTICE", None))
     rejected(changed(data, "assets/learning.js", b"stale"))
     rejected(changed(data, "assets/server-routes.txt", b"fixture"))
+    if "--child" in sys.argv:
+        with ZipFile(ROOT / "child/build/My-Lamp-unsigned.apk") as child:
+            assert child.getinfo("classes.dex").date_time == (1980, 1, 1, 0, 0, 2)
     if "--household" in sys.argv:
         rejected((OUTPUT / "household" / GENERIC.name).read_bytes())
     print("Unsigned parent package layout, source assets and attribution match")
