@@ -447,6 +447,7 @@ window.onbeforeprint=()=>{
   else $('paper').replaceChildren('Open Prepare paperwork to select answers or choose Print learner page.');
 };
 function go(next,focus=true){
+  if(page!==next)cancelDraftAction();
   page=next;
   for(const el of document.querySelectorAll('main>section'))el.hidden=el.id!==next;
   for(const b of document.querySelectorAll('nav button')){
@@ -463,7 +464,27 @@ document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>go(b.dataset.s
 // A distinct authenticated header prevents confusion with other draft formats.
 const utf8=new TextEncoder(), marker=utf8.encode('LAMP-FAMILY-1\n');
 let operation=0;
+function clearDraftError(){
+  for(const field of [$('key'),$('repeat'),$('file')]){
+    if(!field.hasAttribute('aria-invalid'))continue;
+    field.removeAttribute('aria-label');
+    field.removeAttribute('aria-invalid');
+    $('saved').textContent='Check the entries and try again. Family answers kept.';
+  }
+}
+function draftError(field,reason){
+  $('saved').textContent=reason;
+  field.setAttribute('aria-invalid','true');
+  field.setAttribute('aria-label',field.labels[0].textContent+'. '+reason);
+  field.focus();
+}
+$('lock').addEventListener('input',clearDraftError);
+function cancelDraftAction(){
+  if(crypto.subtle && $('lock').disabled)$('saved').textContent='Cancelled. Current answers kept.';
+  clearSecrets();
+}
 function clearSecrets(){
+  clearDraftError();
   operation++;
   $('key').value=$('repeat').value=$('file').value='';
   $('lock').disabled=!crypto.subtle;
@@ -477,8 +498,15 @@ function validateDraft(d){
 async function protect(opening){
   const secret=$('key').value,file=$('file').files[0],before=familyRev,token=++operation;
   const status=$('saved');
-  if(secret.length<14||(!opening&&secret!==$('repeat').value)){
-    status.textContent='Use at least 14 characters. For saving, enter the same passphrase twice.';return;
+  clearDraftError();
+  if(opening&&!file)return draftError($('file'),'Choose an encrypted .lamp-family file to open.');
+  // Older drafts counted outer spaces. Keep their exact passphrases usable.
+  if(opening ? secret.length<14 : secret.trim().length<14){
+    return draftError($('key'),opening?'Enter the original passphrase of at least 14 characters.':
+      'Use at least 14 characters. Spaces at the start and end do not count.');
+  }
+  if(!opening&&secret!==$('repeat').value){
+    return draftError($('repeat'),'Both passphrases must match. Repeat the first passphrase.');
   }
   $('lock').disabled=true;
   status.textContent=opening?'Checking your draft…':'Protecting your answers…';
@@ -523,7 +551,7 @@ async function protect(opening){
 }
 $('save').onclick=()=>protect(false);
 $('open').onclick=()=>protect(true);
-$('vault').ontoggle=()=>{if(!$('vault').open)clearSecrets()};
+$('vault').ontoggle=()=>{if(!$('vault').open)cancelDraftAction()};
 window.addEventListener('beforeunload',e=>{
   if((dirty&&hasWork())||edited){e.preventDefault();e.returnValue=true}
 });
