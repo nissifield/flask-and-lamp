@@ -1,6 +1,6 @@
 # Flask and Lamp guides
 
-**Development preview.** Use these guides with the files in this folder. If you downloaded a release, open the [RC3 instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/README.md) or [earlier RC2 guides](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/guides/README.md) instead. Links to GitHub need internet.
+**Development preview.** Use these guides with the files in this folder. If you downloaded a release, open the [RC3 instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/README.md) or [RC2 guides archived with RC3](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/guides/README.md) instead. Links to GitHub need internet.
 
 **First visit?** Extract the whole folder, open `docs/start-here.html` in a browser and choose **Try a lesson on paper**. Use fictional details. The lessons, assessments and PDFs demonstrate the software. Families can choose general or Christian resources and bring their own materials.
 

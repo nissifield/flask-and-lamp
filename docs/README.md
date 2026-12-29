@@ -1,6 +1,6 @@
 # Find the right Flask and Lamp guide
 
-**Development preview.** Use this guide with this checkout. For the published prerelease, follow the [RC3 instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/README.md). For the earlier release, see the [RC2 family guides](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/guides/README.md).
+**Development preview.** Use this guide with this checkout. For the published prerelease, follow the [RC3 instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/README.md). For the earlier release, see the [RC2 family guides archived with RC3](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/guides/README.md).
 
 | What would you like to do? | Start here |
 | --- | --- |

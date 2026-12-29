@@ -54,7 +54,8 @@ public final class ParentScreenTest extends Instrumentation {
                     "\"score\":75,\"feedback\":\"FeedbackA\",\"note\":\"PrivateA\",\"next\":\"NextA\"," +
                     "\"role\":\"Parent\",\"followup\":\"\"}]}]}," +
                     "{\"name\":\"Lou\",\"devices\":[],\"lists\":[],\"pauses\":[],\"goals\":[]}]," +
-                    "\"lists\":[]},\"leases\":[]}"));
+                    "\"lists\":[],\"paperwork\":\"au-vic\"},\"leases\":[]," +
+                    "\"paperwork\":{\"au-vic\":\"Australia · Victoria\",\"ph-school\":\"Philippines · School portfolio\"}}"));
             view = planner();
         } catch (ReflectiveOperationException e) {
             throw new AssertionError(e);
@@ -87,6 +88,28 @@ public final class ParentScreenTest extends Instrumentation {
             SystemClock.sleep(100);
         }
         if (!controlsAvailable()) throw new AssertionError();
+    }
+
+    private void paperwork() throws Exception {
+        stage = "private household paperwork guide";
+        if (!check("document.querySelector('#paperwork-guide').textContent.includes('Victorian plan') && " +
+                "document.querySelector('#paperwork-source-note').textContent.includes('Optional NAPLAN') && " +
+                "document.querySelector('#paperwork-sources').hidden && " +
+                "document.querySelector('#worksheet-options').hidden")) throw new AssertionError();
+        stage = "preview a different programme";
+        if (!check("(() => {" +
+                "const pick = document.querySelector('#paperwork-person');" +
+                "pick.value = 'ph-school'; pick.dispatchEvent(new Event('change'));" +
+                "return document.querySelector('#paperwork-preview').textContent.includes('Ari · Philippines') && " +
+                "document.querySelector('#paperwork-source-note').textContent.includes('could not be verified') && " +
+                "!document.querySelector('#paperwork-links a');" +
+                "})()")) throw new AssertionError();
+        stage = "undo programme preview";
+        if (!check("(() => {" +
+                "document.querySelector('#paperwork-reset').click();" +
+                "return document.querySelector('#paperwork-person').value === '' && " +
+                "document.querySelector('#paperwork-guide').textContent.includes('Victorian plan');" +
+                "})()")) throw new AssertionError();
     }
 
     private void portfolio() throws Exception {
@@ -149,6 +172,8 @@ public final class ParentScreenTest extends Instrumentation {
             result.putString("orientation_checks", "passed");
             theme("white", "247, 249, 245");
             theme("olive", "223, 238, 227");
+            paperwork();
+            result.putString("paperwork_checks", "passed");
             portfolio();
             result.putString("portfolio_checks", "passed");
             stage = "sign out";

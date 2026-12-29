@@ -135,7 +135,9 @@ tests/parent_device/run.sh
 
 The script checks the packaged planner against the checkout. It installs a separate test app with no permissions and a fictional reply, then removes it on exit. If interrupted, check for **Planner rehearsal** before trying again. Use `tests/parent_device/run.sh --build-only` to check the test package without a phone.
 
-On 30 December 2026 a Pixel 6 Pro on Android 17 with WebView 159 kept the draft name and Dark theme in landscape and portrait. The planner preview left feedback, next steps, scores, references and private notes out by default. Choosing feedback added just that item. Switching learners cleared the choice and the preview. The test requests rotation only in the rehearsal app. Use a phone that supports both orientations.
+On 30 December 2026 a Pixel 6 Pro on Android 17 with WebView 159 kept the draft name and Dark theme in landscape and portrait. The paperwork guide showed the Victorian household choice and a separate note about optional NAPLAN. Previewing a Philippine school programme showed the source warning without opening a website. Undo brought back the Victorian choice.
+
+The planner preview left feedback, next steps, scores, references and private notes out by default. Choosing feedback added just that item. Switching learners cleared the choice and the preview. The test requests rotation only in the rehearsal app. Use a phone that supports both orientations.
 
 On 29 December 2026 a Pixel 6 Pro running Android 17 passed with the planner from `1103b4c`. Screen capture protection was set on entry. Olive was the default. Dark, White and Olive kept a draft name and fitted the screen. Signing out removed the planner view. The [My Lamp rehearsal](my-lamp.md#rehearse-the-screens-without-pairing) also passed on this phone with simulated replies. Both temporary packages were removed. Pairing, device authentication, TalkBack, battery restrictions and managed enforcement still need separate tests.
 

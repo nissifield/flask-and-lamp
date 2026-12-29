@@ -108,7 +108,7 @@ For a tutor, [prepare a handover](https://github.com/nissifield/flask-and-lamp/b
 
 **Linux setup preview on this branch** · [Open the local setup wizard](docs/parent-setup.md) after preparing the computer. The [USB kit](docs/portable-kit.md) is for private testing.
 
-[RC3 guide by task](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/README.md) · [Educator walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/educator-demo.md) · [Earlier RC2 family guides](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/guides/README.md)
+[RC3 guide by task](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/README.md) · [Educator walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/educator-demo.md) · [RC2 family guides archived with RC3](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/guides/README.md)
 
 Use the guide for your download. The RC2 family guides describe an earlier setup path. For the current checkout, [start here](docs/README.md).
 
