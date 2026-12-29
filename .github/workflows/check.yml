@@ -143,8 +143,14 @@ jobs:
           unzip -q "$kit/classroom.zip" -d "$kit"
           cd "$kit/Flask-and-Lamp"
           test -x "Start Flask and Lamp.sh"
-          python3 -B classroom/portable.py verify
+          test ! -e .git
+          python3 -B classroom/family_restore.py check | grep -F "$GITHUB_SHA"
           python3 -B classroom/portable.py load
+          printf 'damaged' >> portable-images/portal.tar
+          if python3 -B classroom/family_restore.py check; then
+            echo "Recovery accepted an altered kit"
+            exit 1
+          fi
       - if: failure()
         run: |
           podman ps -a
