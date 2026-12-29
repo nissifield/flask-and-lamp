@@ -1,10 +1,14 @@
 # Plan a child's study time
 
+On **main**, this tool schedules internet access and manages device rules. For planning lessons and recording work, [check which version you downloaded](README.md).
+
 Use a fictional profile first. The planner saves profiles, device assignments, internet pauses and domain lists. You can check how a new connection would behave and review OpenWrt drafts and plain domain lists. No router access or API key is required to open the planner. Schedules start as drafts. An owner can use [manual pauses](#pause-and-resume-on-demand) and weekly hours independently on several devices or run a separate ten-minute trial. Use the [local website filter](#filter-websites-locally) without a subscription. NextDNS publishing is optional.
 
 ![An example tablet with a weekday bedtime and a games list](parent-planner.png)
 
 ## Open a private session
+
+The examples use `192.168.1.42` for the server and `192.168.1.1` for the router. Check and substitute your own addresses before running any commands.
 
 If the browser and planner are on the **same computer**, run this from the repository with Python 3.10 or newer. No SSH tunnel is needed.
 
@@ -18,7 +22,7 @@ If the planner runs on a **separate server**, open a fresh terminal on the lapto
 ssh -t -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 adult@server 'python3 ~/flask-and-lamp/parent/dashboard.py'
 ```
 
-Open the entire link printed in the terminal within five minutes. Use a fresh tab and keep the terminal open. The link works once. The session lasts up to one hour. Choose **Sign out** before leaving the device. If you reload the page or close the tab, stop the old process with Ctrl+C and run the command again.
+Keep this link private. Open the entire link printed in the terminal within five minutes. Use a fresh tab and keep the terminal open. The link works once. The session lasts up to one hour. Choose **Sign out** before leaving the device. If you reload the page or close the tab, stop the old process with Ctrl+C and run the command again.
 
 The HTTP listener is restricted to loopback. The remote connection travels inside SSH. Keep the listener off public networks and out of the classroom proxy. A Kolibri login alone cannot open the planner. Avoid shared operating system accounts, shared browser profiles and saved links. Anyone with access to the server account can read its files.
 
@@ -75,9 +79,9 @@ DNS filtering works by domain and subdomain. It cannot distinguish individual pa
 Use a reserved private server address, Python 3, systemd user services and the distribution's Unbound package with `unbound` and `unbound-checkconf` on PATH. The existing OpenWrt router should remain the regular resolver. Replace both example IPv4 addresses.
 
 ```sh
-python3 parent/install_hagezi.py --host 192.168.4.30 --router 192.168.4.1
+python3 parent/install_hagezi.py --host 192.168.1.42 --router 192.168.1.1
 systemctl --user status flask-and-lamp-hagezi.service flask-and-lamp-hagezi-refresh.timer
-dig @192.168.4.30 -p 15353 lamp-nsfw.test A +short
+dig @192.168.1.42 -p 15353 lamp-nsfw.test A +short
 ```
 
 The test returns `127.0.0.3` on the server. Permit TCP and UDP port 15353 from the router on the private LAN only. Keep it off the internet. The dedicated [Unbound](https://unbound.docs.nlnetlabs.nl/en/latest/manpages/unbound.conf.html) instance accepts the server and router addresses, disables query logging, and forwards remaining requests to the router. Never set the router’s default DNS upstream to this service, which would create a loop. The server checks the official feed every eight hours, validates the domain count and syntax, and runs `unbound-checkconf` before replacing its private cache. Failed downloads retain the last validated list. Use `systemctl --user start flask-and-lamp-hagezi-refresh.service` for a manual refresh. Disable or replace all affected device filters before retiring the resolver.
@@ -138,8 +142,8 @@ umask 077
 dir="$HOME/.local/share/flask-and-lamp/parent/router"
 mkdir -p "$dir"
 ssh-keygen -t ed25519 -N '' -C flask-lamp-leases -f "$dir/leases_ed25519"
-printf '%s\n' '{"host":"192.168.4.1","port":22,"exclude":["192.168.4.30"]}' > "$dir/config.json"
-ssh-keyscan -t ed25519 192.168.4.1 > "$dir/known_hosts"
+printf '%s\n' '{"host":"192.168.1.1","port":22,"exclude":["192.168.1.42"]}' > "$dir/config.json"
+ssh-keyscan -t ed25519 192.168.1.1 > "$dir/known_hosts"
 ssh-keygen -lf "$dir/known_hosts"
 printf 'command="/bin/cat /tmp/dhcp.leases",no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty %s\n' "$(cat "$dir/leases_ed25519.pub")" > "$dir/lease-access.txt"
 ```
@@ -151,7 +155,7 @@ Verify the host fingerprint independently against a trusted login or console bef
 While the planner is stopped, pipe an authorised dnsmasq lease export into the importer. This example omits the router and classroom server. Substitute their actual addresses.
 
 ```sh
-python3 parent/dashboard.py --leases --exclude 192.168.4.1 --exclude 192.168.4.30 < /private/path/to/dhcp.leases
+python3 parent/dashboard.py --leases --exclude 192.168.1.1 --exclude 192.168.1.42 < /private/path/to/dhcp.leases
 ```
 
 A suggestion reflects a past lease. Compare it with the address displayed on the learner's device for the current Wi-Fi network. Check whether [Deco uses access point mode](https://www.tp-link.com/us/support/faq/1842/) and whether OpenWrt sees separate addresses before considering a trial. If several devices share one address, stop. Avoid selecting network infrastructure or an adult's management device. A shared tablet needs one shared profile. A changed private address needs a new assignment.

@@ -1,5 +1,7 @@
 # A parent conversation without a classroom account
 
+Before sending a form, [check what could identify a family](private-sharing.md). Make every answer optional. Agree who can read replies and when they will be deleted.
+
 Choose email, paper, a call, Google Forms or Microsoft Forms. One adult invites one other adult. Start with just the topics that matter for this occasion. Offer to answer first. No one has to explain a belief or a decision to decline.
 
 These are editable templates. Nothing here creates a form, uploads contacts or sends a message. The recipient needs no Flask and Lamp account, classroom membership or installation.

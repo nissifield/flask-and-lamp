@@ -1,18 +1,22 @@
 # From a blank computer to a first report
 
+Use fictional records. The examples demonstrate the software. Use your own materials for teaching.
+
 ## Teach now, even offline
 
 From the extracted project folder, open [the offline picnic lesson](../materials/practice/picnic-for-everyone.pdf). Try **A picnic for everyone** with twelve marks, counters or a pencil. Print or save the page as a PDF for a learner. This path needs no terminal, internet or account and saves no progress.
 
 ## Decide where work belongs
 
-Keep the paper activity in a folder. For a saved digital lesson and a parent report, use the classroom below. The [private planner](parent-planner.md) has its own setup, login and storage. No cloud account, subscription, AI assistant or phone app is needed for the classroom.
+Keep the paper activity in a folder. For a saved digital lesson and a parent report, use the classroom below. The [planner on main](parent-planner.md) handles network rules and device schedules. For the weekly lesson planner, [check your version](README.md). No cloud account, subscription, AI assistant or phone app is needed for the classroom.
 
 ## Choose a classroom path
 
 **First time?** Start on this computer only. Follow the [Ubuntu 24.04 x86-64 checklist](ubuntu-setup.md) to check memory and disk space and install the tools. It uses a regular Linux account, Python 3.10 or newer, rootless Podman, podman-compose 1.6.0 and curl.
 
-**Coming back?** Use the same Linux account and project folder. If you have used this classroom before, choose **3**. For another household device, first confirm a lesson works here, then follow the [home network guide](classroom-https.md).
+**Prefer your own materials?** Follow the [manual blank classroom steps](setup-reference.md#set-up-a-blank-classroom-manually-instead) instead of the starter below. Use those steps to return to a manual classroom, too.
+
+**Coming back to the starter?** Use the same Linux account and project folder. For a running guided installation, choose **3**. For another household device, first confirm a lesson works here, then follow the [home network guide](classroom-https.md).
 
 Open Terminal in the extracted folder containing `classroom` and `docs`. Run this without `sudo`.
 
@@ -43,7 +47,10 @@ For optional phone access, follow the separate pairing and certificate instructi
 
 ## See a first result
 
-After trust is set up, open the classroom. Choose **Open classroom**. As `learner`, finish **The Good Samaritan**, try a book and submit the quiz. Sign out. As `parent`, check **Coach → Quizzes** for **Sample Learner** and sign out. Keep `admin` for managing the classroom. The login file does not track password changes. Test with fictional accounts and make a recovery copy before real use.
+1. In the School browser profile, choose **Open classroom**. Sign in as `learner`.
+2. Open **Family**, finish **The Good Samaritan**, try a book and submit **Who is my neighbor? · Bible, reading and math**. Sign out.
+3. Sign in as `parent`. Open **Coach → Quizzes**, choose the same class and quiz, then find **Sample Learner**. Compare the score with the attempt. Sign out.
+4. Keep `admin` for classroom management. The login file contains initial passwords only. [Practise recovery](recovery.md) before relying on saved results.
 
 ## Return or recover
 
@@ -96,7 +103,7 @@ Pass your own capacity targets with `--memory-mib` and `--storage-gib`. See the 
 
 ## Manual installation instead of the guide
 
-Use these steps only if you have confirmed this is an empty installation and have not run the guided setup.
+These advanced steps install the **same demo accounts and lessons** as option 2. For a classroom without samples, [use the blank route](setup-reference.md#set-up-a-blank-classroom-manually-instead). Continue only on a confirmed empty installation after the checks above. Skip these steps if you used the guided setup.
 
 1. Connect to the internet to fetch the pinned images and three books. Run the following commands one at a time. Stop on any error.
 

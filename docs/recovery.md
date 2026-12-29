@@ -1,41 +1,88 @@
 # Back up or move a classroom
 
-**HTTPS installations** · Back up [the certificate volume](classroom-https.md#recovery) separately from the classroom. Keep both offline during a backup. Use the original HTTPS Compose files when restarting. Base-only examples below are for isolated HTTP previews. Never serve an HTTP restore on the LAN.
+Use this guide for **main**. For the published preview, use the [RC2 recovery steps](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/recovery.md). Start with fictional records. A working sign-in page alone cannot tell you whether a learner’s work survived.
+
+## What to keep
+
+| Where it lives | What to save |
+| --- | --- |
+| Classroom volume | Accounts, progress, sessions, books and device identity. Keep the whole volume, including hidden files. |
+| HTTPS volume | The matching certificate authority and its private signing keys. Keep this archive off client devices. |
+| Server account | Keep the original public `~/.local/share/flask-and-lamp/classroom.crt`, project version, owner and startup settings. A starter’s `accounts.json` holds initial passwords only. Store current logins privately. |
+| [Device planner](parent-planner.md) | Preserve `~/.local/share/flask-and-lamp/parent/` separately with its permissions. It may contain plain text and private keys. Keep device and router settings separate from the classroom trial. |
+| [Offline evidence](australian-home-education.md) | Save a protected copy for each learner, keep the passphrases separately and check each copy. Keep original work, photos, printed records, drafts and exports separately. |
+
+**The commands below create unencrypted archives.** Use a private encrypted drive outside shared and synced folders. Keep an independent encrypted copy off the computer and store the means to unlock it separately. Never upload archives, keys or [personal details](private-sharing.md) with a support request.
 
 ## Podman
 
-Use the same Linux account that runs the server. Sign everyone out, note a lesson title and a report result, and plan for a short outage. The full volume contains accounts, sessions, progress, books and device identity. The archive is unencrypted, so store it privately outside Git and keep an encrypted copy off the server. Keep the original stopped while the restored device is active.
+These steps are for the default **local HTTPS** installation with rootless Podman. For a custom name, LAN address or different engine, identify the original settings with the owner before proceeding. Never use a starter installer to recover existing data.
 
-Run these commands from the project directory in one shell, stopping on any error. The default project uses `flask-and-lamp_classroom`. If you changed the project name, check the volume with `podman volume ls` and substitute the correct name.
+### Save both volumes
+
+1. Note a fictional learner’s lesson title, book and reported score. Have everyone sign out. Allow time for an outage.
+2. In the original account and project folder, run each line separately in one terminal. Stop on any error. Use the example location only if your home folder is encrypted and private. Otherwise use a dedicated encrypted drive in the `mktemp` command.
 
 ```sh
 umask 077
 backup_dir=$(mktemp -d "$HOME/classroom-backup.XXXXXXXX")
 printf '%s\n' "$backup_dir"
-podman-compose stop
+cp "$HOME/.local/share/flask-and-lamp/classroom.crt" "$backup_dir/classroom.crt"
+podman-compose -p flask-and-lamp -f compose.yaml -f compose.https.yaml stop
 podman volume export flask-and-lamp_classroom > "$backup_dir/classroom.tar"
+podman volume export flask-and-lamp_classroom_tls > "$backup_dir/classroom_tls.tar"
 tar -tf "$backup_dir/classroom.tar" | grep -E '(^|/)(db.sqlite3|\.node_id)$'
+tar -tf "$backup_dir/classroom_tls.tar" | grep '/root.crt$'
 ```
 
-Confirm both files are listed. For a backup only, resume with `podman-compose start`. To rehearse a restore, leave the original stopped. Choose a fresh project name for each trial. [Podman import](https://docs.podman.io/en/latest/markdown/podman-volume-import.1.html) merges contents, so the commands below import only if creation of a new volume succeeds.
+Check for `db.sqlite3`, `.node_id` and a path ending in `root.crt`. Record the backup location privately. These checks only confirm that the files are listed.
+
+**Backup only?** [Restart the original](#restart-the-original). **Testing the copy now?** Leave the original stopped. Two copies of the same classroom identity must never run at once.
+
+### Rehearse a restore
+
+Use the same terminal and a clean folder with the same software version. Leave out any `.env`, LAN settings or Compose overrides. The following uses a fresh project on the same host. [Importing into an existing volume](https://docs.podman.io/en/latest/markdown/podman-volume-import.1.html) could mix records. Continue only if both new volumes and both imports succeed.
 
 ```sh
-trial=lamp-rehearsal
-if podman volume create "${trial}_classroom"; then
-  podman volume import "${trial}_classroom" "$backup_dir/classroom.tar"
-fi
+trial="lamp-restore-$(python3 -c 'import secrets; print(secrets.token_hex(6))')"
+printf '%s\n' "$trial"
+podman volume create "${trial}_classroom" &&
+  podman volume create "${trial}_classroom_tls" &&
+  podman volume import "${trial}_classroom" "$backup_dir/classroom.tar" &&
+  podman volume import "${trial}_classroom_tls" "$backup_dir/classroom_tls.tar"
 ```
 
-After a successful import, start the trial on loopback. Use a checkout without LAN overrides for this rehearsal.
+Record the trial name privately. Start on this computer only and verify both ports against the saved public certificate.
 
 ```sh
-PORTAL_IP=127.0.0.1 podman-compose -p "$trial" -f compose.yaml up -d --wait --wait-timeout 180
-PORTAL_IP=127.0.0.1 sh tests/smoke.sh
+PORTAL_IP=127.0.0.1 podman-compose -p "$trial" -f compose.yaml -f compose.https.yaml up -d --wait --wait-timeout 180
+test -s "$backup_dir/classroom.crt" &&
+  python3 classroom/certificate.py --project "$trial" --output "$backup_dir/classroom.crt"
 ```
 
-Expect sign-in. If you see initial setup, stop and check the selected volume. Verify the book and report with the existing logins. Stop the trial with `podman-compose -p "$trial" -f compose.yaml down` before restarting the original. Keep the trial volume until you have checked the original.
+- Expect **Verified both HTTPS ports** and the original fingerprint. If either check fails, stop the trial. Keep the original certificate.
+- In the original classroom browser profile, open [the portal](https://localhost:8080/). Stop on any browser warning. An unexpected setup screen means you should check the imported volumes before continuing.
+- Sign in as the fictional learner, open the book and lesson, then sign out. As the coach, compare the learner and score with your notes. Sign out. Changes in this trial stay in the trial.
+
+Check the project name against the trial you recorded. Stop only that project. Keep its volumes until you have checked the original.
+
+```sh
+podman-compose -p "${trial:?Check the saved trial name}" -f compose.yaml -f compose.https.yaml down
+```
+
+### Restart the original
+
+Confirm the trial has stopped. Return to the original folder and account. Leave both original volumes intact.
+
+```sh
+podman-compose -p flask-and-lamp -f compose.yaml -f compose.https.yaml start
+```
+
+Wait for startup. Run `python3 classroom/certificate.py` and check the original report again. This rehearsal does not establish recovery on replacement hardware. Plan a separate test with a trusted helper using the independent copy, saved settings and separate family files.
 
 ## Move from Docker to Podman
+
+**Older local HTTP trial only.** For an existing HTTPS installation, first arrange a separate backup and restore of the [full certificate volume](classroom-https.md#recovery) with a trusted helper. The Docker example below copies only the classroom.
 
 Use the Docker backup procedure below through step 1. Keep Docker stopped. On the Podman host, use the same pinned project version and an unused volume. From the shell containing the backup path, run the following.
 
@@ -46,7 +93,7 @@ if podman volume create flask-and-lamp_classroom; then
 fi
 ```
 
-Continue only after all commands succeed. If the volume already exists, investigate it before proceeding. For HTTPS restore the matching certificate volume before startup and use `podman-compose -f compose.yaml -f compose.https.yaml up -d --wait --wait-timeout 180`. Keep any previous LAN override before the HTTPS file. The tested provider ignored `COMPOSE_FILE` inside `.env` when selecting files.
+Continue only after all commands succeed. If the volume already exists, investigate it before proceeding. For this local HTTP trial start with `PORTAL_IP=127.0.0.1 podman-compose -p flask-and-lamp -f compose.yaml up -d --wait --wait-timeout 180`. Keep the trial on the same computer.
 
 Check the address, sign-in, book, learner progress and coach report before resuming use. Do not run the starter installer on a restore. To roll back before making new changes, stop the Podman project, then restart the original Docker project. Keep the original volume and backup. Any later edits made under Podman will exist only in the new volume.
 
@@ -54,7 +101,7 @@ The initial password file lives outside the volume in `~/.local/share/flask-and-
 
 ## Existing Docker installations
 
-Use fictional accounts on one computer. Start in the project folder with Docker Compose and a working classroom. Make a visible lesson, complete it and check the coach report first. Write down the expected resource title and completion count. Allow time for an outage. No one should use the classroom during this exercise.
+**Local HTTP rehearsal only.** Keep HTTPS installations on their original configuration. This example cannot recover their private authority. Use fictional accounts on one computer. Start in the project folder with Docker Compose and a working classroom. Make a visible lesson, complete it and check the coach report first. Write down the expected resource title and completion count. Allow time for an outage. No one should use the classroom during this exercise.
 
 Kolibri stores the library, progress, accounts and device identity together. This exercise uses a [full Docker volume archive](https://docs.docker.com/engine/storage/volumes/#back-up-restore-or-migrate-data-volumes). It also copies existing sessions. Sign out first. The archive is **unencrypted**. Keep it outside the repository on private, protected storage. This same-machine exercise cannot protect against loss of the computer.
 
@@ -112,8 +159,7 @@ Open a fresh browser profile. Sign in with the original fictional learner, reope
 trial_compose down
 trial_compose ps
 docker compose start
-# For HTTPS, use the saved classroom root and original hostname.
-PORTAL_SCHEME=https PORTAL_IP=localhost CURL_CA_BUNDLE="$HOME/.local/share/flask-and-lamp/classroom.crt" sh tests/smoke.sh
+PORTAL_SCHEME=http PORTAL_IP=127.0.0.1 sh tests/smoke.sh
 ```
 
 Confirm the trial is stopped before starting the original. Check the original report again. The trial volume remains separate so you can investigate a failed restore. Record its project name privately. Remove only the disposable trial data after checking its identity. Never remove the original volume.

@@ -1,10 +1,10 @@
 # Prepare an Ubuntu computer for the first classroom
 
-Use this checklist once, **before creating a classroom**. If a classroom may already exist, go to [Return or recover](first-run.md#return-or-recover). Ask a trusted helper to prepare the computer if you are unfamiliar with installing software. You can [teach on paper](first-run.md#teach-now-even-offline) while they work.
+Use this checklist once, **before creating a classroom**. If a classroom may already exist, go to [Return or recover](first-run.md#return-or-recover). Ask a trusted helper to prepare the computer if you are unfamiliar with installing software. You can [try a paper example](first-run.md#teach-now-even-offline) while they work.
 
 ## Get the project folder
 
-On the [project page](https://github.com/nissifield/flask-and-lamp), select the branch you are following. Choose **Code → Download ZIP**. In Files, extract the ZIP and open the folder containing both `classroom` and `docs`. Keep this folder for your next visit. The smaller activity kits contain teaching materials and do not include the classroom installer.
+On the [project page](https://github.com/nissifield/flask-and-lamp), select **main** for this guide. Choose **Code → Download ZIP**. In Files, extract the ZIP and open the folder containing both `classroom` and `docs`. Keep this folder for your next visit. The smaller activity kits contain teaching materials and do not include the classroom installer.
 
 ## Choose a trial computer
 
@@ -55,4 +55,4 @@ For the example budget above, run the following from the project folder.
 python3 classroom/preflight.py --memory-mib 4096 --storage-gib 20
 ```
 
-Read each warning. Check [existing data or busy ports](first-run.md#return-or-recover) with the owner. If space is low, choose a larger drive or ask a helper to review available space. Preserve all classroom files and volumes. When the checks pass, [start the local classroom](first-run.md#choose-a-classroom-path) and choose **2**.
+Read each warning. Check [existing data or busy ports](first-run.md#return-or-recover) with the owner. If space is low, choose a larger drive or ask a helper to review available space. Preserve all classroom files and volumes. When the checks pass, choose one route. For sample accounts, [start the local classroom](first-run.md#choose-a-classroom-path) and choose **2**. To use your own materials without samples, [set up a blank classroom](setup-reference.md#set-up-a-blank-classroom-manually-instead).

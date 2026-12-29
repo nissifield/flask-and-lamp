@@ -8,14 +8,16 @@ Use your own materials, plan a project with trusted families or prepare a progre
 
 **Learn offline or online.** Use downloaded activities without internet. Open the classroom on your home network or access it while away through a [private Tailscale network](docs/classroom-https.md#optional-private-tailscale-access). Local use requires no subscription or cloud account.
 
-**Coming soon** · Decentralised sharing between trusted communities and an optional hosted service (SaaS) for families who prefer not to run a server.
+**Planned** · Families may eventually share resources between independent communities or choose a hosted service. Neither feature has a release date.
 
-[Try it offline](#try-it-offline) · [Watch the 2-minute demo](#see-a-family-week) · [Get Family Preview RC2](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) · [Explore the guides](#guides-and-setup)
+[Try it offline](#try-it-offline) · [Watch the 2-minute demo](#see-a-family-week) · [Get Family Preview RC2](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) · [Find your guide](docs/README.md)
 
 ![An earthen flask and an oil lamp resting on books](docs/images/flask-and-lamp-family-banner.png)
 
 > [!IMPORTANT]
 > **Early preview.** The included lessons, activities, PDFs, quizzes, assessments and answer guides demonstrate the software. They are not intended for teaching or grading and do not form a complete curriculum. Use fictional learners and practice records while testing.
+
+**Choose your version.** This page describes [Family Preview RC2](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2). The `main` branch has the classroom, printable resources and Australian offline kit. Use RC2 for weekly planning, lesson pack imports and progress reports.
 
 ## How it helps your family
 
@@ -49,7 +51,7 @@ Can a paper bridge hold six pencils? In this recorded demo, Sam counts the penci
 
 ## Start with your own materials
 
-**Which version should I use?** The `main` branch includes the classroom, printables and Australian offline kit. Choose [Family Preview RC2](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) for the weekly planner, lesson pack imports and progress reports described here. Keep preview data separate from any existing installation.
+Keep preview data separate from existing installations. Back up before changing versions.
 
 - **Start blank.** In the [RC2 planner](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#plan-a-family-week), choose **Empty week** and add your own activities, books or worksheet references. On a fresh installation of `main`, you can also [set up an empty classroom](docs/setup-reference.md#set-up-a-blank-classroom-manually-instead) without sample accounts or lessons.
 - **Bring a lesson pack.** Download a [compatible JSON file](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/provider-format.md) from an educator or repository you trust. In **Provider library**, preview the source, edition and lessons before saving locally. Print a sheet or add a lesson to the week. Repository updates are manual.
@@ -57,7 +59,7 @@ Can a paper bridge hold six pencils? In this recorded demo, Sam counts the penci
 
 ## Homeschooling records and reviews
 
-**Australia first.** We’re building support for homeschooling requirements across all Australian states and territories. We plan to support other countries soon and welcome [contributors who know their local requirements](#get-involved).
+**Australia first.** We’re building support for homeschooling requirements across all Australian states and territories. We plan to support other countries and welcome [contributors who know their local requirements](#get-involved).
 
 The [Australian offline kit](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/materials/pilot/australia.zip) helps you draft learning plans, organise work samples and choose which observations and photos to include. Print a plan or selected evidence, or choose **Save as PDF** in your browser.
 
@@ -71,7 +73,7 @@ You assemble the final review pack yourself. Check the preview for private notes
 
 ## Work with trusted families and educators
 
-Use the [co-op guide](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/materials/families/learning-coop.pdf) to organise a shared project, pool supplies and agree on supervision. The [optional parent questionnaire](docs/family-forms.md) covers faith, learning goals, media choices and boundaries. Choose the questions you want and share them on paper, by email or through Google Forms or Microsoft Forms. The other parent needs no account.
+Use the [co-op guide](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/materials/families/learning-coop.pdf) to organise a shared project, pool supplies and agree on supervision. The [optional parent questionnaire](docs/family-forms.md) covers faith, learning goals, media choices and boundaries. Choose the questions you want and share them on paper, by email or through Google Forms or Microsoft Forms. No Flask and Lamp account is needed. If a form asks the other parent to sign in, offer paper or email.
 
 For a tutor, [prepare a handover](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#prepare-an-educator-handover-without-sharing-a-login) with selected work and a specific question. Send it yourself without giving anyone your login. Educators can [try a sample pack and a correction](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/provider-pilot.md).
 
@@ -79,7 +81,7 @@ For a tutor, [prepare a handover](https://github.com/nissifield/flask-and-lamp/b
 
 [Parent](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/parent.md) · [Learner](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/learner.md) · [Educator](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/educator.md) · [Administrator](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/administrator.md) · [Troubleshooting](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/help.md)
 
-These [draft guides](https://github.com/nissifield/flask-and-lamp/pull/144) cover RC2. Follow the setup instructions for the version you downloaded.
+These [draft guides](https://github.com/nissifield/flask-and-lamp/pull/144) cover RC2. If you downloaded **main**, start with the [guide in this folder](docs/README.md).
 
 - **Weekly planner only.** On a separate Linux test account with Python 3.10 or newer, open the extracted RC2 folder in a terminal. Run `python3 parent/dashboard.py` and open the [private link](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#open-a-private-session) it displays. Keep the terminal open.
 - **Classroom.** For a new RC2 installation, follow the [Ubuntu checklist](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/ubuntu-setup.md) and [guided setup](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/first-run.md). Use a Git checkout for recovery. Verify the HTTPS certificate before signing in. Stop if the browser shows a warning.
@@ -112,13 +114,14 @@ With a compatible setup, the [parent app](docs/android.md) and [My Lamp](docs/my
 
 - Keep the classroom on your private network. Never forward its ports to the internet. Keep personal files out of the shared resource library. Keep independent households on separate installations.
 - Adults decide how to assess work. The RC2 planner can record a [private note about AI assistance](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#record-an-optional-declaration-about-assistance). It does not send submissions to an AI service for marking.
+- [Check what to leave out of a support request](docs/private-sharing.md).
 - **Back up the classroom, planner and offline evidence separately.** Keep readable exports private. Protect evidence backups with a passphrase and keep original photos separately. [Practise restoring fictional records](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/recovery.md) before relying on a backup.
 
 ## What’s next
 
-- **Education partners.** We plan to make it easier to find educators, receive lesson packs and assessments, and arrange tutoring. Families will choose what to share.
+- **Education partners.** We’re exploring [independent resource repositories](https://github.com/nissifield/flask-and-lamp/issues/196) and easier ways to arrange tutoring. Families will choose what to share.
 - **Forms and review packs.** We’re exploring [regional defaults, editable Word and PDF forms](https://github.com/nissifield/flask-and-lamp/issues/149) and a guided review pack. A [Word export prototype](https://github.com/nissifield/flask-and-lamp/pull/154) is under review.
-- **Optional hosted service (SaaS).** We plan to offer a hosted classroom for families who prefer to skip server setup and maintenance. The free, self-hosted option will remain available.
+- **Optional hosting.** A hosted classroom is a long-term idea for families who prefer to skip server maintenance. The self-hosted option stays free.
 - **Decentralised Education and Family Sovereignty.** The [long-term roadmap](https://github.com/nissifield/flask-and-lamp/issues/135) covers portable records, independent recovery, signed curriculum packs and optional verification of portfolios. Families, churches and co-ops could run their own hubs and exchange approved resources privately. Joining a network would be optional.
 
 ## Get involved
