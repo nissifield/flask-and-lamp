@@ -45,6 +45,12 @@ footer { color: var(--muted, #486459); padding: 2rem 0; font-size: .9rem }
   .hero img { width: 32% }
   header { font-size: 1rem }
 }
+@media screen and (max-width: 42rem) {
+  header { padding: .85rem 0; gap: .35rem .6rem }
+  header > nav, header > a:not(.brand) { order: 1; flex-basis: 100% }
+  header > nav { gap: .2rem 1.2rem }
+  header nav a, header > a:not(.brand) { display: flex; align-items: center; gap: .3rem; min-height: 44px }
+}
 @media (max-width: 37rem) {
   .hero { display: block }
   .hero img { display: none }

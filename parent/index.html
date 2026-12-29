@@ -22,7 +22,7 @@
 </div>
 <div id="workspace" hidden>
 <div class="intro"><div><strong>Parent workspace</strong><h1>Family planner</h1>
-<p>Edits save as drafts. Review and confirm each control before it affects a device.</p></div>
+<p>Plan lessons and keep track of progress. Device rules stay as drafts until you confirm them.</p></div>
 <div><span id="mode-badge" class="badge">Drafts only</span><p id="saved" role="status"></p></div></div>
 <div id="message" role="status" tabindex="-1"></div>
 <dialog id="worksheet" aria-labelledby="worksheet-title" aria-describedby="worksheet-context worksheet-note">
@@ -223,9 +223,10 @@
 <section>
 <h2>Household</h2>
 <nav id="people" aria-label="Profiles"></nav>
+<p id="profile-hint">Start with a nickname for each learner. You can plan without connecting a device.</p>
 <form id="add-person">
 <label for="person">New profile</label>
-<input id="person" required maxlength="48" placeholder="E.g. Shared tablet">
+<input id="person" required maxlength="48" placeholder="e.g. Alex or Shared tablet">
 <button class="primary">Add profile</button>
 </form>
 </section>
@@ -295,13 +296,19 @@
 </details>
 </section>
 <section id="empty">
-<h2>Start with one device</h2>
-<ol><li>Add a profile for a person or a shared device.</li>
-<li>Match a device to its address in Wi-Fi settings.</li>
-<li>Try a schedule or a list and check the result below.</li></ol>
+<h2>Your first week</h2>
+<ol class="first-week">
+<li><b>Add a profile</b> for a learner under Household.</li>
+<li>Open <b>Plan my week</b> to choose the days and add an activity.</li>
+<li>Use <b>Learning plan and progress</b> to set a goal and record what happened.</li>
+</ol>
+<details>
+<summary>Optional device controls</summary>
+<p>For internet rules, add a profile for a person or a shared device. Match the device address in Wi-Fi settings, then preview a schedule or list.</p>
 <p id="count"></p>
 <button type="button" id="refresh-empty">Refresh devices</button>
 <p id="empty-status" role="status"></p>
+</details>
 </section>
 <div id="profile" hidden>
 <section>

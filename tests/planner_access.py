@@ -21,6 +21,27 @@ def sample():
         dict(name="Lou", goals=[], devices=[], lists=[], pauses=[])], lists=[]))
 
 
+def first_profile(page):
+    server, link = start()
+    try:
+        page.goto(link)
+        expect(page.locator("#profile-hint")).to_be_visible()
+        page.fill("#person", "Alex")
+        page.press("#person", "Enter")
+        expect(page.locator("#jump-to")).to_be_focused()
+        expect(page.locator("#week-panel > summary")).to_be_in_viewport()
+        expect(page.locator("#profile-hint")).to_be_hidden()
+        page.fill("#person", "Sam")
+        page.press("#person", "Enter")
+        expect(page.locator("#heading")).to_be_focused()
+        expect(page.locator("#heading")).to_have_text("Sam")
+        page.click("#logout")
+        expect(page.locator("#workspace")).to_have_count(0)
+    finally:
+        server.terminate()
+        server.wait()
+
+
 def check(page, directory):
     path = Path(directory) / ".local/share/flask-and-lamp/parent/plan.json"
     path.parent.mkdir(mode=0o700, parents=True)
@@ -138,6 +159,8 @@ if __name__ == "__main__":
     with sync_playwright() as pw, tempfile.TemporaryDirectory() as home:
         browser = pw[os.getenv("LAMP_BROWSER", "chromium")].launch()
         page = browser.new_page(viewport=dict(width=320, height=760))
+        with tempfile.TemporaryDirectory() as empty, patch.dict(os.environ, HOME=empty):
+            first_profile(page)
         with patch.dict(os.environ, HOME=home):
             check(page, home)
         browser.close()

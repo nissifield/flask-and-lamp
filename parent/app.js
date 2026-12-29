@@ -403,7 +403,7 @@ submit('add-person', () => update(d => {
   d.people.push({name: el('person').value, devices: [], pauses: [], lists: []});
 }, plan.people.length, () => {
   el('add-person').reset();
-  el('heading').focus();
+  el(plan.people.length === 1 ? 'jump-to' : 'heading').focus();
 }));
 el('rename').onclick = () => {
   const name = prompt('Profile name', plan.people[selected].name);
@@ -2247,7 +2247,7 @@ function render() {
     el('choices').append(label);
   });
   if (!plan.lists.length) el('choices').append(button('+ Create a shared list', () => edit(-1)));
-  el('empty').hidden = !!person;
+  el('empty').hidden = el('profile-hint').hidden = !!person;
   el('profile').hidden = !person;
   renderDevices(person);
   showWeekly();
