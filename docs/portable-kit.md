@@ -1,0 +1,96 @@
+# Bring the classroom home on a USB drive
+
+This developer preview prepares a **new blank classroom** on a Linux computer that
+already has the required tools. It does not move family records, install Linux,
+download learning channels or set up optional services. Keep the original ZIP
+on the drive. Run the classroom from an extracted copy on the computer.
+
+## Before you start
+
+- Use the [Linux setup guide](ubuntu-setup.md) to prepare the computer with
+  Python 3.10 or later, rootless Podman, podman-compose 1.6.0, curl and a shell.
+  You also need a ZIP extractor and a browser. Preparing them may require internet access.
+- Match the computer's processor to the kit. Local testing covers Linux x86-64.
+  ARM64 still needs a separate build and a real device test.
+- Leave room for the ZIP, extracted files, installed images, lessons and backups.
+  Confirm the free space in both the installation folder and Podman's storage.
+- This is a private rehearsal. Do not publish or redistribute the bundle until
+  the [rights review](permissions.md) covers the final ZIP, container layers,
+  credits and corresponding source. No signed installer is available.
+
+## Helper — make the kit
+
+Use a trusted, reviewed Git revision. Inspect the files to be distributed first.
+Only committed project files go into the ZIP. Never commit family data or secrets.
+Check that the two exact images pinned in compose.yaml are already available
+locally under your own Podman account. The builder never pulls missing images.
+
+```sh
+python3 -B classroom/portable.py build ../classroom-kit.zip
+```
+
+Save the printed revision, processor type and SHA-256 value separately. Send the
+value to the receiving adult through an independently trusted channel. The
+manifest inside the ZIP lists file hashes, original registry pins and local
+image IDs. These checks detect damage. They cannot establish who made the ZIP.
+
+## Helper — check the copy before anyone opens it
+
+Compare the **whole** value below to the one obtained separately. Stop if it
+differs or the source is uncertain. Do this before extracting or running code.
+
+```sh
+sha256sum classroom-kit.zip
+```
+
+Extract into an empty folder on the computer. Open the Flask-and-Lamp folder.
+Use the setup wizard and choose a blank classroom. Helpers can check the files
+and load the images separately from that folder.
+
+```sh
+python3 -B classroom/portable.py verify
+python3 -B classroom/portable.py load
+```
+
+Loading checks the complete kit first. It imports only the two local images.
+It never starts services, removes a volume or creates a login. Compose uses the
+exact local image IDs with downloads disabled. Use the same regular Linux
+account for the setup guide. If a copy fails, check free space, verify the ZIP
+again and extract into a new folder. Keep existing classroom files and volumes.
+Do not reset them or set up another classroom over them.
+
+## What to keep for a replacement computer
+
+The installer restores no records. Before replacing a computer, have a helper
+use the [recovery guide](recovery.md). Keep the following items independently
+of the original computer.
+
+- Keep the matching ZIP and its trusted checksum, plus a record of the operating
+  system, processor, Podman and Compose versions. Retain the host installers
+  and their dependencies separately where their terms allow.
+- Save protected copies of the classroom and HTTPS volumes. Store planner
+  exports, evidence files, work samples and photo originals separately. Keep
+  private recovery keys and passphrases away from the drive.
+- Keep a paper recovery checklist. Record a few dates and lesson results to
+  compare after restoring. Confirm the restored classroom, planner and evidence
+  agree before relying on the new computer.
+
+A missing image needs a verified replacement. A missing decryption key can
+make its protected data unrecoverable. Keep the last good copy untouched.
+
+## How to check a build
+
+Run `python3 -B tests/portable.py` for the fixture tests. For a real rehearsal,
+use a disposable computer with empty rootless Podman storage, registry access
+blocked and no household data. Verify the copied ZIP, extract and load it.
+Check the printed revision, both image IDs and the processor in portable.json.
+Run the blank setup. Check the classroom with [the smoke test](../tests/smoke.sh)
+on both origins. Restart, check again and record the build and devices used.
+
+The initial Linux x86-64 rehearsal used Podman 6.2.1 and podman-compose
+1.6.0 with empty, isolated rootless storage. The two registries were blocked
+during import and startup. HTTP, HTTPS and a second HTTPS start with the same
+certificate passed the smoke test on loopback ports 28070 and 28071. The host
+was still connected to its network. Testing on a disconnected replacement
+computer, restoring progress from fictional records and an independent adult
+trial are still pending.
