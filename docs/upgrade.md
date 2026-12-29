@@ -74,6 +74,26 @@ leave the current classroom running. Even after a successful check, rehearse
 the protected backups, certificate and separate records before agreeing
 on downtime. Keep the previous software with its matching recovery copies.
 
+## Rehearse a host update with fictional records
+
+Use a disposable Linux test account and **two separate, trusted, clean Git checkouts**. Inspect both versions before running anything. This exercise runs their code. It requires matching Compose files and pinned images, rootless Podman, podman-compose 1.6.0, GnuPG, OpenSSL, NSS `certutil`, Playwright Chromium and free ports 8080 and 8081 on 127.0.0.46. Allow internet access for the starter books. Leave space for three classroom projects and temporary backups.
+
+From the root of this project, substitute the paths and reviewed 40-character revisions from your own records.
+
+```sh
+python3 -B tests/host_upgrade.py \
+  --current "/path/to/old-checkout" --current-id FULL_INSTALLED_COMMIT_ID \
+  --target "/path/to/candidate" --target-id FULL_REVIEWED_COMMIT_ID
+```
+
+The test creates a fictional HTTPS classroom, completes a lesson and saves a 50% quiz result. It uses temporary browser trust and makes encrypted copies with the original release. It checks that the wrong revision and a stale plan fail, and that cancelling before staging leaves both volumes absent.
+
+The candidate and rollback each use a **fresh restore of the same original snapshot**. Each time, the test checks both HTTPS ports, the original issuer, learner sign-in and sign-out, two learners’ goals, dated work and the coach’s result. Kolibri has no default IPv4 route on either restored project. The test removes its temporary projects and volumes. If interrupted, identify only the randomly named test projects before attempting cleanup.
+
+This exercise covers switching the host software on a copy. It cannot establish compatibility across container image changes, preserve edits made after the snapshot, test sudden power loss or replace an independent rehearsal on replacement hardware. Test standalone evidence files and companion apps separately.
+
+**30 December 2026 trial** · Fedora Linux 45 x86-64 with Podman 6.2.1 and podman-compose 1.6.0. A run from RC3 (`f3f7ee3`) to `130f079` and back to RC3 took 82 seconds, including preparation. The original encrypted copies were ready at 43 seconds, the candidate passed at 62 seconds and rollback passed at 82 seconds. The coach saw the saved 50% result at both stages. Kolibri logged that the `ip` command was missing during startup. The HTTPS, browser and network checks passed. These timings apply only to this small fictional example.
+
 ## Before the outage
 
 1. Record the trusted current and proposed source revisions, classroom image digests, local configuration, package versions, service units and which timers are enabled. Keep the previous release available. Compare signing and distribution records using the [release review](review.md#upgrade-and-reversal).
