@@ -6,6 +6,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 SHEETS = {
+    "family-pack": ("docs/educator-demo.html",),
     "subject": ("docs/victoria-plan.html",),
     "review": ("docs/evidence-review.html",),
     "areas": ("docs/state-review.html",),

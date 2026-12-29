@@ -1,0 +1,116 @@
+"""Round-trip a fictional lesson and a separate private draft in an offline browser."""
+import json
+import os
+from pathlib import Path
+import sys
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'classroom'))
+import provider
+
+
+def press(page, selector):
+    page.locator(selector).press('Enter')
+
+
+def downloaded(page, selector):
+    with page.expect_download() as event:
+        press(page, selector)
+    return event.value.path().read_bytes()
+
+
+def run(page):
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.on('request', lambda req: errors.append(req.url) if not req.url.startswith(('file:', 'blob:')) else None)
+    page.set_default_timeout(6000)
+    page.goto((ROOT / 'docs/educator-demo.html').as_uri())
+    page.on('dialog', lambda dialog: dialog.accept())
+    example = json.loads((ROOT / 'portal/sample-provider.json').read_text())
+    pack = downloaded(page, '#export')
+    lesson = provider.loads(pack)
+    assert lesson['lessons'] == example['lessons'][:1]
+    assert lesson['rights'] == example['rights']
+    press(page, '#blank')
+    page.set_input_files('#import', dict(name='public.json', mimeType='application/json', buffer=pack))
+    expect(page.locator('#lessonPreview')).to_contain_text('Which bridge')
+    bad = dict(lesson, privateNote='DO NOT SHARE')
+    page.set_input_files('#import', dict(name='bad.json', mimeType='application/json',
+                                         buffer=json.dumps(bad).encode()))
+    expect(page.locator('#status')).to_contain_text('Could not open')
+    expect(page.locator('#lessonPreview')).to_contain_text('Which bridge')
+    press(page, '#use')
+    expect(page.locator('#goal')).to_have_value(lesson['lessons'][0]['objective'])
+    for region in ('vic','nsw','qld','wa','sa','tas','act','nt','ph'):
+        page.select_option('#area', region)
+        expect(page.locator('#goal')).to_have_value(lesson['lessons'][0]['objective'])
+        for href in page.locator('#local a').evaluate_all('xs=>xs.map(x=>x.getAttribute("href"))'):
+            assert href.startswith('https://') or (ROOT / 'docs' / href.split('#')[0]).is_file()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        press(page, 'nav [data-step=review]')
+        for kind in ('plan','progress','checklist'):
+            page.select_option('#kind', kind)
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            if kind == 'plan':
+                page.check('[value=goal]')
+                expect(page.locator('#paper')).to_contain_text(lesson['lessons'][0]['objective'])
+            if kind == 'progress':
+                expect(page.locator('#print')).to_be_disabled()
+        press(page, 'nav [data-step=family]')
+    press(page, '#example')
+    page.fill('#privateNote', 'NEVER INCLUDE')
+    page.fill('#later', 'CHOICE TWO')
+    press(page, '#vault summary')
+    phrase = 'fictional useful test phrase'
+    page.fill('#key', phrase)
+    page.fill('#repeat', phrase)
+    draft = downloaded(page, '#save')
+    assert b'NEVER INCLUDE' not in draft and b'Learner A' not in draft
+    press(page, '#reset')
+    expect(page.locator('#privateNote')).to_have_value('')
+    for data in (draft[:-1], draft):
+        page.set_input_files('#file', dict(name='test.lamp-family',
+                                           mimeType='application/octet-stream', buffer=data))
+        page.fill('#key', phrase)
+        press(page, '#open')
+        if data != draft:
+            expect(page.locator('#saved')).to_contain_text('Could not open')
+            expect(page.locator('#privateNote')).to_have_value('')
+    expect(page.locator('#privateNote')).to_have_value('NEVER INCLUDE')
+    expect(page.locator('#key')).to_have_value('')
+    press(page, 'nav [data-step=review]')
+    for kind in ('agreement', 'form'):
+        page.select_option('#kind', kind)
+        page.check('[value=recipient]')
+        expect(page.locator('#paper')).to_contain_text('Example School')
+        expect(page.locator('#paper')).not_to_contain_text('NEVER INCLUDE')
+    page.select_option('#kind', 'letter')
+    page.check('[value=recipient]')
+    letter = downloaded(page, '#text')
+    assert b'Example School' in letter and b'Learner A' not in letter
+    page.select_option('#kind','progress')
+    expect(page.locator('#choices :checked')).to_have_count(0)
+    page.check('[value=first]')
+    paper = downloaded(page, '#text')
+    assert b'Sketch A' in paper and b'NEVER INCLUDE' not in paper and b'CHOICE TWO' not in paper
+    page.emulate_media(media='print')
+    assert 'Sketch A' in page.locator('body').inner_text()
+    assert 'NEVER INCLUDE' not in page.locator('body').inner_text()
+    page.emulate_media(media='screen')
+    press(page, 'nav [data-step=lesson]')
+    assert downloaded(page, '#export') == pack
+    press(page, 'nav [data-step=family]')
+    page.select_option('#area','vic')
+    expect(page.locator('#privateNote')).to_have_value('')
+    expect(page.locator('#first')).to_have_value('')
+    assert not errors, errors
+
+
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        browser = pw[os.getenv('LAMP_BROWSER', 'chromium')].launch()
+        run(browser.new_page(viewport={'width': 320, 'height': 780}, offline=True))
+        browser.close()
+    print('Educator lesson, nine locations, selected outputs and draft recovery passed')

@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Educator preview · Flask and Lamp</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:#f5f3ec;color:#163e39;font:17px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header{background:#153f39;color:#fff;padding:17px 4%}
+header div,main{max-width:1100px;margin:auto}
+header div,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header div{justify-content:space-between}header b{font: bold 24px Georgia}header small{color:#ffde9b}
+main{padding:24px 20px 40px}nav,.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+nav button{border-radius:10px}button,a{font:inherit;font-weight:650;color:#0c574c}
+button{padding:.65em 1em;background:white;border:1px solid #72958a;border-radius:9px;cursor:pointer;min-height:44px}
+.primary,[aria-current]{color:white;background:#10564b;border-color:#10564b}
+button:hover{box-shadow:0 0 0 2px #99b9a8}
+:focus-visible{outline:3px solid #b1550a;outline-offset:3px}
+h1,h2,h3,p{margin:.45em 0}h1,h2{font:normal clamp(29px,4vw,45px)/1.13 Georgia,serif;letter-spacing:-.02em}
+h2{font-size:28px}h3{font-size:1.08em}section,details,article,aside{padding:22px;border:1px solid #ccd9d0;background:white;border-radius:16px;margin-top:16px}
+article{background:#f5faf6}aside,.warm{background:#fff0cb;border:0}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;margin:15px 0}
+.hero{background:#e4efe8;padding:26px;border-radius:16px;display:grid;grid-template-columns:3fr 2fr;gap:18px;align-items:center}
+.hero svg{width:100%;max-height:195px}
+.kicker{font-size:.8em;letter-spacing:.09em;text-transform:uppercase;font-weight:750;color:#306256}
+label,summary{font-weight:650}summary{cursor:pointer}
+input,select,textarea{display:block;max-width:100%;width:100%;padding:10px;border:1px solid #78988d;color:#163e39;background:#fff;border-radius:7px;font:normal 1rem/1.4 system-ui;margin-top:4px}
+textarea{resize:vertical;min-height:82px}input[type=checkbox]{display:inline;width:1.15em;height:1.15em;vertical-align:middle;accent-color:#10564b}
+small,.hint{font-size:.9em;color:#405f5a}.spaced{margin:1em 0}.copy{white-space:pre-wrap}
+#status{font-weight:650;color:#713407;margin:.4em 0}fieldset{border:0;min-width:0;padding:0;margin:0}
+#paper h3{margin-top:1em}#paper p{white-space:pre-wrap}#paper{background:white}
+@media(max-width:680px){nav,.grid,.hero{grid-template-columns:minmax(0,1fr)}nav{gap:6px}main,section,article,details,.hero,aside{padding:12px}.hero svg{display:none}body{font-size:16px}button{padding:.6em .75em}}
+@page{margin:16mm}
+@media print{body{background:white;color:black;font:11pt/1.35 system-ui}header,nav,.screen,main>section:not(#review),#review>*:not(#paper),main>details{display:none!important}
+main,#review,#paper{display:block!important;margin:0;padding:0;border:0}h2{font-size:19pt}h2,h3{break-after:avoid}p{orphans:3;widows:3}}
+</style>
+</head>
+<body>
+<header><div><b>Flask and Lamp</b><small>Educator preview &nbsp; / &nbsp; Offline • Fictional records only</small></div></header>
+<main>
+<noscript>Enable JavaScript to use this local preview.</noscript>
+<nav aria-label="Demonstration steps">
+<button data-step="lesson">1 &nbsp; Share a lesson</button><button data-step="family">2 &nbsp; Record learning</button><button data-step="review">3 &nbsp; Prepare paperwork</button>
+</nav>
+<div class="screen" id="status" role="status"></div>
+<section id="lesson">
+<div class="hero"><div>
+<div class="kicker">From an educator to a family</div>
+<h1 tabindex="-1">One lesson. Many homes.</h1>
+<p>Try the paper bridge example or prepare one original lesson. A family can print it, record what happened and choose what to share.</p>
+<button class="primary" id="sample">Try the paper bridge</button> <button id="blank">Start blank</button>
+</div>
+<svg viewBox="0 0 400 265" role="img" aria-labelledby="bridge-title" xmlns="http://www.w3.org/2000/svg">
+      <title id="bridge-title">A folded paper bridge spans two books and supports pencils.</title>
+      <defs>
+        <g id="book" stroke="#193e34" stroke-width="2.5" stroke-linejoin="round">
+          <path fill="#4f8476" d="M0 43 54 4h73v68L76 111H0Z"/>
+          <path fill="#fffae9" d="M4 46h70l49-37v58l-49 37H4Z"/>
+          <path fill="#efdbb2" d="M74 46 123 9v58l-49 37Z"/>
+          <path fill="#356657" d="M0 43 54 4h73L76 46H0Z"/>
+          <path stroke="#c29c6c" stroke-width="1.5" d="M9 58h60m-60 9h45m-45 9h60m-60 10h54m-54 9h60"/>
+        </g>
+        <g id="pencil" stroke="#193e34" stroke-width="1.8" stroke-linejoin="round">
+          <path fill="#edb553" d="M0 0h98v10H0Z"/>
+          <path fill="#d58461" d="M0 0h13v10H0Z"/>
+          <path fill="#fff6d9" d="M98 0 115 5 98 10Z"/>
+          <path fill="#193e34" d="m108 3 7 2-7 2Z"/>
+        </g>
+      </defs>
+      <ellipse cx="197" cy="219" rx="189" ry="24" fill="#b6d1c0"/>
+      <use href="#book" x="15" y="118"/>
+      <use href="#book" x="257" y="118"/>
+      <g stroke="#193e34" stroke-width="2" stroke-linejoin="round">
+        <path fill="#fcfaf2" d="M62 161h239l51-40H113Z"/>
+        <path fill="#e69870" d="m62 161 10-27h239l-10 27Zm19-15 10-27h239l-10 27Zm19-15 10-27h239l-10 27Z"/>
+        <path fill="#fff7df" d="m72 134 9 12h239l-9-12Zm19-15 9 12h239l-9-12Zm19-15 9 12h239l-9-12Z"/>
+      </g>
+      <use href="#pencil" transform="translate(194 60) rotate(127)"/>
+      <use href="#pencil" transform="translate(231 65) rotate(127)"/>
+      <use href="#pencil" transform="translate(268 70) rotate(127)"/>
+    </svg>
+</div>
+<div class="grid">
+<div><h2>For an educator</h2><p>Include what to teach, what a family needs and how to check understanding. Keep all personal details out.</p></div>
+<div><h2>For a parent</h2><label>Open a trusted single-lesson pack<input id="import" type="file" accept=".json"></label><small>Preview the publisher and rights yourself. No files are uploaded.</small></div>
+</div>
+<details id="editor"><summary>Prepare or edit a lesson</summary>
+<p>Only use material you have permission to share. Use plain text without contact details or web links.</p>
+<div id="publicFields" class="grid"></div>
+</details>
+<article id="lessonPreview"></article>
+<p class="hint">The lesson file includes only the public lesson and its rights statement. The private family draft stays separate.</p>
+<div class="row"><button id="export">Download lesson pack</button><button id="sheet">Print learner page</button><button class="primary" id="use">Use with a family →</button></div>
+<details><summary>How can my organisation help?</summary>
+<p>Start with one original lesson, a short parent guide or an offer to review a draft. Agree on ownership, credit and permission to print and redistribute before sharing a file.</p>
+<label>How could you help?<select id="role"><option>Share an original lesson</option><option>Write a parent guide</option><option>Review a curriculum unit</option><option>Discuss a curriculum partnership</option></select></label>
+<p>Download a short reply and send it yourself to the person who invited you. Leave out learner information.</p>
+<button id="interest">Save an unsent reply</button></details>
+</section>
+<section id="family" hidden>
+<div class="kicker">One learner · One reporting period</div>
+<h1 tabindex="-1">What did the learner do?</h1>
+<p>Start a fresh draft for each learner. A plan shows intent. Add observations only after the activity.</p>
+<div class="grid"><label>Where will you report?<select id="area"></select></label>
+<div><label>Fictional learner reference<input id="alias" maxlength="70" placeholder="Learner A"></label></div></div>
+<aside id="local"></aside>
+<div class="row spaced"><button id="copy">Use the lesson goal and task</button><button id="example">Load fictional observations</button></div>
+<div id="planFields" class="grid"></div>
+<h2>What changed?</h2>
+<p>Keep the original and the later attempt separately. Use folder labels to refer to work samples. Attach the actual files yourself after review.</p>
+<div class="grid" id="results"></div>
+<details id="more"><summary>School arrangements and application notes</summary><div id="schoolFields" class="grid"></div></details>
+<div class="row spaced"><button class="primary" data-step="review">Choose what to share →</button><button id="reset">Clear family draft</button></div>
+</section>
+<section id="review" hidden>
+<div class="screen"><div class="kicker">Parent review</div>
+<h1 tabindex="-1">Prepare one copy</h1>
+<p>Check the school or authority’s current form. This preview prepares supporting notes. It cannot register a child, certify coverage, issue grades or send a report.</p>
+<label>Document<select id="kind"></select></label>
+<div class="grid" id="choices"></div>
+<div id="check" class="warm" role="status"></div>
+<div class="row spaced"><button class="primary" id="print">Print or save PDF</button><button id="text">Download editable text</button><button data-step="family">Edit answers</button></div>
+<small>Printed and downloaded copies are unencrypted. Check every page. Turn browser headers and footers off to keep local paths private.</small></div>
+<article id="paper"></article>
+</section>
+<details class="screen" id="vault"><summary>Save or reopen a private family draft</summary>
+<p id="saved" role="status">Nothing saved. Closing the tab loses unsaved edits.</p>
+<p>Each encrypted file keeps one location, family answers and private notes. Save the educator lesson separately. Keep a unique passphrase of at least 14 characters separately. It cannot be reset.</p>
+<fieldset id="lock"><div class="grid"><label>Passphrase<input id="key" type="password" autocomplete="new-password" maxlength="256"></label>
+<label>Repeat to save<input id="repeat" type="password" autocomplete="new-password" maxlength="256"></label></div>
+<button id="save">Save encrypted draft</button>
+<label class="spaced">Existing .lamp-family file<input type="file" id="file" accept=".lamp-family"></label>
+<button id="open">Open draft</button></fieldset></details>
+<p class="screen hint">Christian-inspired • Families choose their materials • No account required • No automatic uploads</p>
+</main>
+<script>
+'use strict';
+const sample = {
+  "schema": 1,
+  "id": "paper-bridges-demo",
+  "version": "1.0.0",
+  "publisher": "Example Learning Club",
+  "title": "Which bridge holds more?",
+  "rights": "Fictional demonstration. Check permissions before sharing outside the test group.",
+  "lessons": [
+    {
+      "id": "compare-two-shapes",
+      "title": "Which bridge holds more?",
+      "objective": "Use a fair test to compare a flat sheet with a folded one.",
+      "instructions": "Rest a sheet across two books. Add pencils one by one. Record how many stay on the bridge. Repeat with folded paper and keep the gap the same.",
+      "materials": [
+        "Two similar sheets of paper",
+        "Two books",
+        "Six pencils"
+      ],
+      "assessment": [
+        "Which test held more pencils?",
+        "What did you keep the same?"
+      ]
+    }
+  ],
+  "tutoring": []
+};
+const $ = id => document.getElementById(id);
+function node(tag,text,parent) {
+  const item=document.createElement(tag);
+  item.textContent=text;
+  parent.append(item);
+  return item;
+}
+function saveFile(name,body,type='text/plain;charset=utf-8') {
+  const a=document.createElement('a');
+  a.download=name;
+  a.href=URL.createObjectURL(new Blob([body],{type}));
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function fields(box,rows) {
+  for (const [id,label,max,multi] of rows) {
+    const wrap=node('label',label,$(box));
+    const el=node(multi?'textarea':'input','',wrap);
+    el.id=id;
+    el.maxLength=max;
+    el.autocomplete='off';
+  }
+}
+const publicRows=[['publisher','Publisher',100],['unit','Pack ID · lowercase letters, numbers or hyphens',64],
+ ['edition','Edition · e.g. 1.0.0',20],['title','Lesson title',160],['objective','Learning goal',400,true],
+ ['instructions','Activity instructions',4000,true],['materials','Materials · one per line',6030,true],
+ ['assessment','Questions · one per line',15025,true],['rights','Credit and permission to share',500,true]];
+fields('publicFields',publicRows);
+function lines(id){return $(id).value.split('\n').map(x=>x.trim()).filter(Boolean)}
+function pack(){
+  const title=$('title').value.trim();
+  return {schema:1,id:$('unit').value.trim(),version:$('edition').value.trim(),publisher:$('publisher').value.trim(),
+    title,rights:$('rights').value.trim(),tutoring:[],lessons:[{id:lessonId,title,objective:$('objective').value.trim(),
+    instructions:$('instructions').value.trim().replace(/\s*\n\s*/g,' '),materials:lines('materials'),assessment:lines('assessment')}]};
+}
+function exact(o,names){
+  const keys=names.split(' ');
+  return o && typeof o==='object' && !Array.isArray(o) &&
+    Object.keys(o).length===keys.length && keys.every(key=>Object.hasOwn(o,key));
+}
+function validPack(p){
+  const id=x=>typeof x==='string' && /^[a-z][a-z0-9-]{0,63}$/.test(x);
+  const clean=(x,n)=>typeof x==='string' && x.trim() && x.length<=n &&
+    !/[<>@]|:\/\/|\b(?:mailto|javascript|data|file|tel|sms):|\bwww\.|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b|\b(?:\d[ .()-]*){9}|\b(?:bearer\s+|password|secret|token|api[ _-]?key|private[ _-]?key)\b|\b(?:learner|student|child|name|address|phone|dob|grade|score|answer|correct|solution)(?:[ _-]?(?:name|id|key))?\s*[:=]|\b(?:gh[pousr]_|github_pat_|sk-)[a-z0-9_-]{12,}|(?:\d{1,3}\.){3}\d{1,3}|[\p{C}\p{Zl}\p{Zp}]/iu.test(x.normalize('NFKC'));
+  const list=(xs,n,max)=>Array.isArray(xs) && xs.length<=n && xs.every(x=>clean(x,max));
+  if(!exact(p,'schema id version publisher title rights lessons tutoring') || p.schema!==1 || !id(p.id) ||
+    typeof p.version!=='string'|| !/^(0|[1-9]\d{0,5})(\.(0|[1-9]\d{0,5})){2}$/.test(p.version) ||
+    !clean(p.publisher,100)|| !clean(p.rights,500)||!clean(p.title,160)|| !list(p.tutoring,0,0)||
+    !Array.isArray(p.lessons)||p.lessons.length!==1)return false;
+  const l=p.lessons[0];
+  return exact(l,'id title objective instructions materials assessment') && id(l.id) && l.title===p.title &&
+    clean(l.objective,400)&&clean(l.instructions,4000)&&list(l.materials,30,200)&&list(l.assessment,25,600);
+}
+let lessonId='activity',revision=0,edited=false;
+function showLesson(target){
+  const p=pack(),l=p.lessons[0];
+  target.replaceChildren();
+  node('div',p.publisher+'  ·  '+p.version,target).className='kicker';
+  node('h2',l.title||'Your lesson preview',target);
+  for(const [heading,body] of [['Goal',l.objective],['Gather',l.materials.join(' • ')],['Try it',l.instructions],['Discuss',l.assessment.join('\n')],['Rights',p.rights]]) {
+    if(body){node('h3',heading,target);node('p',body,target).className='copy'}
+  }
+}
+function fillLesson(p){
+  if(edited && !confirm('Replace the current lesson? Save any changes first. Family records stay separate.'))return;
+  const l=p?.lessons[0];
+  lessonId=l?.id||'activity';
+  const data={...p,...l,edition:p?.version||'1.0.0',unit:p?.id};
+  for(const [id] of publicRows)$(id).value=Array.isArray(data[id])?data[id].join('\n'):data[id]||'';
+  revision++;
+  edited=false;
+  $('status').textContent='';
+  $('editor').open=!p;
+  showLesson($('lessonPreview'));
+}
+$('publicFields').oninput=()=>{revision++;edited=true;showLesson($('lessonPreview'))};
+$('sample').onclick=()=>{fillLesson(sample);$('lessonPreview').scrollIntoView({block:'center'})};
+$('blank').onclick=()=>{fillLesson(null);$('publisher').focus()};
+$('import').onchange=async e=>{
+  const f=e.target.files[0], before=revision;
+  e.target.value='';
+  if(!f)return;
+  try{
+    if(f.size>131072)throw Error();
+    const p=JSON.parse(await f.text());
+    if(!validPack(p)||before!==revision)throw Error();
+    fillLesson(p);
+    $('lessonPreview').scrollIntoView({block:'center'});
+  }catch{message('Could not open this file. Choose a single lesson exported by this tool. Check the file and try again.')}
+};
+function message(s){$('status').textContent=s;$('status').scrollIntoView({block:'center'})}
+function ready(){
+  if(validPack(pack()) && new Blob([JSON.stringify(pack())]).size<=131072)return true;
+  message('Check each lesson field, ID, edition and rights. Use plain text without links, personal details or keys.');
+  $('editor').open=true;
+  return false;
+}
+$('export').onclick=()=>{
+  if(!ready()||!confirm('Check all public lesson text, permission and credits. Save this lesson for manual review?'))return;
+  saveFile(pack().id+'-'+pack().version+'.json',JSON.stringify(pack()),'application/json');
+  edited=false;
+  message('Lesson download requested. Check Downloads before sharing. Keep family records separate.');
+};
+$('interest').onclick=()=>saveFile('educator-reply.txt','Hello,\n\nI would like to help with Flask and Lamp. My interest is to '+$('role').value.toLowerCase()+'. Could we arrange a short video call to discuss the audience, review process, credit and permission to share?\n\nThank you.');
+
+// Keep official links separate from the data a parent decides to print.
+const places={
+ vic:['Victoria','Describe the approach, when and where learning happens, resources and relevant learning areas. Check all eight areas, any exemptions and partial enrolment. Use the full planner for the whole program.','Learning plan notes','Selected review evidence','https://www2.vrqa.vic.gov.au/develop-home-education-learning-plan'],
+ nsw:['New South Wales','Use the applicable NESA stage and syllabus. Show how you adapt teaching and record progress. Check the transition to the new Requirements for applications from 1 January 2027.','Registration program notes','Renewal and visit notes','https://www.nsw.gov.au/education-and-training/home-schooling/requirements-home-schooling'],
+ qld:['Queensland','Check your registration letter and approved reporting form. Prepare dated comparisons, a written account of progress and the next program if continuing. Confirm which samples to supply.','Program summary notes','Annual progress notes','https://education.qld.gov.au/schools-and-educators/other-education/Pages/reporting.aspx'],
+ wa:['Western Australia','Check registration with the regional office. Bring your education program and examples of progress to the moderator meeting. Discuss curriculum links and adjustments.','Education program notes','Moderator meeting notes','https://www.education.wa.edu.au/en/what-to-expect-at-your-home-education-evaluation-meeting'],
+ sa:['South Australia','Request the application and check school enrolment and exemption arrangements. Prepare your learning program, social opportunities and progress for review.','Exemption planning notes','Home review notes','https://www.sa.gov.au/topics/education-and-learning/schools/alternative-schooling/home-education'],
+ tas:['Tasmania','Check the current registration pack and Home Education Standards. Prepare the program for a visit. For renewal, check the current Home Education Summary and Program (HESP).','Home Education Program notes','Renewal and HESP notes','https://oer.tas.gov.au/home-education-registration/register-for-home-education/'],
+ act:['Australian Capital Territory','Check the application and supporting documents. Distinguish the initial Statement of Intent, the annual report for each child and the Written Statement for renewal.','Statement of Intent notes','Home Education Report notes','https://www.act.gov.au/education-and-training/find-a-school-and-enrol/home-education-home-schooling'],
+ nt:['Northern Territory','Check the current application, approved planning documents and curriculum requirements. Retain evidence against the approved program and check annual reapplication dates.','Teaching and learning program notes','Evidence and reapplication notes','https://nt.gov.au/learning/primary-and-secondary-students/home-education'],
+ ph:['Philippines','Confirm an authorised school, its enrolment process, Homeschooling Form, supporting documents and agreement with the coordinator. Ask about required competencies, assessments and portfolio dates. The 2022 order describes quarterly portfolios. Check how the school applies the 2026 three-term calendar.','Learning plan · Plano sa pagkatuto','School portfolio · Portfolio ng mag-aaral','https://www.deped.gov.ph/wp-content/uploads/2022/01/DO_s2022_001.pdf#page=11']
+};
+const planRows=[['period','Year level and reporting period',140],['areaName','Learning area',140],['goal','Learning goal or school competency',500,true],['task','Planned activity and resources',11000,true],['support','When, where and how to teach',1000,true],['measure','How to check learning',15025,true]];
+const resultRows=[['actual','Date and activity completed',800,true],['first','Original work · date and sample reference',1000,true],['later','Later work · date and sample reference',1000,true],['observe','Adult observation and support given',1000,true],['reflection','Learner reflection',800,true],['feedback','Adviser feedback and next steps',1000,true],['privateNote','Private reminder · never printed',800,true]];
+const schoolRows=[['recipient','School or office and addressee',200],['reason','Reason for the request',800,true],['arrangements','Agreed schedule and arrangements',800,true],['due','Confirmed assessment and review dates',250],['contactPlan','How the adviser and family will communicate',700,true],['roles','Parent, learner and school responsibilities',900,true],['next','Next program or adjustments',1000,true],['attachments','Supporting documents to attach separately',700,true]];
+fields('planFields',planRows);fields('results',resultRows);fields('schoolFields',schoolRows);
+const rows=[['alias','Learner reference',70],...planRows,...resultRows,...schoolRows];
+const labels=Object.fromEntries(rows.map(([k,l])=>[k,l]));
+const groups={
+ plan:['alias','period','areaName','goal','task','support','measure','arrangements','due','contactPlan','next'],
+ progress:['alias','period','areaName','goal','actual','first','later','observe','reflection','feedback','next','attachments'],
+ form:['recipient','alias','period','reason','attachments'],
+ agreement:['recipient','alias','period','roles','arrangements','contactPlan','due','measure'],
+ letter:['recipient','alias','period','reason','arrangements','attachments'],
+ checklist:['alias','recipient','period','due','arrangements','attachments']
+};
+const names=Object.keys(places);
+for(const [id,[name]] of Object.entries(places))$('area').add(new Option(id==='ph'?name:'Australia · '+name,id));
+let locationCode=names.includes(location.hash.slice(1))?location.hash.slice(1):'vic';
+let familyRev=0, dirty=false;
+function current(){return Object.fromEntries(rows.map(([id])=>[id,$(id).value]))}
+function hasWork(){return rows.some(([id])=>$(id).value)}
+function changed(){
+  familyRev++;
+  dirty=true;
+  $('saved').textContent='Unsaved changes in this tab. Save again before closing.';
+  $('paper').replaceChildren();
+  $('check').replaceChildren();
+  $('choices').replaceChildren();
+}
+function promptLink(parent,title,url){
+  const link=node('a',title,parent);
+  link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+}
+function setRegion(code){
+  locationCode=code;
+  $('area').value=code;
+  const [name,info,plan,progress,url]=places[code];
+  const box=$('local');
+  box.replaceChildren();
+  node('h2',name,box);
+  node('p',info,box);
+  const links=node('div','',box);links.className='row';
+  promptLink(links,'Official guidance ↗',url);
+  if(code==='ph')promptLink(links,'Calendar guidance ↗','https://ozamiz.deped.gov.ph/wp-content/uploads/2026/04/DM-208-S.-2026.pdf');
+  else if(window===top){
+    if(code==='vic')promptLink(links,'Full Victorian plan and Word tool','victoria-plan.html');
+    else promptLink(links,'Full local application and review worksheets','state-review.html#'+code);
+    promptLink(links,'Choose evidence and photos','evidence-review.html');
+  }
+  $('kind').replaceChildren(new Option(plan,'plan'),new Option(progress,'progress'));
+  if(code==='ph'){
+    $('kind').add(new Option('Letter of intent · Draft','letter'));
+    $('kind').add(new Option('Homeschooling Form · Preparation','form'));
+    $('kind').add(new Option('Program agreement · Discussion notes','agreement'));
+    const note=node('p','Use the school’s forms for names, learner numbers, proof of eligibility and signatures. Discuss the agreement with the learner and the school. ',box);
+    promptLink(note,'DepEd samples · Annexes 1–4 ↗',url.split('#')[0]+'#page=22');
+  }
+  $('kind').add(new Option('Parent checklist · Keep privately','checklist'));
+  $('areaName').placeholder=code==='ph'?'Larangan ng pagkatuto':'Subject or learning area';
+  $('goal').placeholder=code==='ph'?'Confirm the competency with your school':'Describe the learning goal';
+  $('task').placeholder=code==='ph'?'Gawain':'What will you do together?';
+}
+function replaceFamily(code,values={}){
+  for(const [id] of rows)$(id).value=values[id]||'';
+  setRegion(code);
+  $('more').open=false;
+  clearSecrets();
+  changed();
+}
+$('family').oninput=e=>{if(e.target!==$('area'))changed()};
+$('area').onchange=()=>{
+  const value=$('area').value;
+  const lesson=lessonData(pack());
+  const onlyLesson=hasWork() && rows.every(([id])=>$(id).value===(lesson[id]||''));
+  if(onlyLesson){replaceFamily(value,lesson);return}
+  if(hasWork()&&!confirm('Start a blank draft for '+places[value][0]+'? Save the current family draft first.')){$('area').value=locationCode;return}
+  replaceFamily(value);
+};
+$('reset').onclick=()=>{
+  if(hasWork()&&!confirm('Clear all family answers, including private reminders, in this tab?'))return;
+  replaceFamily(locationCode);
+  $('alias').focus();
+};
+function lessonData(p){
+  const l=p.lessons[0];
+  return {goal:l.objective,task:[l.title,l.instructions,...l.materials].join('\n'),measure:l.assessment.join('\n')};
+}
+$('copy').onclick=()=>{
+  if(!validPack(pack())){go('lesson');ready();return}
+  if(hasWork()&&!confirm('Start a new family draft from this lesson? This clears earlier observations.'))return;
+  const data=lessonData(pack());
+  replaceFamily(locationCode,data);
+  $('period').focus();
+};
+$('use').onclick=()=>{
+  if(!ready())return;
+  if(hasWork()&&!confirm('Replace the current family answers with a new plan? Save any work first.'))return;
+  replaceFamily(locationCode,lessonData(pack()));
+  go('family');
+  message('Lesson copied. Choose a location before adding observations. Changing location clears family answers.');
+};
+$('example').onclick=()=>{
+  if(hasWork()&&!confirm('Replace all family answers with the separate fictional paper bridge example?'))return;
+  replaceFamily(locationCode,{...lessonData(sample),alias:'Learner A',period:'Year 3 · November 2026',areaName:'Science',support:'At home on Tuesday. An adult helped set the gap between the books.',actual:'10 November · Compared flat and folded paper.',first:'10 November · Sketch A, first test. Flat paper held two pencils.',later:'17 November · Table B, second attempt. Folded paper held five.',observe:'With a reminder, the learner kept the gap the same and recorded both counts.',reflection:'I could see the difference in my table.',next:'Try the comparison again with less prompting.',recipient:'School Head, Example School',reason:'We would like to guide learning at home with support from the school.',attachments:'Sketch A and Table B. Check both before attaching.'});
+  $('planFields').scrollIntoView({block:'center'});
+};
+function choices(){
+  const box=$('choices');box.replaceChildren();
+  for(const id of groups[$('kind').value]){
+    const label=node('label','',box),c=node('input','',label);
+    c.type='checkbox';c.value=id;c.disabled=!$(id).value.trim();
+    label.append(' '+labels[id]+(c.disabled?' · blank':''));
+  }
+  preview();
+}
+function selected(){return Array.from($('choices').querySelectorAll(':checked'),c=>c.value)}
+function preview(){
+  const kind=$('kind').value, region=places[locationCode], ids=selected(),dest=$('paper');
+  const included=id=>ids.includes(id)?$(id).value.trim():'';
+  const omitted=groups[kind].filter(id=>!ids.includes(id)&&$(id).value.trim()).map(id=>labels[id]);
+  const gaps=groups[kind].filter(id=>!$(id).value.trim()).map(id=>labels[id]);
+  const check=$('check');check.replaceChildren();
+  if(locationCode==='ph'&&['plan','form','agreement'].includes(kind)){
+    node('p','Use the current school form. Add identifying details only to the final private copy.',check);
+  }
+  check.style.padding='12px';
+  node('strong',ids.length+' answers included. Private reminders always stay out.',check);
+  if(omitted.length)node('p','Left out · '+omitted.join(', '),check);
+  if(gaps.length)node('p','Blank · '+gaps.join(', ')+'. Check which apply.',check);
+  dest.replaceChildren();
+  node('div','Flask and Lamp   /   '+region[0]+'   /   Family draft',dest).className='kicker';
+  node('h2',$('kind').selectedOptions[0].text,dest);
+  if(kind==='letter'){
+    node('p','Date __________________\nTo '+(included('recipient')||'the School Head'),dest);
+    node('p','I wish to apply for the Homeschooling Program for '+(included('alias')||'________________')+' for '+(included('period')||'________________')+'.',dest);
+    if(included('reason'))node('p',included('reason'),dest);
+    node('p','Please confirm the school’s current form, supporting documents, learning plan and assessment arrangements.',dest);
+    for(const id of ['arrangements','attachments'])if(included(id))node('p',labels[id]+' — '+included(id),dest);
+    node('p','Parent or guardian __________________    Signature __________________',dest);
+  }else{
+    if(kind==='form')node('p','Prepare each learner’s school profile and supporting documents separately. Check the current school form and its evidence requirements before submitting.',dest);
+    if(kind==='agreement')node('p','Discussion copy only. Confirm the roles, monitoring arrangements and assessment dates with the learner and the school. Use the school’s own agreement for signatures.',dest);
+    if(kind==='checklist'){
+      node('p',region[1],dest);
+      const steps=locationCode==='ph'?['Confirm school authorisation, enrolment and coordinator','Check letter of intent, Homeschooling Form and documents','Agree on responsibilities, calendar and school assessments','Check learning areas, competencies and tasks for each period','Attach selected portfolio evidence and confirm receipt']:['Check current official application, documents and dates','Review program and learning areas for this learner','Keep dated samples and record progress','Confirm review or renewal arrangements and keep a copy'];
+      for(const s of steps)node('p','□  '+s,dest);
+    }
+    for(const id of ids){node('h3',labels[id],dest);node('p',included(id),dest)}
+    if(!ids.length&&kind!=='checklist')node('p','Select the answers to include above.',dest);
+  }
+  $('print').disabled=$('text').disabled=!ids.length&&!['letter','checklist'].includes(kind);
+}
+$('kind').onchange=choices;$('choices').onchange=preview;
+$('print').onclick=()=>{preview();window.print()};
+$('text').onclick=()=>{preview();saveFile('family-'+locationCode+'-'+$('kind').value+'.txt',Array.from($('paper').children,x=>x.textContent).join('\n\n'))};
+let page='lesson', printingLesson=false;
+$('sheet').onclick=()=>{
+  if(!ready())return;
+  printingLesson=true;
+  try{showLesson($('paper'));window.print()}finally{printingLesson=false}
+};
+window.onbeforeprint=()=>{
+  if(printingLesson)return;
+  if(page==='review')preview();
+  else $('paper').replaceChildren('Open Prepare paperwork to select answers or choose Print learner page.');
+};
+function go(next,focus=true){
+  page=next;
+  for(const el of document.querySelectorAll('main>section'))el.hidden=el.id!==next;
+  for(const b of document.querySelectorAll('nav button')){
+    if(b.dataset.step===next)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+  }
+  $('status').textContent='';
+  if(next==='review')choices();else $('paper').replaceChildren();
+  if(focus)$(next).querySelector('h1').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>go(b.dataset.step));
+
+// Like the state worksheets, protect a single local file with Web Crypto.
+// A distinct authenticated header prevents confusion with other draft formats.
+const utf8=new TextEncoder(), marker=utf8.encode('LAMP-FAMILY-1\n');
+let operation=0;
+function clearSecrets(){
+  operation++;
+  $('key').value=$('repeat').value=$('file').value='';
+  $('lock').disabled=!crypto.subtle;
+}
+function validateDraft(d){
+  return exact(d,'area data') && names.includes(d.area) &&
+    exact(d.data,rows.map(r=>r[0]).join(' ')) &&
+    rows.every(([id,,max,multi])=>typeof d.data[id]==='string' && d.data[id].length<=max &&
+     !d.data[id].includes('\r') && (multi||!d.data[id].includes('\n')));
+}
+async function protect(opening){
+  const secret=$('key').value,file=$('file').files[0],before=familyRev,token=++operation;
+  const status=$('saved');
+  if(secret.length<14||(!opening&&secret!==$('repeat').value)){
+    status.textContent='Use at least 14 characters. For saving, enter the same passphrase twice.';return;
+  }
+  $('lock').disabled=true;
+  status.textContent=opening?'Checking your draft…':'Protecting your answers…';
+  try{
+    let salt,iv,body;
+    if(opening){
+      if(!file||file.size>400000)throw Error();
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      if(!marker.every((b,i)=>bytes[i]===b))throw Error();
+      salt=bytes.slice(marker.length,marker.length+16);
+      iv=bytes.slice(marker.length+16,marker.length+28);
+      body=bytes.slice(marker.length+28);
+    }else{
+      salt=crypto.getRandomValues(new Uint8Array(16));iv=crypto.getRandomValues(new Uint8Array(12));
+      body=utf8.encode(JSON.stringify({area:locationCode,data:current()}));
+    }
+    const key=await crypto.subtle.importKey('raw',utf8.encode(secret),'PBKDF2',false,['deriveKey']);
+    const mode=opening?'decrypt':'encrypt';
+    const aes=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt},key,
+      {name:'AES-GCM',length:256},false,[mode]);
+    const result=await crypto.subtle[mode]({name:'AES-GCM',iv,additionalData:marker},aes,body);
+    if(token!==operation)return;
+    if(before!==familyRev){status.textContent='Answers changed. Try again.';return}
+    if(opening){
+      const d=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(result));
+      if(!validateDraft(d))throw Error();
+      if(!confirm('Open the '+places[d.area][0]+' draft and replace all family answers? Check the learner after opening.')){
+        status.textContent='Cancelled. Current answers kept.';return;
+      }
+      replaceFamily(d.area,d.data);
+      go('family');
+      status.textContent='Opened the saved draft. Choose what to include again.';
+      message('Check the learner and location before continuing. Print selections cleared.');
+    }else{
+      saveFile('private.lamp-family',new Blob([marker,salt,iv,result]),'application/octet-stream');
+      status.textContent='Encrypted download requested. Check the file in Downloads before closing.';
+    }
+    dirty=false;
+  }catch{
+    if(token===operation)status.textContent='Could not '+(opening?'open':'save')+' the draft. Check the file and passphrase. Answers kept.';
+  }finally{if(token===operation)clearSecrets()}
+}
+$('save').onclick=()=>protect(false);
+$('open').onclick=()=>protect(true);
+$('vault').ontoggle=()=>{if(!$('vault').open)clearSecrets()};
+window.addEventListener('beforeunload',e=>{
+  if((dirty&&hasWork())||edited){e.preventDefault();e.returnValue=true}
+});
+window.addEventListener('pagehide',()=>{
+  replaceFamily(locationCode);
+  edited=false;dirty=false;fillLesson(sample);$('vault').open=false;
+  $('saved').textContent='Session cleared.';go('lesson');
+});
+clearSecrets();
+if(!crypto.subtle)$('saved').textContent='Encrypted files are unavailable in this browser. Keep a private printed copy.';
+setRegion(locationCode);
+fillLesson(sample);
+go(window===top?'lesson':'family',false);
+</script>
+</body>
+</html>

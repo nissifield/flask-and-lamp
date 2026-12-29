@@ -13,7 +13,7 @@ from parent import start
 
 
 def boundary(base):
-    for route in ('subject', 'review', 'areas', 'week'):
+    for route in ('subject', 'review', 'areas', 'week', 'family-pack'):
         with urlopen(base + '/worksheets/' + route, timeout=5) as response:
             body = response.read().decode()
             assert 'Test Learner' not in body and 'Private activity' not in body
@@ -142,6 +142,15 @@ def check(page, root):
             expect(frame.locator('#paper-name')).to_have_text('Private local heading')
             close_sheet(opener)
 
+        for code, preset in [('ph-school', 'ph'), ('au-nsw', 'nsw')]:
+            page.select_option('#paperwork-person', code)
+            opener = open_sheet('Learning plan and portfolio')
+            expect(frame.locator('#area')).to_have_value(preset)
+            expect(frame.locator('#alias')).to_have_value('')
+            expect(frame.locator('#family')).to_be_visible()
+            close_sheet(opener)
+        page.select_option('#paperwork-person', 'general')
+
         # Open a previous region without changing the household or override.
         page.press('#earlier-worksheets summary', 'Enter')
         earlier = page.locator('#earlier-open')
@@ -171,7 +180,7 @@ def check(page, root):
         assert file.read_text() == original
         assert page.url == base + '/'
         blanks = [r for r in requests if '/worksheets/' in r.url]
-        assert len(blanks) == 15
+        assert len(blanks) == 17
         for request in blanks:
             assert request.method == 'GET' and request.post_data is None
             assert not urlsplit(request.url).query

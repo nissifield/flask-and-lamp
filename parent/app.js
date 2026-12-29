@@ -273,6 +273,9 @@ const paperwork = (() => {
     } else if (choice === 'ph-school') {
       offer('week', 'Philippine school portfolio', 'ph');
     }
+    if (worksheets.includes('family-pack') && (choice.startsWith('au-') || choice === 'ph-school')) {
+      offer('family-pack', 'Learning plan and portfolio', choice === 'ph-school' ? 'ph' : choice.slice(3));
+    }
     if (worksheets.includes('week')) offer('week', 'Family week · all examples');
     el('worksheet-help').textContent = missing ?
       'A matching worksheet is unavailable here. Use the manual instructions above or ask the host to check the installation.' : '';
