@@ -1,18 +1,22 @@
 # A paper review for the starter lessons
 
-Choose **Print starter review** on the portal. The learner pack includes the two readings, the six starter questions and a blank answer sheet. Print just the questions and answers sheet if the learner already has the readings. The questions match the starter exercise at build time. A coach can edit or reorder an assignment later.
-
-This is public practice. Returning a sheet does not submit an attempt or grade to Kolibri. Use [Kolibri’s coach reports](https://kolibri.readthedocs.io/en/latest/coach/quizzes.html) for digital results. To review paper work, record the edition, date, support given and a next step in your own private records. Avoid scoring missing work as a zero.
+This exercise demonstrates paper and digital review with fictional records. Use the classroom portal while the server is running, or [prepare a matching offline pair](#keep-a-matching-key) before leaving.
 
 ## Choose the right paper copy
 
-The disposable classroom reported Kolibri 0.19.5 on 28 December 2026. In [Kolibri’s coach guide](https://kolibri.readthedocs.io/en/latest/coach/quizzes.html#print-and-export-coach-reports), the report controls, when present, print results or save them as PDF and download data as CSV. Check the selected class and learner first and keep those reports private. The guide does not describe exporting a fresh, unanswered copy of this six-question starter with a matching, separate marking key.
+| What you need | What to open |
+| --- | --- |
+| A fresh practice copy | On the portal choose **Print starter review → Readings, review and answer sheet**. This includes two readings, six questions and a blank answer sheet. |
+| A copy without the readings | Choose **Questions and answer sheet**. For another answer page choose **Blank answer sheet only**. |
+| A recorded quiz result | Choose **Open classroom** and sign in as the learner to submit the assigned quiz. Sign out. As the coach, check the class and learner under **Coach → Quizzes**. Keep reports private. |
 
-For an unattempted paper quiz use the public [starter review](../portal/assessment.html). Its source is the same ordered question set used to build the starter exercise. A coach’s edited assignment can differ. Check the edition before marking. Keep any later classroom attempt separate, even if the marks match.
+The paper questions match the starter exercise when it is built. A coach can later edit or reorder an assignment. Compare the edition and questions before marking. Paper work never submits a Kolibri attempt. [Record it privately](parent-planner.md#return-paper-review-and-hand-over) with the date, edition, support and next step. Leave missing work unscored. Keep a later digital attempt separate.
+
+The disposable classroom reported Kolibri 0.19.5 on 28 December 2026. See [Kolibri’s coach guide](https://kolibri.readthedocs.io/en/latest/coach/quizzes.html#print-and-export-coach-reports) for printing or exporting results as PDF or CSV where available.
 
 ## Save paper or enlarge the review
 
-If the learner has read both stories, choose **Questions only**. Use an exercise book for the edition code, six numbered answers and working. Choose **Larger type** to enlarge the activity on screen and use 16-point body text on paper. Select A4 or US Letter and portrait in the print dialog. Disable browser headers, footers and background graphics. Use black and white. Check the edition and the final question in preview before making copies.
+If the learner has read both stories, choose **Questions only**. Use an exercise book for the edition code, six numbered answers and working. Choose **Larger type** to enlarge the activity on screen and use 16-point body text on paper. Choose **Print or save PDF**. Select A4 or US Letter and portrait in the print dialog. Disable browser headers, footers and background graphics. Use black and white. Check the edition and the final question in preview before making copies.
 
 | Selection | Standard pages | Larger pages |
 | --- | ---: | ---: |
@@ -30,7 +34,11 @@ On the adult’s computer, from the project folder, run this before the first pr
 python3 classroom/assessment.py
 ```
 
-Open the printed folder path under `~/.local/share/flask-and-lamp/assessments/`. Keep the entire folder private. Share only **learner.html** or its printed sheets. Open **guide.html** separately and enter the edition code from the learner’s sheet to check the match. Each file can be used without the server or internet. Previously saved folders retain their original controls. Use the current portal for the new print options after checking that the edition matches. For an old reprint, open that edition’s original folder. A later release may have different questions. The code checks editions, not the identity of the person using the file. Keep any answer keys and marked copies away from shared devices.
+1. Open the folder shown in Terminal under `~/.local/share/flask-and-lamp/assessments/`. Keep the folder private. Both files work offline.
+2. Share only **learner.html** or its printed sheets. On the adult’s device, open **guide.html** separately. Enter the code from the learner sheet. Wait for **Edition matches** and check the code on every sheet. Stop on a mismatch.
+3. For a reprint, open the original edition’s folder. The generator preserves existing files. Earlier copies may lack newer print options. Use the current portal only if the edition matches.
+
+The code checks which questions belong together. Anyone who can open the guide can read its contents. Keep guides and marked work off shared devices.
 
 ## Check the three extra readings
 
@@ -42,9 +50,9 @@ Choose **Mixed pack · all sheets and resource list**. Read the register and the
 
 1. Match each original to your assignment by title, channel, node and content. The register shows version 1 of the project channel and the paper edition. Compare the content too. Node identifiers alone cannot detect a teacher’s edits. For *Pack a lunch* the paper equivalent covers grouping. The learner cannot demonstrate operating Kolibri on paper.
 2. Check for an existing permitted printable resource first. To match another resource by hand choose **Add a resource**, describe its type, record a stable ID or title and edition, and note the creator and permissions. Use neutral references only. Entries appear on paper. No file picker, upload, link lookup or automatic permission check is involved.
-3. For **Printable** attachments, enter the matching page or file label and confirm that the edition, permission, credits and physical availability have been checked. Changing the match requires confirmation again. Bring the permitted sheet separately. This tool prints only the reference. Keep attribution, permission terms and any change notices on the attachment.
-4. For **Alternative**, use a supplied original task or write your own. A fictional cloud video could become a comparison of two observed cloud shapes. Record seeking through a video as a deferred skill. Use only material you are entitled to reproduce. Check replacements yourself, as the original guide covers only the supplied tasks.
-5. Keep unclear or unavailable work **Deferred**. Review the counts, read each label, check the deferred skills and attach every listed copy before distributing the pack. An incomplete match stays deferred even through the browser’s print menu. With no additions, standard text in Chromium produced five pages on A4 and US Letter. The page count varies with entries. **Offline alternatives only** omits the register and any manually added resources. Save the mixed PDF before leaving the page.
+3. Choose **Attach a permitted print copy**, enter the matching page or file label and confirm that the edition, permission, credits and physical availability have been checked. Changing the match requires confirmation again. Bring the permitted sheet separately. This tool prints only the reference. Keep attribution, permission terms and any change notices on the attachment.
+4. Choose **Use alternative** for a supplied task or **Write an alternative** for your own. A fictional cloud video could become a comparison of two observed cloud shapes. Record seeking through a video as a deferred skill. Use only material you are entitled to reproduce. Check replacements yourself, as the original guide covers only the supplied tasks.
+5. Choose **Defer** for unclear or unavailable work. Review the counts, read each label, check the deferred skills and attach every listed copy before distributing the pack. An incomplete match stays deferred even through the browser’s print menu. With no additions, standard text in Chromium produced five pages on A4 and US Letter. The page count varies with entries. **Offline alternatives only** omits the register and any manually added resources. Save the mixed PDF before leaving the page.
 
 **Companion credits.** The register uses the three installed node references from `classroom/install.py`. The imported channel version and the licence version of each installed file are unverified. [Book Dash’s general policy](https://bookdash.org/who-we-are/open-content-partners/) and its credits for [Zenande’s helping hands](https://bookdash.org/books/zenandes-helping-hands/), [Zanele sees numbers](https://bookdash.org/books/zanele-sees-numbers/) and [A Tiny Seed](https://bookdash.org/books/a-tiny-seed/) were checked on 28 December 2026. See the [creator roles](family-appliance.md#book-dash-credits) and [rights review](review.md#source-and-rights-inventory). Verify your actual edition, illustrations, language, rights and intended use separately. The companion text and pictures are absent from this pack.
 

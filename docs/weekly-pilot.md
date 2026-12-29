@@ -1,24 +1,26 @@
 # Try a teaching week on paper
 
-Use this exercise to compare a family's usual process with the working prototype. Use fictional work throughout. Save no account names, photos, contact details or copies of personal records. Arrange consent before involving independent adults. Leave participants free to stop or skip any step.
+Compare the usual process with the preview. Use a disposable test copy, fictional profiles and invented work. Leave names, photos, contact details and personal records out of your notes. Before recruiting any independent adults, complete the [candidate review](pilot-review.md), get the owner’s approval and obtain informed consent. Participants may skip a step or stop at any time. Keep responses off public issues.
 
 ## Gather the rehearsal kit
 
-Download the [offline bridge kit](../materials/pilot/bridge-kit.zip) and extract it before starting. The facilitator opens `docs/bridge-pilot.html`. Use the separate [participant sheet](../materials/pilot/participant-a4.pdf) to introduce the activity. The [facilitator pages](../materials/pilot/facilitator-a4.pdf) include private event cards, a comparison sheet and the reset instructions. Print single-sided to keep the pages separate. Both paper sizes are in the kit. Use the same task and paper size for both rounds.
-
-See [first use](first-run.md), the [equipment guide](pilot-support.md) and the [review worksheet](pilot-review.md). A rehearsal can use a disposable test copy and fictional profiles without inviting anyone. Obtain approval before recruiting independent adults. Do not use the public issue tracker for participant responses.
-
-For a digital comparison, open [the scorecard](pilot-scorecard.html) locally from the extracted kit. Choose the adult role and order of the two rounds. Time one step at a time. Stop before changing to waiting time. Leave an unobserved step blank and enter zero only when observed. A total requires all six active times. Record any access or privacy problem separately and stop the exercise. Review the comparison privately, then choose **Clear both rounds** before handing over the device. Keep the paper sheet available as an alternative.
+1. Download and extract the [offline bridge kit](../materials/pilot/bridge-kit.zip). Open `docs/bridge-pilot.html` in the extracted folder. The kit works on paper without installing the planner. For the digital steps, see [first use](first-run.md) and [equipment](pilot-support.md).
+2. Give the adult the [participant sheet](../materials/pilot/participant-a4.pdf). Keep the [facilitator pages](../materials/pilot/facilitator-a4.pdf) with the observer. They include event cards, the comparison sheet and reset instructions. Both paper sizes are in the kit. Print single-sided and use the same size and task in both rounds.
+3. For timing, use the paper sheet or open the [offline scorecard](pilot-scorecard.html) from the kit. Choose the role and order. Enter **seconds** or use **Start timer** and **Stop and add**. Stop before switching to waiting time. A total needs six active times. Use zero only for an observed result. Leave unobserved steps blank.
+4. Stop on an access or privacy problem and record it privately. Check the comparison together. Choose **Clear both rounds** before handing over the device.
 
 ## Start with four days
 
-On the home page, choose **Plan my week**. For paper only, pick a format and print a blank sheet. Keep its heading general. Write personal details on the paper afterwards. For the private planner, add one profile per learner, open **Plan my week**, select a start date and tick the available days. Choose a review day and a starting plan. Select **Preview week** before saving. One working week holds up to 60 activities. Replacing it does not create a history. Keep your own copies.
+**Paper only.** On the classroom home page, choose **Plan my week** to [print a blank sheet](planning.md). Use fictional labels. The public worksheet cannot save a week to a learner profile.
 
-Choose any of the ten weeks from Willow Bend, Harbour Lights, The Clockwork Fair or Mountain Mail. Select **Today** to see one day, or **Next unfinished activity** to resume the first unfinished task on the selected learner’s sheet. If a learner needs to miss a day, choose that learner and date and open **Reschedule a learner’s day**. Check the destination, minutes and adult help before moving. The preview includes shared work in the new total but leaves it in place. Undo restores the previous week.
+**Private planner**
 
-Choose **Shared only** for group activities. A learner's sheet adds their own activities to the shared ones. A shared activity has one completion mark for the group. Use individual tasks or milestone records when outcomes differ. **Adult help** flags days when more than one activity needs an adult. Allocate separate times yourself. The schedule has dates and durations, without appointment times. Record a fixed appointment time in its title. Save privately since the sheet includes the selected learner's name.
-
-Use **Essentials only** on a difficult day. Move a flexible task, undo the last week change or carry unfinished tasks to next week. Fixed events stay on their original dates if those dates are still selected when repeating or carrying forward. Check the warning for any event leaving the sheet. Review the current sheet before replacing it and save a copy first. Keep [records of returned work](parent-planner.md#return-paper-review-and-hand-over) separately. Teaching plans have no effect on device rules.
+1. [Open the planner](parent-planner.md#open-a-private-session) and add one fictional profile per learner. Open **Plan my week → Set dates and choose a starting plan**. Set a Monday start, select Monday through Thursday and choose Thursday for review.
+2. Select a project week or **Empty week**, then **Preview week**. Check the dates. **Save this week** replaces the whole household sheet. It holds up to 60 activities and keeps no weekly archive. Save any earlier copies first.
+3. Add activities for **Shared only** or a learner. For an appointment choose **Fixed** and enter **Start time** and **Minutes**. Check for clashes, including adult help. An untimed task still needs a place in the day.
+4. Choose **Sheet for**. A learner’s sheet includes shared work and the learner’s name. Keep it private. **Today** shows today’s teaching day. **Next unfinished activity** finds the first unfinished task on that sheet. One **Finish** on shared work marks it done for the group. [Record individual results](parent-planner.md#return-paper-review-and-hand-over) separately.
+5. To move a learner’s day, select that learner and a single day. Open **Reschedule a learner’s day** and choose a destination. Check the minutes and adult help before choosing **Move these activities**. Only that learner’s unfinished, flexible tasks move. Shared and fixed tasks stay put. **Essentials only** leaves optional work behind.
+6. To repeat or carry work forward, return to the starting plan. Fixed events stay only if the new sheet includes their original dates. Check what will leave the sheet before saving. **Undo last week change** reverses the most recent change. Weekly teaching plans leave device rules alone.
 
 ## Prepare one set of materials
 
@@ -36,16 +38,16 @@ Use the source lists in the [Singapore planning issue](https://github.com/nissif
 
 ## Rehearsal for adults
 
-Run twice with the same materials, once with the existing process and once with the prototype. Swap the order for the next session. Try the parent role with two fictional siblings and the educator role with a mixed-age group. Share one device and set it aside after printing.
+Run twice with the same materials, once with the existing process and once with the prototype. Swap the order for the next session. Try the parent role with two fictional siblings and the educator role with a mixed-age group. Use one test device. Close private tabs and sign out before changing roles. Set the device aside after printing.
 
 1. Prepare Willow Bend week three for Monday through Thursday with a Thursday review. Add one fixed appointment and a different activity for each learner. Pack the paper, mark the books missing and choose to borrow or take turns. Give only one learner an optional activity with a missing item. Print a learner copy and a separate teaching guide. Check the pile for answers or another learner's work.
 2. Take Wednesday off unexpectedly. Move a flexible activity, leave the appointment in place, and reprint just one lost activity. Check that the saved fallback is still visible. Reprint the essentials for the other learner. Look for any trace of the first learner’s optional activity or their missing supplies.
 3. Receive a paper response, an oral explanation and a reference to a completed digital quiz. Leave one item unreturned. Review the work manually. Give a next step. Keep the learner's first attempt when entering a revision.
-4. Prepare a selected handover for the other adult. Read the preview aloud and remove private details before saving. Do not exchange credentials. Write a sample comment, record it locally and carry unfinished activity into the next week. Check for omissions and duplicates.
+4. Prepare a selected handover for the other adult. Check the preview privately. Remove unrelated details before showing it to the other adult. Do not exchange credentials. Write a sample comment, record it locally and carry unfinished activity into the next week. Check for omissions and duplicates.
 
 ## Anonymous observation sheet
 
-Use one row per process and role. Leave measurements blank until actually observed. Time active work separately from waiting.
+Use one row per process and role. Leave measurements blank until actually observed. Time active work separately from waiting. Convert scorecard seconds to minutes for the table below.
 
 | Role and process | Setup min | Daily admin min | Review min | Repeated entries | Help requests | Unused pages | Missing or duplicate tasks |
 | --- | --- | --- | --- | --- | --- | --- | --- |
