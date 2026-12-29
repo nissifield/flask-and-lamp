@@ -26,6 +26,12 @@ Each ten-week project combines Bible study, English, maths and science. Print th
 | **The Clockwork Fair** · Solve a mystery at a travelling toy fair | [A4](terms/clockwork-fair-learner-a4.pdf) · [US Letter](terms/clockwork-fair-learner-letter.pdf) | [A4](terms/clockwork-fair-teaching-guide-a4.pdf) · [US Letter](terms/clockwork-fair-teaching-guide-letter.pdf) |
 | **Mountain Mail** · Find a mountain postal route | [A4](terms/mountain-mail-learner-a4.pdf) · [US Letter](terms/mountain-mail-learner-letter.pdf) | [A4](terms/mountain-mail-teaching-guide-a4.pdf) · [US Letter](terms/mountain-mail-teaching-guide-letter.pdf) |
 
+### Replacement page for Willow Bend
+
+**29 December 2026 · Week 1, Wednesday** · An earlier US Letter learner pack gave away the step count in the field notes. Check page 3 for “Show where your steps took you.” If yours differs, [download the corrected US Letter learner pack](terms/willow-bend-learner-letter.pdf) and reprint only page 3. The A4 pack and adult guide are unchanged. This correction follows the [existing activity source](https://github.com/nissifield/flask-and-lamp/blob/6714a833af40a922b0eee92a54b3a09e5f594bc1/portal/term.html#L120).
+
+[Report a problem](https://github.com/nissifield/flask-and-lamp/issues/new) with the project, paper size, week and page. Leave out names, completed work and private records.
+
 ## One project for siblings
 
 The [BR1 paper bridge example](../docs/mixed-age.md) uses the same story and supplies for three levels of readiness. Choose page 1 for counting, page 2 for measuring or page 3 for checking a claim. An adult can read the same numbers and instructions aloud. The age suggestions from 5 to 12 apply to this sample week. The full four projects cover ages 7–10.
@@ -57,6 +63,8 @@ Use the blank facilitator sheet on paper or open [the optional offline scorecard
 For a lost worksheet, print [Thursday’s experiment](pilot/bridge-replacement.pdf). The kit also includes the blank family week, learner pages and separate teaching notes.
 
 ## Plan and review
+
+[Download the Australian offline kit](pilot/australia.zip). Extract the whole folder and open `docs/australia.html` to try the planning and review tools. Follow the [offline guide](../docs/australian-home-education.md) for the fictional walkthrough.
 
 Start with a [blank family week](planning/family-week.pdf). The regional sheets are optional practice examples. Confirm local arrangements with your school or authority. These are not official reporting forms. See the [source notes and review limits](https://github.com/nissifield/flask-and-lamp/blob/afeb04146848f0c39c55b0c1bc79e7b849ecf8e3/docs/planning.md).
 
