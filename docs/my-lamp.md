@@ -103,4 +103,11 @@ javac -encoding UTF-8 -d "$classes" child/src/org/flaskandlamp/child/LearningDay
 java -cp "$classes" org.flaskandlamp.child.LearningDayTest
 ```
 
-The [test](../tests/child_device/ChildScreenTest.java) supplies fictional picker results from memory. It checks cancellation, missing and malformed documents, tasks, reminders, feedback and clearing ticks. A delayed file finishes after the child leaves and returns. The screen must stay blank until the child chooses another file. The test also checks task positions, tick states, headings and the progress announcement setting. Check the real Android file picker separately with a fictional day. It also checks request timing, lost replies, an offline classroom, restart, missing Usage access and stopping sharing. It uses Android accessibility controls for selected actions. It cannot establish real gateway delivery, successful classroom sign-in, spoken TalkBack output, battery behaviour or managed-device enforcement.
+The [test](../tests/child_device/ChildScreenTest.java) supplies fictional picker results from memory. It checks cancellation, missing and malformed documents, tasks, reminders, feedback and clearing ticks. A delayed file finishes after the child leaves and returns. The screen must stay blank until the child chooses another file. The test also checks task positions, tick states, headings and the progress announcement setting. The test also checks request timing, lost replies, an offline classroom, restart, missing Usage access and stopping sharing. It uses Android accessibility controls for selected actions. It cannot establish real gateway delivery, successful classroom sign-in, spoken TalkBack output, battery behaviour or managed-device enforcement.
+
+
+### Try Android Files with a fictional day
+
+Run `tests/child_device/run.sh --files` on an unlocked test phone with the standard Android Files picker. Leave the phone alone while the test runs. It opens a second learner’s checklist from a temporary folder in Downloads, checks that the first learner’s feedback has gone and ticks a task. The test removes its file, folder and test app on exit. If the cable comes out, check the temporary folder named by the script. Leave any unrelated files alone.
+
+The Pixel 6 Pro on Android 17 passed this check on 30 December 2026. The picker opened in the test folder. Navigating to a file independently, deleting it by hand and listening with TalkBack still need a person to check them.

@@ -7,21 +7,36 @@ name=org.flaskandlamp.test.childscreen
 sdk=${ANDROID_HOME:?Set ANDROID_HOME}
 tools=$sdk/build-tools/35.0.0
 platform=$sdk/platforms/android-35/android.jar
-case "${1:-}" in
+picker=false
+case "$*" in
     --build-only) build_only=true ;;
+    --files) build_only=false; picker=true; serial=$(adb get-serialno) ;;
     "") build_only=false; serial=$(adb get-serialno) ;;
-    *) echo 'Usage: tests/child_device/run.sh [--build-only]' >&2; exit 2 ;;
+    *) echo 'Usage: tests/child_device/run.sh [--build-only|--files]' >&2; exit 2 ;;
 esac
 device() { adb -s "$serial" "$@"; }
-if ! $build_only && [[ -n $(device shell pm path "$name") ]]; then
-    echo 'Rehearsal package already present. Leaving it intact.' >&2
-    exit 1
+if ! $build_only; then
+    packages=$(device shell pm list packages -u "$name")
+    if [[ -n $packages ]]; then
+        echo 'Rehearsal package already present. Leaving it intact.' >&2
+        exit 1
+    fi
 fi
 work=$(mktemp -d)
 installed=false
+folder=''
 cleanup() {
-    rm -r -- "$work"
-    if $installed; then device uninstall "$name"; fi
+    local rc=$?
+    rm -r -- "$work" || rc=1
+    if [[ -n $folder ]]; then
+        # Never delete anything else in Downloads, even after a failed run.
+        if ! device shell rm -f "$folder/$sample.json" || ! device shell rmdir "$folder"; then
+            echo "Check $folder and remove only $sample.json manually." >&2
+            rc=1
+        fi
+    fi
+    if $installed; then device uninstall "$name" || rc=1; fi
+    exit "$rc"
 }
 trap cleanup EXIT
 mkdir -p "$work"/{classes,res/values}
@@ -50,8 +65,22 @@ if $build_only; then
     echo 'Child rehearsal APK built with no permissions.'
     exit 0
 fi
-device install -t "$work/device.apk"
+device install --no-incremental -t "$work/device.apk"
 installed=true
-result=$(device shell am instrument -w "$name/org.flaskandlamp.child.ChildScreenTest")
+args=()
+if $picker; then
+    sample=Lamp$(openssl rand -hex 5)
+    device shell mkdir "/sdcard/Download/$sample"
+    folder="/sdcard/Download/$sample"
+    echo "Temporary fictional file: $folder/$sample.json"
+    cat > "$work/day.json" <<'JSON'
+{"schema":"my-lamp-day-1","day":"2028-03-07","tasks":[{"title":"Check the paper list","minutes":5}],"assessment":"","feedback":"Sample file opened"}
+JSON
+    device push "$work/day.json" "$folder/$sample.json" >/dev/null
+    args=(-e sample "$sample")
+fi
+result=$(device shell am instrument -w "${args[@]}" "$name/org.flaskandlamp.child.ChildScreenTest")
 echo "$result"
 grep -Fq 'child_checks=passed' <<<"$result"
+grep -Fq 'INSTRUMENTATION_CODE: -1' <<<"$result"
+if $picker; then grep -Fq 'files_picker=passed' <<<"$result"; fi

@@ -9,6 +9,7 @@ import android.content.IntentFilter;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
+import android.provider.DocumentsContract;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -58,6 +59,7 @@ final class ChildApi {
 
 public final class ChildScreenTest extends Instrumentation {
     private Activity screen;
+    private String sample;
 
     /** In-memory fictional SAF result. No files, permissions or external picker. */
     public static final class DayFiles extends ContentProvider {
@@ -98,6 +100,7 @@ public final class ChildScreenTest extends Instrumentation {
 
     @Override public void onCreate(Bundle args) {
         super.onCreate(args);
+        sample = args.getString("sample");
         start();
     }
 
@@ -182,6 +185,55 @@ public final class ChildScreenTest extends Instrumentation {
         }
     }
 
+    // Opt-in only. Start in our own test folder and click only our random file
+    // in Android Files. Never log filenames or interact with unrelated windows.
+    private void openLocalFile() {
+        if (!sample.matches("Lamp[0-9a-f]{10}")) throw new AssertionError("Invalid sample ID");
+        ActivityMonitor initialFolder = new ActivityMonitor() {
+            @Override public ActivityResult onStartActivity(Intent intent) {
+                if (Intent.ACTION_OPEN_DOCUMENT.equals(intent.getAction())
+                        && intent.getBooleanExtra(Intent.EXTRA_LOCAL_ONLY, false)) {
+                    intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUri(
+                        "com.android.externalstorage.documents", "primary:Download/" + sample));
+                }
+                return null;
+            }
+        };
+        addMonitor(initialFolder);
+        try {
+            click("Choose my day");
+        } finally {
+            removeMonitor(initialFolder);
+        }
+        String filename = sample + ".json";
+        String status = "picker not visible";
+        long end = SystemClock.elapsedRealtime() + 8000;
+        while (SystemClock.elapsedRealtime() < end) {
+            AccessibilityNodeInfo root = getUiAutomation().getRootInActiveWindow();
+            if (root != null && ("com.google.android.documentsui".equals(root.getPackageName())
+                    || "com.android.documentsui".equals(root.getPackageName()))) {
+                status = "folder missing";
+                for (AccessibilityNodeInfo file : root.findAccessibilityNodeInfosByText(sample)) {
+                    status = "filename missing";
+                    if (!filename.equals(String.valueOf(file.getText()))) continue;
+                    status = "file not clickable";
+                    while (file != null && !file.isClickable()) file = file.getParent();
+                    if (file != null && file.isEnabled() && file.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
+                        await("Sample file opened");
+                        await("0 of 1 done");
+                        if (control("Sketch a bridge", false) || control("Careful measuring!", false))
+                            throw new AssertionError("Previous learner visible");
+                        click("Check the paper list");
+                        await("All done!");
+                        return;
+                    }
+                }
+            }
+            SystemClock.sleep(100);
+        }
+        throw new AssertionError("Could not select the temporary file in Android Files: " + status);
+    }
+
     private void checkDayAccess(boolean checked) {
         boolean[] ok = {false};
         runOnMainSync(() -> {
@@ -259,8 +311,12 @@ public final class ChildScreenTest extends Instrumentation {
         runOnMainSync(cover::finish);
         waitForIdleSync();
         await("Choose my day");
-        pickDay("day");
-        await("0 of 2 done");
+        if (sample == null) {
+            pickDay("day");
+            await("0 of 2 done");
+        } else {
+            openLocalFile();
+        }
         accessible("Clear and close", true);
         screen = main;
         waitForIdleSync();
@@ -275,6 +331,7 @@ public final class ChildScreenTest extends Instrumentation {
             await("Internet paused");
             accessible("Open classroom", false);
             learningDay();
+            if (sample != null) result.putString("files_picker", "passed");
             await("Internet paused");
             await("Nearly there. 5 of 60");
             await("Screen time sharing is off");

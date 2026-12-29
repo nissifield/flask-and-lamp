@@ -3,6 +3,7 @@ package org.flaskandlamp.parent;
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.WindowManager;
@@ -46,7 +47,14 @@ public final class ParentScreenTest extends Instrumentation {
                     Class.forName("org.flaskandlamp.parent.Connection"), reply);
             open.setAccessible(true);
             open.invoke(screen, null, make.newInstance(200,
-                    "{\"key\":\"example\",\"plan\":{\"people\":[],\"lists\":[]},\"leases\":[]}"));
+                    "{\"key\":\"example\",\"plan\":{\"people\":[" +
+                    "{\"name\":\"Ari\",\"devices\":[],\"lists\":[],\"pauses\":[],\"goals\":[" +
+                    "{\"task\":\"Practice\",\"target\":\"2028-12-11\",\"stage\":\"Practising\",\"records\":[" +
+                    "{\"ref\":\"WorkA\",\"date\":\"2028-12-10\",\"kind\":\"Paper\",\"status\":\"Reviewed\"," +
+                    "\"score\":75,\"feedback\":\"FeedbackA\",\"note\":\"PrivateA\",\"next\":\"NextA\"," +
+                    "\"role\":\"Parent\",\"followup\":\"\"}]}]}," +
+                    "{\"name\":\"Lou\",\"devices\":[],\"lists\":[],\"pauses\":[],\"goals\":[]}]," +
+                    "\"lists\":[]},\"leases\":[]}"));
             view = planner();
         } catch (ReflectiveOperationException e) {
             throw new AssertionError(e);
@@ -64,6 +72,44 @@ public final class ParentScreenTest extends Instrumentation {
                 "const el = document.querySelector(selector);" +
                 "return el && !el.matches(':disabled') && getComputedStyle(el).visibility === 'visible' && " +
                 "el.offsetWidth > 0 && el.offsetHeight > 0; })");
+    }
+
+    private void rotate(boolean landscape) throws Exception {
+        stage = landscape ? "landscape planner" : "portrait planner";
+        runOnMainSync(() -> screen.setRequestedOrientation(landscape
+                ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
+        long end = SystemClock.uptimeMillis() + 8000;
+        while (!check("(innerWidth > innerHeight) === " + landscape +
+                " && document.documentElement.scrollWidth <= innerWidth" +
+                " && document.getElementById('person').value === 'Example'" +
+                " && document.documentElement.dataset.lampTheme === 'dark'")) {
+            if (SystemClock.uptimeMillis() >= end) throw new AssertionError();
+            SystemClock.sleep(100);
+        }
+        if (!controlsAvailable()) throw new AssertionError();
+    }
+
+    private void portfolio() throws Exception {
+        stage = "private by default";
+        if (!check("(() => {" +
+                "document.querySelector('#work-list input').click();" +
+                "const preview = document.querySelector('#work-preview');" +
+                "return preview.textContent.includes('Reviewed') && " +
+                "!/FeedbackA|PrivateA|NextA|WorkA|75%/.test(preview.textContent);" +
+                "})()")) throw new AssertionError();
+        stage = "share feedback only";
+        if (!check("(() => {" +
+                "document.querySelector('#work-sharing input[id$=\"-feedback\"]').click();" +
+                "const text = document.querySelector('#work-preview').textContent;" +
+                "return text.includes('FeedbackA') && !/PrivateA|NextA|WorkA|75%/.test(text);" +
+                "})()")) throw new AssertionError();
+        stage = "switch learner";
+        if (!check("(() => {" +
+                "document.querySelectorAll('#people button')[1].click();" +
+                "return document.querySelector('#heading').textContent === 'Lou' && " +
+                "!document.querySelector('#work-sharing input') && " +
+                "!document.querySelector('#work-preview').textContent.includes('FeedbackA');" +
+                "})()")) throw new AssertionError();
     }
 
     private void theme(String name, String rgb) throws Exception {
@@ -98,8 +144,13 @@ public final class ParentScreenTest extends Instrumentation {
             if (!check("document.querySelector('.lamp-theme select').value === 'olive' && " +
                     "(document.getElementById('person').value = 'Example') === 'Example'")) throw new AssertionError();
             theme("dark", "16, 25, 22");
+            rotate(true);
+            rotate(false);
+            result.putString("orientation_checks", "passed");
             theme("white", "247, 249, 245");
             theme("olive", "223, 238, 227");
+            portfolio();
+            result.putString("portfolio_checks", "passed");
             stage = "sign out";
             runOnMainSync(() -> view.evaluateJavascript("document.getElementById('logout').click()", null));
             end = SystemClock.uptimeMillis() + 5000;
