@@ -45,7 +45,7 @@ const learningWeek = (() => {
     ["Mountain Mail 9", "The message relay", "Paper, pencil and two scraps to compare copies.", ["Carry the news", "Fit the message on a slip", "Count the spaces", "Check the copy", "Post a checked relay"], "Mountain Mail", "Shorten a message and test whether a copy keeps its meaning."],
     ["Mountain Mail 10", "The keepers of the lake", "Paper and pencil. Earlier work is optional.", ["Name the team", "Answer the letter", "Plan the final trip", "Defend a choice", "Deliver and look back"], "Mountain Mail", "Deliver a reply and compare the evidence for two decisions."]
   ];
-  let preview, undo, roster, offered, packDraft, initialised = false;
+  let preview, undo, roster, offered, packDraft, practice, initialised = false;
   const iso = (start, offset) => {
     const value = new Date(start + 'T00:00:00Z');
     value.setUTCDate(value.getUTCDate() + offset);
@@ -155,6 +155,15 @@ const learningWeek = (() => {
           tasks.push({...t, day:days.find(d => d >= t.day) ?? days.at(-1), done:false});
         }
       }
+    } else if (choice === 'practice') {
+      if (!practice || practice.name !== plan.people[selected]?.name)
+        return note('Return to the learner’s review to choose practice.');
+      const beforeReview = days.filter(day => iso(start, day) <= practice.target);
+      if (!beforeReview.length) return note('Choose a teaching day on or before the practice review date.');
+      for (const [i,task] of practice.tasks.entries()) {
+        tasks.push({name:practice.name, task, material:'', mode:'Adult help', minutes:practice.minutes,
+          day:beforeReview[i % beforeReview.length], optional:false, done:false});
+      }
     } else if (choice !== 'blank') {
       const [label, , materials, activities] = templates[+choice];
       // Keep a lesson on each available day when possible. Put extra lessons on full days first.
@@ -172,12 +181,19 @@ const learningWeek = (() => {
     preview = {start, days, review, tasks};
     if (Object.keys(windows).length) preview.windows = windows;
     const box = get('preview');
-    box.replaceChildren(node('p', 'Review on ' + teachingDay(preview,review) + ' · ' + tasks.length + ' activities'));
+    box.replaceChildren(node('p', 'Review on ' + teachingDay(preview,review) + ' · ' + tasks.length + (tasks.length === 1 ? ' activity' : ' activities')));
+    if (choice === 'practice') {
+      box.append(node('p', 'Practice only for ' + practice.name + ' · milestone review ' + practice.target +
+        '. No earlier tasks or other learners are copied. Add other activities separately.'));
+      if (plan.week) box.append(node('p', 'Saving replaces the whole working week for everyone. Keep a copy first.'));
+    }
     if (plan.week) {
       for (const t of plan.week.tasks.filter(t => t.mode === 'Fixed')) {
         const date = iso(plan.week.start,t.day);
         if (!tasks.some(a => a.mode === 'Fixed' && iso(start,a.day) === date && a.task === t.task)) {
-          box.append(node('p', 'Fixed event will leave this sheet · ' + date + ' · ' + t.task));
+          box.append(node('p', choice === 'practice' ? 'Check fixed events before replacing the family week.' :
+            'Fixed event will leave this sheet · ' + date + ' · ' + t.task));
+          if (choice === 'practice') break;
         }
       }
     }
@@ -728,8 +744,16 @@ const learningWeek = (() => {
       },selected,()=>{ undo=null; get('undo').hidden=true; note('Last change undone.'); });
     };
   }
+  function discardPractice() {
+    if (!practice) return;
+    practice = null;
+    const active = get('template').value === 'practice';
+    get('template').querySelector('option[value="practice"]')?.remove();
+    if (active) setDates();
+  }
   function render() {
     if (!initialised) init();
+    discardPractice();
     const names = plan.people.map(p=>p.name);
     get('week').hidden = !names.length;
     if (JSON.stringify(names) !== roster) {
@@ -775,11 +799,24 @@ const learningWeek = (() => {
       get('start').focus();
     }
   }
-  function clear() { clearDay(); undo=preview=roster=offered=packDraft=null; }
+  function previewPractice(start, goals, minutes) {
+    // Copy only the reviewed wording into the private planner. A change to
+    // the learner or a save discards this suggestion with the other previews.
+    const name = plan.people[selected].name;
+    practice = {name, tasks:goals.map(g => g.task), target:goals[0].target, minutes};
+    get('template').add(new Option('Selected practice for ' + name, 'practice'));
+    get('template').value = 'practice';
+    el('week-panel').open = get('setup').open = true;
+    get('start').value = start;
+    showDays();
+    prepare();
+    get('start').focus();
+  }
+  function clear() { clearDay(); undo=preview=roster=offered=packDraft=practice=null; }
   const goalsByTerm = new Map();
   for (const [, , , , title, objective] of templates) {
     if (!goalsByTerm.has(title)) goalsByTerm.set(title, []);
     goalsByTerm.get(title).push(objective);
   }
-  return {render,offer,clear,goalsByTerm};
+  return {render,offer,clear,goalsByTerm,previewPractice,discardPractice};
 })();

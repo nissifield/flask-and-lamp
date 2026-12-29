@@ -432,6 +432,11 @@
 <p id="practice-context" role="status"></p>
 <div id="practice-list"></div>
 <label id="practice-date" hidden>Review new practice on<input id="practice-target" type="date" max="9999-12-31"></label>
+<div id="practice-schedule" hidden>
+<label class="check"><input type="checkbox" id="practice-week">Preview a new week with just these practice activities after saving</label>
+<label id="practice-length" hidden>Minutes per practice activity<input id="practice-minutes" type="number" min="1" max="480" value="15" required></label>
+<p id="practice-explain" hidden>Uses your available days and adult help. The working week stays unchanged until you separately confirm a replacement. Save a copy of the old week first.</p>
+</div>
 <div id="practice-preview"></div>
 <p id="practice-message" tabindex="-1" role="status"></p>
 <p>Only the practice wording and review date become new planned milestones. Check the wording before saving. All original records and weekly activities stay in place. To schedule a milestone, choose <b>Use a saved goal</b> when adding an activity in <b>Plan my week</b>.</p>

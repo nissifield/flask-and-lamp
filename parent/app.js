@@ -1450,12 +1450,15 @@ function resetPractice(goals) {
 }
 
 function showPractice() {
+  learningWeek.discardPractice();
   const first = el('practice-start'), target = el('practice-target'), list = el('practice-list');
   const context = el('practice-context');
   list.replaceChildren();
   el('practice-preview').replaceChildren();
   el('practice-message').textContent = context.textContent = target.value = '';
-  el('practice-save').disabled = el('practice-date').hidden = true;
+  el('practice-save').disabled = el('practice-date').hidden = el('practice-schedule').hidden = true;
+  el('practice-week').checked = false;
+  el('practice-minutes').value = '15';
   if (el('practice-review').hidden) return;
   if (!first.value || !first.validity.valid) {
     context.textContent = 'Choose a valid start date with room for a follow-up after the week.';
@@ -1498,7 +1501,11 @@ function previewPractice() {
     preview.append(node('p', choice + ' · ' + row.querySelector('span').textContent +
       (choice === 'Practise' && task ? ' → ' + task : '')));
   }
-  el('practice-date').hidden = !tasks.length;
+  el('practice-date').hidden = el('practice-schedule').hidden = !tasks.length;
+  if (!tasks.length) el('practice-week').checked = false;
+  const schedule = el('practice-week').checked;
+  el('practice-length').hidden = el('practice-explain').hidden = !schedule;
+  const start = dateOffset(el('practice-start').value, 7);
   const unique = new Set(person.goals.map(g => workKey(g.task)));
   const before = unique.size;
   for (const task of tasks) unique.add(workKey(task));
@@ -1506,7 +1513,9 @@ function previewPractice() {
     tasks.includes('') ? 'Enter a milestone for each practice item.' :
     unique.size !== before + tasks.length ? 'Choose distinct wording for each new milestone or use the existing goal.' :
     person.goals.length + tasks.length > milestoneLimit ? 'Too many milestones for this teaching year.' :
-    !target.value || !target.validity.valid ? 'Choose a review date after this week.' : '';
+    !target.value || !target.validity.valid ? 'Choose a review date after this week.' :
+    schedule && (!start || !dateOffset(start,6)) ? 'Choose an earlier week to preview seven days.' :
+    schedule && !el('practice-minutes').validity.valid ? 'Choose 1 to 480 whole minutes per activity.' : '';
   el('practice-message').textContent = problem ||
     [person.name, countLabel(tasks.length, 'new milestone'), 'Review on ' + target.value].join(' · ');
   el('practice-save').disabled = !!problem;
@@ -1514,6 +1523,7 @@ function previewPractice() {
 }
 el('practice-start').oninput = showPractice;
 el('practice-list').onchange = el('practice-list').oninput = el('practice-target').oninput = previewPractice;
+el('practice-week').onchange = el('practice-minutes').oninput = previewPractice;
 el('practice-save').onclick = () => {
   if (busy || earlierPeriod || el('practice-review').hidden) return;
   const additions = previewPractice();
@@ -1523,10 +1533,13 @@ el('practice-save').onclick = () => {
     el('practice-message').focus();
     return;
   }
+  const schedule = el('practice-week').checked;
+  const start = dateOffset(el('practice-start').value, 7), minutes = +el('practice-minutes').value;
   update((_, person) => person.goals.push(...additions), selected, () => {
     el('practice-review').open = true;
     el('practice-message').textContent = 'Added ' + countLabel(additions.length, 'practice milestone') + '.';
     el('practice-message').focus();
+    if (schedule) learningWeek.previewPractice(start, additions, minutes);
   });
 };
 

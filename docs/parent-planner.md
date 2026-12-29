@@ -423,7 +423,11 @@ Changing dates, changing learners or teaching years, saving the plan or choosing
 
 Under **Review work and prepare a handover**, open **Review the week and choose practice**. Choose a learner and a starting date. Compare seven days of paper and digital records with the original work. Check missing or older observations in Kolibri before deciding. A score of zero is a recorded result.
 
-Try **Keep**, **Practise**, **Defer** or **Drop** in the preview. Only **Practise** creates a saved goal when you confirm. Choose a review date, then open **Plan my week** and **Use a saved goal** to put it on the timetable. The other choices are temporary. The original attempts and current week stay intact.
+Try **Keep**, **Practise**, **Defer** or **Drop** in the preview. Only **Practise** creates a saved goal when you confirm. Choose a review date. To add one milestone to the current sheet later, open **Plan my week** and **Use a saved goal**.
+
+To start a new sheet, tick **Preview a new week** and set minutes per activity. Saving the milestones opens a separate proposal for the following week. It places only the selected learner’s practice on available days up to the review date, with adult help. Check the dates, adjust the teaching days and preview again if needed. Changing learners, periods or review dates clears the suggestion.
+
+**Save this week** replaces the household sheet, including fixed events and sibling tasks. Keep a copy of your existing week first. Cancelling that replacement leaves the saved practice milestones available in the learner’s profile. The other choices are temporary. The original attempts and current week stay intact.
 
 ### Review several submissions
 

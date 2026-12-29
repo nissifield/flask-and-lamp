@@ -44,7 +44,7 @@ def sample(task):
     sibling = dict(goal, records=[record(1, "Sibling model")])
     earlier = dict(goal, records=[record(1, "Archived work")])
     return validate(dict(week=dict(start="2028-04-01", days=[0, 2, 3], review=3, tasks=[
-        dict(task="Count books", name="Lou", day=0, mode="Independent", minutes=15,
+        dict(task="Count books", name="Lou", day=0, mode="Fixed", minutes=15,
              material="", done=True, optional=False)]), people=[
         dict(name="Ari", goals=[goal, custom], devices=[], lists=[], pauses=[], period="2028-01-01",
              history=[dict(period="2027-01-01", goals=[earlier])]),
@@ -191,6 +191,11 @@ def exercise(page, home):
         page.fill("#practice-target", "2028-04-07")
         expect(save).to_be_disabled()
         page.fill("#practice-target", "2028-04-14")
+        page.check("#practice-week")
+        page.fill("#practice-minutes", "481")
+        expect(save).to_be_disabled()
+        page.fill("#practice-minutes", "20")
+        expect(save).to_be_enabled()
         page.fill("#goal-task-0", "Milestone draft")
         save.press("Enter")
         expect(page.locator("#practice-message")).to_contain_text("Finish your milestone edits")
@@ -207,10 +212,22 @@ def exercise(page, home):
         baseline["people"][0]["goals"].append(dict(task="Try a stronger fold", target="2028-04-14", stage="Planned"))
         assert json.loads(path.read_text()) == baseline
         expect(summary).to_be_empty()
+        proposed = page.locator("#teach-preview")
+        expect(page.locator("#teach-start")).to_have_value("2028-04-08")
+        expect(proposed).to_contain_text("Try a stronger fold")
+        expect(proposed).to_contain_text("20 min")
+        expect(proposed).to_contain_text("2028-04-14")
+        for text in ("Lou", "Count books", "Archived work", "Private drawer", "Local quiz"):
+            expect(proposed).not_to_contain_text(text)
+        page.once("dialog", lambda dialog: dialog.dismiss())
+        page.press("#teach-apply", "Enter")
+        assert json.loads(path.read_text()) == baseline
         actions.nth(1).select_option("Practise")
         expect(save).to_be_disabled()
         expect(page.locator("#practice-message")).to_contain_text("distinct wording")
         page.fill("#practice-start", "2028-04-07")
+        expect(proposed).to_be_empty()
+        expect(page.locator("#teach-apply")).to_be_hidden()
         expect(actions).to_have_count(1)
         expect(summary).to_be_empty()
         expect(page.locator("#practice-list")).to_contain_text("New challenge")
@@ -222,6 +239,8 @@ def exercise(page, home):
         picks.first.check()
         page.press("#mark-start", "Enter")
         expect(position).to_contain_text("Archived work")
+        expect(proposed).to_be_empty()
+        expect(page.locator('#teach-template option[value="practice"]')).to_have_count(0)
         page.select_option("#mark-choice", label="Method")
         page.locator("#people button").last.press("Enter")
         jump()
