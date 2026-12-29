@@ -113,6 +113,84 @@ def check_region(page, engine, key, next_key):
     page.check("#plan")
 
 
+def saved_move(page, engine):
+    """A move must never silently relabel the earlier household’s answers."""
+    page.select_option('#region', 'qld')
+    page.fill('#note0', 'Old plan · concise writing')
+    page.check('#progress')
+    page.fill('#note2', 'Earlier work sample')
+    page.fill('#alias', 'Never in a backup')
+    page.fill('#todo', 'Private follow-up')
+    page.press('#draft summary', 'Enter')
+    secret = 'fictional private phrases'
+    page.fill('#secret', secret)
+    page.fill('#repeat', secret)
+    with page.expect_download() as result:
+        page.press('#save-draft', 'Enter')
+    assert result.value.suggested_filename == 'private-worksheets.lamp-state'
+    saved = result.value.path().read_bytes()
+    assert not any(text in saved for text in [b'Never in a backup', b'Earlier work sample', b'Old plan'])
+    expect(page.locator('#secret')).to_have_value('')
+    expect(page.locator('#repeat')).to_have_value('')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.once('dialog', lambda dialog: dialog.accept())
+    page.select_option('#region', 'tas')
+    page.fill('#alias', 'Second learner')
+    page.fill('#note2', 'New plan')
+    expect(page.locator('#origin')).to_contain_text('Tasmania')
+
+    def select(data, password=secret):
+        page.fill('#secret', password)
+        page.set_input_files('#draft-file', dict(name='move.lamp-state',
+                              mimeType='application/octet-stream', buffer=data))
+
+    damaged = saved[:-1] + bytes([saved[-1] ^ 1])
+    for data, password in [(saved, 'a different private phrase'), (damaged, secret), (b'X' * 131073, secret)]:
+        select(data, password)
+        page.press('#open-draft', 'Enter')
+        expect(page.locator('#draft-status')).to_contain_text('Could not open')
+        expect(page.locator('#secret')).to_have_value('')
+        expect(page.locator('#draft-file')).to_have_value('')
+        expect(page.locator('#note2')).to_have_value('New plan')
+    prompts = []
+
+    def decide(dialog, accept):
+        prompts.append(dialog.message)
+        dialog.accept() if accept else dialog.dismiss()
+
+    for accept in (False, True):
+        select(saved)
+        page.once('dialog', lambda dialog: decide(dialog, accept))
+        page.press('#open-draft', 'Enter')
+        expect(page.locator('#draft-status')).to_contain_text('Opened' if accept else 'Cancelled')
+        assert all(word in prompts[-1] for word in ['Tasmania', 'Queensland', 'edition 1'])
+        if not accept:
+            expect(page.locator('#alias')).to_have_value('Second learner')
+            expect(page.locator('#region')).to_have_value('tas')
+    expect(page.locator('#region')).to_have_value('qld')
+    expect(page.locator('#origin')).to_contain_text('Queensland')
+    expect(page.locator('#progress')).to_be_checked()
+    expect(page.locator('#note2')).to_have_value('Earlier work sample')
+    for field in ('#alias', '#date', '#todo', '#draft-file', '#secret'):
+        expect(page.locator(field)).to_have_value('')
+    expect(page.locator('#print')).to_be_disabled()
+    expect(page.locator('#preview article')).to_have_count(0)
+    page.check('#plan')
+    expect(page.locator('#note0')).to_have_value('Old plan · concise writing')
+    page.press('#all', 'Enter')
+    page.check('#ack')
+    print_check(page, engine, ['QUEENSLAND', 'Old plan'], ['New plan', 'Second learner', 'Earlier work sample'])
+    select(saved)
+    page.evaluate("""async () => {
+      const read = document.getElementById('open-draft').onclick();
+      window.dispatchEvent(new Event('pagehide'));
+      await read;
+    }""")
+    expect(page.locator('#draft-file')).to_have_value('')
+    expect(page.locator('#note0')).to_have_value('')
+    expect(page.locator('#print')).to_be_disabled()
+
+
 def check(page, path, engine):
     errors = []
     page.on("request", lambda request: errors.append(request.url) if not request.url.startswith("file:") else None)
@@ -141,6 +219,7 @@ def check(page, path, engine):
     expect(page.locator("#alias")).to_have_value("")
     expect(page.locator("#note0")).to_have_value("")
     expect(page.locator("#preview article")).to_have_count(0)
+    saved_move(page, engine)
     assert page.evaluate("!window.hacked && !localStorage.length && !sessionStorage.length")
     assert not errors, errors
 

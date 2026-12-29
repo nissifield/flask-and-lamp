@@ -85,6 +85,7 @@ footer { padding:1.5em 0 3em }
 <p><b>Keep a private copy.</b> This page sends nothing and does not save automatically. Save an encrypted draft to keep editing. Anyone with a printed, PDF or Word copy can read it. Clear the draft before another child uses this device. Browser downloads and print jobs need separate care.</p>
 <details id="draft">
 <summary>Save or reopen an encrypted draft</summary>
+<p>Victoria · Flask and Lamp subject worksheet edition 1. A saved draft stays Victorian if your family moves. Start a new plan for another location.</p>
 <p>Keep a private file to continue on this page later. It includes the year overview, support notes, area choices and visible teaching and school details. It leaves out the name and birth date fields, hidden answers and the Word template. Check for names in your notes.</p>
 <p>Use a long, unique passphrase. Keep it safe separately. We cannot recover it. Each save downloads a new file. Keep earlier copies private too.</p>
 <fieldset id="draft-controls">
@@ -464,7 +465,7 @@ wordFile.onchange = async () => {
 };
 wordSave.onclick = () => {
   if (!blankPlan) return;
-  const warning = sampled ? 'This plan uses the bird example. ' : '';
+  const warning = 'Victoria · subject plan. ' + (sampled ? 'This plan uses the bird example. ' : '');
   if (!confirm(warning + 'Save an unencrypted Word draft including your teaching and support notes? Anyone with the file can read it.')) return;
   try {
     const link = make('a','');
@@ -552,7 +553,7 @@ async function openDraft(secret, file, token) {
       data.links.some(id => typeof id !== 'string' || !/^[a-f0-9]{32}$/.test(id)) ||
       Object.keys(data.answers).length !== fields.length ||
       fields.some(id => typeof data.answers[id] !== 'string')) throw Error();
-  if (!confirm('Replace this entire plan with the saved draft? This clears the current child’s details, hidden answers and Word template.')) {
+  if (!confirm('Victoria · subject worksheet edition 1. Replace this entire plan with the saved draft? This clears the current child’s details, hidden answers and Word template.')) {
     draftStatus.textContent = 'Cancelled. Your plan is unchanged.';
     return;
   }
