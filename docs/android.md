@@ -1,6 +1,11 @@
 # Android parent app
 
-The pilot app opens the private family planner on an adult’s Android phone over home Wi-Fi or a private Tailscale connection. The adult can refresh OpenWrt leases, assign devices, review and apply rules, pause internet access and resume it. Learners can use the classroom in their browser or the separate [My Lamp app](my-lamp.md). Leave the parent app off shared learner devices.
+Use this app on an **adult’s phone** to open the private planner, review requests and manage optional home internet rules. The child uses [My Lamp](my-lamp.md). Neither app is required for the classroom.
+
+- **First use** — [Install the pilot](#install-the-pilot), then [pair one parent phone](#pair-one-parent-phone).
+- **Already paired** — [Choose how to unlock](#unlock-options) or [turn request alerts on or off](#request-notifications).
+- **Lost a phone or changed networks?** Start with [access and recovery](#access-and-recovery). Keep invitations, screen captures and account details out of [support requests](private-sharing.md).
+- **Testing the app** — The [attended phone checks](#attended-pixel-6-pro-check) and [build steps](#build-and-test) are for testers.
 
 ## Install the pilot
 
@@ -14,11 +19,13 @@ Transfer the APK to the adult phone over USB, open it and follow Android’s ins
 
 ## Pair one parent phone
 
+The examples use `192.168.1.42` for the server at home and `100.64.1.2` on Tailscale. Check and substitute your own addresses before running any commands.
+
 1. For local pairing, connect the phone to your home Wi-Fi. For remote pairing, follow the Tailscale steps below. Use the same server account as the [private planner](parent-planner.md). Finish any ten-minute trial and sign out of the laptop planner first. Both clients use the same one-owner lock.
 2. In a private terminal on the server, run the following command from the project folder. Replace the example address with the classroom server’s reserved LAN IPv4 address. The script prepares the QR library in a private environment, installs the per-user phone service and prints an invitation. It requires Python’s venv support on a fresh system.
 
 ```sh
-android/pair.sh 192.168.4.30
+android/pair.sh 192.168.1.42
 ```
 
 3. In the app choose **Scan invitation** if the terminal shows a QR code. Camera access is optional. You can paste the whole line starting with `FL1:` instead. Keep invitations private. Do not put them into chat, issue reports, shared screenshots or the classroom. Invitations expire in five minutes.
@@ -75,12 +82,12 @@ python3 parent/phone.py install --dual
 
 Keep both addresses stable. Allow only trusted family devices to reach TCP 8843 through the home network and the server’s Tailscale interface. The Tailscale CLI and kernel networking are required. Keep public port forwarding off. The classroom uses its [own optional Tailscale setup](classroom-https.md). Adding a route does not extend router pauses or website filtering to other networks.
 
-- **New pairing.** For a fresh installation use `android/pair.sh 192.168.4.30 --dual` with your server’s LAN address. The printed code is for home Wi-Fi. To pair over Tailscale instead, run `~/.local/share/flask-and-lamp/qr/bin/python parent/phone.py invite --tailscale`. Verify the displayed address against `tailscale ip -4` on the server. Each invitation is valid for five minutes on its selected network only.
+- **New pairing.** For a fresh installation use `android/pair.sh 192.168.1.42 --dual` with your server’s LAN address. The printed code is for home Wi-Fi. To pair over Tailscale instead, run `~/.local/share/flask-and-lamp/qr/bin/python parent/phone.py invite --tailscale`. Verify the displayed address against `tailscale ip -4` on the server. Each invitation is valid for five minutes on its selected network only.
 - **Existing pairing.** Update the app in place. The stock app needs one successful unlock using the original connection. The authenticated gateway supplies both addresses and pins. They are encrypted separately so the original pairing and app PIN remain valid. No need to revoke or scan a second code. On a fresh unlock the app tries the LAN first.
 - **Existing phone without its original connection.** An owner can build a private update with both public certificate fingerprints. Use the command below, substituting the actual addresses and public certificate files obtained via a trusted channel. Sign `android/build/household/Flask-and-Lamp-unsigned.apk` with the original key. The bundled routes work only if the saved address and pin match. Keep the household APK private.
 
 ```sh
-android/build.sh --unsigned --routes 192.168.4.30 /private/lan.crt 100.64.1.2 /private/tail.crt
+android/build.sh --unsigned --routes 192.168.1.42 /private/lan.crt 100.64.1.2 /private/tail.crt
 ```
 
 The server retains one parent pairing. Revoking it disables both connections and the limited alert credential. Never assign the parent phone or server to a learner. The server cannot infer the parent’s home Wi-Fi address from its VPN address.
@@ -129,14 +136,14 @@ python3 -m venv --system-site-packages "$tools"
 "$tools/bin/python" -m pip install 'qrcode==8.2'
 ```
 
-From the project directory in Bash, replace the example address with the laptop's private LAN IPv4 address. The phone needs access to TCP 8843 on that address. Keep using the same address for this test pairing.
+Use the signed APK that matches the installed build. Set `apk` below to its actual path. From the project directory in Bash, replace the example address with the laptop's private LAN IPv4 address. The phone needs access to TCP 8843 on that address. Keep using the same address for this test pairing.
 
 ```bash
 adb devices -l
 read -rs -p 'Test Pixel USB serial? ' ANDROID_SERIAL && echo
 export ANDROID_SERIAL
-apk="$HOME/Downloads/Flask-and-Lamp-0.2.4.apk"
-~/.cache/flask-and-lamp/pixel-tools/bin/python tests/pixel.py --apk "$apk" --lab 192.168.4.30
+apk="$HOME/Downloads/Flask-and-Lamp.apk"
+~/.cache/flask-and-lamp/pixel-tools/bin/python tests/pixel.py --apk "$apk" --lab 192.168.1.42
 ```
 
 1. The runner checks the authorized USB model and compares the installed package byte for byte by SHA-256 with the trusted APK. It never installs, resets or uninstalls the app.
@@ -146,7 +153,7 @@ apk="$HOME/Downloads/Flask-and-Lamp-0.2.4.apk"
 
 **Recovery.** On a blocked step, stop with Ctrl+C if needed, sign out if the planner is still open, unlock the Pixel and check the USB authorization, APK, Wi-Fi and host address. Rerun the same command. Closing the QR dialog cancels an unused invitation. If only one side has pairing data, stop and verify the phone and lab directory before proceeding. Never reset the household pairing for a lab check.
 
-**Existing household phone only.** For an owner-confirmed paired Pixel, sign out on the laptop and substitute `--paired` for `--lab 192.168.4.30`. This reads real leases and updates the normal planner snapshot. It skips the outage test and never requests an invitation. For a legacy remote-only pairing, leave Tailscale connected. The lab Pixel cannot use this mode to reach the household planner.
+**Existing household phone only.** For an owner-confirmed paired Pixel, sign out on the laptop and substitute `--paired` for `--lab 192.168.1.42`. This reads real leases and updates the normal planner snapshot. It skips the outage test and never requests an invitation. For a legacy remote-only pairing, leave Tailscale connected. The lab Pixel cannot use this mode to reach the household planner.
 
 Run `python3 tests/pixel_checks.py` to exercise the runner safeguards without a phone.
 

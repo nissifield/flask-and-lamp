@@ -1,5 +1,7 @@
 # Choosing a classroom
 
+This is a record of the original software choice. For current installation steps, [choose the guide for your version](README.md). Recheck each project’s terms before distributing anything.
+
 The priority for the first version is getting from a clean installation to a lesson with feedback on shared household hardware. We compared setup effort, offline content, parent permissions and ongoing maintenance. Only Kolibri was run locally.
 
 | Project | Best fit | Cost for families |
