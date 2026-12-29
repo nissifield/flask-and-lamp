@@ -1,6 +1,12 @@
 # Upgrade a planner that already has learner work
 
-A family should be able to reopen last year’s work and keep the same device approvals. Rehearse on an isolated copy before starting another teaching year or importing a publisher collection. Schedule an outage with the family. Pausing the renewal worker can let temporary device rules expire.
+**Start with a copy.** Keep the current installation running while a helper compares [two Git checkouts](#compare-two-releases-without-stopping-the-classroom) or [two portable kits](#compare-two-portable-kits). These commands inspect the software. They do not install it or roll it back.
+
+1. [Check what an older planner can reopen](#know-the-one-way-step) before saving a new year, publisher collection, evidence transfer or paperwork preference.
+2. [Rehearse recovery](recovery-check.md) using fictional records. Agree on downtime and a time to turn back. Pausing the renewal worker can let temporary device rules expire.
+3. [Freeze the planner](#freeze-and-check-the-planner), then [check an isolated copy](#verify-on-the-copy-then-decide). Keep the earlier release and its matching records. [Stop and preserve both versions](#if-interrupted-or-reverting) if anything is missing.
+
+These steps cover the development preview. Use the software and restore instructions that match each backup.
 
 ## Know the one-way step
 
@@ -17,9 +23,9 @@ An earlier period has a start date and its own goals. Start dates increase. A ne
 
 ## Decide whether to proceed
 
-On a version with a status menu, run option **5** in `python3 classroom/start.py` and check the [support record](pilot-support.md). Check available space for the previous installation, new images, archives and an isolated working copy. Download and verify the matching release before taking services offline. If the operating system, data reader, certificate or recovery key is uncertain, stop here. Never accept a changed certificate to make an update work.
+On a version with a status menu, run option **5** in `python3 -B classroom/start.py` and check the [support record](pilot-support.md). Check available space for the previous installation, new images, archives and an isolated working copy. Download and verify the matching release before taking services offline. If the operating system, data reader, certificate or recovery key is uncertain, stop here. Never accept a changed certificate to make an update work.
 
-Confirm a [recovery rehearsal](recovery.md) first. Keep a copy of each learner’s offline files and the organiser version that opens them. Before switching, show the owner exactly which host, versions, outage and unsaved changes are involved. Wait for confirmation. After either update or rollback verify both HTTPS ports, reopen the same lesson and coach result, inspect the original and changed dates and reopen one picture and its private note. Keep the previous state until every comparison passes.
+Confirm a [recovery rehearsal](recovery.md) first. Keep a copy of each learner’s [offline files and originals](recovery.md#where-are-our-records), including `.lamp`, `.lamp-plan` and `.lamp-state` where used. Keep the matching tools that open them. Before switching, show the owner exactly which host, versions, outage and unsaved changes are involved. Wait for confirmation. After either update or rollback verify both HTTPS ports, reopen the same lesson and coach result, inspect the original and changed dates and reopen one picture and its private note. Keep the previous state until every comparison passes.
 
 ## Compare two releases without stopping the classroom
 
@@ -36,10 +42,10 @@ python3 -B classroom/upgrade_check.py \
 ```
 
 - **STOP** means leave the services running. Check the folder, recorded revision, free space or local changes. Preserve changes. Never reset a checkout to clear a warning.
-- **Source comparison complete** means both Git revisions matched and the selected disk met your budget. The check lists the two image pins in each release. Compare them with the review records. Rehearse any change to the planner, evidence organiser or HTTPS setup on a copy. Even when the files match, check the actual running images, local settings, original certificate and separate backup drive.
+- **Source comparison complete** means both Git revisions matched and the selected disk met your budget. Compare the two image pins in each release with the review records. The change summary covers `parent/`, `docs/evidence-review.html`, the two main Compose files, `Caddyfile` and `classroom/certificate.py`. Review other changes, including worksheet pages and startup scripts, separately. Rehearse any change to the planner, evidence organiser or HTTPS setup on a copy. Even when the files match, check the actual running images, local settings, original certificate and separate backup drive.
 - **Pause here.** The check cannot verify signatures, ignored files, a running installation or backup contents. It never starts an update. For custom setups or ordinary source ZIP downloads, arrange a separate review.
 
-For a three-copy set, [check that each copy opens](recovery.md#check-the-three-copies-before-restoring) and compare the frozen planner before staging the rehearsal.
+Use the original software version to [check that each copy opens](recovery.md#check-the-three-copies-before-restoring) and compare the frozen planner before staging the rehearsal.
 
 Record the time needed for a rehearsal and for returning to the earlier release. Agree on a stop time and a latest time to start rollback with the owner. If the restore is incomplete or the owner has not confirmed the outage, leave the installation unchanged.
 
@@ -49,7 +55,7 @@ Use this only for two [portable classroom kits](portable-kit.md).
 Keep each original ZIP and its extracted folder separate. Use the two
 independently saved SHA-256 checksums and full revision IDs. Run from a
 trusted version of the helper. Replace the paths, identifiers and free-space
-budget below.
+budget below. Both extracted folders must match their ZIPs exactly. Extra files, including Python cache files, can stop this check. Keep the installed folder intact if it fails. Comparing a fresh extraction alone cannot confirm the installed folder.
 
 ```sh
 python3 -B classroom/upgrade_check.py \
@@ -72,12 +78,12 @@ on downtime. Keep the previous software with its matching recovery copies.
 
 1. Record the trusted current and proposed source revisions, classroom image digests, local configuration, package versions, service units and which timers are enabled. Keep the previous release available. Compare signing and distribution records using the [release review](review.md#upgrade-and-reversal).
 2. Choose a completed task, its score or unmarked status, an upcoming task and a second learner’s unchanged work. Note the saved teaching week and approved controls for two devices privately. Draft lists and approved rules can differ.
-3. Arrange encrypted storage and an independent recovery key. Run the [classroom backup and isolated restore](recovery.md#encrypted-podman-backups). Verify a coach can see the same assignment and result on the restored copy. Classroom backups exclude the private planner, account file and server credentials.
+3. Arrange encrypted storage and an independent recovery key. Schedule a separate outage for the [three protected copies and isolated restore](recovery.md#make-the-three-copies). Verify a coach can see the same assignment and result on the restored copy. Classroom backups exclude the private planner, account file and server credentials.
 4. Sign out and close open sessions. Stop the planner, gateway and all writers to the state, including renewal workers and their timers. Confirm none are still running. Keep the classroom copy isolated. Keep any service that can contact household devices disabled during rehearsal.
 
 ## Freeze and check the planner
 
-The planner normally uses `~/.local/share/flask-and-lamp/parent/`. Preserve the entire directory under encryption, including `plan.json`, all numbered and unnumbered schedule and filter approvals, the router directory, host pins, paired keys and DNS links. Keep the surrounding server configuration, credentials and recovery material separately protected. Do not put copies, exports or private output in Git or issue attachments.
+Use the saved private planner file. A worksheet download, learner day or adult transfer JSON cannot replace it. The planner normally uses `~/.local/share/flask-and-lamp/parent/`. Preserve the entire directory under encryption, including `plan.json`, all numbered and unnumbered schedule and filter approvals, the router directory, host pins, paired keys and DNS links. Keep the surrounding server configuration, credentials and recovery material separately protected. Do not put copies, exports or private output in Git or issue attachments.
 
 On Linux, set `RECOVERY_DIR` to an existing private directory on encrypted storage outside the checkout. Use the same account as the planner. The following makes a **plaintext working copy on that storage**. Use only while writes are stopped. Preserve file owners, modes and hard links. A combined approval can have two names for one key.
 
@@ -91,7 +97,7 @@ cp -a "$snapshot/frozen" "$snapshot/rehearsal"
 python3 -B parent/upgrade.py --same-as "$snapshot/frozen/plan.json" "$snapshot/rehearsal/plan.json"
 ```
 
-Retain the frozen copy unchanged. Record its location privately. Make an independent, tested recovery backup of it. The check opens only explicitly supplied files. It rejects unreadable, non-owner or group/world-accessible files, final symlinks, ambiguous JSON, files over 8 MiB and plans rejected by this checkout’s validator. A stored plan may include escaped characters. The existing 1 MiB request limit still applies to edits. A fresh installation may have no plan yet. Confirm the expected location before treating a missing file as a new installation.
+Retain the frozen copy unchanged. Record its location privately. Make an independent, tested recovery backup of it. The check opens only explicitly supplied files. It rejects unreadable, non-owner or group/world-accessible files, final symlinks, ambiguous JSON, files over 8 MiB and plans rejected by this checkout’s validator. A stored plan may include escaped characters. The 1 MiB request limit still applies to edits. Use `python3 -B parent/plan_backup.py check --plan "$snapshot/frozen/plan.json"` to test the separate compact JSON limit for backups. A fresh installation may have no plan yet. Confirm the expected location before treating a missing file as a new installation.
 
 | Exit | Meaning and decision |
 | --- | --- |
@@ -101,7 +107,7 @@ Retain the frozen copy unchanged. Record its location privately. Make an indepen
 | 3 | `--previous` found teaching periods, evidence links, paperwork preferences or collection metadata. Keep the current reader or recover its predecessor’s matching snapshot. |
 | 4 | `--same-as` found different plan bytes. Save both versions and account for every change before proceeding. |
 
-The helper reports no plan values. It does not authenticate the backup or compare other files. Compare those separately. Never assume that a restored key or approval is still authorised.
+The helper reports no plan values. The `--previous` flag checks four known format changes. A pass still needs a test with the intended older reader. If `--same-as` also fails, the byte difference is reported first. It does not authenticate the backup or compare other files. Compare those separately. Never assume that a restored key or approval is still authorised.
 
 ## Verify on the copy, then decide
 
@@ -114,9 +120,13 @@ The helper reports no plan values. It does not authenticate the backup or compar
 
 Stop writers and preserve the failed directory separately. The planner writes and flushes a temporary file in the same directory, then replaces `plan.json`. After a process interruption, check the named file. Never promote a leftover temporary file. If the named file is missing or invalid, do not start a blank planner. If the plan differs from the frozen copy, determine what was committed and preserve the later work for reconciliation with the owner.
 
-Restore into a **new destination**, keeping both the failed system and the frozen copy. For a return to the pre-period release, check a fresh restore while still running the candidate’s inspection tool.
+Restore into a **new destination**, keeping both the failed system and the frozen copy. For a return to the pre-period release, check a fresh restore while still running the candidate’s inspection tool. Use the same private storage and variables as [the earlier copy](#freeze-and-check-the-planner). If you opened another shell, set `RECOVERY_DIR` and `snapshot` again from your private notes. Stop on any error.
 
 ```sh
+set -eu
+umask 077
+: "${RECOVERY_DIR:?Choose private encrypted storage first}"
+: "${snapshot:?Locate the original frozen copy first}"
 restore=$(mktemp -d "$RECOVERY_DIR/rollback.XXXXXXXX")
 cp -a "$snapshot/frozen" "$restore/parent"
 python3 -B parent/upgrade.py --previous --same-as "$snapshot/frozen/plan.json" "$restore/parent/plan.json"

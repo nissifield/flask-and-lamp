@@ -1,10 +1,17 @@
 # Back up or move a classroom
 
+**Choose the task that matches your records.** Use fictional data for this preview. Follow the guide from the version that made the backups. [Published RC2](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/recovery.md) has a different set of commands.
+
+- **I use paper or offline tools.** [Find the parent rows](#where-are-our-records). Save and reopen a private copy on another device. No server commands are needed.
+- **I run the classroom and planner.** [Make three encrypted copies](#make-the-three-copies), then [check that each opens](#check-the-three-copies-before-restoring). Keep your separate files too.
+- **I need to replace the computer.** [Stage a restore](#stage-on-a-replacement-host), then [compare actual records](#isolated-comparison). Never start a blank classroom to recover data.
+- **I run only part of the system.** See [classroom only](#encrypted-podman-backups), [private certificates](classroom-https.md#recovery), [planner only](parent-planner.md#encrypted-planner-snapshot) or [existing Docker installations](#existing-docker-installations).
+
 **HTTPS installations** · Back up [the certificate volume](classroom-https.md#recovery) separately from the classroom. Keep both offline during a backup. Use the original HTTPS Compose files when restarting. Base-only examples below are for isolated HTTP previews. Never serve an HTTP restore on the LAN.
 
 ## Where are our records?
 
-Start on the computer that runs the classroom. Use option **5** in `python3 classroom/start.py` for a read-only check. If the classroom or internet is down, [try a paper lesson](start-here.html) while you recover. Save any work still in browser tabs before closing them.
+Start on the computer that runs the classroom. Use option **5** in `python3 -B classroom/start.py` for a read-only check. If the classroom or internet is down, [try a paper lesson](start-here.html) while you recover. Save any work still in browser tabs before closing them.
 
 The guide below covers the default local HTTPS installation, rootless Podman, one private planner and either a Git checkout or the [complete portable kit](portable-kit.md). It uses **three separate encrypted copies** plus the files the family keeps independently. If you use only paper and local files, follow the parent rows below. For a different configuration or one missing component, keep the other copies and use the individual procedures further down.
 
@@ -12,20 +19,24 @@ The guide below covers the default local HTTPS installation, rootless Podman, on
 | --- | --- | --- |
 | Host owner | Classroom volume, including account sessions, lessons and scores | Copy while stopped. On an isolated host open a book and compare a learner’s score with the coach view. |
 | Host owner | Certificate volume with private signing keys | Copy while stopped. Keep the original public classroom certificate separately. Verify both HTTPS ports against it. Never give the signing keys to clients. |
-| Planner owner | Saved `plan.json` with goals, attempts, private records, assignments and the week | Close all writers. Compare the two learners, including an earlier attempt and the changed date. Keep pairing keys, approvals and service configuration separately. |
-| Parent | Unsaved tabs and standalone plans on each device | Save a new working copy. **JSON is readable**, can contain private notes and omits evidence pictures. A printed or PDF review is also readable and covers only the selected material. Keep these on protected storage. |
-| Parent | Encrypted subject drafts (`.lamp-plan`) | Keep the original download and passphrase apart. Open the copy in the [subject planner](victoria-plan.html). Check the answers against the correct learner. Keep Word edits and templates separately. The draft omits name and birth date. |
-| Parent | Encrypted application and progress drafts (`.lamp-state`) | Keep a separate file for each learner and location. Save open work first. Use a fresh [worksheet](state-review.html) to check the saved location and both sets of answers. Opening a file replaces both drafts. Keep private reminders separately. |
-| Parent | Protected evidence file (`.lamp`) for **each** learner | Save a fresh encrypted file and reopen it on a second device before resetting anything. Check all dates, the correct learner, included resized pictures and that nothing is marked for printing. |
+| Planner owner | Saved `plan.json` with goals, attempts, private records, assignments, paperwork preferences and the week | Close all writers. Compare the two learners, including an earlier attempt and the changed date. Keep pairing keys, approvals and service configuration separately. |
+| Parent | Unsaved tabs and standalone plans on each device | Save a fresh [planning copy](planning.md#keep-an-editable-copy-for-later) before closing the tab. `family-planning.json` is readable. It includes all visited formats, unticked answers and reminders. Check it in a fresh tab. A printed or PDF review covers only the selected material. |
+| Parent | Encrypted subject drafts (`.lamp-plan`) | Keep the original download and passphrase apart. Open the copy in the [subject planner](victoria-plan.html). Check the answers against the correct learner. Keep Word edits and templates separately. Name and birth date fields and hidden answers stay out. Free text can still identify the learner. |
+| Parent | Encrypted application and progress drafts (`.lamp-state`) | Keep a separate file for each learner and location. Save open work first. Use a fresh [worksheet](state-review.html) to check the saved location and both sets of answers. Opening replaces both drafts and clears reminders and print choices. Keep private reminders separately. |
+| Parent | Protected evidence file (`.lamp`) for **each** learner | Save all entries for that learner, including private notes. Choose whether to include resized pictures. Reopen on a second device before resetting anything. Check learner, dates and pictures. Print choices should be clear. |
 | Parent | Original photos, scans, work samples, purchased resources and referenced documents | Copy the originals separately. Open each from the second copy. A reference, thumbnail or file name cannot replace it. |
 | Host owner | Login file, settings, signing keys and optional phone, router or service state | Protect independently following [the upgrade guide](upgrade.md). Review revoked access. Be ready to set up optional equipment again. |
 | Recovery key holder | Independent recovery keys, passphrases and trusted receipts | Test access away from the original host. Keep each passphrase independently available. Losing a key or passphrase may make a copy unusable. Never include these in support messages. |
 
-The three encrypted copies **exclude** these browser downloads. Keep the offline
-pages that open them and any paper or readable exports you still need. A
-`my-lamp-day.json` file is a readable copy of selected tasks. It cannot
-restore the planner or a child’s check marks. Test each download separately
-before discarding any earlier copy.
+**The three encrypted copies exclude browser downloads.** Keep the pages that open them. Check each download before discarding an earlier copy. Use a separate passphrase for each protected file and keep it safe elsewhere. A recovery key for the three host copies cannot unlock a forgotten browser passphrase.
+
+These readable files need private storage too. None can replace `plan.json`.
+
+- `private-learning-records.json` can contain private evidence notes. It omits pictures.
+- `adult-evidence.json` carries selected records for [transfer to the organiser](parent-planner.md#transfer-to-offline-evidence). It can identify a learner. Never send it as a report.
+- `my-lamp-day.json` carries selected tasks for a child. It cannot restore the child’s check marks.
+
+### Check backup dates
 
 Keep a private dated checklist, on paper if preferred. Record where each copy lives, the last successful check, who checked it and the next action. For a parent summary without locations or names, optionally maintain a private text file outside the project with mode 0600. Use one row per item with its last successful check date in UTC, or `partial`, `missing`, `unknown` or `unused`. Use the oldest check across learners. A picture missing for one learner makes that row partial. Use `unused` only when no one uses that file type. Earlier lists without `subjects` or `worksheets` show those rows as unknown. Here is an example with fictional dates.
 
@@ -58,15 +69,15 @@ Before copying, write down what you expect to recover. Use the [fictional before
 
 ## Make the three copies
 
-**Before scheduling downtime**, run `python3 -B classroom/family_restore.py check` in the original Git checkout or the complete portable kit. Compare the displayed revision with your installation notes. This checks the source revision and GnuPG. For a kit, it also checks all files and both image archives. It does not test your recovery key or create a copy.
+**Before scheduling downtime**, run `python3 -B classroom/family_restore.py check` in the original Git checkout or the complete portable kit. Compare the displayed revision with your installation notes. This reads the revision and checks that GnuPG is installed. For Git, verify the checkout is unchanged separately with `git status --short`. For a kit, the command checks the files and both image archives against the local manifest. It does not test your recovery key or create a copy.
 
-**Portable kit.** Before running any code, compare the whole ZIP against the checksum you obtained independently from the trusted builder. Keep the same trusted ZIP for recovery. The manifest alone cannot identify the publisher. Do not change files in the kit. If a check fails, keep your records, stop and verify a fresh extraction in a separate folder. Do not start another classroom.
+**Portable kit.** Before running any code, compare the whole ZIP against the checksum you obtained independently from the trusted builder. Keep the same trusted ZIP for recovery. The manifest alone cannot identify the publisher. Also [check the extracted folder against the trusted ZIP](portable-kit.md#helper--check-the-copy-before-anyone-opens-it). Keep the kit unchanged. If a check fails, keep your records, stop and verify a fresh extraction in a separate folder. Do not start another classroom.
 
 If you started from an ordinary source ZIP, keep that folder and the running installation intact. Do not initialise a new repository or substitute a different revision. Have a helper identify the exact original version and compare it with a separate trusted Git checkout. If unsure, use the individual backup procedures for the [classroom](#encrypted-podman-backups), [certificate volume](classroom-https.md#recovery) and [planner](parent-planner.md#encrypted-planner-snapshot).
 
 1. Use the same host account. Keep the [recovery key](#encrypted-podman-backups) and its passphrase off the backup host. Independently verify the full public fingerprint with the key holder. Secure a second copy of the original **public** `classroom.crt` and note the source revision and image versions. Keep a known good older set.
-2. Set `BACKUP_DIR` to an existing private folder (mode 0700) outside Git on mounted storage and `RECOVERY_FINGERPRINT` to that public fingerprint. Allow enough space for all copies, growth and previous versions. The example stops below 8 GiB free. Choose your own threshold after checking the actual size. Add `--mount "$DRIVE"` for a removable disk.
-3. Before arranging downtime, save the current plan and run `python3 -B parent/plan_backup.py check`. This reads the saved planner and checks its private permissions and format. If you keep the file elsewhere, add `--plan "$PLAN"` to both the check and save commands. Relative paths start from the directory where you run the command. Choose the original file directly. A shortcut or symbolic link will fail the check. If you have no planner, use the individual [classroom](#encrypted-podman-backups) and [certificate](classroom-https.md#recovery) instructions.
+2. Set `BACKUP_DIR` to an existing private folder (mode 0700) outside Git on mounted storage and `RECOVERY_FINGERPRINT` to that public fingerprint. The destination must support private Linux permissions and hard links. Allow enough space for all copies, growth and previous versions. The example stops below 8 GiB free. Choose your own threshold after checking the actual size. Add `--mount "$DRIVE"` for a removable disk.
+3. Before arranging downtime, save the current plan and run `python3 -B parent/plan_backup.py check`. This checks the saved planner’s permissions and format. It also checks the 1 MiB limit for compact JSON, which the upgrade reader alone cannot verify. If you keep the file elsewhere, add `--plan "$PLAN"` to both the check and save commands. Relative paths start from the directory where you run the command. Choose the original file directly. A shortcut or symbolic link will fail the check. If you have no planner, use the individual [classroom](#encrypted-podman-backups) and [certificate](classroom-https.md#recovery) instructions.
 4. Agree downtime. Sign out, stop [planner writers](upgrade.md#before-the-outage) and keep the whole project stopped until copying ends. Do not allow edits or automatic restarts. For the default project, run the stop command, check that it succeeded, then run the save command.
 
 ```sh
@@ -76,15 +87,15 @@ python3 -B classroom/family_restore.py save "$BACKUP_DIR" "$RECOVERY_FINGERPRINT
 
 Check the fingerprint before typing **SAVE**. Enter cancels. Before the first export the guide checks the saved planner, confirms both volumes exist and are stopped, and checks the backup folder, requested mount and free space again. Keep the drive connected and the source files unchanged throughout copying. These checks cannot prevent an interruption later.
 
-Save the four receipt lines beginning with `revision` and ending with the planner filename in a separate trusted text file, mode 0600. Protect the receipt independently of the backup drive. Keep terminal output private. Check all three encrypted files and retain another copy away from the server. If interrupted or any step fails, treat the set as incomplete. Keep older copies, check the drive, space, key and service state, then repeat during a new outage. No older generation is deleted automatically.
+Save **exactly four lines** in a private text file (mode 0600) outside the archive folder and away from the backup drive. Copy the `revision` line first, followed by the three checksum and filename lines in order — classroom, TLS certificate volume, planner. Leave out prompts and the final reminder. Keep terminal output private. Check all three encrypted files and retain another copy away from the server. If interrupted or any step fails, treat the set as incomplete. Keep older copies, check the drive, space, key and service state, then repeat during a new outage. No older generation is deleted automatically.
 
-After the attempt, restart the original project with `podman-compose -p flask-and-lamp -f compose.yaml -f compose.https.yaml start`. Check it with option 3 in the startup guide. Restore only previously enabled writers. Arrange a separate outage before rehearsing a restore.
+After the attempt, restart the original project with `podman-compose -p flask-and-lamp -f compose.yaml -f compose.https.yaml start`. After startup, run `python3 -B classroom/start.py --check` and check the original certificate and a known result. A blank installation uses its own administrator login. Restore only previously enabled writers. Arrange a separate outage before rehearsing a restore.
 
 ## Check the three copies before restoring
 
-Ask the recovery key holder to do this on a separate trusted Linux computer with Python 3, OpenSSL and GnuPG, plus Git for a source checkout. Keep the secret key off the original host. Use the exact trusted checkout or verified kit recorded on the receipt. This check can run offline without Podman.
+Ask the recovery key holder to do this on a separate trusted Linux computer with Python 3.10 or newer, OpenSSL and GnuPG, plus Git for a source checkout. Keep the secret key off the original host. Use the exact trusted checkout or verified kit recorded on the receipt. This check can run offline without Podman.
 
-- Set `BACKUP_DIR` to the private folder with the three encrypted files, `RECEIPT` to your independent four-line record and `PUBLIC_ROOT` to the original public certificate.
+- Use absolute paths. Set `BACKUP_DIR` to the private folder holding all three encrypted files, `RECEIPT` to your independent four-line record and `PUBLIC_ROOT` to the original public certificate. Use ordinary files. This account must own the archives and receipt with mode 0600. For removable storage add `--mount "$DRIVE"` to both verify and stage.
 - Set `WORK` to an empty folder only you can access (mode 0700), on encrypted storage outside Git. Temporary files contain readable records. Allow room for both uncompressed volumes and a database copy. Replace 8 with your free-space requirement in GiB.
 - If you have a separate frozen copy of the saved plan, add `--same-as "$PLAN"` to compare it byte for byte. Use the private file from the same point in time. Even a formatting change will count as a difference.
 
@@ -99,25 +110,27 @@ A pass alone cannot confirm the latest lesson, prove that HTTPS works or check t
 
 ## Stage on a replacement host
 
-Use an isolated account and machine. Prepare the [prerequisites](first-run.md) and GnuPG in advance. Download missing tools while online or transfer them from trusted media. Match the exact revision on your receipt.
+Use an isolated account and machine. [Check the three copies](#check-the-three-copies-before-restoring) first. Prepare the [prerequisites](first-run.md) and GnuPG in advance. Download missing tools while online or transfer them from trusted media. Match the exact revision on your receipt.
 
 - **Source checkout.** Obtain Git, the unchanged checkout and the pinned container images. Check for local changes with `git status --short`.
 - **Portable installation.** Use the independently checked kit on matching hardware. Verify and load the images as described in the [kit guide](portable-kit.md). This path does not need Git.
 
 Do not run the starter installer. Keep the original server off, disconnect the replacement from other devices and disable remote access and workers. A restored classroom carries its original identity and sessions.
 
-Have the recovery key holder test access to the secret key on this machine. Set `BACKUP_DIR` to the private archive folder, `RECEIPT` to the independent receipt file and `PUBLIC_ROOT` to the original public certificate. Use an empty owner-only `WORK` directory on encrypted storage outside Git. Allow room there for both uncompressed volume archives, a database copy and the plaintext planner, plus room on Podman storage for restored volumes. If both share a disk, allow the combined amount. Set `--required-gib` accordingly. Protect temporary and container storage throughout.
+Have the recovery key holder test access to the secret key on this machine. Set `BACKUP_DIR` to the private archive folder, `RECEIPT` to the independent receipt file and `PUBLIC_ROOT` to the original public certificate. Use an empty owner-only `WORK` directory on encrypted storage outside Git with support for hard links. Allow room there for both uncompressed volume archives, a database copy and the plaintext planner, plus room on Podman storage for restored volumes. If both share a disk, allow the combined amount. Set `--required-gib` accordingly. Protect temporary and container storage throughout.
+
+Choose an unused project name, such as `lamptrial`, and use it consistently below. The default project name is refused.
 
 ```sh
 python3 -B classroom/family_restore.py stage "$BACKUP_DIR" --project lamptrial \
   --work "$WORK" --receipt "$RECEIPT" --root "$PUBLIC_ROOT" --required-gib 8
 ```
 
-Confirm the new project name only after checking both destinations. Enter cancels. The helper checks the checkout revision, independent receipts, keys, database, original issuer and planner format. It stages two new volumes and `$WORK/planner/plan.json`. It never starts a second server or replaces an existing volume. If a check fails or you need to pause, leave any partial copies isolated. Correct the problem and use a fresh workspace and project name. For missing or changed trust material, stop and follow [certificate recovery](classroom-https.md#recovery). Never bypass a browser warning.
+Check both new volume names and the empty work folder before typing the project name to confirm. Enter cancels. The helper checks the checkout revision, independent receipts, keys, database, original issuer and planner format. It stages two new volumes and `$WORK/planner/plan.json`. It never starts a second server or replaces an existing volume. If a check fails or you need to pause, leave any partial copies isolated. Correct the problem and use a fresh workspace and project name. For missing or changed trust material, stop and follow [certificate recovery](classroom-https.md#recovery). Never bypass a browser warning.
 
 ## Isolated comparison
 
-Use only the new project name. Keep the machine disconnected. The next command starts a duplicate on loopback. Stop if the original is live, the ports are in use or the target name is uncertain.
+Use only the new project name. Keep the machine disconnected. Run one command at a time. The first starts a duplicate on loopback. Stop if the original is live, the ports are in use or the target name is uncertain.
 
 ```sh
 PORTAL_IP=127.0.0.1 podman-compose -p lamptrial -f compose.yaml -f compose.https.yaml up -d --wait --wait-timeout 180
@@ -125,13 +138,13 @@ PORTAL_SCHEME=https PORTAL_IP=localhost CURL_CA_BUNDLE="$PUBLIC_ROOT" sh tests/s
 python3 -B parent/upgrade.py "$WORK/planner/plan.json"
 ```
 
-Check the sign-in and coach report with the original fictional accounts. Initial setup appearing means stop. Use [the planner rehearsal](upgrade.md#verify-on-the-copy-then-decide) with a copy in a clean, separate account. Reopen the offline files and originals yourself. Compare the private record list with each actual item. The checklist takes yes or no answers only.
+Stop on any failed check or if the initial setup page appears. In an isolated [School profile](first-run.md#trust-this-classroom), use only the saved public certificate after matching its original fingerprint. Check sign-in and the coach report with the original fictional accounts. Use [the planner rehearsal](upgrade.md#verify-on-the-copy-then-decide) with a copy in a clean, separate account. Reopen the offline files and originals yourself. Compare the private record list with each actual item. The checklist takes yes or no answers only.
 
 ```sh
 python3 -B classroom/family_restore.py compare
 ```
 
-Enter `y` only after checking each item yourself against the separate list. Press Enter for anything missing, out of date or unchecked. Write down outstanding items before closing the terminal. An interrupted checklist leaves the remaining checks unconfirmed. A successful startup or a complete checklist alone does not establish recovery. Sign out and stop the trial with `podman-compose -p lamptrial -f compose.yaml -f compose.https.yaml down`. Confirm it is stopped before returning to the original. Protect all staged volumes, plaintext files and credentials. Retire only the identified disposable copies after the original or replacement has been checked. Never use a blanket volume removal command.
+Enter `y` only after checking each item yourself against the separate list. Press Enter for anything missing, out of date or unchecked. Write down outstanding items before closing the terminal. An interrupted checklist leaves the remaining checks unconfirmed. The tool saves no answers. A successful startup or a complete checklist alone does not establish recovery. Sign out and stop the trial with `podman-compose -p lamptrial -f compose.yaml -f compose.https.yaml down`. Confirm it is stopped before returning to the original. Protect all staged volumes, plaintext files and credentials. Retire only the identified disposable copies after the original or replacement has been checked. Never use a blanket volume removal command.
 
 Switching to replacement hardware is a separate owner decision. Review existing sessions, passwords, old pairings, trust and revocations. Retain the earlier system offline, use one identity at a time and recheck the sign-in, actual records and linked originals before resuming edits. For reversal, stop the replacement first and account for any new edits before resuming the old host.
 
@@ -143,27 +156,27 @@ For an optional full rehearsal, run `python3 -B tests/family_https_restore.py` o
 
 ## What to keep
 
-| Item | Where to keep it | How to check recovery |
-| --- | --- | --- |
-| Classroom volume with lessons, books, accounts, sessions, progress and device identity | Encrypted archive on private storage, with another copy off the server | Restore to an isolated volume. Compare one known lesson, book and fictional score. |
-| Recovery secret key and passphrase | Under independent custody, away from the server and archive. Only the public key goes on the backup server. | Have the custodian independently verify the full fingerprint and decrypt a rehearsal copy. Test access again before retiring any older key. |
-| Filename, SHA-256 receipt, key fingerprint, volume, date and software revision | A trusted record separate from the archive and server | Match the saved receipt on the recovery machine before use. Record the date and result of a test restore. |
-| Initial login file, planner records, local HTTPS certificates and keys, signing keys, router configuration, phone access and service settings | Separate protected backups outside the classroom volume and Git | Use the [encrypted planner snapshot](parent-planner.md#encrypted-planner-snapshot) for `plan.json`. Check [planner recovery](parent-planner.md#storage-and-recovery) and [upgrade and reversal](review.md#upgrade-and-reversal). Review revocations before switching any credentials back on. |
+Use the [full inventory](#where-are-our-records). For an individual backup, record the filename, SHA-256 checksum, verified key fingerprint, volume, date and software revision independently of the server and backup. Have the key holder decrypt a rehearsal copy before retiring any older key.
 
-The encrypted archive carries the classroom’s identity and sessions. Keep a restored copy away from household devices and any live classroom. Do not test a migration against the original.
+A classroom archive carries its identity and sessions. Keep restored copies isolated. The procedures below cover **individual components**. A classroom-only copy excludes the certificate volume, private planner, separate downloads and account file.
 
 ## Encrypted Podman backups
 
-Use the same rootless Podman account. Arrange an outage for the entire export. The helper checks container state before and after copying. It cannot lock out other operators, so avoid starting containers, mounting the volume or running updates during the backup. It never stops or starts services. Check the exact volume with `podman volume ls`. For a default deployment, stop the stack with `podman-compose stop`.
+Use the same rootless Podman account. Arrange an outage for the entire export. The helper checks container state before and after copying. It cannot lock out other operators, so avoid starting containers, mounting the volume or running updates during the backup. It never stops or starts services. Check the exact volume with `podman volume ls`. For the default local HTTPS deployment, sign everyone out and run `podman-compose -f compose.yaml -f compose.https.yaml stop`. For other deployments use the original project and file list.
 
 1. Keep a working GnuPG recovery key and its passphrase independently of this server. Import only its public key here. Verify the full fingerprint on the recovery machine and compare it with `gpg --fingerprint` here. Encryption uses the supplied full fingerprint directly. A wrong recipient may make recovery impossible.
 2. Set `RECOVERY_FINGERPRINT` to that fingerprint without spaces. Use a private directory outside Git on storage you control. Check that any removable drive is mounted first.
 3. Run the following commands from the project. Copy the printed SHA-256 and filename to an independent trusted record. Protect this record against alteration. A checksum supplied alongside an untrusted archive cannot establish its origin.
 
 ```sh
-python3 classroom/backup.py backup flask-and-lamp_classroom "$HOME/private-backups" "$RECOVERY_FINGERPRINT"
-podman-compose start
-sh tests/smoke.sh
+python3 -B classroom/backup.py backup flask-and-lamp_classroom "$HOME/private-backups" "$RECOVERY_FINGERPRINT"
+```
+
+For HTTPS, [save the matching certificate volume](classroom-https.md#recovery) while the project is still stopped. The timer below covers the classroom volume only. For the default local HTTPS installation, restart the same containers, wait for readiness and check both ports.
+
+```sh
+podman-compose -f compose.yaml -f compose.https.yaml start
+PORTAL_SCHEME=https PORTAL_IP=localhost CURL_CA_BUNDLE="$HOME/.local/share/flask-and-lamp/classroom.crt" sh tests/smoke.sh
 ```
 
 If backup fails, check free space, the public key and the outage window. Restart the original classroom before troubleshooting further. Never count a partial file as a backup. Test one recovery before relying on the schedule. Keep an encrypted copy off the server. Keep multiple generations until a replacement has been restored and checked. Review old copies against the family's deletion commitments. The tool never automatically deletes archives.
@@ -185,7 +198,7 @@ RECOVERY_FINGERPRINT=replace-with-full-fingerprint
 4. After each window, check `systemctl --user status lamp-backup.service` and run the command below. Save the printed receipt independently. Replace the sample path and age with your own settings.
 
 ```sh
-python3 classroom/backup.py status flask-and-lamp_classroom "$HOME/private-backups" --max-age-days 8
+python3 -B classroom/backup.py status flask-and-lamp_classroom "$HOME/private-backups" --max-age-days 8
 ```
 
 **If the service fails**, systemd starts the local failure notice. It writes a generic journal message and attempts a desktop notification when `notify-send` and a notification session are available. A headless or powered-off machine may show no alert. No email or remote message is sent. Check the exit status yourself, including after a missed window. Use `journalctl --user -u lamp-backup.service -u lamp-backup-failed.service` privately.
@@ -213,7 +226,7 @@ The private receiver confirms delivery by `notify-send`. A visible desktop alert
 Keep each classroom in a separate archive directory. To flag a missed weekly backup and review the latest four copies, run the following on the server. Pick the count and interval for your actual schedule.
 
 ```sh
-python3 classroom/backup.py history "$HOME/private-backups" --keep 4 --max-age-days 8
+python3 -B classroom/backup.py history "$HOME/private-backups" --keep 4 --max-age-days 8
 ```
 
 This read-only check returns a failure if there is no recent file, a future date or an empty archive. It ignores symlinks and unrelated filenames. Filename dates cannot prove integrity. A retention review is a reminder to check older copies. No files are deleted. Keep a known-good recovery copy until a newer generation has passed an isolated restore.
@@ -221,7 +234,7 @@ This read-only check returns a failure if there is no recent file, a future date
 On a separate recovery machine with the private key and sufficient protected temporary storage, set `ARCHIVE` and `SHA256` using your independent record. The following checks the encrypted file, decryption, archive paths and device identity entry without creating a Podman volume. It requires a nonempty main SQLite database with tables and runs SQLite’s integrity check on that file. It does not replay transaction journals, inspect every auxiliary database or validate individual scores. Like restore, it stages a plaintext archive and a separate main database copy under the temporary directory. Set `TMPDIR` to a writable, private encrypted filesystem with space for both. If that directory is missing, the check stops. Follow with an actual login and report check on a restored copy.
 
 ```sh
-python3 classroom/backup.py verify "$ARCHIVE" "$SHA256"
+python3 -B classroom/backup.py verify "$ARCHIVE" "$SHA256"
 ```
 
 ### Retire one older generation
@@ -231,7 +244,7 @@ The timer never deletes archives. Agree how many generations to keep and how lon
 Set `OLD_ARCHIVE` to the full path of one candidate, `OLD_SHA256` to its checksum, `RESTORED_NAME` to the newer filename alone and `RESTORED_SHA256` to that newer checksum. Both archives must be in the same private classroom directory. Preview first.
 
 ```sh
-python3 classroom/backup.py retire "$OLD_ARCHIVE" "$OLD_SHA256" --keep 4 \
+python3 -B classroom/backup.py retire "$OLD_ARCHIVE" "$OLD_SHA256" --keep 4 \
   --restored "$RESTORED_NAME" "$RESTORED_SHA256"
 ```
 
@@ -239,10 +252,12 @@ Only the named file outside the latest four can be retired. Adjust the count to 
 
 ### Restore a trusted copy
 
+The example below checks a single classroom archive in a **disposable HTTP preview with fictional accounts**. For HTTPS keep the matching certificate volume and original public certificate. If you have a three-copy set, use [the guided restore](#stage-on-a-replacement-host) instead. Stop the original, isolate the target and stop on any command failure. Never sign in over HTTP on the network.
+
 On an isolated recovery machine, prepare an empty destination, the private key and a private encrypted temporary filesystem with room for the uncompressed archive. Set `TMPDIR` to that filesystem. Allow temporary space for the plaintext archive and a separate main database copy. Set `ARCHIVE` to the encrypted file path and `SHA256` from your independent record. Use a fresh project name. The helper checks the digest, GPG result, archive paths and presence of the database and identity before creating a volume. If import fails, quarantine that volume. Start again under a new name.
 
 ```sh
-python3 classroom/backup.py restore rehearsal_classroom "$ARCHIVE" "$SHA256"
+python3 -B classroom/backup.py restore rehearsal_classroom "$ARCHIVE" "$SHA256"
 PORTAL_IP=127.0.0.1 podman-compose -p rehearsal -f compose.yaml up -d --wait --wait-timeout 180
 sh tests/smoke.sh
 ```
@@ -250,6 +265,8 @@ sh tests/smoke.sh
 Check the existing login, book, assignment and saved score. Keep the duplicate offline from other classrooms. Sign out, then use `podman-compose -p rehearsal -f compose.yaml down` to stop it. The classroom backup excludes the planner, accounts file, local HTTPS credentials, signing keys, router configuration and phone credentials. Save required server configuration and keys separately under encryption. Revoke obsolete pairings before using restored rules.
 
 ## Manual Podman export
+
+Use this example only for a disposable, base-only HTTP preview. For HTTPS follow [the encrypted procedure](#encrypted-podman-backups). Keep the trial away from other devices.
 
 Use the same Linux account that runs the server. Sign everyone out, note a lesson title and a report result, and plan for a short outage. The full volume contains accounts, sessions, progress, books and device identity. The archive is unencrypted, so store it privately outside Git and keep an encrypted copy off the server. Keep the original stopped while the restored device is active.
 
@@ -323,7 +340,7 @@ docker compose run --rm --no-deps -T --entrypoint sh kolibri -ec '
 tar -tzf "$backup_dir/classroom.tgz" > /dev/null
 ```
 
-Record the printed directory privately. Keep the original stopped. The copied device identity must never be active on two servers at once.
+Record the printed directory privately. For HTTPS, save the matching [certificate volume](classroom-https.md#recovery) separately while stopped. The base-only trial below checks fictional classroom records over loopback HTTP. It cannot confirm HTTPS recovery. Keep the original stopped. The copied device identity must never be active on two servers at once.
 
 ## 2. Restore a trusted copy into an empty volume
 
@@ -358,11 +375,16 @@ Open a fresh browser profile. Sign in with the original fictional learner, reope
 ```sh
 trial_compose down
 trial_compose ps
+```
+
+Only after confirming the trial is stopped, restart the original with its usual Compose settings. Wait for readiness. For a local HTTPS original, run the check below. For a base-only HTTP trial, use `sh tests/smoke.sh` instead.
+
+```sh
 docker compose start
 # For HTTPS, use the saved classroom root and original hostname.
 PORTAL_SCHEME=https PORTAL_IP=localhost CURL_CA_BUNDLE="$HOME/.local/share/flask-and-lamp/classroom.crt" sh tests/smoke.sh
 ```
 
-Confirm the trial is stopped before starting the original. Check the original report again. The trial volume remains separate so you can investigate a failed restore. Record its project name privately. Remove only the disposable trial data after checking its identity. Never remove the original volume.
+Check the original report again. The trial volume remains separate so you can investigate a failed restore. Record its project name privately. Remove only the disposable trial data after checking its identity. Never remove the original volume.
 
 The rehearsal covers a compatible restore on one host. Before using personal data, arrange protected transport, independently stored encrypted backups, key recovery and a replacement-host drill.

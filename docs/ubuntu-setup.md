@@ -4,15 +4,18 @@ Use this checklist once, **before creating a classroom**. If a classroom may alr
 
 ## Get the project folder
 
-**For paper or an offline lesson**, use the [materials](../materials/README.md) or extract a project ZIP. The activity kits omit the installer. A ZIP also lacks the revision history used by guided backup.
+Choose one path and keep its instructions with that version.
 
-**For this classroom trial**, install the tools below and use a Git checkout. Git records the source version needed for recovery. You can download the public repository without creating a GitHub account. Keep the same checkout for future sessions.
+- **Paper or offline example.** Open the [materials](../materials/README.md) or extract a source ZIP. Activity kits omit the installer. An ordinary source ZIP lacks the revision information needed for guided recovery.
+- **Published Family Preview RC2.** Use the [RC2 setup checklist](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/ubuntu-setup.md). Its terminal menu predates this branch’s browser wizard.
+- **This development preview.** Follow the steps below with a trusted Git checkout. Keep its exact revision for recovery. You can download the public repository without a GitHub account.
+- **Private USB trial.** Prepare the tools below, then [check the portable kit](portable-kit.md#helper--check-the-copy-before-anyone-opens-it). Skip the Git download. Only a new blank classroom is offered.
 
 ## Choose a trial computer
 
 - Start with Ubuntu Desktop 24.04 LTS on an x86-64 PC, a current Firefox and a regular local account with its own home folder. Keep the project folder on local storage. Always use the same account and folder.
 - For a small trial, budget **4 GiB of memory visible to Linux and 20 GiB free on the classroom storage drive** after installing Ubuntu and the tools. These are planning examples. Allow more for extra books, other running programs and updates. Keep space for a protected backup on another device. For a new installation the guide stops below 1 GiB free. That check only detects a nearly full disk.
-- Connect to the internet for Ubuntu packages, the Python tool, the [pinned Kolibri and Caddy images](../compose.yaml) and three books. Keep TCP ports 8080 and 8081 free on this computer. Local use needs no Wi-Fi sharing or router changes.
+- Use internet for Ubuntu packages and the Compose tool. A Git installation also downloads [Kolibri and Caddy](../compose.yaml). Only Demo downloads three books. Keep TCP ports 8080 and 8081 free on this computer. Local use needs no Wi-Fi sharing or router changes.
 
 The [automated checks](../.github/workflows/check.yml) use Ubuntu 24.04 on x86-64 and ARM64. [Issue #66](https://github.com/nissifield/flask-and-lamp/issues/66) tracks the tested equipment. This desktop procedure, capacity, physical reboot and Raspberry Pi performance still need independent trials.
 
@@ -34,14 +37,18 @@ pipx install podman-compose==1.6.0
 pipx ensurepath
 ```
 
-Close Terminal and open a new one. If you already have this candidate’s checkout, open Terminal in that folder and skip the download. Otherwise use a new folder and run these commands once.
+Close Terminal and open a new one. If you have this preview’s trusted checkout or a verified kit, open Terminal there and skip the download.
+
+For a new Git checkout of this preview, ask the helper for the **full 40-character revision** they reviewed. Stop if it is unavailable. In a new location, run the first line and paste the revision when prompted. Then run the Git commands. Keep existing installations untouched.
 
 ```sh
-git clone --single-branch --branch family-preview-rc2 https://github.com/nissifield/flask-and-lamp.git lamp-rc2
-cd lamp-rc2
+printf 'Reviewed preview revision? ' && read -r PREVIEW_REVISION
+git clone --no-checkout https://github.com/nissifield/flask-and-lamp.git lamp-preview &&
+git -C lamp-preview checkout --detach "${PREVIEW_REVISION:?Set the reviewed revision first}" &&
+cd lamp-preview
 ```
 
-Git may display a “detached HEAD” notice. This is expected when you select a specific release tag.
+A “detached HEAD” notice is expected when selecting a specific revision. Check the revision below before starting the classroom.
 
 ## Check the tools
 
@@ -53,10 +60,15 @@ podman --version
 command -v podman-compose
 podman-compose --version
 podman info --format '{{.Host.Security.Rootless}}'
+```
+
+Expect Python 3.10 or newer, Ubuntu's Podman 4.9 series, the Compose executable installed by pipx (normally under `~/.local/bin`), **podman-compose version 1.6.0** and **true**. Rootless means the classroom runs under your own account. For Git, check `git rev-parse HEAD` against your independent revision and confirm `git status --short` is empty. For a kit, first [verify the ZIP and extracted folder](portable-kit.md#helper--check-the-copy-before-anyone-opens-it). Stop on any mismatch. Keep the revision in your installation notes.
+
+```sh
 python3 -B classroom/family_restore.py check
 ```
 
-Expect Python 3.10 or newer, Ubuntu's Podman 4.9 series, the Compose executable installed by pipx (normally under `~/.local/bin`), **podman-compose version 1.6.0** and **true**. Rootless means the classroom runs under your own account. The last command checks Git and GnuPG and shows the project revision. Compare it with the source revision in the [RC2 release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) and keep it with your installation notes. Stop if it differs. No backup has been made yet.
+This checks the revision and that GnuPG is installed. It creates no backup.
 
 - Wrong Compose version or missing command? Use `pipx list` to check which version was installed. Sign out of Ubuntu and back in, then check the path again. Stop if another copy still takes precedence.
 - Missing user mappings or a failed rootless check? Ask the administrator to check this account's [Podman user and group ranges](https://docs.podman.io/en/v4.9.3/markdown/podman.1.html#rootless-mode) in `/etc/subuid` and `/etc/subgid`. Keep the classroom under its original user.
@@ -66,7 +78,7 @@ Expect Python 3.10 or newer, Ubuntu's Podman 4.9 series, the Compose executable 
 For the example budget above, run the following from the project folder.
 
 ```sh
-python3 classroom/preflight.py --memory-mib 4096 --storage-gib 20
+python3 -B classroom/preflight.py --memory-mib 4096 --storage-gib 20
 ```
 
-Read each warning. Check [existing data or busy ports](first-run.md#return-or-recover) with the owner. If space is low, choose a larger drive or ask a helper to review available space. Preserve all classroom files and volumes. When the checks pass, [start the local classroom](first-run.md#choose-a-classroom-path) and choose **2**.
+Read each warning. Check [existing data or busy ports](first-run.md#return-or-recover) with the owner. If space is low, choose a larger drive or ask a helper to review available space. Preserve all classroom files and volumes. When the checks pass, [open the setup wizard](parent-setup.md#start-here). For a Git checkout, [terminal option 2](first-run.md#choose-a-classroom-path) is another way to start Demo. Run only one setup.
