@@ -4,6 +4,21 @@
 
 **Start with fictional work.** This is an early family planning tool. It cannot certify curriculum coverage, make registration decisions, book assessments or submit reports. Use the latest instructions from the relevant authority. Select your location in the folder. Victoria has a dedicated plan and review. For the other seven states and territories, open [the local worksheet](state-review.html). Keep the application draft separate from the progress draft. Check the official sources, select only the answers you want, then confirm the preview. To work on paper, select blank writing lines. Print before closing and reset both drafts before changing learners.
 
+## Continue a Victorian plan later
+
+In [the Victorian planner](victoria-plan.html), choose **Save or reopen an encrypted draft**. Enter a unique passphrase of at least 14 characters twice. Choose **Save encrypted draft** and check Downloads for the new `.lamp-plan` file. Keep the passphrase separately. You cannot reset it. Save again after changes. The classroom backup does not include these downloads.
+
+To continue offline, open the same planner, enter the passphrase once, select the file and choose **Open draft**. Save any other plan before confirming replacement. Check the learner yourself. The file keeps the overview, support notes, area choices and visible teaching and school details. It leaves out the name and birth date fields, hidden answers and the Word template. Edits made in Word stay in Word.
+
+## Make a Victorian subject plan in Word
+
+1. While online, check the [VRQA guidance](https://www2.vrqa.vic.gov.au/develop-home-education-learning-plan) and download the blank **subject-based learning plan**. Keep the original file unchanged. The template is optional.
+2. Extract [the offline kit from this branch](../materials/pilot/australia.zip) and open `docs/victoria-plan.html`. Draft one child’s plan and review it. Choose **Make a Word copy** and select the original DOCX. This step works offline.
+3. Check the text for private details, especially support notes. Choose **Save a private Word copy**. Anyone with the file can read it. Store it in a private folder.
+4. Open the new copy in a word processor. Add the child’s details, planning period, school arrangements and exemption information yourself. Review each tick box and page break. Continue editing in the word processor. The planner cannot reopen a filled file.
+
+Only the checked blank subject template works. If the authority has changed it, copy the answers into the latest form yourself. **Print or save A4 PDF** still produces the planner’s own worksheet. It cannot fill a separate PDF.
+
 ## Pick a starting point
 
 - **For a shared project**, open [The book rescue](learning-sequence.html). Choose a starting point for each child, from Foundation–Year 2, Years 3–6 or Years 7–10. Pick a day or try the five-day sequence. Print the learner tasks, separate assessment and adult guide as different jobs. The HTML file contains the answers. Keep it with the adult. These 15 lessons provide one example week per group.

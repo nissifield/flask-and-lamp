@@ -18,27 +18,41 @@ import preflight
 
 PLANNER = certificate.ROOT / "parent/plan_backup.py"
 CHECKS = (
-    "Both learners and their separate goals",
-    "Original plan, changed date and unfinished activity",
-    "First and later attempts, adult observation and private note",
-    "Each learner’s protected evidence reopened separately with no print choices",
-    "Selected picture, full original and each referenced file opened",
-    "Learner enrolment, classroom lesson, book and coach score",
+    "Recovery key and passphrases worked away from the original host",
     "Both HTTPS ports verified with the original public certificate",
+    "Both learners and their separate goals",
+    "Original plan opened from its separate copy",
+    "Latest planner change, new date and unfinished activity",
+    "First and later attempts with their dates",
+    "Adult observation and private note in the right learner’s records",
+    "Each learner’s protected evidence reopened separately with no print choices",
+    "Saved picture and description in the right learner’s evidence",
+    "Full originals and referenced files opened from separate storage",
+    "Learner enrolment, completed lesson and book",
+    "Coach report shows the expected quiz result for that learner",
     "Login, session, device and settings review complete",
 )
 
 
 def compare():
-    print("Open each item and compare with the independent record. Never enter names, scores or secrets.")
+    print("Use your independent before-and-after sheet. See docs/recovery-check.md for a fictional example.")
+    print("Enter y only for a match. Press Enter for missing, different or unchecked items.")
+    print("Never enter names, scores or secrets. This checklist cannot inspect your records.")
     missed = []
-    for check in CHECKS:
-        if input(check + " · matched? [y/N] ").strip().lower() != "y":
-            missed.append(check)
+    rows = [f"{index}. {check}" for index, check in enumerate(CHECKS, 1)]
+    for index, row in enumerate(rows):
+        try:
+            answer = input(row + " · matched? [y/N] ")
+        except (EOFError, KeyboardInterrupt):
+            print("\nStopped. Remaining checks are unconfirmed.")
+            missed.extend(rows[index:])
+            break
+        if answer.strip().lower() != "y":
+            missed.append(row)
     if missed:
         print("Incomplete recovery. Keep originals and resolve these checks before switching over.")
-        for check in missed:
-            print(" -", check)
+        for row in missed:
+            print(" -", row)
         return 1
     print("All comparisons reported by parent. Record the date. No services or access settings changed.")
     return 0

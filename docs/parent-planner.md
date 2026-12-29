@@ -422,6 +422,14 @@ Select one learner, set the date filters and choose individual records. Under **
 
 Mark the copy **Draft**, **Ready for review** or **Reviewed**. These labels record your own assessment of the copy. They do not confirm delivery or approval. **Print selected handover** in a browser prints just the preview, including space for the reviewer to write back. On a phone, use **Save selected text** and print the file from a trusted device. The role and questions live only in the current tab until you print or save a copy. Changing the recipient, switching profiles or saving the plan clears these details, the review stage and the optional sharing choices.
 
+**Clear copy draft** unticks the records, clears the handover fields and resets sharing choices. If you typed handover details, confirm to discard them or cancel to keep editing. This leaves your saved work, filters and record editor alone. Use **Clear transfer** and **Clear report** separately for those previews.
+
+Before handing over a device, back up any work in the offline organiser. Check that the backup opens. Close private tabs and sign out of both the planner and classroom. Anyone who can open the planner can see every learner. Switching profiles only changes the view.
+
+- The selected text and adult transfer JSON are readable files. Remove spare copies from Downloads, shared folders and the bin after checking your protected copy. Clearing the browser’s download list leaves the files on disk.
+- Check every print preview for names and page headers. Collect the pages and check the print queue. A saved PDF or copy already given to someone stays separate. Agree when to return or delete it.
+- Clearing a draft or signing out leaves backups intact. Restoring an older plan can bring back earlier records. Check the learner and dates again before sharing.
+
 Use **Reviewer comment** to record a response from paper, conversation or your existing school channel. Enter the feedback, agreed next step, responsible role and check-in date. Use **Plan next step**, check the new milestone and choose **Add milestone** to schedule it. A family working independently can use **Family portfolio** throughout. No account, invitation, Kolibri coach access or shared planner credentials are needed.
 
 ### Record an optional declaration about assistance
@@ -438,6 +446,6 @@ Open **Provider library** in the private planner. Try the [fictional bridge pack
 
 Each pack can contain up to 100 lessons in 128 KiB. The household library in `plan.json` holds up to 12 packs and 256 KiB combined. The whole planner save request must fit within 1 MiB. Only a higher numbered version from the same named publisher can replace a saved ID through the importer. **Undo last library change** restores the previous library during this session. Replacing or removing a pack leaves scheduled activities and exported copies unchanged. Keep original files for older editions.
 
-Expand a saved lesson. Check the learner view and use **Print learner sheet** in a browser or **Save learner sheet** for a plain text file, including on Android. Each sheet includes one lesson and its assessment prompts, without tutoring offers or family records. **Plan this lesson** fills a weekly activity with the lesson title and edition reference. Create a profile first. If needed, save a week, then check the date, learner and materials before adding the activity.
+Expand a saved lesson. Check the learner view and use **Print learner sheet** in a browser or **Save learner sheet** for a plain text file, including on Android. Each sheet includes one lesson and its assessment prompts, without tutoring offers or family records. **Plan this lesson** fills a weekly activity with the lesson title and edition reference. Create a profile first. Save a week if needed. Choose **For whom?** before editing the lesson. The original title and edition stay in place when you choose a learner. If you have edited either field, changing the learner clears both fields to keep private details separate. Check the day and choose **Add to week**.
 
 If the pack offers tutoring, open **Optional tutoring for adults to review**. For a paper enquiry, open **Plan my week → Ask an educator about tutoring** in the learning portal. Verify the provider and decide what to share. The planner sends no messages or records to the provider and makes no booking.

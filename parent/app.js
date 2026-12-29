@@ -1123,6 +1123,15 @@ el('work-recipient').onchange = () => {
 };
 el('work-phase').onchange = el('work-list').onchange = el('handover').oninput =
   el('work-tasks').onchange = el('work-marks').onchange = previewWork;
+el('work-clear-copy').onclick = () => {
+  if ([...el('handover').querySelectorAll('input')].some(field => field.value) &&
+      !confirm('Discard the handover details and clear your selection? Saved work will stay unchanged.')) return;
+  for (const box of el('work-list').querySelectorAll('input:checked')) box.checked = false;
+  el('work-recipient').selectedIndex = 0;
+  resetRecipient();
+  previewWork();
+  el('work-history-title').focus();
+};
 function validHandoverDate() {
   const field = el('handover-return');
   return el('handover').hidden || !field.value || field.reportValidity();
@@ -1651,6 +1660,7 @@ const adultTransfer = (() => {
     save.disabled = check.disabled = true;
     check.checked = false;
     get('preview').replaceChildren();
+    get('exact').open = false;
     get('file').textContent = get('state').textContent = '';
   }
   function clear() {

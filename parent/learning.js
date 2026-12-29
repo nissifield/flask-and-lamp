@@ -45,7 +45,7 @@ const learningWeek = (() => {
     ["Mountain Mail 9", "The message relay", "Paper, pencil and two scraps to compare copies.", ["Carry the news", "Fit the message on a slip", "Count the spaces", "Check the copy", "Post a checked relay"], "Mountain Mail", "Shorten a message and test whether a copy keeps its meaning."],
     ["Mountain Mail 10", "The keepers of the lake", "Paper and pencil. Earlier work is optional.", ["Name the team", "Answer the letter", "Plan the final trip", "Defend a choice", "Deliver and look back"], "Mountain Mail", "Deliver a reply and compare the evidence for two decisions."]
   ];
-  let preview, undo, roster, offered, initialised = false;
+  let preview, undo, roster, offered, packDraft, initialised = false;
   const iso = (start, offset) => {
     const value = new Date(start + 'T00:00:00Z');
     value.setUTCDate(value.getUTCDate() + offset);
@@ -573,6 +573,7 @@ const learningWeek = (() => {
     get('mode').value = 'Together';
     el('teach-add').open = true;
     get('name').focus();
+    packDraft = offered;
     offered = null;
   }
   function init() {
@@ -605,7 +606,12 @@ const learningWeek = (() => {
     };
     get('who').onchange = () => {
       goals();
-      get('goal').value = get('name').value = get('material').value = '';
+      // Only unchanged, household-wide lesson details can follow a change of learner.
+      get('goal').value = '';
+      if (!packDraft || get('name').value !== packDraft.task || get('material').value !== packDraft.material) {
+        get('name').value = get('material').value = '';
+        packDraft = null;
+      }
       get('support').value = get('alternative').value = '';
     };
     get('goal').onchange = () => { get('name').value = get('goal').value; };
@@ -619,6 +625,7 @@ const learningWeek = (() => {
       sheet.tasks.push(task);
       save(sheet,'Activity added.',()=>{
         get('person').value = name; get('view').value='week'; get('short').checked=false;
+        packDraft = null;
         get('name').value=get('material').value=get('goal').value='';
         get('support').value = get('alternative').value = '';
         get('done').checked=get('optional').checked=false;
@@ -667,7 +674,7 @@ const learningWeek = (() => {
     const names = plan.people.map(p=>p.name);
     get('week').hidden = !names.length;
     if (JSON.stringify(names) !== roster) {
-      undo=null; offered=null;
+      undo=null; offered=packDraft=null;
       roster=JSON.stringify(names);
       get('undo').hidden=true;
       get('task').reset();
@@ -709,7 +716,7 @@ const learningWeek = (() => {
       get('start').focus();
     }
   }
-  function clear() { clearDay(); undo=preview=roster=offered=null; }
+  function clear() { clearDay(); undo=preview=roster=offered=packDraft=null; }
   const goalsByTerm = new Map();
   for (const [, , , , title, objective] of templates) {
     if (!goalsByTerm.has(title)) goalsByTerm.set(title, []);

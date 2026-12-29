@@ -42,6 +42,10 @@ Set `BACKUP_DIR` to your private archive folder and `NOTES` to that checklist. O
 
 The check reads local file dates and, for scheduled classroom copies, checks the local receipt and digest. It cannot open offline files or see browser trust. The optional checklist reports only what a parent recorded. A date alone cannot prove a working restore. A stopped on-demand planner or a custom address can appear unavailable. Follow [Return or recover](first-run.md#return-or-recover) before starting anything. The report never changes trust or starts a service.
 
+## Prepare a private comparison sheet
+
+Before copying, write down what you expect to recover. Use the [fictional before-and-after sheet](recovery-check.md) for a rehearsal. Keep your own list private, outside Git and away from the host and backup drive. Save a separate copy of the original week before moving an activity. The working week only shows the latest plan.
+
 ## Make the three copies
 
 1. Use the same host account. Keep the [recovery key](#encrypted-podman-backups) and its passphrase off the backup host. Independently verify the full public fingerprint with the key holder. Secure a second copy of the original **public** `classroom.crt` and note the source revision and image versions. Keep a known good older set.
@@ -89,7 +93,7 @@ Check the sign-in and coach report with the original fictional accounts. Initial
 python3 -B classroom/family_restore.py compare
 ```
 
-Write down any outstanding items. A successful startup or a complete checklist alone does not establish recovery. Sign out and stop the trial with `podman-compose -p lamptrial -f compose.yaml -f compose.https.yaml down`. Confirm it is stopped before returning to the original. Protect all staged volumes, plaintext files and credentials. Retire only the identified disposable copies after the original or replacement has been checked. Never use a blanket volume removal command.
+Enter `y` only after checking each item yourself against the separate list. Press Enter for anything missing, out of date or unchecked. Write down outstanding items before closing the terminal. An interrupted checklist leaves the remaining checks unconfirmed. A successful startup or a complete checklist alone does not establish recovery. Sign out and stop the trial with `podman-compose -p lamptrial -f compose.yaml -f compose.https.yaml down`. Confirm it is stopped before returning to the original. Protect all staged volumes, plaintext files and credentials. Retire only the identified disposable copies after the original or replacement has been checked. Never use a blanket volume removal command.
 
 Switching to replacement hardware is a separate owner decision. Review existing sessions, passwords, old pairings, trust and revocations. Retain the earlier system offline, use one identity at a time and recheck the sign-in, actual records and linked originals before resuming edits. For reversal, stop the replacement first and account for any new edits before resuming the old host.
 

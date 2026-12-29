@@ -1,5 +1,13 @@
 # Flask and Lamp pilot handoff
 
+## Victorian subject plan · 29 December 2026
+
+The [offline Word copy](australian-home-education.md#make-a-victorian-subject-plan-in-word) covers part of [#152](https://github.com/nissifield/flask-and-lamp/issues/152). The parent supplies the original blank DOCX. The kit includes no government template. The editor checks the exact file before reading the document. If the authority revises it, review the layout, field mapping, external links and archive format before accepting another edition.
+
+- [Browser tests](../tests/victoria_plan.py) use an invented document in a temporary copy of the page. Run them alongside the Australian kit, linked evidence and evidence review checks. Use fictional data.
+- The actual [VRQA subject template](https://www2.vrqa.vic.gov.au/develop-home-education-learning-plan) was also checked locally in Chromium, Firefox and WebKit. LibreOffice 26.8 opened and rendered all three copies. Checks covered a long answer, line breaks, accented characters, omitted areas, identity fields and preservation of the other document parts.
+- Microsoft Word, real phones, assistive technology and physical printing still need checks. The copy cannot be loaded back into the planner. The PDF option prints the worksheet. Regional defaults and PDF form filling remain open under [#149](https://github.com/nissifield/flask-and-lamp/issues/149).
+
 ## HTTPS setup and certificate recovery · 29 December 2026
 
 Use [the guided setup](first-run.md) for a new loopback classroom and [the LAN instructions](classroom-https.md) to change the binding. Keep the original project name and back up both volumes. An older LAN installation must include the HTTPS override when the portal is recreated. Existing running services do not change until upgraded.
@@ -467,3 +475,14 @@ The portal, parent guide and three starter activities run with Kolibri 0.19.5. F
 4. For redundancy, define acceptable downtime and data loss. Test recovery to a replacement host before adding automatic failover. Simulate a failed primary and a network partition. Verify only one writer, content availability, progress integrity and safe return of the original host.
 
 Additional parental controls and automatic failover remain planned. The current deployment has one server and one persistent classroom volume.
+
+## Family workflow review · 29 December 2026
+
+This development work uses fictional data. It does not change either published preview.
+
+- **Recovery (#107).** [Compare 13 separate results](recovery-check.md) with the original list. [Recovery tests](../tests/family_restore.py) passed with disposable encrypted copies. A missing original, missing key, stale planner, wrong quiz result or interrupted checklist keeps the result incomplete. Only the adult can confirm a match. Independent recovery without access to the original computer is still open.
+- **Private handover (#28, #30).** [Clear copy draft](parent-planner.md#prepare-an-educator-handover-without-sharing-a-login) keeps saved work. [Keyboard tests](../tests/planner_access.py) cover cancellation, confirmation and focus return. [Transfer checks](../tests/adult_transfer.py) cover the private file preview. A downloaded copy survives sign-out. Independent privacy and spoken-feedback checks remain open.
+- **Lesson packs (#43, #54).** [Plan this lesson](parent-planner.md#use-a-provider-pack) now retains the original title and edition when an adult selects one learner. The [two-profile test](../tests/providers.py) reproduced the cleared title before the change. It now checks that private edits and support choices stay out of a sibling’s task. No activities are added before the adult confirms.
+- **Before downtime (#26).** [Compare trusted releases](upgrade.md#compare-two-releases-without-stopping-the-classroom) before stopping any service. [Upgrade checks](../tests/upgrade.py) covered local changes, revision and disk mismatches, interrupted saves and rollback with fictional files. The source check cannot authenticate a release or verify a running service. The complete host and signed Android upgrade trials remain open.
+- **Test environment.** A local portal and classroom passed the smoke test in a disposable project with a temporary internal address for Kolibri because local container DNS was unavailable. The automated tests do not cover an independent family, a physical printer or a production deployment.
+- **Separate RC2 phone check (#15, #79).** On [f7996e8](https://github.com/nissifield/flask-and-lamp/tree/f7996e8a39aa0852b915c875a5f8f1baf1b741df), the permission-free [child rehearsal](../tests/child_device/run.sh) passed on a Pixel 6 Pro with Android 17. It covered a simulated picker, invalid file, cancelled choice, hidden checklist, request expiry, offline classroom and accessibility controls. The temporary package was removed. Live pairing, the actual picker and TalkBack still need separate tests. Keep this result separate from the RC1 tasks in #131.
