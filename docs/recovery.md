@@ -42,9 +42,11 @@ Set `BACKUP_DIR` to your private archive folder and `NOTES` to that checklist. O
 
 The check reads local file dates and, for scheduled classroom copies, checks the local receipt and digest. It cannot open offline files or see browser trust. The optional checklist reports only what a parent recorded. A date alone cannot prove a working restore. A stopped on-demand planner or a custom address can appear unavailable. Follow [Return or recover](first-run.md#return-or-recover) before starting anything. The report never changes trust or starts a service.
 
-## Make the three copies
+## Prepare a private comparison sheet
 
 Before copying, write down what you expect to recover. Use the [fictional before-and-after sheet](recovery-check.md) for a rehearsal. Keep your own list private, outside Git and away from the host and backup drive. Save a separate copy of the original week before moving an activity. The working week only shows the latest plan.
+
+## Make the three copies
 
 1. Use the same host account. Keep the [recovery key](#encrypted-podman-backups) and its passphrase off the backup host. Independently verify the full public fingerprint with the key holder. Secure a second copy of the original **public** `classroom.crt` and note the source revision and image versions. Keep a known good older set.
 2. Set `BACKUP_DIR` to an existing private folder (mode 0700) outside Git on mounted storage and `RECOVERY_FINGERPRINT` to that public fingerprint. Allow enough space for all copies, growth and previous versions. The example stops below 8 GiB free. Choose your own threshold after checking the actual size. Add `--mount "$DRIVE"` for a removable disk.
