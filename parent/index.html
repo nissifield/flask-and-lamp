@@ -111,6 +111,14 @@
 <p>Choose what is ready or what to do if an item is missing. Each choice saves for matching items on the days and activities shown. Shared items change for everyone. Nothing moves automatically.</p>
 <p>Check quantities and take turns with shared equipment. Ask before substituting anything for a fixed appointment.</p>
 <div id="teach-items"></div>
+<fieldset id="teach-capacity" hidden>
+<legend>Check shared equipment</legend>
+<p>Count one reusable item per unfinished activity with the same label, across all sheets for these days. For group activities, check how many each person needs separately. Paper, spoken and worked alternatives are left out.</p>
+<label>Equipment to check<select id="teach-equipment"></select></label>
+<label>How many are available?<input id="teach-units" type="number" min="0" max="60" step="1" inputmode="numeric" autocomplete="off"></label>
+<p id="teach-demand" role="status"></p>
+<p>This check clears when you change the sheet. It stays off printed and saved copies.</p>
+</fieldset>
 </details>
 <details id="teach-copy">
 <summary>Prepare a day for My Lamp</summary>

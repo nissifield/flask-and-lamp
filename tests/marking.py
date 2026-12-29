@@ -51,7 +51,7 @@ def sample(task):
         dict(name="Lou", goals=[sibling], devices=[], lists=[], pauses=[])], lists=[]))
 
 
-def exercise(page, home):
+def exercise(page, home, apply_week):
     expected = guides()
     task = list(expected)[2]
     baseline = sample(task)
@@ -222,6 +222,23 @@ def exercise(page, home):
         page.once("dialog", lambda dialog: dialog.dismiss())
         page.press("#teach-apply", "Enter")
         assert json.loads(path.read_text()) == baseline
+        if apply_week:
+            page.once("dialog", lambda dialog: dialog.accept())
+            page.press("#teach-apply", "Enter")
+            expect(page.locator("#teach-note")).to_contain_text("Week saved")
+            expect(page.locator("#teach-person")).to_have_value("Ari")
+            expect(page.locator("#teach-output")).to_contain_text("Try a stronger fold")
+            current = json.loads(path.read_text())
+            assert current["people"] == baseline["people"]
+            assert current["week"]["start"] == "2028-04-08" and len(current["week"]["tasks"]) == 1
+            entry = current["week"]["tasks"][0]
+            assert entry["name"] == "Ari" and entry["task"] == "Try a stronger fold"
+            assert not entry["done"] and entry["minutes"] == 20
+            page.press("#teach-undo", "Enter")
+            expect(page.locator("#teach-note")).to_contain_text("Last change undone")
+            assert json.loads(path.read_text()) == baseline
+            assert not errors and not requests, (errors, requests)
+            return
         actions.nth(1).select_option("Practise")
         expect(save).to_be_disabled()
         expect(page.locator("#practice-message")).to_contain_text("distinct wording")
@@ -259,10 +276,13 @@ def exercise(page, home):
 
 
 if __name__ == "__main__":
-    with sync_playwright() as pw, tempfile.TemporaryDirectory() as home, patch.dict(os.environ, HOME=home):
+    with sync_playwright() as pw:
         browser = pw[os.getenv("LAMP_BROWSER", "chromium")].launch()
-        page = browser.new_page(viewport={"width": 320, "height": 740})
-        page.set_default_timeout(4500)
-        exercise(page, home)
+        for apply_week in (False, True):
+            with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, HOME=home):
+                page = browser.new_page(viewport={"width": 320, "height": 740})
+                page.set_default_timeout(4500)
+                exercise(page, home, apply_week)
+                page.context.close()
         browser.close()
     print("Matched guides, private queue, Coach link, selected practice, save retry and isolation passed")
