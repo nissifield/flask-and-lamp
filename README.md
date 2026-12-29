@@ -27,7 +27,7 @@ Use your own materials, plan a project with trusted families or prepare a progre
 > [!IMPORTANT]
 > **Early preview.** The included lessons, activities, PDFs, quizzes, assessments and answer guides demonstrate the software. They are not intended for teaching or grading and do not form a complete curriculum. Use fictional learners and practice records while testing.
 
-**Choose your version.** The published [RC3 prerelease](docs/release-candidate.md) has its own [versioned guides](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/README.md). This checkout includes later changes under review. [Start here for this checkout](docs/README.md). Use a separate test folder and invented records.
+**Choose your version.** The published [RC3 prerelease](docs/release-candidate.md) has its own [versioned guides](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/README.md). This checkout includes later changes under review. [Find your guide](docs/guides/README.md) or [check what has been tested](docs/pilot-support.md). Use a separate test folder and invented records.
 
 ## How it helps your family
 
@@ -82,6 +82,12 @@ Keep preview data separate from existing installations. Back up before changing 
 The [Australian offline kit in this preview](materials/pilot/australia.zip) helps you draft learning plans, organise work samples and choose which observations and photos to include. Print a plan or selected evidence, or choose **Save as PDF** in your browser.
 
 In the extracted kit, open `docs/australia.html` for **optional NAPLAN planning**. Print a practice plan or note arrangements you’ve confirmed. The tool does not register a child or retrieve results.
+
+### New in the development preview
+
+- **Share only what you choose.** In the [private planner](docs/parent-planner.md), select work for one learner. Add feedback or follow-up separately for each record. Preview the copy before sharing.
+- **Correct a practice form.** Reopen an unchanged copy from the [PDF editor](docs/pdf-practice.html), check the learner and save a new file. School PDFs need their own editor.
+- **Check a backup set.** Compare the encrypted classroom, certificate and planner copies with a [separate receipt](docs/recovery.md#check-the-three-files-against-a-receipt). Keep offline drafts, photos and originals separately. Rehearse a restore before relying on the copies.
 
 ### Planner tools in RC3
 

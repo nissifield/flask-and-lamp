@@ -49,6 +49,8 @@ For each task record U for unaided, H for human help, B for blocked, F for an in
 
 Repeat critical selection and recovery choices using only the keyboard, a desktop screen reader and TalkBack where available. Check visible focus, spoken errors, portrait and landscape, 320 CSS pixels and 200% and 400% zoom. Check a real A4 print and applicable Letter sheets, including monochrome, margins, page order and missing-page replacement. Record pass, fail, blocked or untested separately for each combination. File a separate reproducible accessibility issue for each new barrier with the build, steps, impact, expected behaviour and retest.
 
+**Listen during a handover.** Use the [educator demo](educator-demo.html) with fictional answers. Select one answer, choose **End session** and cancel. Check that the selection remains. Try again and confirm. Without looking at the screen, can the adult tell that the session ended and that printouts and downloads still need attention? Start another draft and check its preview for any earlier answers. Record the browser, reader and result. Keep [the accessibility review](https://github.com/nissifield/flask-and-lamp/issues/30) open for any untested combinations.
+
 **Stop immediately** on unintended disclosure, data loss or uncertainty about a live device. Keep sensitive findings private. On withdrawal discard the adult’s notes. Otherwise let the adult correct the anonymous summary. Remove the isolated fixtures, credentials, trust profile and printouts. Delete raw observations by the agreed date.
 
 ## Compare the group offline

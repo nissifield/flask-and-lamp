@@ -8,8 +8,8 @@ Check a fresh copy with invented learners. Use the [published downloads](demo/RE
 
 1. [Check the computer](parent-setup.md). Find the recovery warning on a source ZIP. Verify the public certificate before trust. Compare [the two releases](upgrade.md) before changing a working installation.
 2. [Plan a week](parent-planner.md) for two learners. Add practice to the same week and confirm that the other learner’s tasks remain. Compare the class report in a separate signed-in Coach tab. Results still need an adult to check them.
-3. [Choose a portfolio](educator-demo.md), leave out private notes and review the output. End the session before switching adults. Try the [editable PDF practice files](../tests/pdf-forms.md) separately.
-4. [Record and check separate files](recovery-files.html) before trying [the complete recovery rehearsal](recovery-check.md). A file match cannot establish that a backup opens.
+3. [Choose a portfolio](educator-demo.md), leave out private notes and review the output. End the session before switching adults. Try the [PDF editor](pdf-practice.html) separately. Reopen an unchanged download, correct one answer and save a second copy. Check that the first file still opens.
+4. [Record and check separate files](recovery-files.html) before trying [the complete recovery rehearsal](recovery-check.md). Compare the [three encrypted copies with their receipt](recovery.md#check-the-three-files-against-a-receipt). Then reopen them and check one known result. A matching receipt alone cannot show that the records are readable.
 5. Use the [family trial worksheet](family-trial.md) and [compare eight tasks offline](family-trial-results.html). Keep fictional rehearsals separate from independent trials. Record untested combinations honestly.
 
 ## Before relying on the software

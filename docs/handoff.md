@@ -5,19 +5,20 @@ For family instructions, [choose a guide](README.md). Use fictional records and 
 ## Review this development copy
 
 - Start with [the latest review priorities](issue-review.md), [tested devices and limits](pilot-support.md) and [the review checklist](pilot-review.md). The [RC3 release review](release-candidate.md) applies to that earlier candidate.
-- [Integration trial a703989](https://github.com/nissifield/flask-and-lamp/pull/195) combines planning, regional worksheets, setup and recovery. The [x86-64 checks](https://github.com/nissifield/flask-and-lamp/actions/runs/52455589714/job/162271922556) include 43 suites in Chromium, Firefox and WebKit. The ARM runner did not establish physical Raspberry Pi performance.
-- [Recovery rehearsal](https://github.com/nissifield/flask-and-lamp/issues/107) checked the saved issuer, fictional 50% result and a two-learner planner in a fresh project on the same host. The [upgrade trial](https://github.com/nissifield/flask-and-lamp/issues/26) used the same classroom images. An earlier planner refused the newer activity times. Keep matching backups before upgrading.
-- Physical printing, spoken accessibility, independent family use and replacement hardware remain open. Check [permissions](permissions.md) and [package evidence](package-evidence.md) before distribution. The [optional workspace](workspace.md) is a design and test project. Keep it disabled.
-
-**Documentation check at `a703989`.** A blank HTTPS classroom reopened at first setup in a fresh Podman project on the same host. Both ports verified against the original certificate after restoring both volumes. This check did not use learner accounts.
+- Keep [privacy review](review.md), [permissions](permissions.md), [package evidence](package-evidence.md) and independent trials open. The [optional workspace](workspace-validation.md) remains disabled.
+- Keep results from the [earlier integration](https://github.com/nissifield/flask-and-lamp/pull/195) and [RC3](release-candidate.md) separate from the newer checks.
 
 ## Combined build under review
 
-This branch joins the family preview through [#205](https://github.com/nissifield/flask-and-lamp/pull/205) and the public branch at `e5f33ef`. It keeps the newer classroom routes, planner, corrected worksheets and themes, plus the public demonstration downloads. [Choose checks by family task](issue-review.md). The earlier pull requests overlap. Compare commit ancestry and file changes before applying an older patch.
+On 30 December 2026 we tested [b030c6f](https://github.com/nissifield/flask-and-lamp/tree/b030c6f353ca0051cef5ab580a686de441a60fd1) from [PR #206](https://github.com/nissifield/flask-and-lamp/pull/206). Record a fresh result for each later candidate. See the [host, phone and capacity results](pilot-support.md#where-the-evidence-applies).
 
-On the integrated development build, the isolated HTTPS rehearsal retained the original issuer, matching planner and fictional 50% result after a restore to a separate project. A stale planner stopped staging. Both projects ran on one Linux host. The classroom logged a missing `ip` command during initialisation. The network isolation and browser checks passed. Recheck on different equipment.
+**Installation and recovery.** The isolated Podman test started with an empty image store. Fedora denied the network helper access to a PID file in a custom cache location. Using the normal user runtime directory and overlay storage worked. No registry pull was needed to start the kit. The restored classroom had no external default route. It reopened the saved result and both learner profiles. A separate [upgrade and rollback](upgrade.md) between RC3 and this build took 97 seconds on copies with matching image versions. Test changed images and independent hardware separately.
 
-The permission-free Pixel 6 Pro test apps passed the parent planner and My Lamp rehearsals and were removed. They do not establish release signing, a managed device upgrade, remote controls or independent TalkBack use. The [workspace](workspace-validation.md) stays disabled. The local office round trip and isolated file restore checks do not prove live editing, moderation or hardware requirements.
+**Known warning.** The pinned Kolibri image lacks `ip` and `ifconfig`. Its interface lookup logged a warning. Local lessons and the score check passed. Verify identity and synchronisation after moving to another host.
+
+**Second client.** We used the [My Lamp classroom screen](../child/src/org/flaskandlamp/child/ClassroomActivity.java) in a disposable app with only internet permission. USB forwarded the two HTTPS ports to an isolated loopback project. The app trusted only the trial certificate. No phone-wide certificate was installed. A fictional learner reopened the 50% score, closed the classroom and reached sign-in again. We restarted both containers and repeated the test with the original certificate. Coach confirmed the same result on the laptop. We removed the temporary app, port mappings and classroom. This covers the screen and server together. Test pairing, Wi-Fi and [signed upgrades](android-upgrade.md) separately.
+
+**Shared screens.** In an isolated Firefox and Orca session, the speech output included the short and mismatched passphrase prompts on the regional tools. The [educator session fix](https://github.com/nissifield/flask-and-lamp/issues/207) also produced the confirmation and reminder about downloaded copies. Use the [observer checks](family-trial.md#observer-checks) for a human listening test, TalkBack and real printing.
 
 ## Reproduce the family pilot
 
