@@ -17,6 +17,7 @@ import certificate
 VOLUME = certificate.PROJECT + "_classroom"
 TLS = re.compile(r"tls-([0-9]{8}T[0-9]{12}Z)\.tar\.gpg")
 PLANNER = re.compile(r"planner-([0-9]{8}T[0-9]{12}Z)\.json\.gpg")
+COPIES = (("Classroom", backup.ARCHIVE), ("Certificate", TLS), ("Planner", PLANNER))
 SEPARATE = {
     "classroom": "Classroom record check",
     "planner": "Planner record check",
@@ -73,6 +74,35 @@ def space(label, directory, required):
     print(message)
 
 
+def read_private(path, limit=None):
+    info = path.lstat()
+    if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077
+            or not info.st_size or limit and info.st_size > limit):
+        raise ValueError
+    return path.read_bytes() if limit else None
+
+
+def receipt_lines(folder, receipt):
+    lines = read_private(receipt, 1024).decode("ascii").splitlines()
+    if receipt.resolve().is_relative_to(folder):
+        raise ValueError
+    return lines
+
+
+def receipt_entries(folder, lines, revision=None):
+    # Status can run without the original software. Restore always supplies its revision.
+    if (len(lines) != 4 or not re.fullmatch("revision [0-9a-f]{40}", lines[0])
+            or revision is not None and lines[0] != "revision " + revision):
+        raise ValueError
+    files = []
+    for line, (_, pattern) in zip(lines[1:], COPIES):
+        digest, name = line.split()
+        if not pattern.fullmatch(name) or not re.fullmatch("[0-9a-f]{64}", digest):
+            raise ValueError
+        files.append((folder / name, digest))
+    return files
+
+
 def latest(directory, pattern, age):
     # A visible filename never counts as an authenticated receipt.
     choices = [(m[1], path) for path in directory.iterdir() if (m := pattern.fullmatch(path.name))]
@@ -81,8 +111,9 @@ def latest(directory, pattern, age):
     stamp, path = max(choices)
     when = datetime.strptime(stamp, backup.STAMP).replace(tzinfo=timezone.utc)
     elapsed = datetime.now(timezone.utc) - when
-    info = path.lstat()
-    if not stat.S_ISREG(info.st_mode) or not info.st_size or info.st_mode & 0o077 or info.st_uid != os.getuid():
+    try:
+        read_private(path)
+    except ValueError:
         return "partial or unsafe file", None
     if elapsed < timedelta():
         return "future date · check clock", None
@@ -90,7 +121,42 @@ def latest(directory, pattern, age):
     return f"{when.date()} · {expiry}", path.name
 
 
-def archives(folder, mount, required, age):
+def check_set(folder, receipt, age, newest):
+    print("Family receipt · Checking the three files without opening learner records.")
+    try:
+        files = receipt_entries(folder, receipt_lines(folder, receipt))
+    except (OSError, ValueError):
+        print("Receipt unavailable or invalid. Use the original private four-line receipt kept outside the backup folder.")
+        return False
+    ready = True
+    for (label, pattern), (path, digest) in zip(COPIES, files):
+        try:
+            read_private(path)
+            backup.matches(path, digest)
+            when = datetime.strptime(pattern.fullmatch(path.name)[1], backup.STAMP).replace(tzinfo=timezone.utc)
+        except (OSError, ValueError):
+            print(f"{label} receipt check failed · Missing, changed, unreadable or unsafe copy.")
+            ready = False
+            continue
+        elapsed = datetime.now(timezone.utc) - when
+        if elapsed < timedelta() or elapsed > timedelta(days=age):
+            print(f"{label} matches · {when.date()} · Check the clock and age of this copy.")
+            ready = False
+        elif newest[label] is None:
+            print(f"{label} matches · {when.date()} · Could not confirm the latest file.")
+            ready = False
+        elif newest[label] != path.name:
+            print(f"{label} matches · {when.date()} · A newer file is present. Check it separately.")
+            ready = False
+        else:
+            print(f"{label} matches · {when.date()}")
+    if not ready:
+        print("Review this set before updating. Keep every copy and its original receipt.")
+    print("Software revision, recovery key and contents unchecked. Use family_restore.py verify before relying on a set.")
+    return ready
+
+
+def archives(folder, mount, required, age, receipt):
     try:
         folder = backup.private(folder)
         if mount and (not mount.is_mount() or not folder.is_relative_to(mount.resolve())):
@@ -99,12 +165,14 @@ def archives(folder, mount, required, age):
     except (OSError, ValueError):
         print("Backup folder unavailable · Check the drive, mount and private folder before saving.")
         print("Classroom, certificate and planner copies unknown.")
-        return
-    for label, pattern in (("Classroom", backup.ARCHIVE), ("Certificate", TLS), ("Planner", PLANNER)):
+        return receipt is None
+    newest = {}
+    for label, pattern in COPIES:
         try:
             summary, name = latest(folder, pattern, age)
         except (OSError, ValueError):
             summary, name = "unknown · check files and dates", None
+        newest[label] = name
         print(f"{label} copy · {summary}")
         if pattern is backup.ARCHIVE:
             try:
@@ -115,6 +183,7 @@ def archives(folder, mount, required, age):
                     print("Scheduled copy · Receipt matches a different file. Check the latest copy separately.")
             except (OSError, ValueError):
                 print("Scheduled copy unconfirmed · Check the timer, receipt and interrupted attempts if scheduled.")
+    return receipt is None or check_set(folder, receipt, age, newest)
 
 
 def reported(notes, age):
@@ -154,6 +223,7 @@ def main(argv=None):
     parser.add_argument("--planner-port", type=int, default=8765)
     parser.add_argument("--required-gib", type=int, default=1, help="warn below this free space on each disk")
     parser.add_argument("--max-age-days", type=int, default=8)
+    parser.add_argument("--receipt", type=Path, help="check three files against an independent family receipt")
     parser.add_argument("--notes", type=Path, help="private dated parent checklist from docs/recovery.md")
     args = parser.parse_args(argv)
     if not (args.loopback.is_loopback and 1 <= args.max_age_days <= 36500 and 1 <= args.planner_port <= 65535 and args.required_gib > 0):
@@ -164,11 +234,11 @@ def main(argv=None):
         space("Home folder", Path.home(), args.required_gib)
     except OSError:
         print("Home storage unknown · Check disk space on the host.")
-    archives(args.backups, args.mount, args.required_gib, args.max_age_days)
+    checked = archives(args.backups, args.mount, args.required_gib, args.max_age_days, args.receipt)
     reported(args.notes, args.max_age_days)
     print("Check unsaved tabs before closing. No file or running service proves recovery.")
     print("Use docs/recovery.md before updates. Teach on paper with docs/start-here.html.")
-    return 0
+    return 0 if checked else 1
 
 
 if __name__ == "__main__":

@@ -77,6 +77,22 @@ Set `BACKUP_DIR` to your private archive folder and `NOTES` to that checklist. O
 
 The check reads local file dates and, for scheduled classroom copies, checks the local receipt and digest. It cannot open offline files or see browser trust. The optional checklist reports only what a parent recorded. A date alone cannot prove a working restore. A stopped on-demand planner or a custom address can appear unavailable. Follow [Return or recover](first-run.md#return-or-recover) before starting anything. The report never changes trust or starts a service.
 
+### Check the three files against a receipt
+
+Recent dates can come from different backups. Before an update, check the three encrypted files together. Leave the classroom running. You do not need the secret key.
+
+Set `BACKUP_DIR` to the private backup folder. Set `RECEIPT` to the original [four-line family receipt](#make-the-three-copies) kept separately. Only your account should have access. Add `--mount "$DRIVE"` for a removable backup drive.
+
+```sh
+python3 -B classroom/family_status.py --backups "$BACKUP_DIR" --receipt "$RECEIPT"
+```
+
+- Look for **Classroom matches**, **Certificate matches** and **Planner matches**. Reading large files can take time.
+- If a file fails, keep all copies. Check the drive, permissions and receipt. Never make a replacement receipt from suspect files.
+- If a newer file appears or a date looks wrong, check which work each copy contains. A scheduled backup can add a classroom file without updating the other two. Keep the sets separate.
+
+With `--receipt`, exit code 1 means the set needs attention, including files outside the age window. Exit code 0 covers only the file checks. The report cannot confirm the software revision, recovery key or latest work. [Open the three copies](#check-the-three-copies-before-restoring) and [check separate files](#check-separate-files) before relying on them.
+
 ## Prepare a private comparison sheet
 
 Before copying, write down what you expect to recover. Use the [fictional before-and-after sheet](recovery-check.md) for a rehearsal. Keep your own list private, outside Git and away from the host and backup drive. Save a separate copy of the original week before moving an activity. The working week only shows the latest plan.

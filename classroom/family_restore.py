@@ -77,32 +77,10 @@ def revision():
     return certificate.run("git", "rev-parse", "--verify", "HEAD", capture=True)
 
 
-def read_private(path, limit=None):
-    info = path.lstat()
-    if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077
-            or not info.st_size or limit and info.st_size > limit):
-        raise ValueError
-    return path.read_bytes() if limit else None
-
-
-def receipts(folder, receipt):
-    lines = read_private(receipt, 1024).decode("ascii").splitlines()
-    if receipt.resolve().is_relative_to(folder):
-        raise ValueError
-    return receipt_files(folder, lines)
-
-
 def receipt_files(folder, lines):
-    if len(lines) != 4 or lines[0] != "revision " + revision():
-        raise ValueError
-    files = []
-    for line, pattern in zip(lines[1:], (backup.ARCHIVE, family_status.TLS, family_status.PLANNER)):
-        digest, name = line.split()
-        if not pattern.fullmatch(name) or not re.fullmatch("[0-9a-f]{64}", digest):
-            raise ValueError
-        path = folder / name
-        read_private(path)
-        files.append((path, digest))
+    files = family_status.receipt_entries(folder, lines, revision())
+    for path, _ in files:
+        family_status.read_private(path)
     return files
 
 
@@ -241,7 +219,7 @@ def check_planner(planner, same_as, destination=None):
 def check_or_stage(args, folder):
     checking = args.action == "verify"
     print("Checking the recorded software revision, private files and original public certificate.")
-    classroom, tls, planner = receipts(folder, args.receipt)
+    classroom, tls, planner = receipt_files(folder, family_status.receipt_lines(folder, args.receipt))
     info = args.root.lstat()
     if not stat.S_ISREG(info.st_mode) or info.st_size > 65536:
         raise ValueError

@@ -1,6 +1,6 @@
 """Adult status report on a disconnected, fictional installation."""
 from contextlib import redirect_stdout
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 from io import StringIO
 import os
@@ -59,11 +59,11 @@ class Report(unittest.TestCase):
     def snapshot(self):
         return {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.home.rglob("*") if p.is_file()}
 
-    def report(self, *options):
+    def report(self, *options, expected=0):
         before = self.snapshot()
         output = StringIO()
         with redirect_stdout(output):
-            self.assertEqual(family_status.main(["--notes", str(self.notes), *options]), 0)
+            self.assertEqual(family_status.main(["--notes", str(self.notes), *options]), expected)
         self.assertEqual(before, self.snapshot())
         result = output.getvalue()
         for value in (self.digest, str(self.home), "private-marker", self.archive.name):
@@ -88,6 +88,81 @@ class Report(unittest.TestCase):
             self.assertIn("--resolve", command.args)
             self.assertIn("--cacert", command.args)
             self.assertTrue(command.args[-1].startswith("https://localhost:"))
+
+    def family_receipt(self, days=0):
+        stamp = (self.now - timedelta(days=days)).strftime(backup.STAMP)
+        self.tls = self.folder / f"tls-{stamp}.tar.gpg"
+        self.plan = self.folder / f"planner-{stamp}.json.gpg"
+        lines = ["revision " + "a" * 40, self.digest + " " + self.archive.name]
+        for path, data in ((self.tls, b"certificate-marker"), (self.plan, b"plan-marker")):
+            path.touch(mode=0o600)
+            path.write_bytes(data)
+            lines.append(hashlib.sha256(data).hexdigest() + " " + path.name)
+        self.receipt = self.home / "receipt"
+        self.receipt.touch(mode=0o600)
+        self.receipt.write_text("\n".join(lines) + "\n")
+        return "--receipt", str(self.receipt)
+
+    def test_matching_family_receipt(self):
+        text = self.report(*self.family_receipt())
+        for label in ("Classroom", "Certificate", "Planner"):
+            self.assertIn(label + " matches", text)
+        self.assertIn("recovery key and contents unchecked", text)
+        for value in (".gpg", "a" * 40, "certificate-marker", "plan-marker"):
+            self.assertNotIn(value, text)
+
+    def test_damaged_and_missing_files(self):
+        options = self.family_receipt()
+        self.tls.write_bytes(b"changed")
+        self.plan.unlink()
+        text = self.report(*options, expected=1)
+        self.assertIn("Classroom matches", text)
+        self.assertIn("Certificate receipt check failed", text)
+        self.assertIn("Planner receipt check failed", text)
+        self.assertIn("Review this set", text)
+
+    def test_old_receipt_and_newer_file(self):
+        options = self.family_receipt(days=2)
+        newest = self.folder / f"planner-{self.now.strftime(backup.STAMP)}.json.gpg"
+        newest.touch(mode=0o600)
+        newest.write_bytes(b"newer")
+        text = self.report(*options, expected=1)
+        self.assertIn("A newer file is present", text)
+        self.assertIn("Planner matches", text)
+
+    def test_stale_and_unsafe(self):
+        options = self.family_receipt(days=12)
+        self.plan.chmod(0o644)
+        text = self.report(*options, expected=1)
+        self.assertIn("Certificate matches", text)
+        self.assertIn("age of this copy", text)
+        self.assertIn("Planner receipt check failed", text)
+
+    def test_receipt_requires_mounted_drive(self):
+        text = self.report(*self.family_receipt(), "--mount", str(self.home), expected=1)
+        self.assertIn("Backup folder unavailable", text)
+        self.assertNotIn("Classroom matches", text)
+
+    def test_link_cannot_replace_an_archive_even_when_bytes_match(self):
+        options = self.family_receipt()
+        elsewhere = self.tls.rename(self.home / "outside")
+        self.tls.symlink_to(elsewhere)
+        text = self.report(*options, expected=1)
+        self.assertIn("Certificate receipt check failed", text)
+
+    def test_refuse_invalid_receipts(self):
+        self.family_receipt()
+        original = self.receipt.read_text()
+        for content in ("private-marker", original.replace("planner-", "../planner-"),
+                        original.replace("tls-", "classroom-"), original + "extra\n"):
+            self.probe.side_effect = ["200", "404"]
+            self.receipt.write_text(content)
+            text = self.report("--receipt", str(self.receipt), expected=1)
+            self.assertIn("Receipt unavailable or invalid", text)
+        inside = self.receipt.rename(self.folder / "receipt")
+        inside.write_text(original)
+        self.probe.side_effect = ["200", "404"]
+        self.assertIn("Receipt unavailable", self.report("--receipt", str(inside), expected=1))
 
     def test_separate_draft_inventory(self):
         self.notes.write_text("subjects unused\nworksheets partial\nportfolios missing\nplans 2001-04-05\n")

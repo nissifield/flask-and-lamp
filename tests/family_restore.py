@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import secrets
 import shutil
+import socket
 import sqlite3
 import subprocess
 import sys
@@ -279,6 +280,15 @@ def check(folder):
         assert b"Private receipt saved" in result and b"revision " not in result and b".gpg" not in result
         assert automatic.stat().st_mode & 0o777 == 0o600
         assert len(automatic.read_text().splitlines()) == 4 and len(list(separate.iterdir())) == 3
+        # Check encrypted files as the sender, without a secret key or household services.
+        with socket.socket() as unused:
+            unused.bind(("127.0.0.1", 0))
+            report = subprocess.check_output(
+                [sys.executable, "-B", ROOT / "classroom/family_status.py", "--backups", separate,
+                 "--receipt", automatic, "--planner-port", str(unused.getsockname()[1])],
+                env=dict(os.environ, HOME=str(folder), XDG_STATE_HOME=str(folder / "state")))
+        assert report.count(b" matches ") == 3 and b"recovery key and contents unchecked" in report
+        assert b".gpg" not in report and commit not in report
         # A relative --plan belongs to the caller, even when the helper runs from the checkout.
         output = subprocess.run([*save[:-1], planner.relative_to(folder)], cwd=folder, input=b"SAVE\n",
                                 capture_output=True, check=True).stdout.decode()
@@ -298,7 +308,7 @@ def check(folder):
             assert b"Check the saved planner" in result and b"revision " not in result
             assert b"private-marker" not in result and b"Fictional" not in result
             assert initial == {path: path.read_bytes() for path in copies.iterdir()}
-        receipt.write_text("\n".join(lines).replace("revision ", "revision old"))
+        receipt.write_text("\n".join(["revision " + "0" * 40, *lines[1:]]))
         run(*stage, data=confirm, success=False)
         check_copies()
         receipt.write_text("\n".join(lines))
