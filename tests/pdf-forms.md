@@ -6,10 +6,18 @@ Open [the offline PDF editor](../docs/pdf-practice.html) from a trusted copy of 
 
 1. Choose **A4** or **US Letter**. You can also check one of the exact blank editable files made here or by the generator below. The editor compares the bytes locally. It never runs actions from your PDF.
 2. Enter an alias, a date and an activity. Tick **Reviewed together** if appropriate. Choose **Preview answers**. Correct any highlighted field. The alias accepts up to 24 characters with basic Latin letters, common Western European accents and limited punctuation. Unsupported characters and impossible dates stop the download.
-3. Check all four answers. Choose **Save editable copy** and use a new file name in private storage. The file is unencrypted. Open it in a local PDF reader to check the exact page layout and make further edits.
+3. Check all four answers. Choose **Save editable copy** and use a new file name in private storage. The file is unencrypted. Keep one unchanged download so you can reopen it here. Use a separate copy for edits in a local PDF reader.
 4. Check the paper size and print preview in the reader. Keep the editable PDF separately. **Clear for another learner** removes the current answers and download link from the page. Remove unwanted downloads separately.
 
-Only the original blank practice record is supported. Changed, filled, flat, signed, encrypted and other PDFs fail the same exact match. Files over 4 KiB are rejected before reading. The editor cannot identify why a file differs, fill an official form, pull in a plan, sign or submit anything.
+### Continue a saved practice record
+
+1. Open **Open a practice PDF**. Choose the unchanged PDF you downloaded from this editor. A blank sets the paper size and keeps any answers you have entered.
+2. A filled copy restores the paper size, alias, day, tick and activity. If the tab already has answers, choose **Cancel** to keep them or confirm to replace all four. Check the learner before editing.
+3. Preview again and save a new copy. Check that it opens before clearing the form. On a shared computer, choose **Clear for another learner** and verify the fields are empty. This clears the current tab only. Close other copies and protect any downloaded files.
+
+If a file is unsupported, your current answers stay in place. Choose **Return to this form** to continue. Open PDFs changed by another application in the reader you used to save them.
+
+This page accepts only the two exact blank practice files and unchanged editable downloads produced by this editor. It checks the complete file against its own layout and permitted answers before loading anything into the form. A match cannot establish who made the PDF. Flat, signed, encrypted and other PDFs fail the same check. Files over 4 KiB are rejected before reading. The editor cannot identify why a file differs, fill an official form, pull in a plan, sign or submit anything.
 
 ## Using a local reader instead
 
@@ -68,7 +76,7 @@ done
 python3 -B tests/pdf_forms.py --browser --independent
 ```
 
-The browser checks use a narrow window, compare downloaded blanks byte for byte with the generator, reject unsupported files and input, check focus and clear the page between learners. The combined test reopens Chromium downloads in Poppler and pypdf, saves an edited copy through Poppler and checks printed answers.
+The browser checks use a narrow window, compare downloaded blanks byte for byte with the generator, reject unsupported files and input, check focus and clear the page between learners. The browser checks also reopen each completed PDF, compare unedited downloads byte for byte, revise one answer and check that switching learners and using undo or redo cannot bring back earlier text. The combined test reopens Chromium downloads in Poppler and pypdf, saves an edited copy through Poppler and checks printed answers.
 
 The original test generates fresh forms in a temporary folder and fills four copies
 using Poppler. It checks that the original is unchanged, two fictional learners
@@ -88,5 +96,5 @@ discarded extra characters after the tenth. That test could not confirm a saved 
 
 Still open are human checks of error messages, screen-reader output, mobile
 readers, physical printing, visual clipping checks, shared-device clearing and
-testing files from other publishers. The editor only checks an exact match against the known blank files.
+testing files from other publishers. The checks cover the project’s practice records only.
 No plan data is imported, assessed, signed or submitted.

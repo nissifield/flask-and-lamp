@@ -29,22 +29,23 @@ button,a{display:inline-block;background:white;color:#22371e;font-weight:650;cur
 <header>
 <b>Flask and Lamp · Offline practice</b>
 <h1>Practise filling a PDF</h1>
-<p>Use fictional details. Only the blank practice record works here. For school forms, use the issuer’s instructions or ask for a paper copy.</p>
+<p>Use fictional details. Only this editor’s blank or saved practice records work here. For school forms, use the issuer’s instructions or ask for a paper copy.</p>
 </header>
 <main>
 <form autocomplete="off" id="editor">
 <section>
-<h2>1. Choose a blank record</h2>
+<h2>1. Start blank or reopen a copy</h2>
 <label for="size">Paper size</label>
 <select id="size"><option value="a4">A4</option><option value="letter">US Letter</option></select>
 <button type="button" id="blank">Download blank PDF</button>
 <details>
-<summary>Already have a blank practice PDF?</summary>
-<label for="source">Check a local blank and use its page size</label>
+<summary>Open a practice PDF</summary>
+<label for="source">Choose the blank PDF or an unchanged copy saved here</label>
 <input type="file" id="source" accept=".pdf">
-<p>Only the two exact blank practice files are recognised. Your answers below stay in place. The original file stays untouched.</p>
+<p>A blank file sets the paper size and keeps your answers. A saved copy loads all four answers for one learner. Check the learner before editing. The original stays untouched.</p>
 </details>
 <p id="sourceStatus" role="status"></p>
+<button type="button" id="resume" hidden>Return to this form</button>
 </section>
 <section>
 <h2>2. Add one learner’s answers</h2>
@@ -58,6 +59,7 @@ button,a{display:inline-block;background:white;color:#22371e;font-weight:650;cur
 <select id="activity"><option value="">Choose one</option><option>Reading</option><option>Drawing</option></select>
 <button id="preview">Preview answers</button>
 <button type="button" id="clear">Clear for another learner</button>
+<p>Clear removes unsaved answers from this tab. Save your copy first. Remember to remove unwanted downloads and printed copies separately.</p>
 <p role="status" id="status"></p>
 </section>
 </form>
@@ -68,17 +70,17 @@ button,a{display:inline-block;background:white;color:#22371e;font-weight:650;cur
 <strong id="record"></strong>
 <p id="alias"></p><p id="date"></p><p id="check"></p><p id="choice"></p>
 </div>
-<p><b>The download is private and unencrypted.</b> Keep it outside shared folders. Save under a new name. Reopen it in a trusted PDF reader to edit. Print to PDF can remove editable fields.</p>
+<p><b>The download is private and unencrypted.</b> Keep it outside shared folders. Save under a new name. You can reopen the unchanged download here. Keep a separate copy before making edits in a PDF reader. Print to PDF can remove editable fields.</p>
 <a id="save">Save editable copy</a>
 </section>
-<p>This page sends nothing. Clear the form between learners. Clearing does not remove downloads or printed copies.</p>
+<p>This page works offline and sends nothing.</p>
 </main>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 const sizes = {a4:'595 842', letter:'612 792'};
 // Fixed objects from the existing tests/pdf_forms.py practice record.
-// No bytes from an opened file are parsed, executed or copied to an output.
+// Rebuild every output solely from this layout and validated answers.
 const practice = [
   "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [6 0 R 7 0 R 8 0 R 9 0 R] /DR << /Font << /Helv 4 0 R >> >> /DA (/Helv 12 Tf 0 g) >> >>",
   "<< /Type /Pages /Count 1 /Kids [3 0 R] >>",
@@ -131,47 +133,104 @@ $('blank').onclick = () => {
 function invalidate() {
   if ($('save').hasAttribute('href')) URL.revokeObjectURL($('save').href);
   $('save').removeAttribute('href');
+  $('save').removeAttribute('download');
   $('result').hidden = true;
-  for (const id of ['alias','date','check','choice','status']) $(id).textContent = '';
+  for (const id of ['record','alias','date','check','choice','status']) $(id).textContent = '';
   const invalid = document.querySelector('[aria-invalid]');
   if (invalid) {
     invalid.removeAttribute('aria-invalid');
     invalid.removeAttribute('aria-errormessage');
   }
 }
+function problem({learner,day,activity}) {
+  if (learner.length > 24 || learner !== learner.trim() || !/^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .'-]*$/.test(learner))
+    return ['learner','Enter an alias starting with a letter. Check spacing, allowed letters and the 24 character limit.'];
+  const date = new Date(day + 'T00:00:00Z');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day.startsWith('0000') || !Number.isFinite(date.getTime()) || date.toISOString().slice(0,10) !== day)
+    return ['day','Enter a real date as YYYY-MM-DD.'];
+  if (!['Reading','Drawing'].includes(activity)) return ['activity','Choose an activity.'];
+}
+function recognise(bytes) {
+  // Check our own bounded ASCII format only. Never render supplied PDF objects.
+  const text = String.fromCharCode(...bytes);
+  for (const size of Object.keys(sizes)) {
+    const blank = pdf(size);
+    if (text === blank) return {size};
+    if (!text.startsWith(blank.slice(0,blank.indexOf('6 0 obj\n')))) continue;
+    // Our three text values are byte literals in octal, each up to 24 characters.
+    const fields = Array.from(text.matchAll(/\/V \(((?:\\[0-3][0-7]{2}){1,24})\)/g),
+      match => match[1].replace(/\\([0-3][0-7]{2})/g, (_,octal) => String.fromCharCode(parseInt(octal,8))));
+    if (fields.length !== 3) continue;
+    const [learner,day,activity] = fields;
+    const answers = {learner,day,activity,reviewed:text.includes('/V /Yes /AS /Yes')};
+    // Require the entire page, appearances and trailer to match before touching the form.
+    if (!problem(answers) && pdf(size, answers) === text) return {size,answers};
+  }
+}
+function resetAnswers() {
+  // A normal reset can leave the previous learner in a text field’s undo history.
+  $('editor').reset();
+  for (const key of ['learner','day']) {
+    const field = $(key);
+    field.replaceWith(field.cloneNode(false));
+  }
+}
+function answersOnScreen() {
+  return {learner:$('learner').value, day:$('day').value, reviewed:$('reviewed').checked, activity:$('activity').value};
+}
 let version = 0;
+let reading = false;
 function useBuiltIn() {
   version++;
+  reading = false;
   $('source').value = '';
   $('sourceStatus').textContent = '';
+  $('resume').hidden = true;
   $('preview').disabled = false;
 }
 $('size').onchange = useBuiltIn;
+$('resume').onclick = () => {
+  useBuiltIn();
+  $('learner').focus();
+};
 $('source').onchange = async () => {
   invalidate();
-  const start = ++version;
   const file = $('source').files[0];
-  if (!file) return useBuiltIn();
+  useBuiltIn();
+  if (!file) return;
+  const start = version;
+  reading = true;
   $('preview').disabled = true;
-  $('sourceStatus').textContent = 'Checking the blank…';
+  $('sourceStatus').textContent = 'Checking the practice file…';
+  let record;
   try {
-    if (file.size <= 4096) {
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      if (version !== start) return;
-      for (const key of Object.keys(sizes)) {
-        const blank = pdf(key);
-        if (bytes.length === blank.length && bytes.every((v,i) => v === blank.charCodeAt(i))) {
-          $('size').value = key;
-          $('preview').disabled = false;
-          $('sourceStatus').textContent = 'Blank matched. Check the selected paper size.';
-          return;
-        }
-      }
-    }
+    if (file.size <= 4096) record = recognise(new Uint8Array(await file.arrayBuffer()));
   } catch {
-    if (version !== start) return;
+    // A file that disappeared or became unreadable cannot replace current work.
   }
-  $('sourceStatus').textContent = 'Unsupported file. Use a trusted local reader or ask for a paper copy. Choose a different blank or change the paper size to use the built-in record.';
+  if (version !== start) return;
+  reading = false;
+  if (!record) {
+    $('sourceStatus').textContent = 'Unsupported file. Your answers are unchanged. Choose an original download from this editor. For other forms use a trusted local reader or ask for a paper copy.';
+    $('resume').hidden = false;
+    return;
+  }
+  $('preview').disabled = false;
+  if (record.answers) {
+    if (Object.values(answersOnScreen()).some(Boolean) &&
+        !confirm('Replace all four answers with the saved learner’s record? Cancel to keep your current answers.')) {
+      $('sourceStatus').textContent = 'Opening cancelled. Current answers kept.';
+      return;
+    }
+    resetAnswers();
+    for (const key of ['learner','day','activity']) $(key).value = record.answers[key];
+    $('reviewed').checked = record.answers.reviewed;
+    $('sourceStatus').textContent = 'Opened one saved record. Check the learner and all four answers before saving a new copy.';
+  } else {
+    $('sourceStatus').textContent = 'Blank matched. Check the selected paper size.';
+  }
+  $('size').value = record.size;
+  if (record.answers) $('learner').focus();
 };
 function error(id, message) {
   $('status').textContent = message;
@@ -179,25 +238,24 @@ function error(id, message) {
   $(id).setAttribute('aria-errormessage','status');
   $(id).focus();
 }
-$('editor').oninput = invalidate;
+$('editor').oninput = event => {
+  invalidate();
+  if (reading && event.target !== $('source')) useBuiltIn();
+};
 $('editor').onsubmit = event => {
   event.preventDefault();
   invalidate();
   if ($('preview').disabled) return;
-  const learner = $('learner').value, day = $('day').value;
-  const reviewed = $('reviewed').checked, activity = $('activity').value;
-  if (learner.length > 24 || learner !== learner.trim() || !/^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .'-]*$/.test(learner))
-    return error('learner','Enter an alias starting with a letter. Check spacing, allowed letters and the 24 character limit.');
-  const date = new Date(day + 'T00:00:00Z');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day.startsWith('0000') || !Number.isFinite(date.getTime()) || date.toISOString().slice(0,10) !== day)
-    return error('day','Enter a real date as YYYY-MM-DD.');
-  if (!activity) return error('activity','Choose an activity.');
+  const answers = answersOnScreen();
+  const invalid = problem(answers);
+  if (invalid) return error(...invalid);
+  const {learner,day,reviewed,activity} = answers;
   $('record').textContent = 'Practice record · ' + $('size').selectedOptions[0].text;
   $('alias').textContent = 'Learner alias · ' + learner;
   $('date').textContent = 'Day · ' + day;
   $('check').textContent = 'Reviewed together · ' + (reviewed ? 'Ticked' : 'Unticked');
   $('choice').textContent = 'Activity · ' + activity;
-  $('save').href = url(pdf($('size').value, {learner, day, reviewed, activity}));
+  $('save').href = url(pdf($('size').value, answers));
   $('save').download = 'practice-copy-' + $('size').value + '.pdf';
   $('result').hidden = false;
   $('title').focus();
@@ -205,9 +263,13 @@ $('editor').onsubmit = event => {
 function clear() {
   invalidate();
   useBuiltIn();
-  $('editor').reset();
+  resetAnswers();
 }
-$('clear').onclick = () => { clear(); $('learner').focus(); };
+$('clear').onclick = () => {
+  clear();
+  $('status').textContent = 'Answers cleared from this tab. Downloads stay on this device.';
+  $('learner').focus();
+};
 window.onpageshow = window.onpagehide = clear;
 </script>
 </html>

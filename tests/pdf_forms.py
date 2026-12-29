@@ -120,6 +120,13 @@ def check(folder, independent, browser=False):
                 assert values["reviewed"]["/V"] == ("/Yes" if reviewed else "/Off")
                 assert values["activity"]["/V"] == CHOICES[choice]
             if browser:
+                # One correction in the editor must keep the other three answers intact.
+                if choice == 2:
+                    edited_doc, corrected = open_form(folder / f"edited-{size}.pdf")
+                    assert corrected["learner"].text_get_text() == "Edited"
+                    assert corrected["day"].text_get_text() == day
+                    assert corrected["reviewed"].button_get_state() == reviewed
+                    assert corrected["activity"].choice_is_item_selected(choice)
                 # Re-edit a download in a different application. Never alter the original.
                 before = copy.read_bytes()
                 saved["learner"].text_set_text("Revised")
