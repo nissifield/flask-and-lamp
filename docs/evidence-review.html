@@ -1049,14 +1049,19 @@ by('photo').onchange = async () => {
   const token = ++generation;
   dirty = loading = true;
   by('add').disabled = true;
-  imageState();
+  // Keep the previous picture and description together until a replacement decodes.
+  by('imagebox').hidden = true;
   try {
     const src = await resizePicture(file);
     if (token !== generation) return;
     imageState(src);
+    by('caption').value = '';
     by('caption').focus();
   } catch {
-    if (token === generation) error('Choose a valid JPEG or PNG up to 4 MiB and 16 megapixels. No picture was added.');
+    if (token !== generation) return;
+    by('imagebox').hidden = !picture;
+    error('Choose a valid JPEG or PNG up to 4 MiB and 16 megapixels. ' +
+      (picture ? 'The previous picture and description are still here.' : 'No picture was added.'));
   } finally {
     if (token === generation) {
       loading = false;

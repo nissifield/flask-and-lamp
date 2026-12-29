@@ -48,6 +48,10 @@ Before copying, write down what you expect to recover. Use the [fictional before
 
 ## Make the three copies
 
+**Before scheduling downtime**, run `python3 -B classroom/family_restore.py check` in the original Git checkout. Compare the displayed revision with your installation notes. This checks Git, the project folder and GnuPG. It does not test your recovery key or create a copy.
+
+If you started from a ZIP, keep that folder and the running installation intact. Do not initialise a new repository or substitute a different revision. Have a helper identify the exact original version and compare it with a separate trusted Git checkout. If unsure, use the individual backup procedures for the [classroom](#encrypted-podman-backups), [certificate volume](classroom-https.md#recovery) and [planner](parent-planner.md#encrypted-planner-snapshot).
+
 1. Use the same host account. Keep the [recovery key](#encrypted-podman-backups) and its passphrase off the backup host. Independently verify the full public fingerprint with the key holder. Secure a second copy of the original **public** `classroom.crt` and note the source revision and image versions. Keep a known good older set.
 2. Set `BACKUP_DIR` to an existing private folder (mode 0700) outside Git on mounted storage and `RECOVERY_FINGERPRINT` to that public fingerprint. Allow enough space for all copies, growth and previous versions. The example stops below 8 GiB free. Choose your own threshold after checking the actual size. Add `--mount "$DRIVE"` for a removable disk.
 3. Before arranging downtime, save the current plan and run `python3 -B parent/plan_backup.py check`. This reads the saved planner and checks its private permissions and format. If you keep the file elsewhere, add `--plan "$PLAN"` to both the check and save commands. Relative paths start from the directory where you run the command. Choose the original file directly. A shortcut or symbolic link will fail the check. If you have no planner, use the individual [classroom](#encrypted-podman-backups) and [certificate](classroom-https.md#recovery) instructions.
