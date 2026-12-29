@@ -63,13 +63,14 @@ Keep preview data separate from existing installations. Back up before changing 
 
 **Australia first.** We’re building support for homeschooling requirements across all Australian states and territories. We plan to support other countries and welcome [contributors who know their local requirements](#get-involved).
 
-The [Australian offline kit](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/materials/pilot/australia.zip) helps you draft learning plans, organise work samples and choose which observations and photos to include. Print a plan or selected evidence, or choose **Save as PDF** in your browser.
+The [Australian offline kit in this preview](materials/pilot/australia.zip) helps you draft learning plans, organise work samples and choose which observations and photos to include. Print a plan or selected evidence, or choose **Save as PDF** in your browser.
 
-### What Family Preview RC2 adds
+In the extracted kit, open `docs/australia.html` for **optional NAPLAN planning**. Print a practice plan or note arrangements you’ve confirmed. The tool does not register a child or retrieve results.
+
+### Planner tools in both RC2 and this preview
 
 - Prepare a [weekly, term or yearly progress report](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#make-a-dated-progress-report) for one learner.
 - [Transfer selected plans and attempts](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#transfer-to-offline-evidence) to the evidence organiser using a private file. A planned activity stays separate from completed work. Check Kolibri results manually.
-- Open `docs/australia.html` for **optional NAPLAN planning**. Print a practice plan or note arrangements you’ve confirmed. The tool does not register a child or retrieve results.
 
 You assemble the final review pack yourself. Check the preview for private notes and other children’s details. Confirm current requirements with your education authority. Flask and Lamp cannot guarantee acceptance or submit forms for you.
 
@@ -131,7 +132,7 @@ With a compatible setup, the [parent app](docs/android.md) and [My Lamp](docs/my
 ## What’s next
 
 - **Education partners.** We’re exploring [independent resource repositories](https://github.com/nissifield/flask-and-lamp/issues/196) and easier ways to arrange tutoring. Families will choose what to share.
-- **Forms and review packs.** We’re exploring [regional defaults, editable Word and PDF forms](https://github.com/nissifield/flask-and-lamp/issues/149) and a guided review pack. A [Word export prototype](https://github.com/nissifield/flask-and-lamp/pull/154) is under review.
+- **Forms and review packs.** We’re exploring [regional defaults, editable Word and PDF forms](https://github.com/nissifield/flask-and-lamp/issues/149) and a guided review pack. This preview can [export one supported Victorian subject plan](docs/australian-home-education.md#make-a-victorian-subject-plan-in-word) for editing in Word.
 - **Optional hosting.** A hosted classroom is a long-term idea for families who prefer to skip server maintenance. The self-hosted option stays free.
 - **Decentralised Education and Family Sovereignty.** The [long-term roadmap](https://github.com/nissifield/flask-and-lamp/issues/135) covers portable records, independent recovery, signed curriculum packs and optional verification of portfolios. Families, churches and co-ops could run their own hubs and exchange approved resources privately. Joining a network would be optional.
 

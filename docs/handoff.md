@@ -9,9 +9,11 @@ For family instructions, [choose a guide](README.md). Use fictional records and 
 - [Recovery rehearsal](https://github.com/nissifield/flask-and-lamp/issues/107) checked the saved issuer, fictional 50% result and a two-learner planner in a fresh project on the same host. The [upgrade trial](https://github.com/nissifield/flask-and-lamp/issues/26) used the same classroom images. An earlier planner refused the newer activity times. Keep matching backups before upgrading.
 - Physical printing, spoken accessibility, independent family use and replacement hardware remain open. Check [permissions](permissions.md) and [package evidence](package-evidence.md) before distribution. The [optional workspace](workspace.md) is a design and test project. Keep it disabled.
 
+**Documentation check at `a703989`.** A blank HTTPS classroom reopened at first setup in a fresh Podman project on the same host. Both ports verified against the original certificate after restoring both volumes. This check did not use learner accounts.
+
 ## Reproduce the family pilot
 
-Use a disposable Linux x86-64 test account with Python 3.10+, rootless Podman, curl and OpenSSH client tools. Use a machine with the Chromium system libraries installed. The classroom trial needs internet for downloads and free loopback ports 8080 and 8081. It creates its own project. Never run the trial against a household classroom.
+Use a disposable Linux x86-64 test account with Python 3.10+, rootless Podman, curl, OpenSSH client tools and a running systemd user session. The router simulation creates a temporary timer in that session. Use a machine with the Chromium system libraries installed. The classroom trial needs internet for downloads and free loopback ports 8080 and 8081. It creates its own project. Never run the trial against a household classroom.
 
 From the repository root, run one command at a time. Stop on an error.
 
