@@ -345,6 +345,8 @@ Each period has 46 milestone spaces per learner. All years share the 1 MiB house
 
 If an appointment takes up part of a teaching day, choose morning or afternoon for flexible work. Check the preview after a move or swap. The planner gives extra activities to full days first. Add an optional **Start time** in local time. To move an activity within its day, set its new time on the sheet and choose **Save time**. Choose **Clear time** to leave it flexible.
 
+Under **Gather materials and choose alternatives**, open **Check shared equipment**. Choose a reusable item and enter how many you have. Use the same label on each sheet. The check allows one per unfinished activity, including a shared activity. It counts a repeated label once per activity. Add missing times to resolve possible overlaps. Check group quantities and consumable supplies yourself. The number clears on a change of sheet or a save. It stays off copies.
+
 Start times and minutes help you spot overlapping adult help, fixed appointments and activities outside your morning or afternoon. Morning ends at noon. An activity can start exactly when another finishes. Split overnight activities across days. Warnings cover unfinished work and follow **Essentials only**. Check untimed work and actual supplies yourself. The sheet shows start times. The warning leaves out other learners’ names and activity details.
 
 Back up the working plan before adding times. Older planners that do not recognise the new field cannot open a timed plan. Update all copies of the planner first. Add any timing reminder the learner needs when preparing a My Lamp day.

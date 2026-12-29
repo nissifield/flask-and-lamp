@@ -297,6 +297,46 @@ const learningWeek = (() => {
     }
     return [...groups.values()];
   }
+  const equipmentKey = label => label.toLowerCase().replace(/\s+/g,' ').replace(/\.$/,'');
+  const usesEquipment = state => ['gather','ready','share','later'].includes(state);
+  function equipmentCheck(tasks) {
+    const choice = get('equipment'), units = get('units'), result = get('demand');
+    const labels = new Map();
+    const uses = group => group.uses.filter(use => usesEquipment(use.state));
+    for (const group of supplyGroups(tasks.filter(t => !t.done))) {
+      if (uses(group).length) labels.set(equipmentKey(group.label), group.label);
+    }
+    get('capacity').hidden = !labels.size;
+    choice.replaceChildren(...Array.from(labels, ([key,label]) => new Option(label,key)));
+    choice.onchange = () => { units.value = result.textContent = ''; };
+    choice.onchange();
+    units.oninput = () => {
+      if (!units.validity.valid) return void (result.textContent = 'Use a whole number from 0 to 60.');
+      if (!units.value || !labels.has(choice.value)) return void (result.textContent = '');
+      const available = units.valueAsNumber;
+      // Count a repeated label once per task. Only report dates where this
+      // sheet uses the item. Never display a sibling's labels, tasks or times.
+      const selected = list => new Set(supplyGroups(list)
+        .filter(group => equipmentKey(group.label) === choice.value)
+        .flatMap(group => uses(group).map(use => use.task)));
+      const week = plan.week;
+      const active = [...selected(week.tasks.filter(t => !t.done && (!get('short').checked || !t.optional)))];
+      const days = new Set([...selected(tasks.filter(t => !t.done))].map(t => t.day));
+      const messages = [];
+      for (const day of week.days.filter(day => days.has(day))) {
+        const entries = active.filter(t => t.day === day);
+        const timed = entries.filter(t => t.at);
+        const peak = Math.max(1, ...timed.map(a => timed.filter(b =>
+          minute(b.at) <= minute(a.at) && minute(a.at) < minute(b.at) + b.minutes).length));
+        const date = iso(week.start,day);
+        if (peak > available)
+          messages.push(date + ' · Short by at least ' + (peak - available) + '. Arrange turns or choose an alternative.');
+        else if (peak + entries.length - timed.length > available && entries.length > available)
+          messages.push(date + ' · Add start times to check whether everyone can take turns.');
+      }
+      result.textContent = messages.join(' ') || 'Enough for one per activity at the planned times.';
+    };
+  }
   // A repeated label is a reason to check quantities, not proof of a time clash.
   // Match across profiles for one day, showing only wording already on this sheet.
   function checkMaterials(box, tasks, start, day, {all=false, jump=false} = {}) {
@@ -304,8 +344,8 @@ const learningWeek = (() => {
     const needs = new Map();
     for (const group of supplyGroups(active)) {
       const states = group.uses.map(use => use.state);
-      if (!states.some(s => ['gather','ready','share','later'].includes(s))) continue;
-      const key = group.label.toLowerCase().replace(/\s+/g,' ').replace(/\.$/,'');
+      if (!states.some(usesEquipment)) continue;
+      const key = equipmentKey(group.label);
       if (!needs.has(key)) needs.set(key, {names:new Set(), unchecked:false});
       const item = needs.get(key);
       item.names.add(group.name);
@@ -571,6 +611,7 @@ const learningWeek = (() => {
     output.replaceChildren(node('h3', (who || 'Shared activities') + ' · ' + sheet.start),
       node('p', 'Review together on ' + teachingDay(sheet,sheet.review)));
     prepareItems(tasks, output);
+    equipmentCheck(tasks);
     for (const day of days) {
       const entries = tasks.filter(t=>t.day===day);
       const minutes = entries.reduce((sum,t)=>sum+t.minutes,0);
@@ -776,6 +817,7 @@ const learningWeek = (() => {
     setDates();
     get('output').replaceChildren();
     get('items').replaceChildren();
+    if (!plan.week) equipmentCheck([]);
     get('stock').textContent = '';
     get('conflict').replaceChildren();
     for (const id of ['who','person']) options(get(id),[['','Shared only'],...names.map(n=>[n,n])]);
