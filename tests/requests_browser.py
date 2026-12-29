@@ -47,6 +47,9 @@ def check(page):
     approve = page.get_by_role("button", name="Approve 30 minutes for Alex")
     decline = page.get_by_role("button", name="Decline for Sam")
     expect(page.locator("#time-count")).to_have_text("2 pending")
+    # This older response has no regional resource catalogue.
+    expect(page.locator("#paperwork")).to_be_hidden()
+    expect(page.locator('option[value="paperwork"]')).to_have_count(0)
     expect(requests).to_contain_text("Expires at")
     assert page.evaluate("document.documentElement.scrollWidth <= 320")
     assert page.evaluate("getComputedStyle(document.body).color === 'rgb(32, 62, 53)'")

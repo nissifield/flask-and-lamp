@@ -217,6 +217,11 @@ const paperwork = (() => {
     home = individual = save = null;
   }
   function setup(choices) {
+    // Older planners can still show a week and handle time requests.
+    if (!choices || !Object.keys(choices).length) {
+      el('paperwork').hidden = true;
+      return;
+    }
     for (const [code, label] of Object.entries(choices)) {
       home.add(new Option(label, code));
       individual.add(new Option(label, code));
@@ -251,6 +256,7 @@ const paperwork = (() => {
     return choice ? text : '';
   }
   function render() {
+    if (el('paperwork').hidden) return;
     const person = plan.people[selected];
     home.value = plan.paperwork || '';
     individual.value = person?.paperwork || '';
@@ -1950,7 +1956,7 @@ function shortcuts(person, goals) {
   add('Learning plan and progress', 'learning');
   add('Plan my week', 'week-panel');
   add('Choose a profile', 'people');
-  add('Paperwork preferences', 'paperwork');
+  if (!el('paperwork').hidden) add('Paperwork preferences', 'paperwork');
   add('Provider library', 'provider-library');
   if (!el('period-report').hidden) add('Dated progress report', 'period-report');
   if (!el('adult-transfer').hidden) add('Transfer to offline evidence', 'adult-transfer');
