@@ -48,6 +48,22 @@ Record a run ID, exact image digests, connector versions, OS, CPU model and core
 | editing | Continue the lesson while two adults edit the three fictional files. |
 | lesson | Repeat editing with three adults on a local call. Record actual frame rate and resolution. Start at 360p and repeat at 720p. |
 
+### Collect host readings in a Linux lab
+
+Use a dedicated test network and fictional accounts. Choose the classroom storage directory and the one interface carrying the trial. Run the collector from the project folder. Replace the example paths and interface below. Save output in a private, empty folder. The command writes aggregate totals after 900 seconds. It does not collect filenames, network addresses, messages or identities.
+
+```sh
+umask 077
+python3 tests/workspace_host.py collect /path/to/storage eth0 > host.csv
+python3 tests/workspace_host.py join editing host.csv client.csv > editing.csv
+```
+
+Start the client timer at the same time. Supply a separate `client.csv` with header `second,kolibri_ms,edit_ms` and one row for each second from 0 through 899. Use observed timings only. For `core`, leave the last field empty. Use the matching workload name when joining. Keep one pair of files per run. The join checks intervals and numbers, but only the operator can confirm the recordings started together.
+
+To check the collector alone, add `--seconds 5` to the first command. A short sample, counter reset, missing interval or invalid measurement cannot produce a matched trial. The host process reads aggregate CPU and available memory, space on the selected filesystem and traffic for that interface. It includes unrelated host work. It cannot measure a call, an edit or classroom performance by itself.
+
+### Compare matched runs
+
 Collect a common one-second series from zero. Measure host-wide used memory, total CPU as a percentage of the whole host, free disk, outgoing and incoming megabits per second, milliseconds to load the same lesson resource and time until the second client sees a test edit. Keep edit latency blank only for core. Record any stalled probes and interrupted calls separately. Treat missing samples as an incomplete run. Supply a local CSV with this header.
 
 ```text

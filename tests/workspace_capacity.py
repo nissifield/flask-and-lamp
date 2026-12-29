@@ -151,6 +151,31 @@ class TestComparison(unittest.TestCase):
             read_trace(self.paths[0], "core")
 
 
+class HostTraceTest(unittest.TestCase):
+    def test_interval(self):
+        from workspace_host import interval
+        first = (400, 200, 20, 30, 500, 100)
+        last = (500, 240, 640, 700, 250500, 125100)
+        self.assertEqual(interval(first, last, 1), (640, 60, 700, 2, 1))
+        for elapsed in (0, 1.5):
+            with self.assertRaises(ValueError):
+                interval(first, last, elapsed)
+        with self.assertRaises(ValueError):
+            interval(first, (*last[:-1], 0), 1)
+
+    def test_join(self):
+        from workspace_host import join
+        host = [list(FIELDS[:6])] + [[str(i), "300", "75", "100", "2", "1"] for i in range(900)]
+        client = [["second", "kolibri_ms", "edit_ms"]] + [[str(i), "80", "99"] for i in range(900)]
+        self.assertEqual(join(iter(host), iter(client), "editing")[-1], [899, 300, 75, 100, 2, 1, 80, 99])
+        for invalid in (client[1:], client[:-1], client + [[]],
+                        client[:-1] + [["899", "nan", "99"]], client[:-1] + [["898", "300", "1"]]):
+            with self.assertRaises(ValueError):
+                join(iter(host), iter(invalid), "lesson")
+        with self.assertRaises(ValueError):
+            join(iter(host), iter(client), "core")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workload", nargs="?", choices=WORKLOADS)
