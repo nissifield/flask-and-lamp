@@ -18,6 +18,9 @@ section,dialog { padding:clamp(1rem,2.4vw,1.7rem); background:var(--surface, whi
 aside section:first-child { background:var(--panel, #e0efe4); border-color:transparent }
 .preview { background:var(--blue, #e9eef9); border-color:transparent }
 nav { margin-top:1rem }
+.first-week { padding-left:1.45rem; margin:1.1rem 0 1.4rem }
+.first-week li { padding-left:.35rem; margin:.75rem 0 }
+.first-week li::marker { color:var(--link,#194d40); font-weight:700 }
 nav button,#library button { display:block; width:100%; text-align:left; margin-bottom:.55rem }
 nav button[aria-current],.primary { color:white; background:var(--action, #194d40); border-color:var(--action, #194d40) }
 nav span,#library span { display:block; font-size:.85rem; font-weight:450 }
@@ -52,6 +55,14 @@ footer { margin-bottom:2rem }
   .line label { flex:1 1 8rem }
   .line .grow { flex-basis:100% }
   .brand { font-size:1.15rem }
+}
+@media screen and (max-width:34rem) {
+  header { gap:.5rem; padding:.75rem 0 }
+  header #logout { padding-inline:.55rem; min-height:44px }
+  .brand { flex:1 1 6rem; font-size:1.05rem; gap:.3rem; flex-wrap:nowrap; justify-content:flex-start }
+  .brand img { width:30px; height:30px }
+  .intro > div:last-child { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem }
+  #saved { margin:0 }
 }
 
 .device-heading { margin-top:1.35rem; padding-top:1rem; border-top:1px solid var(--line, #cad7ce) }
@@ -182,7 +193,7 @@ body.print-week :is(header,dialog,footer,#workspace > :not(#teach-week),#teach-w
 #planner-jump { margin-bottom:1.2rem; align-items:baseline }
 #planner-jump select { text-overflow:ellipsis }
 #planner-jump label { flex-basis:15rem }
-#planner-jump button { min-width:4.5rem; align-self:end; margin-bottom:.65rem }
+#planner-jump button { min-width:4.5rem; align-self:end; min-height:2.85rem }
 @media print {
   /* A browser shortcut must never print every open profile or draft. */
   body:not(.print-week,.print-handover,.print-lesson,.print-report) > * { display:none !important }

@@ -34,6 +34,11 @@ def run(page):
     page.goto((ROOT / 'docs/educator-demo.html').as_uri())
     page.on('dialog', lambda dialog: dialog.accept())
     example = json.loads((ROOT / 'portal/sample-provider.json').read_text())
+    press(page, '#sample')
+    expect(page.locator('#lessonPreview h2')).to_be_focused()
+    expect(page.locator('#lessonPreview h2')).to_be_in_viewport()
+    page.keyboard.press('Tab')
+    expect(page.locator('#export')).to_be_focused()
     pack = downloaded(page, '#export')
     lesson = provider.loads(pack)
     assert lesson['lessons'] == example['lessons'][:1]
@@ -50,6 +55,7 @@ def run(page):
     press(page, '#blank')
     page.set_input_files('#import', dict(name='public.json', mimeType='application/json', buffer=pack))
     expect(page.locator('#lessonPreview')).to_contain_text('Which bridge')
+    expect(page.locator('#lessonPreview h2')).to_be_focused()
     bad = dict(lesson, privateNote='DO NOT SHARE')
     page.set_input_files('#import', dict(name='bad.json', mimeType='application/json',
                                          buffer=json.dumps(bad).encode()))
@@ -57,6 +63,10 @@ def run(page):
     expect(page.locator('#lessonPreview')).to_contain_text('Which bridge')
     press(page, '#use')
     expect(page.locator('#goal')).to_have_value(lesson['lessons'][0]['objective'])
+    press(page, '#draftShortcut')
+    expect(page.locator('#vault summary')).to_be_focused()
+    expect(page.locator('#key')).to_be_visible()
+    press(page, '#vault summary')
     for region in ('vic','nsw','qld','wa','sa','tas','act','nt','ph'):
         page.select_option('#area', region)
         expect(page.locator('#goal')).to_have_value(lesson['lessons'][0]['objective'])
@@ -69,6 +79,10 @@ def run(page):
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             if kind == 'plan':
                 page.check('[value=goal]')
+                press(page, 'nav [data-step=review]')
+                expect(page.locator('[value=goal]')).to_be_checked()
+                expect(page.locator('#print')).to_be_enabled()
+                expect(page.locator('#check')).to_contain_text('1 answer included.')
                 expect(page.locator('#paper')).to_contain_text(lesson['lessons'][0]['objective'])
             if kind == 'progress':
                 expect(page.locator('#print')).to_be_disabled()

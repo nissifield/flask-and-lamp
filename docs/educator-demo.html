@@ -31,6 +31,9 @@ input,select,textarea{display:block;max-width:100%;width:100%;padding:10px;borde
 textarea{resize:vertical;min-height:82px}input[type=checkbox]{display:inline;width:1.15em;height:1.15em;vertical-align:middle;accent-color:#10564b}
 small,.hint{font-size:.9em;color:#405f5a}.spaced{margin:1em 0}.copy{white-space:pre-wrap}
 #status{font-weight:650;color:#713407;margin:.4em 0}fieldset{border:0;min-width:0;padding:0;margin:0}
+.draft-heading{justify-content:space-between;gap:0 1rem}
+#draftShortcut{margin:.35em 0}
+#lessonPreview{scroll-margin-top:1rem}
 #paper h3{margin-top:1em}#paper p{white-space:pre-wrap}#paper{background:white}
 @media(max-width:680px){nav,.grid,.hero{grid-template-columns:minmax(0,1fr)}nav{gap:6px}main,section,article,details,.hero,aside{padding:12px}.hero svg{display:none}body{font-size:16px}button{padding:.6em .75em}}
 @page{margin:16mm}
@@ -51,7 +54,7 @@ main,#review,#paper{display:block!important;margin:0;padding:0;border:0}h2{font-
 <div class="kicker">From an educator to a family</div>
 <h1 tabindex="-1">One lesson. Many homes.</h1>
 <p>Try the paper bridge example or prepare one original lesson. A family can print it, record what happened and choose what to share.</p>
-<button class="primary" id="sample">Try the paper bridge</button> <button id="blank">Start blank</button>
+<div class="row"><button class="primary" id="sample">Try the paper bridge</button><button id="blank">Start blank</button></div>
 </div>
 <svg viewBox="0 0 400 265" role="img" aria-labelledby="bridge-title" xmlns="http://www.w3.org/2000/svg">
       <title id="bridge-title">A folded paper bridge spans two books and supports pencils.</title>
@@ -104,7 +107,10 @@ main,#review,#paper{display:block!important;margin:0;padding:0;border:0}h2{font-
 </section>
 <section id="family" hidden>
 <div class="kicker">One learner · One reporting period</div>
+<div class="row draft-heading">
 <h1 tabindex="-1">What did the learner do?</h1>
+<button id="draftShortcut" aria-controls="vault">Save or reopen draft</button>
+</div>
 <p>Start a fresh draft for each learner. A plan shows intent. Add observations only after the activity.</p>
 <div class="grid"><label>Where will you report?<select id="area"></select></label>
 <div><label>Fictional learner reference<input id="alias" maxlength="70" placeholder="Learner A"></label></div></div>
@@ -225,7 +231,8 @@ function showLesson(target){
   const p=pack(),l=p.lessons[0];
   target.replaceChildren();
   node('div',p.publisher+'  ·  '+p.version,target).className='kicker';
-  node('h2',l.title||'Your lesson preview',target);
+  const title=node('h2',l.title||'Your lesson preview',target);
+  if(target===$('lessonPreview'))title.tabIndex=-1;
   for(const [heading,body] of [['Goal',l.objective],['Gather',l.materials.join(' • ')],['Try it',l.instructions],['Discuss',l.assessment.join('\n')],['Rights',p.rights]]) {
     if(body){node('h3',heading,target);node('p',body,target).className='copy'}
   }
@@ -243,6 +250,12 @@ function fillLesson(p){
   $('status').textContent='';
   $('editor').open=!p;
   showLesson($('lessonPreview'));
+  return true;
+}
+function openLesson(lesson){
+  if(!fillLesson(lesson))return;
+  $('lessonPreview').querySelector('h2').focus({preventScroll:true});
+  $('lessonPreview').scrollIntoView({block:'start'});
 }
 $('publicFields').oninput=()=>{
   revision++;edited=true;
@@ -250,8 +263,8 @@ $('publicFields').oninput=()=>{
   $('lessonDownload').textContent='';
   showLesson($('lessonPreview'));
 };
-$('sample').onclick=()=>{fillLesson(sample);$('lessonPreview').scrollIntoView({block:'center'})};
-$('blank').onclick=()=>{fillLesson(null);$('publisher').focus()};
+$('sample').onclick=()=>openLesson(sample);
+$('blank').onclick=()=>{if(fillLesson(null))$('publisher').focus()};
 $('import').onchange=async e=>{
   const f=e.target.files[0], before=revision;
   e.target.value='';
@@ -260,8 +273,7 @@ $('import').onchange=async e=>{
     if(f.size>131072)throw Error();
     const p=JSON.parse(await f.text());
     if(!validPack(p)||before!==revision)throw Error();
-    fillLesson(p);
-    $('lessonPreview').scrollIntoView({block:'center'});
+    openLesson(p);
   }catch{message('Could not open this file. Choose a single lesson exported by this tool. Check the file and try again.')}
 };
 function message(s){$('status').textContent=s;$('status').scrollIntoView({block:'center'})}
@@ -425,7 +437,7 @@ function preview(){
     node('p','Use the current school form. Add identifying details only to the final private copy.',check);
   }
   check.style.padding='12px';
-  node('strong',ids.length+' answers included. Private reminders always stay out.',check);
+  node('strong',ids.length+(ids.length===1?' answer':' answers')+' included. Private reminders always stay out.',check);
   if(omitted.length)node('p','Left out · '+omitted.join(', '),check);
   if(gaps.length)node('p','Blank · '+gaps.join(', ')+'. Check which apply.',check);
   dest.replaceChildren();
@@ -466,6 +478,8 @@ window.onbeforeprint=()=>{
   else $('paper').replaceChildren('Open Prepare paperwork to select answers or choose Print learner page.');
 };
 function go(next,focus=true){
+  // Re-selecting this step must not silently discard the parent's print choices.
+  if(page==='review' && next===page)return;
   if(page!==next)cancelDraftAction();
   page=next;
   for(const el of document.querySelectorAll('main>section'))el.hidden=el.id!==next;
@@ -579,6 +593,11 @@ $('draftChecked').onclick=()=>{
   $('draftChecked').hidden=true;
   $('saved').textContent='You confirmed the family draft download.';
   $('saved').focus();
+};
+$('draftShortcut').onclick=()=>{
+  $('vault').open=true;
+  $('vault').querySelector('summary').focus({preventScroll:true});
+  $('vault').scrollIntoView({block:'start'});
 };
 $('save').onclick=()=>protect(false);
 $('open').onclick=()=>protect(true);
