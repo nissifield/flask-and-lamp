@@ -50,14 +50,24 @@ def check(root):
     assert b"Fictional workbook" not in data and b"Sort markers" not in data
     assert b"au-vic" not in data and b"ph-school" not in data
     assert hashlib.sha256(data).hexdigest() == digest
+    verify = (*CLI, "verify", archive, digest)
     recover = (*CLI, "restore", archive, digest, dest)
     for home in ("sender", "unrelated"):
         use_keyring(root, home)
+        run(*verify, success=False)
         run(*recover, success=False)
     use_keyring(root, "custodian")
     archive.write_bytes(data[:-1])
     run(*recover, success=False)
+    run(*verify, success=False)
     archive.write_bytes(data)
+    assert b"No planner was saved" in run(*verify)
+    run(*verify, "--same-as", original)
+    plan["week"]["windows"]["0"] = "Morning"
+    original.write_text(json.dumps(plan))
+    mismatch = subprocess.run([*verify, "--same-as", original], capture_output=True)
+    assert mismatch.returncode == 4 and b"Morning" not in mismatch.stderr and not mismatch.stdout
+    original.write_bytes(before)
     assert not list(dest.iterdir())
     run(*recover)
     recovered = dest / "plan.json"

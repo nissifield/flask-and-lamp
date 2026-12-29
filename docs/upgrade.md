@@ -39,6 +39,8 @@ python3 -B classroom/upgrade_check.py \
 - **Source comparison complete** means both Git revisions matched and the selected disk met your budget. The check lists the two image pins in each release. Compare them with the review records. Rehearse any change to the planner, evidence organiser or HTTPS setup on a copy. Even when the files match, check the actual running images, local settings, original certificate and separate backup drive.
 - **Pause here.** The check cannot verify signatures, ignored files, a running installation or backup contents. It never starts an update. For custom setups or ZIP downloads, arrange a separate review.
 
+For a three-copy set, [check that each copy opens](recovery.md#check-the-three-copies-before-restoring) and compare the frozen planner before staging the rehearsal.
+
 Record the time needed for a rehearsal and for returning to the earlier release. Agree on a stop time and a latest time to start rollback with the owner. If the restore is incomplete or the owner has not confirmed the outage, leave the installation unchanged.
 
 ## Before the outage
