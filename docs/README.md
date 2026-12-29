@@ -10,6 +10,7 @@
 | Come back tomorrow | Use the same computer, user account and project folder. Follow [Return or recover](first-run.md#return-or-recover). |
 | Find a quiz result | [Open the classroom and switch from learner to parent](first-run.md#see-a-first-result). |
 | Organise a group | [Plan a mixed-age activity](mixed-age.md) or [agree on family boundaries](family-forms.md). |
+| Publish resources for families | [Design for paper and screen](provider-design.md). Use the RC2 publisher tools to build a pack. |
 | Back up or move the classroom | [Check what to save](recovery.md) before stopping services. Keep paper records and downloads separately. |
 
 **Opening a file from GitHub?** Download and extract the [whole main folder](https://github.com/nissifield/flask-and-lamp/archive/refs/heads/main.zip) before opening a local HTML tool. Keep the folder structure intact. GitHub shows the source of HTML files.
