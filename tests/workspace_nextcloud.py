@@ -1,4 +1,4 @@
-"""Fictional Nextcloud Files recovery lab. No network, running server or household volumes."""
+"""Fictional Nextcloud Files recovery lab. No external network or household volumes."""
 from pathlib import Path
 import secrets
 import subprocess
@@ -71,15 +71,32 @@ def round_trip(home, snapshot):
     return restored
 
 
+def http_sessions():
+    client = Path(__file__).with_name("workspace_http.php").read_text()
+    script = ("export LAMP_HTTP_LAB=1\n" + INSTALL + "cat >/tmp/http.php <<'END_HTTP'\n"
+              + client + "\nEND_HTTP\nphp -d zend.exception_ignore_args=1 /tmp/http.php")
+    observed = sandbox(script).decode().splitlines()
+    expected = ["checked sign in and sign out", "checked file revocation in an active session",
+                "checked tutor session termination", "checked old sessions and new logins after restore"]
+    if observed != expected:
+        raise SystemExit("Incomplete HTTP test. No session result recorded.")
+    for result in expected:
+        print(result)
+    print("HTTP on the isolated container's loopback only. No browser or mobile UI tested.")
+
+
 def main():
     if sys.argv[1:] == ["--image"]:
         print(IMAGE)
         return
-    if sys.argv[1:]:
-        raise SystemExit("This fixture accepts no files or credentials. Use --image for its pinned image.")
+    if sys.argv[1:] not in ([], ["--http"]):
+        raise SystemExit("Use --image, --http or no argument. No file or credential input is accepted.")
     if subprocess.check_output(["podman", "--remote=false", "info", "--format",
                                 "{{.Host.Security.Rootless}} {{.Host.Arch}}"]).strip() != b"true amd64":
         raise SystemExit("This fixture requires rootless Podman on x86-64 Linux")
+    if sys.argv[1:] == ["--http"]:
+        http_sessions()
+        return
     with TemporaryDirectory() as home:
         try:
             print("Check read-only access and preserve the first revision. Save, then revoke the tutor.")
