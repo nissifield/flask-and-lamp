@@ -82,7 +82,7 @@ footer { padding:1.5em 0 3em }
   <div class="actions"><a href="#overview">Write my own plan</a><button type="button" id="sample">Try the bird project</button><button type="button" id="reset">Clear and start again</button></div>
   <div id="announcement" role="status"></div>
 </div>
-<p><b>Keep a private copy.</b> This page sends nothing and does not save automatically. Print or save a PDF before leaving or reloading. Clear the draft before another child uses this device. Browser downloads and print jobs need separate care.</p>
+<p><b>Keep a private copy.</b> This page sends nothing and does not save automatically. Print, save a PDF or make a Word copy before leaving or reloading. Clear the draft before another child uses this device. Browser downloads and print jobs need separate care.</p>
 <noscript>Enable JavaScript to prepare a draft or use the official templates linked below.</noscript>
 <div class="grid">
 <form id="editor" autocomplete="off" spellcheck="false">
@@ -113,6 +113,7 @@ footer { padding:1.5em 0 3em }
 <p>These checks find missing fields only. A short example cannot establish coverage for the year.</p>
 <button id="view" type="button">Review this copy</button>
 <button type="button" id="print" class="primary">Print or save A4 PDF</button>
+<a href="#word">Make a Word copy</a>
 </aside>
 </div>
 <div class="actions"><button type="button" id="review">Preview below</button><a href="#top">Back to choices</a></div>
@@ -122,6 +123,15 @@ footer { padding:1.5em 0 3em }
 <h2 id="title">Individual learning plan</h2>
 <div id="copy"></div>
 </article>
+<details class="screen" id="word">
+<summary>Make an editable Word copy · Victorian subject plan</summary>
+<p>Download the <a href="https://www2.vrqa.vic.gov.au/sites/default/files/2024-11/Subject-based-learning-plan-template.docx" target="_blank" rel="noopener noreferrer">blank VRQA subject plan</a> while online. Choose that original file below. It stays on this device. You can work offline once you have both files.</p>
+<p><b>Copied into Word</b> · Where, when, recording outcomes, interests and support, teaching and resources for areas without exemptions. Check the preview above for personal details in your answers.</p>
+<p><b>Finish in Word</b> · Add the child’s name and birth date, period, school arrangements and exemption details yourself. Review the tick boxes, examples and page breaks. Keep the original blank. You can edit the new copy in Word or LibreOffice. You cannot load it back into this page.</p>
+<label>Original subject template (.docx)<input type="file" id="word-file" accept=".docx"></label>
+<button type="button" id="word-save" disabled>Save a private Word copy</button>
+<p id="word-status" role="status"></p>
+</details>
 <div class="actions screen"><button type="button" id="print-end" class="primary">Print or save A4 PDF</button><a href="#overview">Return to the plan</a></div>
 </main>
 <footer id="sources">
@@ -318,7 +328,144 @@ function focusField(id) {
   field.focus();
   field.scrollIntoView({block:'center'});
 }
+// This adapter accepts only the reviewed blank VRQA subject template. Check the
+// table mapping and ZIP layout again before supporting a new edition.
+const blankDigest = 'c065a606e9fdb6fadf05d8de876d9059dcf96d0f7144aa8d2d5afd47a8001a31';
+const wordFile = get('word-file');
+const wordStatus = get('word-status');
+const wordSave = get('word-save');
+let blankPlan;
+function clearWord() {
+  wordFile.value = '';
+  blankPlan = null;
+  wordSave.disabled = true;
+  wordStatus.textContent = '';
+  get('word').open = false;
+}
+
+// Only word/document.xml changes. The pinned ZIP has no comment or data
+// descriptors. Keep all other entries, including the original styles, intact.
+async function openBlank(buffer) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',buffer));
+  if (Array.from(digest, n => n.toString(16).padStart(2,'0')).join('') !== blankDigest) return null;
+  const zip = new DataView(buffer);
+  const end = buffer.byteLength - 22;
+  const directory = zip.getUint32(end + 16,true);
+  const entries = [];
+  let documentEntry;
+  for (let i = directory; i < end;) {
+    const length = zip.getUint16(i + 28,true);
+    const name = new TextDecoder().decode(new Uint8Array(buffer,i + 46,length));
+    entries.push(i);
+    if (name === 'word/document.xml') documentEntry = i;
+    i += 46 + length + zip.getUint16(i + 30,true) + zip.getUint16(i + 32,true);
+  }
+  const local = zip.getUint32(documentEntry + 42,true);
+  const start = local + 30 + zip.getUint16(local + 26,true) + zip.getUint16(local + 28,true);
+  const stop = start + zip.getUint32(local + 18,true);
+  const stream = new Blob([buffer.slice(start,stop)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  const xml = await new Response(stream).text();
+
+  // Store the new XML uncompressed. Update both ZIP headers and offsets of
+  // entries after the replaced part. Work on fresh copies for every download.
+  return () => {
+    const data = new TextEncoder().encode(fillSubjects(xml));
+    const delta = data.length - (stop - start);
+    const copy = new DataView(buffer.slice(0));
+    let crc = -1;
+    for (const byte of data) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+    for (const header of [local,documentEntry + 2]) {
+      copy.setUint16(header + 6,0,true);
+      copy.setUint16(header + 8,0,true);
+      copy.setUint32(header + 14,~crc,true);
+      copy.setUint32(header + 18,data.length,true);
+      copy.setUint32(header + 22,data.length,true);
+    }
+    for (const entry of entries) {
+      const offset = zip.getUint32(entry + 42,true);
+      if (offset > local) copy.setUint32(entry + 42,offset + delta,true);
+    }
+    copy.setUint32(end + 16,directory + delta,true);
+    return new Blob([copy.buffer.slice(0,start),data,copy.buffer.slice(stop)],
+      {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  };
+}
+function fillSubjects(xml) {
+  const doc = new DOMParser().parseFromString(xml,'application/xml');
+  const ns = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const tables = doc.getElementsByTagNameNS(ns,'tbl');
+  function put(table, row, id) {
+    const value = read(id);
+    if (!value) return;
+    const cell = tables[table].getElementsByTagNameNS(ns,'tr')[row];
+    const paragraph = cell.getElementsByTagNameNS(ns,'p')[0];
+    const run = doc.createElementNS(ns,'w:r');
+    for (const line of value.split('\n')) {
+      if (run.hasChildNodes()) run.append(doc.createElementNS(ns,'w:br'));
+      const text = doc.createElementNS(ns,'w:t');
+      text.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');
+      text.textContent = line;
+      run.append(text);
+    }
+    paragraph.append(run);
+  }
+  put(1,3,'where');
+  put(1,6,'when');
+  put(1,9,'record');
+  put(3,2,'support');
+  topics.forEach((_,i) => {
+    if (!['plan','school'].includes(read('mode-' + i))) return;
+    put(4,i * 5 + 3,'detail-' + i);
+    put(4,i * 5 + 4,'resource-' + i);
+  });
+  const result = new XMLSerializer().serializeToString(doc);
+  if (new DOMParser().parseFromString(result,'application/xml').getElementsByTagName('parsererror').length)
+    throw Error('Unsupported text');
+  return result;
+}
+wordFile.onchange = async () => {
+  const file = wordFile.files[0];
+  blankPlan = null;
+  wordSave.disabled = true;
+  wordStatus.textContent = '';
+  if (!file) return;
+  const unsupported = 'Choose the original blank VRQA subject file. If the template has changed, use the latest form manually or print your plan.';
+  if (file.size > 100000) {
+    wordStatus.textContent = unsupported;
+    return;
+  }
+  wordStatus.textContent = 'Checking the blank template…';
+  try {
+    const save = await openBlank(await file.arrayBuffer());
+    if (wordFile.files[0] !== file) return;
+    blankPlan = save;
+    wordSave.disabled = !save;
+    wordStatus.textContent = save ? 'Template ready. Review your answers before saving.' : unsupported;
+  } catch {
+    if (wordFile.files[0] === file)
+      wordStatus.textContent = 'Cannot open this template here. Try the downloaded planner in a recent browser or print your plan.';
+  }
+};
+wordSave.onclick = () => {
+  if (!blankPlan) return;
+  const warning = sampled ? 'This plan uses the bird example. ' : '';
+  if (!confirm(warning + 'Save an unencrypted Word draft including your teaching and support notes? Anyone with the file can read it.')) return;
+  try {
+    const link = make('a','');
+    link.href = URL.createObjectURL(blankPlan());
+    link.download = 'private-subject-plan.docx';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href),30000);
+    wordStatus.textContent = 'Check Downloads. Open the copy to finish personal details, dates, arrangements and tick boxes.';
+  } catch {
+    wordStatus.textContent = 'Could not make the Word copy. Check your text or print your plan instead.';
+  }
+};
 function clearDraft() {
+  clearWord();
   get('editor').reset();
   for (const button of document.querySelectorAll('#areas button')) delete button.dataset.id;
   for (const message of document.querySelectorAll('.transfer-message')) message.textContent = '';

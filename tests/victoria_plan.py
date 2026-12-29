@@ -1,4 +1,5 @@
 """Rehearse a one-child Victorian planning draft in an offline browser."""
+from hashlib import sha256
 import os
 from pathlib import Path
 import re
@@ -6,6 +7,8 @@ import shutil
 import subprocess
 import tempfile
 from urllib.parse import urlsplit
+from xml.etree import ElementTree as ET
+from zipfile import ZIP_DEFLATED, ZipFile
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -41,6 +44,90 @@ def check_print(page, engine, *terms, absent=(), standard=False):
             check(text)
             assert len([p for p in text.split('\f') if p.strip()]) == count
     page.emulate_media(media='screen')
+
+
+def word_copy(page, directory):
+    """Use invented content. Only the temporary test page accepts this fixture."""
+    namespace = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+    document = ET.Element(f'{{{namespace}}}document')
+    for rows in (3, 17, 8, 9, 40):
+        table = ET.SubElement(document, f'{{{namespace}}}tbl')
+        for index in range(rows):
+            row = ET.SubElement(table, f'{{{namespace}}}tr')
+            paragraph = ET.SubElement(ET.SubElement(row, f'{{{namespace}}}tc'), f'{{{namespace}}}p')
+            ET.SubElement(paragraph, f'{{{namespace}}}t').text = f'Prompt {index} '
+    blank = directory / 'blank.docx'
+    with ZipFile(blank, 'w', ZIP_DEFLATED) as archive:
+        archive.writestr('first.txt', 'Original')
+        archive.writestr('word/document.xml', ET.tostring(document))
+        archive.writestr('last.txt', 'Unchanged')
+    original = blank.read_bytes()
+    digest = sha256(original).hexdigest()
+    source = SOURCE.read_text()
+    test_page = directory / 'fixture.html'
+    test_page.write_text(re.sub("const blankDigest = '[0-9a-f]{64}'", f"const blankDigest = '{digest}'", source))
+    page.goto(test_page.as_uri())
+    page.set_viewport_size({'width': 320, 'height': 740})
+    page.fill('#where', 'Library & <park>\nMāori')
+    page.fill('#when', 'Every week')
+    page.fill('#record', 'A notebook')
+    page.fill('#support', 'Larger print')
+    page.check('#identify')
+    page.fill('#child', 'Private name')
+    page.fill('#birth', '2015-03-05')
+    page.fill('#period', 'Private dates')
+    for index in range(8):
+        page.locator('#areas summary').nth(index).press('Enter')
+        page.fill(f'#detail-{index}', f'Topic {index}')
+        page.fill(f'#resource-{index}', f'Book {index}')
+    page.select_option('#mode-0', 'request')
+    page.select_option('#mode-1', 'granted')
+    page.select_option('#mode-2', 'school')
+    page.fill('#school-2', 'Private arrangements')
+    page.locator('#word summary').press('Enter')
+    picker = page.locator('#word-file')
+    save = page.locator('#word-save')
+    picker.set_input_files(blank)
+    expect(save).to_be_enabled()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    downloads = []
+    page.on('download', downloads.append)
+    page.once('dialog', lambda dialog: dialog.dismiss())
+    save.press('Enter')
+    for attempt in (1, 2):
+        page.fill('#detail-7', f'Edited {attempt}')
+        page.once('dialog', lambda dialog: dialog.accept())
+        with page.expect_download() as result:
+            save.press('Enter')
+        assert result.value.suggested_filename == 'private-subject-plan.docx'
+        with ZipFile(result.value.path()) as archive:
+            assert archive.testzip() is None
+            assert archive.read('first.txt') == b'Original'
+            assert archive.read('last.txt') == b'Unchanged'
+            doc = ET.fromstring(archive.read('word/document.xml'))
+        tables = doc.findall('{*}tbl')
+        assert 'Private' not in ''.join(doc.itertext()) and '2015' not in ''.join(doc.itertext())
+        def cell(table, row):
+            return ''.join(tables[table].findall('{*}tr')[row].itertext())
+        assert 'Library & <park>Māori' in cell(1, 3) and doc.find('.//{*}br') is not None
+        assert 'Every week' in cell(1, 6) and 'A notebook' in cell(1, 9)
+        assert 'Larger print' in cell(3, 2)
+        for index in range(8):
+            topic = f'Edited {attempt}' if index == 7 else f'Topic {index}'
+            for row, value in [(5 * index + 3, topic), (5 * index + 4, f'Book {index}')]:
+                assert cell(4, row) == f'Prompt {row} ' + (value if index >= 2 else '')
+        assert blank.read_bytes() == original and len(downloads) == attempt
+    picker.set_input_files({'name': 'changed.docx', 'mimeType': 'application/octet-stream',
+                            'buffer': original[:-1] + b'X'})
+    expect(page.locator('#word-status')).to_contain_text('original blank')
+    expect(save).to_be_disabled()
+    picker.set_input_files(blank)
+    expect(save).to_be_enabled()
+    page.press('#reset', 'Enter')
+    page.press('#replace', 'Enter')
+    expect(save).to_be_disabled()
+    expect(picker).to_have_value('')
+    expect(page.locator('#word-status')).to_be_empty()
 
 
 def exercise(page, path, engine):
@@ -152,6 +239,8 @@ if __name__ == '__main__':
         copy = Path(directory) / SOURCE.name
         shutil.copyfile(SOURCE, copy)
         browser = pw[engine].launch()
-        exercise(browser.new_page(offline=True), copy, engine)
+        page = browser.new_page(offline=True)
+        exercise(page, copy, engine)
+        word_copy(page, Path(directory))
         browser.close()
-    print('Victorian planning example, offline privacy, prompts and A4 print checks passed')
+    print('Victorian planning example, offline privacy, Word copy, prompts and A4 print checks passed')
