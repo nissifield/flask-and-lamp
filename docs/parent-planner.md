@@ -422,6 +422,14 @@ Select one learner, set the date filters and choose individual records. Under **
 
 Mark the copy **Draft**, **Ready for review** or **Reviewed**. These labels record your own assessment of the copy. They do not confirm delivery or approval. **Print selected handover** in a browser prints just the preview, including space for the reviewer to write back. On a phone, use **Save selected text** and print the file from a trusted device. The role and questions live only in the current tab until you print or save a copy. Changing the recipient, switching profiles or saving the plan clears these details, the review stage and the optional sharing choices.
 
+**Clear copy draft** unticks the records, clears the handover fields and resets sharing choices. If you typed handover details, confirm to discard them or cancel to keep editing. This leaves your saved work, filters and record editor alone. Use **Clear transfer** and **Clear report** separately for those previews.
+
+Before handing over a device, back up any work in the offline organiser. Check that the backup opens. Close private tabs and sign out of both the planner and classroom. Anyone who can open the planner can see every learner. Switching profiles only changes the view.
+
+- The selected text and adult transfer JSON are readable files. Remove spare copies from Downloads, shared folders and the bin after checking your protected copy. Clearing the browser’s download list leaves the files on disk.
+- Check every print preview for names and page headers. Collect the pages and check the print queue. A saved PDF or copy already given to someone stays separate. Agree when to return or delete it.
+- Clearing a draft or signing out leaves backups intact. Restoring an older plan can bring back earlier records. Check the learner and dates again before sharing.
+
 Use **Reviewer comment** to record a response from paper, conversation or your existing school channel. Enter the feedback, agreed next step, responsible role and check-in date. Use **Plan next step**, check the new milestone and choose **Add milestone** to schedule it. A family working independently can use **Family portfolio** throughout. No account, invitation, Kolibri coach access or shared planner credentials are needed.
 
 ### Record an optional declaration about assistance
