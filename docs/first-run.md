@@ -8,6 +8,8 @@ From the extracted project folder, open [the offline picnic lesson](../materials
 
 Keep the paper activity in a folder. For a saved digital lesson and a parent report, use the classroom below. The [private planner](parent-planner.md) has its own setup, login and storage. No cloud account, subscription, AI assistant or phone app is needed for the classroom.
 
+**Using an AI assistant?** [Copy the setup prompt](../README.md#optional-setup-with-an-ai-assistant) for a demo or blank classroom. [Check an existing installation](assisted-setup.md#if-the-check-finds-an-existing-classroom) before starting again. The menu below works without AI.
+
 ## Choose a classroom path
 
 **First time?** Start on this computer only. Follow the [Ubuntu 24.04 x86-64 checklist](ubuntu-setup.md) to check memory and disk space and install the tools. It uses a regular Linux account, Python 3.10 or newer, rootless Podman, podman-compose 1.6.0 and curl.

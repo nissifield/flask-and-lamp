@@ -36,7 +36,7 @@ def custom_config():
             or os.getenv("FLASK_LAMP_ENGINE", "podman") != "podman")
 
 
-def main(argv=None, *, returning=False):
+def main(argv=None, *, returning=False, assisted=False):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--memory-mib", type=int, help="Installed memory needed for your workload")
     parser.add_argument("--storage-gib", type=int, help="Free volume storage needed, including planned growth")
@@ -86,7 +86,10 @@ def main(argv=None, *, returning=False):
                 return subprocess.check_output(args, text=True, timeout=20, stderr=subprocess.DEVNULL).strip()
             version = output("podman-compose", "--version")
             if "podman-compose version 1.6.0" not in version.splitlines():
-                print("This guide was tested with podman-compose 1.6.0. Check compatibility before setup.")
+                if assisted:
+                    problems.append("Assisted setup needs podman-compose 1.6.0. Check docs/ubuntu-setup.md.")
+                else:
+                    print("This guide was tested with podman-compose 1.6.0. Check compatibility before setup.")
             info = output("podman", "info", "--format", "{{.Host.Security.Rootless}} {{.Store.VolumePath}}")
             rootless, folder = info.split(" ", 1)
             check(rootless == "true", "Use a rootless Podman account.")
