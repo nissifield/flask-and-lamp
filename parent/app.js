@@ -1501,6 +1501,18 @@ function listWork() {
         });
       }
     }));
+    if (record.kind !== 'Reviewer comment' && goal.records.length < 24) {
+      const label = ['Assigned', 'Unreturned'].includes(record.status) ? 'Record submission' : 'Record another attempt';
+      row.append(button(label, () => {
+        if (busy || !canReplaceEntry()) return;
+        workForm(i);
+        el('work-kind').value = record.kind;
+        el('work-entry').dataset.dirty = 'yes';
+        el('work-heading').textContent = label;
+        el('work-message').textContent = 'Give this attempt a new reference. The earlier record stays unchanged.';
+        el('work-ref').focus();
+      }));
+    }
     if (record.feedback) row.append(button('Reuse feedback', () => {
       if (busy || !canReplaceEntry()) return;
       workForm(i);

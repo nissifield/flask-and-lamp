@@ -402,7 +402,7 @@ Select the learner, check the teaching period and open **Learning plan and progr
 1. Under **Record work**, choose the milestone. Enter a short reference under **Task and edition or attempt**. Keep the original sheet in a secure folder.
 2. Choose the work date, evidence type and review status. Use **Unreturned** for a missing sheet. Leave the score blank for unscored work. Enter zero only for an actual zero.
 3. Put the filing reminder in **Planner only**. Feedback and next steps may appear on copies. Add who will help and when. Choose **Save record** and check **Review saved work**.
-4. To correct a mistake, choose **Edit record**, then **Save correction**. For a new attempt, create a separate record with a new reference. **Reuse feedback** starts another record for that milestone. **Plan next step** fills the milestone form for you to check and save.
+4. To correct a mistake, choose **Edit record**, then **Save correction**. For assigned or unreturned work, choose **Record submission**. For a revision, choose **Record another attempt**. Both start a separate entry for that milestone and evidence type. Give it a new reference and check the date. Earlier scores, feedback, private notes and declarations stay with the earlier record. **Reuse feedback** starts another record for that milestone. **Plan next step** fills the milestone form for you to check and save.
 
 Each milestone holds up to 24 records. Back up before deleting one.
 

@@ -155,6 +155,48 @@ def check(page, directory):
         server.wait()
 
 
+def check_attempts(page, directory):
+    path = Path(directory) / ".local/share/flask-and-lamp/parent/plan.json"
+    path.parent.mkdir(mode=0o700, parents=True)
+    original = sample()
+    record = original["people"][0]["goals"][-1]["records"][0]
+    record["kind"] = "Practical"
+    path.write_text(json.dumps(original))
+    path.chmod(0o600)
+    server, link = start()
+    try:
+        page.goto(link)
+        page.select_option("#jump-to", "work-history-title")
+        page.press("#planner-jump button", "Enter")
+        button = page.get_by_role("button", name="Record another attempt")
+        expect(button).to_have_accessible_description("Select Trial two · Practice task 46")
+        button.press("Enter")
+        expect(page.locator("#work-ref")).to_be_focused()
+        expect(page.locator("#work-goal")).to_have_value("45")
+        expect(page.locator("#work-kind")).to_have_value("Practical")
+        expect(page.locator("#work-status")).to_have_value("Attempted")
+        for name in ("ref", "note", "feedback", "score", "next", "followup"):
+            expect(page.locator("#work-" + name)).to_have_value("")
+        page.fill("#work-ref", "Trial three")
+        page.select_option("#work-status", "Assigned")
+        page.press("#work-save", "Enter")
+        expect(page.locator("#work-message")).to_have_text("Saved Trial three")
+        page.get_by_role("button", name="Record submission").press("Enter")
+        page.fill("#work-ref", "Third submission")
+        page.press("#work-save", "Enter")
+        expect(page.locator("#work-message")).to_have_text("Saved Third submission")
+        after = json.loads(path.read_text())
+        saved = after["people"][0]["goals"][-1]["records"]
+        assert len(saved) == 3 and saved[0] == record
+        assert saved[1]["status"] == "Assigned" and saved[2]["status"] == "Attempted"
+        assert all(r["score"] is None and not r["note"] for r in saved[1:])
+        assert original["people"][1] == after["people"][1]
+        page.press("#logout", "Enter")
+    finally:
+        server.terminate()
+        server.wait()
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw, tempfile.TemporaryDirectory() as home:
         browser = pw[os.getenv("LAMP_BROWSER", "chromium")].launch()
@@ -163,5 +205,7 @@ if __name__ == "__main__":
             first_profile(page)
         with patch.dict(os.environ, HOME=home):
             check(page, home)
+        with tempfile.TemporaryDirectory() as attempts, patch.dict(os.environ, HOME=attempts):
+            check_attempts(page, attempts)
         browser.close()
     print("Planner shortcuts, private printing, keyboard focus and draft protection passed")
