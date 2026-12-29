@@ -6,11 +6,13 @@ For family instructions, [choose a guide](README.md). Use fictional records and 
 
 The [first run](first-run.md) covers the local classroom. The [private planner](parent-planner.md) controls network schedules. Use the [published RC2 preview](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) to evaluate teaching weeks and imported packs. Keep earlier releases away from newer planner data.
 
-Previous isolated trials checked sign-in, saved classroom progress and HTTPS recovery. Phone and router trials used specific builds and equipment. Repeat the relevant checks on the exact revision under review. Independent family testing, physical printing and replacement hardware still need verification.
+**Documentation check at `d775286`.** On a disposable HTTPS classroom, a fictional learner opened a book and submitted the quiz. The coach saw the same 100% result after restoring both volumes into a fresh Podman project on the same computer. Both ports verified against the original certificate. The original classroom restarted after the trial stopped.
+
+Phone and router trials used specific builds and equipment. Repeat the relevant checks on the exact revision under review. Independent family testing, physical printing and replacement hardware still need verification.
 
 ## Reproduce the family pilot
 
-Use a disposable Linux x86-64 test account with Python 3.10+, rootless Podman, curl and OpenSSH client tools. Use a machine with the Chromium system libraries installed. The classroom trial needs internet for downloads and free loopback ports 8080 and 8081. It creates its own project. Never run the trial against a household classroom.
+Use a disposable Linux x86-64 test account with Python 3.10+, rootless Podman, curl, OpenSSH client tools and a running systemd user session. The router simulation creates a temporary timer in that session. Use a machine with the Chromium system libraries installed. The classroom trial needs internet for downloads and free loopback ports 8080 and 8081. It creates its own project. Never run the trial against a household classroom.
 
 From the repository root, run one command at a time. Stop on an error.
 

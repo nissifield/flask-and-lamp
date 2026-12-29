@@ -63,11 +63,12 @@ Keep preview data separate from existing installations. Back up before changing 
 
 The [Australian offline kit](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/materials/pilot/australia.zip) helps you draft learning plans, organise work samples and choose which observations and photos to include. Print a plan or selected evidence, or choose **Save as PDF** in your browser.
 
+In the extracted kit, open `docs/australia.html` for **optional NAPLAN planning**. Print a practice plan or note arrangements you’ve confirmed. The tool does not register a child or retrieve results.
+
 ### What Family Preview RC2 adds
 
 - Prepare a [weekly, term or yearly progress report](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#make-a-dated-progress-report) for one learner.
 - [Transfer selected plans and attempts](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#transfer-to-offline-evidence) to the evidence organiser using a private file. A planned activity stays separate from completed work. Check Kolibri results manually.
-- Open `docs/australia.html` for **optional NAPLAN planning**. Print a practice plan or note arrangements you’ve confirmed. The tool does not register a child or retrieve results.
 
 You assemble the final review pack yourself. Check the preview for private notes and other children’s details. Confirm current requirements with your education authority. Flask and Lamp cannot guarantee acceptance or submit forms for you.
 
@@ -79,9 +80,9 @@ For a tutor, [prepare a handover](https://github.com/nissifield/flask-and-lamp/b
 
 ## Guides and setup
 
-[Parent](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/parent.md) · [Learner](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/learner.md) · [Educator](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/educator.md) · [Administrator](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/administrator.md) · [Troubleshooting](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/help.md)
+[Parent](https://github.com/nissifield/flask-and-lamp/blob/3bbd5148b44c7e6c84c3bfdfee44124060904e15/docs/guides/parent.md) · [Learner](https://github.com/nissifield/flask-and-lamp/blob/3bbd5148b44c7e6c84c3bfdfee44124060904e15/docs/guides/learner.md) · [Educator](https://github.com/nissifield/flask-and-lamp/blob/3bbd5148b44c7e6c84c3bfdfee44124060904e15/docs/guides/educator.md) · [Administrator](https://github.com/nissifield/flask-and-lamp/blob/3bbd5148b44c7e6c84c3bfdfee44124060904e15/docs/guides/administrator.md) · [Troubleshooting](https://github.com/nissifield/flask-and-lamp/blob/3bbd5148b44c7e6c84c3bfdfee44124060904e15/docs/guides/help.md)
 
-These [draft guides](https://github.com/nissifield/flask-and-lamp/pull/144) cover RC2. If you downloaded **main**, start with the [guide in this folder](docs/README.md).
+These [draft guides](https://github.com/nissifield/flask-and-lamp/pull/197) cover RC2. If you downloaded **main**, start with the [guide in this folder](docs/README.md).
 
 - **Weekly planner only.** On a separate Linux test account with Python 3.10 or newer, open the extracted RC2 folder in a terminal. Run `python3 parent/dashboard.py` and open the [private link](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#open-a-private-session) it displays. Keep the terminal open.
 - **Classroom.** For a new RC2 installation, follow the [Ubuntu checklist](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/ubuntu-setup.md) and [guided setup](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/first-run.md). Use a Git checkout for recovery. Verify the HTTPS certificate before signing in. Stop if the browser shows a warning.
@@ -115,7 +116,7 @@ With a compatible setup, the [parent app](docs/android.md) and [My Lamp](docs/my
 - Keep the classroom on your private network. Never forward its ports to the internet. Keep personal files out of the shared resource library. Keep independent households on separate installations.
 - Adults decide how to assess work. The RC2 planner can record a [private note about AI assistance](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#record-an-optional-declaration-about-assistance). It does not send submissions to an AI service for marking.
 - [Check what to leave out of a support request](docs/private-sharing.md).
-- **Back up the classroom, planner and offline evidence separately.** Keep readable exports private. Protect evidence backups with a passphrase and keep original photos separately. [Practise restoring fictional records](https://github.com/nissifield/flask-and-lamp/blob/b7eb98a448cd19695c7503599ac9160592ba93f9/docs/guides/recovery.md) before relying on a backup.
+- **Back up the classroom, planner and offline evidence separately.** Keep readable exports private. Protect evidence backups with a passphrase and keep original photos separately. [Practise restoring fictional records](https://github.com/nissifield/flask-and-lamp/blob/3bbd5148b44c7e6c84c3bfdfee44124060904e15/docs/guides/recovery.md) before relying on a backup.
 
 ## What’s next
 
