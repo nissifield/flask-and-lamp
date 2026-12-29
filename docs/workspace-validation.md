@@ -36,6 +36,8 @@ Use one form per build and device pair. For each task, record **allow** or **den
 
 ## Measure the whole system · [#160](https://github.com/nissifield/flask-and-lamp/issues/160)
 
+The [setup comparison](parent-setup.md#optional-collaboration) currently shows only host readings from the existing classroom check. It marks the whole workspace minimum and recommendation unknown. No edit or video workload has a measured limit, so the comparison cannot enable installation. Test the core storage check just below, at and above 1 GiB separately from the future workload trials.
+
 Record a run ID, exact image digests, connector versions, OS, CPU model and cores, RAM, storage type and free space for downloads, install, updates, retained files and encrypted backups. Separately record each client OS, browser, device, camera, microphone, display size, network type, bandwidth cap and observed quality. Start on a modest x86-64 host. Repeat on ARM64 before supporting it.
 
 | Lab workload | Matched 15-minute run, repeat three times |
