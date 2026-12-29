@@ -49,7 +49,7 @@ main,#review,#paper{display:block!important;margin:0;padding:0;border:0}h2{font-
 <button data-step="lesson">1 &nbsp; Share a lesson</button><button data-step="family">2 &nbsp; Record learning</button><button data-step="review">3 &nbsp; Prepare paperwork</button>
 </nav>
 <div class="screen row draft-heading">
-<div id="status" role="status"></div>
+<div id="status" tabindex="-1" role="status"></div>
 <button id="finish">End session</button>
 </div>
 <section id="lesson">
@@ -620,11 +620,13 @@ function endSession(){
   for(const panel of document.querySelectorAll('details[open]'))panel.open=false;
   $('saved').textContent='No family draft open.';
   $('print').disabled=$('text').disabled=true;
-  go('lesson');
+  go('lesson',false);
   message('Session ended. Only the example lesson remains. Collect any printouts and check Downloads.');
 }
 $('finish').onclick=()=>{
-  if(confirm('End this session? This clears the lesson, family answers and private notes from this tab. Save both files first if needed. Downloads and other tabs stay unchanged.'))endSession();
+  if(!confirm('End this session? This clears the lesson, family answers and private notes from this tab. Save both files first if needed. Downloads and other tabs stay unchanged.'))return;
+  endSession();
+  $('status').focus();
 };
 window.addEventListener('pagehide',endSession);
 clearSecrets();

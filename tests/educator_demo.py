@@ -198,7 +198,7 @@ def run(page):
     page.set_input_files('#file', dict(name='private.lamp-family',
                          mimeType='application/octet-stream', buffer=draft))
     press(page, '#finish')
-    expect(page.locator('#lesson h1')).to_be_focused()
+    expect(page.locator('#status')).to_be_focused()
     expect(page.locator('#status')).to_contain_text('Session ended')
     expect(page.locator('#lessonPreview')).not_to_contain_text('First publisher')
     for field in ('alias', 'privateNote', 'key', 'repeat', 'file'):
