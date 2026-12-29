@@ -45,7 +45,7 @@ const learningWeek = (() => {
     ["Mountain Mail 9", "The message relay", "Paper, pencil and two scraps to compare copies.", ["Carry the news", "Fit the message on a slip", "Count the spaces", "Check the copy", "Post a checked relay"], "Mountain Mail", "Shorten a message and test whether a copy keeps its meaning."],
     ["Mountain Mail 10", "The keepers of the lake", "Paper and pencil. Earlier work is optional.", ["Name the team", "Answer the letter", "Plan the final trip", "Defend a choice", "Deliver and look back"], "Mountain Mail", "Deliver a reply and compare the evidence for two decisions."]
   ];
-  let preview, undo, roster, offered, packDraft, initialised = false;
+  let preview, undo, roster, offered, packDraft, practice, initialised = false;
   const iso = (start, offset) => {
     const value = new Date(start + 'T00:00:00Z');
     value.setUTCDate(value.getUTCDate() + offset);
@@ -64,6 +64,43 @@ const learningWeek = (() => {
   const teachingDay = (sheet, day) => dayName(sheet.start,day) + windowLabel(sheet,day);
   const needsAdult = t => !t.done && (t.mode === 'Adult help' || t.support === 'Model together' ||
     t.support === 'Try with prompts');
+  const minute = time => Number(time.slice(0,2)) * 60 + Number(time.slice(3));
+  const timing = task => (task.at ? task.at + ' · ' : '') + task.minutes + ' min';
+  function validTime(field, minutes) {
+    if (!field.reportValidity()) return false;
+    if (!field.value || minute(field.value) + minutes <= 1440) return true;
+    note('This activity runs past midnight. Choose an earlier start or split it across days.');
+    field.focus();
+    return false;
+  }
+  function checkTimes(box, tasks, sheet, day) {
+    // Only announce the date and type of conflict. A different learner's
+    // private task label and start time must never appear on this sheet.
+    const active = tasks.filter(t => !t.done);
+    const timed = active.filter(t => t.at);
+    const adults = active.filter(needsAdult);
+    const warnings = new Set();
+    if (adults.length > 1 && adults.some(t => !t.at))
+      warnings.add('Plan separate adult help times. Add start times to compare them.');
+    const window = sheet.windows?.[day];
+    for (let i=0; i<timed.length; i++) {
+      const a = timed[i], start = minute(a.at), end = start + a.minutes;
+      if (a.mode !== 'Fixed' && ((window === 'Morning' && end > 720) || (window === 'Afternoon' && start < 720)))
+        warnings.add('An activity falls outside the teaching window.');
+      for (const b of timed.slice(i+1)) {
+        if (end <= minute(b.at) || minute(b.at) + b.minutes <= start) continue;
+        if (a.mode === 'Fixed' || b.mode === 'Fixed') {
+          if (!a.name || !b.name || a.name === b.name)
+            warnings.add('A fixed event overlaps another activity.');
+        } else if ((needsAdult(a) || a.mode === 'Together') && (needsAdult(b) || b.mode === 'Together')) {
+          warnings.add('Adult help overlaps. Change a time or arrange another adult.');
+        } else if (!a.name || !b.name || a.name === b.name) {
+          warnings.add('Two activities overlap for the same learner.');
+        }
+      }
+    }
+    if (warnings.size) box.append(node('br'), node('b', iso(sheet.start,day) + ' · '), [...warnings].join(' '));
+  }
   const guidance = t => [t.support, t.alternative && 'Independent alternative · ' + t.alternative]
     .filter(Boolean).join(' · ');
   const note = message => { get('note').textContent = message; };
@@ -118,6 +155,15 @@ const learningWeek = (() => {
           tasks.push({...t, day:days.find(d => d >= t.day) ?? days.at(-1), done:false});
         }
       }
+    } else if (choice === 'practice') {
+      if (!practice || practice.name !== plan.people[selected]?.name)
+        return note('Return to the learner’s review to choose practice.');
+      const beforeReview = days.filter(day => iso(start, day) <= practice.target);
+      if (!beforeReview.length) return note('Choose a teaching day on or before the practice review date.');
+      for (const [i,task] of practice.tasks.entries()) {
+        tasks.push({name:practice.name, task, material:'', mode:'Adult help', minutes:practice.minutes,
+          day:beforeReview[i % beforeReview.length], optional:false, done:false});
+      }
     } else if (choice !== 'blank') {
       const [label, , materials, activities] = templates[+choice];
       // Keep a lesson on each available day when possible. Put extra lessons on full days first.
@@ -135,12 +181,19 @@ const learningWeek = (() => {
     preview = {start, days, review, tasks};
     if (Object.keys(windows).length) preview.windows = windows;
     const box = get('preview');
-    box.replaceChildren(node('p', 'Review on ' + teachingDay(preview,review) + ' · ' + tasks.length + ' activities'));
+    box.replaceChildren(node('p', 'Review on ' + teachingDay(preview,review) + ' · ' + tasks.length + (tasks.length === 1 ? ' activity' : ' activities')));
+    if (choice === 'practice') {
+      box.append(node('p', 'Practice only for ' + practice.name + ' · milestone review ' + practice.target +
+        '. No earlier tasks or other learners are copied. Add other activities separately.'));
+      if (plan.week) box.append(node('p', 'Saving replaces the whole working week for everyone. Keep a copy first.'));
+    }
     if (plan.week) {
       for (const t of plan.week.tasks.filter(t => t.mode === 'Fixed')) {
         const date = iso(plan.week.start,t.day);
         if (!tasks.some(a => a.mode === 'Fixed' && iso(start,a.day) === date && a.task === t.task)) {
-          box.append(node('p', 'Fixed event will leave this sheet · ' + date + ' · ' + t.task));
+          box.append(node('p', choice === 'practice' ? 'Check fixed events before replacing the family week.' :
+            'Fixed event will leave this sheet · ' + date + ' · ' + t.task));
+          if (choice === 'practice') break;
         }
       }
     }
@@ -148,9 +201,9 @@ const learningWeek = (() => {
       const entries = tasks.filter(t => t.day === day);
       const minutes = entries.reduce((sum,t) => sum + t.minutes,0);
       box.append(node('b', teachingDay(preview,day) + ' · ' + minutes + ' min across all activities'));
-      for (const t of entries) box.append(node('p', [t.name || 'Shared', t.task, t.mode, t.minutes + ' min',
+      for (const t of entries) box.append(node('p', [t.name || 'Shared', t.task, t.mode, timing(t),
         t.optional && 'Optional', guidance(t)].filter(Boolean).join(' · ')));
-      if (entries.filter(needsAdult).length > 1) box.append(node('div','Plan separate adult help times.'));
+      checkTimes(box, entries, preview, day);
       if (windows[day] && entries.some(t => t.mode === 'Fixed'))
         box.append(node('div','Check fixed times separately. Only flexible work follows the teaching window.'));
       checkMaterials(box, entries, start, day, {all:true});
@@ -212,11 +265,10 @@ const learningWeek = (() => {
     const tasks = sheet.tasks.filter(t => t.day === +target && (!t.name || t.name === who));
     const minutes = [...tasks, ...moved].reduce((sum,t) => sum + t.minutes, 0);
     box.append(node('p', who + ' · ' + teachingDay(sheet,+view) + ' → ' + teachingDay(sheet,+target)));
-    for (const t of moved) box.append(node('p', [t.task,t.minutes + ' min',guidance(t)].filter(Boolean).join(' · ')));
+    for (const t of moved) box.append(node('p', [t.task,timing(t),guidance(t)].filter(Boolean).join(' · ')));
     box.append(node('p', 'New total for that day including shared and optional work · ' + minutes + ' min'));
     if (tasks.some(t => t.mode === 'Fixed')) box.append(node('p','A fixed event is already scheduled that day.'));
-    if (sheet.tasks.filter(t => (t.day === +target || moved.includes(t)) &&
-        needsAdult(t)).length > 1) box.append(node('p','Plan separate adult help times.'));
+    checkTimes(box, [...sheet.tasks.filter(t => t.day === +target), ...moved], sheet, +target);
     checkMaterials(box, [...sheet.tasks.filter(t => t.day === +target), ...moved], sheet.start, +target);
     get('move-day').disabled = false;
     return moved;
@@ -245,6 +297,46 @@ const learningWeek = (() => {
     }
     return [...groups.values()];
   }
+  const equipmentKey = label => label.toLowerCase().replace(/\s+/g,' ').replace(/\.$/,'');
+  const usesEquipment = state => ['gather','ready','share','later'].includes(state);
+  function equipmentCheck(tasks) {
+    const choice = get('equipment'), units = get('units'), result = get('demand');
+    const labels = new Map();
+    const uses = group => group.uses.filter(use => usesEquipment(use.state));
+    for (const group of supplyGroups(tasks.filter(t => !t.done))) {
+      if (uses(group).length) labels.set(equipmentKey(group.label), group.label);
+    }
+    get('capacity').hidden = !labels.size;
+    choice.replaceChildren(...Array.from(labels, ([key,label]) => new Option(label,key)));
+    choice.onchange = () => { units.value = result.textContent = ''; };
+    choice.onchange();
+    units.oninput = () => {
+      if (!units.validity.valid) return void (result.textContent = 'Use a whole number from 0 to 60.');
+      if (!units.value || !labels.has(choice.value)) return void (result.textContent = '');
+      const available = units.valueAsNumber;
+      // Count a repeated label once per task. Only report dates where this
+      // sheet uses the item. Never display a sibling's labels, tasks or times.
+      const selected = list => new Set(supplyGroups(list)
+        .filter(group => equipmentKey(group.label) === choice.value)
+        .flatMap(group => uses(group).map(use => use.task)));
+      const week = plan.week;
+      const active = [...selected(week.tasks.filter(t => !t.done && (!get('short').checked || !t.optional)))];
+      const days = new Set([...selected(tasks.filter(t => !t.done))].map(t => t.day));
+      const messages = [];
+      for (const day of week.days.filter(day => days.has(day))) {
+        const entries = active.filter(t => t.day === day);
+        const timed = entries.filter(t => t.at);
+        const peak = Math.max(1, ...timed.map(a => timed.filter(b =>
+          minute(b.at) <= minute(a.at) && minute(a.at) < minute(b.at) + b.minutes).length));
+        const date = iso(week.start,day);
+        if (peak > available)
+          messages.push(date + ' · Short by at least ' + (peak - available) + '. Arrange turns or choose an alternative.');
+        else if (peak + entries.length - timed.length > available && entries.length > available)
+          messages.push(date + ' · Add start times to check whether everyone can take turns.');
+      }
+      result.textContent = messages.join(' ') || 'Enough for one per activity at the planned times.';
+    };
+  }
   // A repeated label is a reason to check quantities, not proof of a time clash.
   // Match across profiles for one day, showing only wording already on this sheet.
   function checkMaterials(box, tasks, start, day, {all=false, jump=false} = {}) {
@@ -252,8 +344,8 @@ const learningWeek = (() => {
     const needs = new Map();
     for (const group of supplyGroups(active)) {
       const states = group.uses.map(use => use.state);
-      if (!states.some(s => ['gather','ready','share','later'].includes(s))) continue;
-      const key = group.label.toLowerCase().replace(/\s+/g,' ').replace(/\.$/,'');
+      if (!states.some(usesEquipment)) continue;
+      const key = equipmentKey(group.label);
       if (!needs.has(key)) needs.set(key, {names:new Set(), unchecked:false});
       const item = needs.get(key);
       item.names.add(group.name);
@@ -434,9 +526,8 @@ const learningWeek = (() => {
         const included = tasks.filter(t => !t.name || t.name === who);
         const minutes = included.reduce((sum,t) => sum+t.minutes,0);
         box.append(node('b',teachingDay(week,day) + ' · ' + minutes + ' min including shared and optional work'));
-        for (const t of included) box.append(node('p', [t.task,t.mode,t.minutes+' min',t.done?'Done':'',guidance(t)].filter(Boolean).join(' · ')));
-        if (tasks.filter(needsAdult).length > 1)
-          box.append(node('p','Plan separate adult help times.'));
+        for (const t of included) box.append(node('p', [t.task,t.mode,timing(t),t.done?'Done':'',guidance(t)].filter(Boolean).join(' · ')));
+        checkTimes(box, tasks, week, day);
         checkMaterials(box, tasks, week.start, day);
       }
       proposed = next;
@@ -479,7 +570,7 @@ const learningWeek = (() => {
       checked.disabled = !selected.length || selected.length > 3;
       const lines = ['Learning day · '+date+windowLabel(plan.week,+view), 'Tick the activities you try. Keep a drawing, sample or spoken explanation.'];
       for (const t of selected) {
-        lines.push('',(t.done ? '[x] ' : '[ ] ') + t.task, t.mode + ' · ' + t.minutes + ' min' + (t.optional?' · Optional':''));
+        lines.push('',(t.done ? '[x] ' : '[ ] ') + t.task, t.mode + ' · ' + timing(t) + (t.optional?' · Optional':''));
         if (t.material) lines.push('Gather · '+t.material);
       }
       lines.push('', 'What to bring back or explain  ______________________', '', 'My question  ____________________________________');
@@ -520,6 +611,7 @@ const learningWeek = (() => {
     output.replaceChildren(node('h3', (who || 'Shared activities') + ' · ' + sheet.start),
       node('p', 'Review together on ' + teachingDay(sheet,sheet.review)));
     prepareItems(tasks, output);
+    equipmentCheck(tasks);
     for (const day of days) {
       const entries = tasks.filter(t=>t.day===day);
       const minutes = entries.reduce((sum,t)=>sum+t.minutes,0);
@@ -530,7 +622,7 @@ const learningWeek = (() => {
         const index = sheet.tasks.indexOf(task);
         const row = node('article');
         row.append(node('b', (task.done ? 'Done · ' : '') + task.task),
-          node('p', [task.mode, task.minutes + ' min',task.optional ? 'Optional' : 'Essential'].join(' · ')));
+          node('p', [task.mode, timing(task),task.optional ? 'Optional' : 'Essential'].join(' · ')));
         if (!task.done && !output.querySelector('[data-next]')) {
           row.dataset.next = '';
           row.tabIndex = -1;
@@ -546,6 +638,28 @@ const learningWeek = (() => {
           options(move, sheet.days.map(d=>[d,teachingDay(sheet,d)]),day);
           tools.append(move,button('Move',()=>change(index,t=>{t.day=+move.value;},'Activity moved.')));
         }
+        if (!task.done) {
+          const clock = node('input');
+          clock.type = 'time';
+          clock.value = task.at || '';
+          clock.setAttribute('aria-label', 'Start time for ' + task.task);
+          const adjust = button('Save time', () => {
+            if (!validTime(clock,task.minutes)) return;
+            change(index, item => {
+              if (clock.value) item.at = clock.value;
+              else delete item.at;
+            }, 'Time updated. Check the day for overlaps.');
+          });
+          adjust.setAttribute('aria-label', 'Save time for ' + task.task);
+          tools.append(clock,adjust);
+          if (task.at) {
+            const clearTime = button('Clear time', () => change(index, item => {
+              delete item.at;
+            }, 'Start time removed.'));
+            clearTime.setAttribute('aria-label', 'Clear time for ' + task.task);
+            tools.append(clearTime);
+          }
+        }
         tools.append(button('Remove',()=>{
           if (confirm('Remove ' + task.task + ' from this working sheet?')) {
             change(index,(_,s)=>s.tasks.splice(index,1),'Activity removed.');
@@ -555,11 +669,11 @@ const learningWeek = (() => {
         output.append(row);
       }
     }
-    const conflicts = days.filter(d => sheet.tasks.filter(t=>t.day===d && needsAdult(t)).length>1);
-    get('conflict').textContent = conflicts.length ? 'Plan separate adult help times on ' +
-      conflicts.map(d=>iso(sheet.start,d)).join(', ') + '.' : '';
+    get('conflict').replaceChildren();
     for (const day of days) {
-      checkMaterials(get('conflict'), sheet.tasks.filter(t => t.day === day), sheet.start, day, {jump:true});
+      const scheduled = sheet.tasks.filter(t => t.day === day && (!t.optional || !get('short').checked));
+      checkTimes(get('conflict'), scheduled, sheet, day);
+      checkMaterials(get('conflict'), scheduled, sheet.start, day, {jump:true});
     }
   }
   function fillOffer() {
@@ -594,8 +708,11 @@ const learningWeek = (() => {
     submit('week-settings',prepare);
     get('apply').onclick = () => {
       if (!preview || (plan.week && !confirm('Replace the working week with the preview? Check fixed events first.'))) return;
+      // Saving redraws the planner and discards the proposal. Remember which
+      // learner's sheet to show so their new practice isn't hidden.
+      const sheet = get('template').value === 'practice' ? practice.name : '';
       save(preview,'Week saved.',()=>{
-        get('person').value = '';
+        get('person').value = sheet;
         get('short').checked = false;
         get('view').value = 'week';
         el('teach-setup').open = false;
@@ -612,7 +729,7 @@ const learningWeek = (() => {
         get('name').value = get('material').value = '';
         packDraft = null;
       }
-      get('support').value = get('alternative').value = '';
+      get('support').value = get('alternative').value = get('at').value = '';
     };
     get('goal').onchange = () => { get('name').value = get('goal').value; };
     submit('teach-task',()=>{
@@ -620,6 +737,8 @@ const learningWeek = (() => {
       const task = {name, task:get('name').value.trim(), material:get('material').value.trim(),
         day:+get('day').value, minutes:+get('minutes').value, optional:get('optional').checked,
         mode:get('mode').value, done:get('done').checked};
+      if (!validTime(get('at'), task.minutes)) return;
+      if (get('at').value) task.at = get('at').value;
       if (name && get('support').value) task.support = get('support').value;
       if (name && get('alternative').value.trim()) task.alternative = get('alternative').value.trim();
       sheet.tasks.push(task);
@@ -627,7 +746,7 @@ const learningWeek = (() => {
         get('person').value = name; get('view').value='week'; get('short').checked=false;
         packDraft = null;
         get('name').value=get('material').value=get('goal').value='';
-        get('support').value = get('alternative').value = '';
+        get('support').value = get('alternative').value = get('at').value = '';
         get('done').checked=get('optional').checked=false;
         draw(); get('name').focus();
       });
@@ -669,8 +788,16 @@ const learningWeek = (() => {
       },selected,()=>{ undo=null; get('undo').hidden=true; note('Last change undone.'); });
     };
   }
+  function discardPractice() {
+    if (!practice) return;
+    practice = null;
+    const active = get('template').value === 'practice';
+    get('template').querySelector('option[value="practice"]')?.remove();
+    if (active) setDates();
+  }
   function render() {
     if (!initialised) init();
+    discardPractice();
     const names = plan.people.map(p=>p.name);
     get('week').hidden = !names.length;
     if (JSON.stringify(names) !== roster) {
@@ -690,6 +817,7 @@ const learningWeek = (() => {
     setDates();
     get('output').replaceChildren();
     get('items').replaceChildren();
+    if (!plan.week) equipmentCheck([]);
     get('stock').textContent = '';
     get('conflict').replaceChildren();
     for (const id of ['who','person']) options(get(id),[['','Shared only'],...names.map(n=>[n,n])]);
@@ -716,11 +844,24 @@ const learningWeek = (() => {
       get('start').focus();
     }
   }
-  function clear() { clearDay(); undo=preview=roster=offered=packDraft=null; }
+  function previewPractice(start, goals, minutes) {
+    // Copy only the reviewed wording into the private planner. A change to
+    // the learner or a save discards this suggestion with the other previews.
+    const name = plan.people[selected].name;
+    practice = {name, tasks:goals.map(g => g.task), target:goals[0].target, minutes};
+    get('template').add(new Option('Selected practice for ' + name, 'practice'));
+    get('template').value = 'practice';
+    el('week-panel').open = get('setup').open = true;
+    get('start').value = start;
+    showDays();
+    prepare();
+    get('start').focus();
+  }
+  function clear() { clearDay(); undo=preview=roster=offered=packDraft=practice=null; }
   const goalsByTerm = new Map();
   for (const [, , , , title, objective] of templates) {
     if (!goalsByTerm.has(title)) goalsByTerm.set(title, []);
     goalsByTerm.get(title).push(objective);
   }
-  return {render,offer,clear,goalsByTerm};
+  return {render,offer,clear,goalsByTerm,previewPractice,discardPractice};
 })();

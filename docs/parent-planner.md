@@ -343,7 +343,13 @@ Each period has 46 milestone spaces per learner. All years share the 1 MiB house
 
 ### Plan a family week
 
-If an appointment takes up part of a teaching day, choose morning or afternoon for flexible work. Check the preview after a move or swap. The planner gives extra activities to full days first. Check fixed times and the actual length of the remaining work yourself. Add any timing reminder the learner needs when preparing a My Lamp day.
+If an appointment takes up part of a teaching day, choose morning or afternoon for flexible work. Check the preview after a move or swap. The planner gives extra activities to full days first. Add an optional **Start time** in local time. To move an activity within its day, set its new time on the sheet and choose **Save time**. Choose **Clear time** to leave it flexible.
+
+Under **Gather materials and choose alternatives**, open **Check shared equipment**. Choose a reusable item and enter how many you have. Use the same label on each sheet. The check allows one per unfinished activity, including a shared activity. It counts a repeated label once per activity. Add missing times to resolve possible overlaps. Check group quantities and consumable supplies yourself. The number clears on a change of sheet or a save. It stays off copies.
+
+Start times and minutes help you spot overlapping adult help, fixed appointments and activities outside your morning or afternoon. Morning ends at noon. An activity can start exactly when another finishes. Split overnight activities across days. Warnings cover unfinished work and follow **Essentials only**. Check untimed work and actual supplies yourself. The sheet shows start times. The warning leaves out other learners’ names and activity details.
+
+Back up the working plan before adding times. Older planners that do not recognise the new field cannot open a timed plan. Update all copies of the planner first. Add any timing reminder the learner needs when preparing a My Lamp day.
 
 For individual work, choose **Model together**, **Try with prompts** or **Try alone**. Record an independent alternative for times when two learners need help together. Check the warnings on the adult plan. The support notes stay off the child’s copy. Update the planner on any device that will open a plan using these new fields.
 
@@ -419,7 +425,11 @@ Changing dates, changing learners or teaching years, saving the plan or choosing
 
 Under **Review work and prepare a handover**, open **Review the week and choose practice**. Choose a learner and a starting date. Compare seven days of paper and digital records with the original work. Check missing or older observations in Kolibri before deciding. A score of zero is a recorded result.
 
-Try **Keep**, **Practise**, **Defer** or **Drop** in the preview. Only **Practise** creates a saved goal when you confirm. Choose a review date, then open **Plan my week** and **Use a saved goal** to put it on the timetable. The other choices are temporary. The original attempts and current week stay intact.
+Try **Keep**, **Practise**, **Defer** or **Drop** in the preview. Only **Practise** creates a saved goal when you confirm. Choose a review date. To add one milestone to the current sheet later, open **Plan my week** and **Use a saved goal**.
+
+To start a new sheet, tick **Preview a new week** and set minutes per activity. Saving the milestones opens a separate proposal for the following week. It places only the selected learner’s practice on available days up to the review date, with adult help. Check the dates, adjust the teaching days and preview again if needed. Changing learners, periods or review dates clears the suggestion.
+
+**Save this week** replaces the household sheet, including fixed events and sibling tasks. Keep a copy of your existing week first. Cancelling that replacement leaves the saved practice milestones available in the learner’s profile. The other choices are temporary. The original attempts and current week stay intact.
 
 ### Review several submissions
 

@@ -53,6 +53,7 @@ def equipment(page):
         page.select_option('#teach-who', who)
         page.select_option('#teach-day', day)
         page.select_option('#teach-mode', 'Independent')
+        page.fill('#teach-minutes', '15')
         page.fill('#teach-name', title)
         page.fill('#teach-material', materials)
         page.locator('#teach-optional').set_checked(optional)
@@ -100,12 +101,44 @@ def equipment(page):
     expect(warning).to_contain_text('Still missing')
     laptop.select_option('ready')
     expect(warning).to_contain_text('Used on separate sheets')
+    units = page.locator('#teach-units')
+    demand = page.locator('#teach-demand')
+    units.fill('1')
+    expect(demand).to_contain_text('Add start times')
+    units.fill('0')
+    expect(demand).to_contain_text('Short by at least 1')
+    units.fill('2')
+    expect(demand).to_contain_text('Enough')
+    units.fill('1.5')
+    expect(demand).to_contain_text('whole number')
+
+    def start_at(task, at):
+        page.get_by_label('Start time for ' + task, exact=True).fill(at)
+        page.get_by_role('button', name='Save time for ' + task, exact=True).press('Enter')
+        # The clear button already exists on a second edit. Check the saved
+        # text in the redrawn row before entering a new equipment count.
+        row = output.locator('article').filter(has_text=task)
+        expect(row).to_contain_text(at + ' · 15 min')
+        expect(units).to_be_enabled()
+
+    start_at('Map drawing', '10:00')
+    expect(units).to_have_value('')
+    page.select_option('#teach-person', 'Robin')
+    start_at('Private recording', '09:46')
+    page.select_option('#teach-person', 'Sam')
+    units.fill('1')
+    expect(demand).to_contain_text('Short by at least 1')
+    for private in ('Private', 'Robin', '09:46'):
+        expect(page.locator('#teach-capacity')).not_to_contain_text(private)
+    start_at('Map drawing', '10:01')
+    units.fill('1')
+    expect(demand).to_contain_text('Enough')
     with page.expect_download() as download:
         page.click('#teach-save')
     page.press('#teach-print', 'Enter')
     for copy in (page.evaluate('window.printed'), download.value.path().read_text()):
         assert 'Map drawing' in copy
-        assert all(term not in copy for term in ('Robin', 'Private', 'separate sheets', 'Check materials'))
+        assert all(term not in copy for term in ('Robin', 'Private', 'separate sheets', 'Check materials', 'Enough for one'))
     page.select_option('#teach-person', 'Robin')
     page.get_by_label('Robin · Study laptop.').select_option('share')
     expect(warning).to_be_empty()
@@ -195,8 +228,10 @@ def private(page):
         expect(output).not_to_contain_text('use a worked example')
         page.click('#teach-add > summary')
 
-        def add(who, title, mode, optional=False, support=''):
+        def add(who, title, mode, optional=False, support='', at=''):
             page.select_option('#teach-who', who)
+            if at:
+                page.fill('#teach-at', at)
             page.fill('#teach-name', title)
             page.fill('#teach-material', title + ' kit')
             if support:
@@ -216,7 +251,9 @@ def private(page):
         expect(page.locator('#teach-adapt')).to_be_hidden()
         expect(page.locator('#teach-alternative')).to_have_value('')
         expect(page.locator('#teach-support')).to_have_value('')
-        add('Robin', 'Botany', 'Adult help')
+        add('Robin', 'Botany', 'Adult help', at='09:00')
+        expect(output).to_contain_text('09:00')
+        expect(page.locator('#teach-at')).to_have_value('')
         page.get_by_label('Robin · Botany kit').select_option('oral')
         expect(output).to_contain_text('explain aloud')
         page.select_option('#teach-person', '')
@@ -243,6 +280,26 @@ def private(page):
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         choir = output.locator('article').filter(has_text='Choir')
         expect(choir.locator('select')).to_have_count(0)
+        warning = page.locator('#teach-conflict')
+
+        def retime(title, when):
+            page.get_by_label('Start time for ' + title, exact=True).fill(when)
+            page.get_by_role('button', name='Save time for ' + title, exact=True).press('Enter')
+
+        retime('Clay', '23:59')
+        expect(page.locator('#teach-note')).to_contain_text('past midnight')
+        retime('Clay', '09:24')
+        expect(warning).to_contain_text('Adult help overlaps')
+        for private in ('09:00', 'Robin', 'Botany'):
+            expect(warning).not_to_contain_text(private)
+        retime('Clay', '09:25')
+        expect(warning).to_be_empty()
+        retime('Choir', '09:40')
+        expect(warning).to_contain_text('fixed event overlaps')
+        retime('Clay', '11:50')
+        expect(warning).to_contain_text('outside the teaching window')
+        page.get_by_role('button', name='Clear time for Clay').press('Enter')
+        expect(warning).to_contain_text('separate adult help')
         page.check('#teach-short')
         expect(output).not_to_contain_text('Clay')
         with page.expect_download() as result:
@@ -385,6 +442,13 @@ if __name__ == '__main__':
                     dict(learner, alternative='line\nbreak'), dict(learner, alternative=True)):
         try:
             validate_week(dict(week, tasks=[invalid]), [{'name': 'Sam'}])
+        except ValueError:
+            continue
+        raise AssertionError(invalid)
+    validate_week(dict(week, tasks=[dict(task, at='23:50')]), [])
+    for invalid in ('24:00', '09:60', '1:20', '23:51', '00:10:00', True, None, 0, ''):
+        try:
+            validate_week(dict(week, tasks=[dict(task, at=invalid)]), [])
         except ValueError:
             continue
         raise AssertionError(invalid)
