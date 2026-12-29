@@ -1,6 +1,6 @@
 # Prepare an Ubuntu computer for the first classroom
 
-Use this checklist once, **before creating a classroom**. If a classroom may already exist, go to [Return or recover](first-run.md#return-or-recover). Ask a trusted helper to prepare the computer if you are unfamiliar with installing software. You can [teach on paper](first-run.md#teach-now-even-offline) while they work.
+Use this checklist once, **before creating a classroom**. If a classroom may already exist, go to [Return or recover](first-run.md#return-or-recover). Ask a trusted helper to prepare the computer if you are unfamiliar with installing software. You can [try the paper demo](first-run.md#try-the-offline-demo) while they work.
 
 ## Get the project folder
 

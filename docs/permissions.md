@@ -48,3 +48,13 @@ For [#116](https://github.com/nissifield/flask-and-lamp/issues/116), record the 
 - **Hardware.** Review the exact OS, firmware, router, image, apps, preloaded content and supplier terms. Verify that offline recipients can access the necessary notices and source. No hardware package has been cleared.
 
 The [rights register](rights-register.md) tracks this candidate. The Australian kit differs between branches. Repeat the review for each release.
+
+### Repeat the offline checks
+
+From the repository root, run `python3 tests/review_inventory.py`. This uses Python and Git to check the current commit, including catalogue links, credits, licences and both ZIPs. Local edits are excluded.
+
+For a print review, install Poppler utilities and Ghostscript on your test computer and run `python3 tests/print_editions.py`. It renders the committed sheets without sending a print job. Check each flagged page against the source. The comparison covers paper sizes, visible clearance, searchable text, embedded font families, A4 and Letter wording, week order and a sample of learner and adult separation. Different line wrapping in the year map is compared by words per page.
+
+For the [Willow Bend correction](../materials/README.md#replacement-page-for-willow-bend), reproduce the learner pack from the [source revision](https://github.com/nissifield/flask-and-lamp/tree/6714a833af40a922b0eee92a54b3a09e5f594bc1/portal). In Chromium 161 choose the full term, learner pack, US Letter and low ink. Save a tagged PDF at actual size without browser headers, footers or background graphics. Compare page 3 against the A4 copy and keep the adult guide separate.
+
+These checks leave physical output, screen-reader reading order, independent educational review and permission decisions open. Record the tested commit and tool versions with any findings.

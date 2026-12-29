@@ -1,6 +1,8 @@
 # From a blank computer to a first report
 
-## Teach now, even offline
+The starter lessons, assessments and PDFs are demonstrations only. Use fictional records. To skip the samples, [start with your own materials](own-materials.md).
+
+## Try the offline demo
 
 From the extracted project folder, double-click [start-here.html](start-here.html) inside **docs**. Open it in a browser. Try **A picnic for everyone** with twelve marks, counters or a pencil. Print or save the page as a PDF for a learner. The adult notes stay off the worksheet even when open. This path needs no terminal, internet or account and saves no progress.
 
@@ -14,7 +16,7 @@ After the picnic, follow **Record the lesson and review it** on the [offline sta
 
 **First time?** Start on this computer only. For guided recovery, use the Git checkout described below. An extracted ZIP works for offline lessons but cannot identify the software revision. Follow the [Ubuntu 24.04 x86-64 checklist](ubuntu-setup.md) to check memory and disk space and install the tools. It uses a regular Linux account, Python 3.10 or newer, rootless Podman, podman-compose 1.6.0 and curl. See the [equipment table](pilot-support.md) for the results so far.
 
-**Coming back?** Use the same Linux account and project folder. If you have used this classroom before, choose **3**. For another household device, first confirm a lesson works here, then follow the [home network guide](classroom-https.md).
+**Coming back?** Use the same Linux account and project folder. For a guided demo classroom, choose **3**. For a [manual installation](setup-reference.md#set-up-a-blank-classroom-manually-instead), use its restart instructions instead. For another household device, first confirm a lesson works here, then follow the [home network guide](classroom-https.md).
 
 Open Terminal in the Git checkout containing `classroom` and `docs`. Run this without `sudo`.
 

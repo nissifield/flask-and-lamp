@@ -49,6 +49,8 @@ Can a paper bridge hold six pencils? In this recorded demo, Sam counts the penci
 
 ## Start with your own materials
 
+[How to bring your own materials](docs/own-materials.md) · [Print a blank week](materials/planning/family-week.pdf)
+
 **Which version should I use?** The `main` branch includes the classroom, printables and Australian offline kit. Choose [Family Preview RC2](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) for the weekly planner, lesson pack imports and progress reports described here. Keep preview data separate from any existing installation.
 
 - **Start blank.** In the [RC2 planner](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/parent-planner.md#plan-a-family-week), choose **Empty week** and add your own activities, books or worksheet references. On a fresh installation of `main`, you can also [set up an empty classroom](docs/setup-reference.md#set-up-a-blank-classroom-manually-instead) without sample accounts or lessons.

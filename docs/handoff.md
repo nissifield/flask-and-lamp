@@ -1,6 +1,7 @@
 # Flask and Lamp pilot handoff
 
 
+
 ## Victorian subject plan · 29 December 2026
 
 The [offline Word copy](australian-home-education.md#make-a-victorian-subject-plan-in-word) covers part of [#152](https://github.com/nissifield/flask-and-lamp/issues/152). The parent supplies the original blank DOCX. The kit includes no government template. The editor checks the exact file before reading the document. If the authority revises it, review the layout, field mapping, external links and archive format before accepting another edition.
@@ -15,6 +16,14 @@ The [offline Word copy](australian-home-education.md#make-a-victorian-subject-pl
 - A failed replacement used to clear the picture and description in the editing form. The offline Chromium regression reproduced the loss, then passed after the fix. A valid replacement requires a fresh description. The Australian kit contains the same organiser. Only that file changed inside the kit.
 - On Fedora, the first disposable recovery trial hit container DNS timeouts alongside exhausted file watchers. Releasing temporary test agents and restarting the test portal restored service. The revised rehearsal only creates its test keyrings when needed and releases them before the restored classroom starts. A fresh unattended run verified the original HTTPS issuer, a fictional 50% score, the saved planner and an offline restored classroom. The host limits stayed unchanged.
 - See the [RC2 release record](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) for checks on the published revision. Independent recovery, privacy review, signed upgrades, physical printing and assistive technology trials remain open.
+
+
+## Start without sample lessons · 29 December 2026
+
+[Use your own materials](own-materials.md) separates a blank Kolibri installation on `main` from the private weekly planner and pack importer in Family Preview RC2. The public demonstration pages remain available.
+
+- In RC2, Chromium, Firefox and WebKit each saved an empty week, a manually entered task and a lesson from a new fictional JSON pack at 320 pixels. The saved plan contained only the two requested tasks. The existing provider tests also checked rejection, undo and sign-out.
+- A disposable HTTPS classroom reached setup with no facilities, users or imported channels. Local Podman DNS failed to resolve the classroom by name. A temporary internal address let both HTTPS ports pass the smoke test before and after restart. No browser trust store was changed. The manual wizard and a third-party channel import were not completed in this check.
 
 
 ## HTTPS setup and certificate recovery · 29 December 2026
@@ -372,7 +381,7 @@ python tests/pilot.py
 python tests/multi_router.py
 ```
 
-To repeat the cross-browser checks, start the [local stack](../README.md#set-up-with-the-https-guide) first. Use the same virtual environment, with the Playwright system libraries available.
+To repeat the cross-browser checks, start the [local classroom](first-run.md#choose-a-classroom-path) first. Use the same virtual environment, with the Playwright system libraries available.
 
 ```sh
 python -m playwright install --only-shell chromium firefox webkit
