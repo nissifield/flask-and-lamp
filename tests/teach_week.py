@@ -115,7 +115,11 @@ def equipment(page):
     def start_at(task, at):
         page.get_by_label('Start time for ' + task, exact=True).fill(at)
         page.get_by_role('button', name='Save time for ' + task, exact=True).press('Enter')
-        expect(page.get_by_role('button', name='Clear time for ' + task)).to_be_visible()
+        # The clear button already exists on a second edit. Check the saved
+        # text in the redrawn row before entering a new equipment count.
+        row = output.locator('article').filter(has_text=task)
+        expect(row).to_contain_text(at + ' · 15 min')
+        expect(units).to_be_enabled()
 
     start_at('Map drawing', '10:00')
     expect(units).to_have_value('')
