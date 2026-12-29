@@ -21,6 +21,11 @@ def downloaded(page, selector):
     return event.value.path().read_bytes()
 
 
+def warns_before_leaving(page):
+    # Inspect the warning request without relying on browser-specific prompt UI.
+    return page.evaluate("!window.dispatchEvent(new Event('beforeunload', {cancelable:true}))")
+
+
 def run(page):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -33,6 +38,15 @@ def run(page):
     lesson = provider.loads(pack)
     assert lesson['lessons'] == example['lessons'][:1]
     assert lesson['rights'] == example['rights']
+    press(page, '#editor summary')
+    page.fill('#title', 'Example revision')
+    downloaded(page, '#export')
+    assert warns_before_leaving(page)
+    press(page, '#lessonChecked')
+    assert not warns_before_leaving(page)
+    page.fill('#title', 'Another revision')
+    expect(page.locator('#lessonChecked')).to_be_hidden()
+    assert warns_before_leaving(page)
     press(page, '#blank')
     page.set_input_files('#import', dict(name='public.json', mimeType='application/json', buffer=pack))
     expect(page.locator('#lessonPreview')).to_contain_text('Which bridge')
@@ -97,7 +111,15 @@ def run(page):
     page.fill('#repeat', phrase)
     draft = downloaded(page, '#save')
     assert b'NEVER INCLUDE' not in draft and b'Learner A' not in draft
+    # A request, even one that leads to a download event, cannot prove the file was saved.
+    assert warns_before_leaving(page)
+    press(page, '#draftChecked')
+    assert not warns_before_leaving(page)
+    page.fill('#alias', 'New reference')
+    expect(page.locator('#draftChecked')).to_be_hidden()
+    assert warns_before_leaving(page)
     press(page, '#reset')
+    page.set_viewport_size({'width': 320, 'height': 520})
     expect(page.locator('#privateNote')).to_have_value('')
     for data in (draft[:-1], draft):
         page.set_input_files('#file', dict(name='test.lamp-family',
@@ -106,9 +128,13 @@ def run(page):
         press(page, '#open')
         if data != draft:
             expect(page.locator('#saved')).to_contain_text('Could not open')
+            expect(page.locator('#saved')).to_be_focused()
+            expect(page.locator('#saved')).to_be_in_viewport()
             expect(page.locator('#privateNote')).to_have_value('')
     expect(page.locator('#privateNote')).to_have_value('NEVER INCLUDE')
     expect(page.locator('#key')).to_have_value('')
+    assert not warns_before_leaving(page)
+    page.set_viewport_size({'width': 320, 'height': 780})
     press(page, 'nav [data-step=review]')
     for kind in ('agreement', 'form'):
         page.select_option('#kind', kind)

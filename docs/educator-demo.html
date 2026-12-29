@@ -94,6 +94,8 @@ main,#review,#paper{display:block!important;margin:0;padding:0;border:0}h2{font-
 <article id="lessonPreview"></article>
 <p class="hint">The lesson file includes only the public lesson and its rights statement. The private family draft stays separate.</p>
 <div class="row"><button id="export">Download lesson pack</button><button id="sheet">Print learner page</button><button class="primary" id="use">Use with a family →</button></div>
+<p id="lessonDownload" role="status" tabindex="-1"></p>
+<button id="lessonChecked" hidden>I checked my downloaded lesson</button>
 <details><summary>How can my organisation help?</summary>
 <p>Start with one original lesson, a short parent guide or an offer to review a draft. Agree on ownership, credit and permission to print and redistribute before sharing a file.</p>
 <label>How could you help?<select id="role"><option>Share an original lesson</option><option>Write a parent guide</option><option>Review a curriculum unit</option><option>Discuss a curriculum partnership</option></select></label>
@@ -127,7 +129,8 @@ main,#review,#paper{display:block!important;margin:0;padding:0;border:0}h2{font-
 <article id="paper"></article>
 </section>
 <details class="screen" id="vault"><summary>Save or reopen a private family draft</summary>
-<p id="saved" role="status">Nothing saved. Closing the tab loses unsaved edits.</p>
+<p id="saved" role="status" tabindex="-1">Nothing saved. Closing the tab loses unsaved edits.</p>
+<button id="draftChecked" hidden>I checked my downloaded family draft</button>
 <p>Each encrypted file keeps one location, family answers and private notes. Save the educator lesson separately. Keep a unique passphrase of at least 14 characters separately. It cannot be reset.</p>
 <fieldset id="lock"><div class="grid"><label>Passphrase<input id="key" type="password" autocomplete="new-password" maxlength="256"></label>
 <label>Repeat to save<input id="repeat" type="password" autocomplete="new-password" maxlength="256"></label></div>
@@ -235,11 +238,18 @@ function fillLesson(p){
   for(const [id] of publicRows)$(id).value=Array.isArray(data[id])?data[id].join('\n'):data[id]||'';
   revision++;
   edited=false;
+  $('lessonChecked').hidden=true;
+  $('lessonDownload').textContent='';
   $('status').textContent='';
   $('editor').open=!p;
   showLesson($('lessonPreview'));
 }
-$('publicFields').oninput=()=>{revision++;edited=true;showLesson($('lessonPreview'))};
+$('publicFields').oninput=()=>{
+  revision++;edited=true;
+  $('lessonChecked').hidden=true;
+  $('lessonDownload').textContent='';
+  showLesson($('lessonPreview'));
+};
 $('sample').onclick=()=>{fillLesson(sample);$('lessonPreview').scrollIntoView({block:'center'})};
 $('blank').onclick=()=>{fillLesson(null);$('publisher').focus()};
 $('import').onchange=async e=>{
@@ -264,8 +274,16 @@ function ready(){
 $('export').onclick=()=>{
   if(!ready()||!confirm('Check all public lesson text, permission and credits. Save this lesson for manual review?'))return;
   saveFile(pack().id+'-'+pack().version+'.json',JSON.stringify(pack()),'application/json');
+  // A browser can cancel the download without notifying this page.
+  $('lessonChecked').hidden=!edited;
+  $('lessonDownload').textContent='Lesson download requested. Check Downloads before sharing. Keep family records separate.';
+  $('lessonDownload').focus();
+};
+$('lessonChecked').onclick=()=>{
   edited=false;
-  message('Lesson download requested. Check Downloads before sharing. Keep family records separate.');
+  $('lessonChecked').hidden=true;
+  $('lessonDownload').textContent='You confirmed the lesson download.';
+  $('lessonDownload').focus();
 };
 $('interest').onclick=()=>saveFile('educator-reply.txt','Hello,\n\nI would like to help with Flask and Lamp. My interest is to '+$('role').value.toLowerCase()+'. Could we arrange a short video call to discuss the audience, review process, credit and permission to share?\n\nThank you.');
 
@@ -304,6 +322,7 @@ function hasWork(){return rows.some(([id])=>$(id).value)}
 function changed(){
   familyRev++;
   dirty=true;
+  $('draftChecked').hidden=true;
   $('saved').textContent='Unsaved changes in this tab. Save again before closing.';
   $('paper').replaceChildren();
   $('check').replaceChildren();
@@ -499,6 +518,7 @@ async function protect(opening){
   const secret=$('key').value,file=$('file').files[0],before=familyRev,token=++operation;
   const status=$('saved');
   clearDraftError();
+  $('draftChecked').hidden=true;
   if(opening&&!file)return draftError($('file'),'Choose an encrypted .lamp-family file to open.');
   // Older drafts counted outer spaces. Keep their exact passphrases usable.
   if(opening ? secret.length<14 : secret.trim().length<14){
@@ -537,18 +557,29 @@ async function protect(opening){
         status.textContent='Cancelled. Current answers kept.';return;
       }
       replaceFamily(d.area,d.data);
+      dirty=false;
       go('family');
       status.textContent='Opened the saved draft. Choose what to include again.';
       message('Check the learner and location before continuing. Print selections cleared.');
     }else{
       saveFile('private.lamp-family',new Blob([marker,salt,iv,result]),'application/octet-stream');
-      status.textContent='Encrypted download requested. Check the file in Downloads before closing.';
+      status.textContent='Encrypted download requested. Check the new file in Downloads before closing.';
+      $('draftChecked').hidden=!dirty || !hasWork();
+      status.focus();
     }
-    dirty=false;
   }catch{
-    if(token===operation)status.textContent='Could not '+(opening?'open':'save')+' the draft. Check the file and passphrase. Answers kept.';
+    if(token!==operation)return;
+    status.textContent='Could not '+(opening?'open':'save')+' the draft. Check the file and passphrase. Answers kept.';
+    status.focus();
+    status.scrollIntoView({block:'center'});
   }finally{if(token===operation)clearSecrets()}
 }
+$('draftChecked').onclick=()=>{
+  dirty=false;
+  $('draftChecked').hidden=true;
+  $('saved').textContent='You confirmed the family draft download.';
+  $('saved').focus();
+};
 $('save').onclick=()=>protect(false);
 $('open').onclick=()=>protect(true);
 $('vault').ontoggle=()=>{if(!$('vault').open)cancelDraftAction()};
