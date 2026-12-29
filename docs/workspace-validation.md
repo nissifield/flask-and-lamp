@@ -57,9 +57,14 @@ second,used_mib,cpu_percent,free_mib,upload_mbps,download_mbps,kolibri_ms,edit_m
 ```sh
 python3 tests/workspace_capacity.py
 python3 tests/workspace_capacity.py editing /path/to/fictional-run.csv
+python3 tests/workspace_capacity.py --compare core.csv editing.csv lesson.csv
 ```
 
-The first command tests the calculations. The second reports observed peaks and minima, then median and 95th percentile after one minute. The summarizer accepts shorter rehearsal traces of at least two minutes. A release run needs all 900 samples. Repeat with controlled disk, memory and bandwidth reductions in the lab. Record the first failure and last successful configuration for each dimension. Proposed trial targets are no lost saves, dropped calls or failed lessons, steady 95th percentile edit delay under one second and lesson latency within 25% of the matched core baseline. Validate these targets with parents before adoption.
+The first command tests the calculations. The second reports observed peaks and minima, then median and 95th percentile after one minute. The summarizer accepts shorter rehearsal traces of at least two minutes. For each repeat, use the third command with separate files in the order shown. Each needs exactly 900 samples. Check the run IDs, builds, host and network settings yourself. The tool cannot tell whether you ran a call or matched the conditions. Keep each JSON result with its run IDs.
+
+A positive percentage means the lesson loaded more slowly than in the core run. The two provisional checks compare steady 95th percentiles. Lesson latency may increase by at most 25% and edit delay must stay under one second. Separately confirm there were no lost saves, dropped calls or failed lessons. Validate the targets with parents before adoption.
+
+Repeat with controlled disk, memory and bandwidth reductions in the lab. Record the first failure and last successful configuration for each dimension.
 
 Keep minimum and recommended specifications **unknown** until the full trials and #169. Then publish reviewed workload limits and supporting run IDs in one versioned data file used by both the installer and guide. Show only exact tested configurations and distinguish host and participant requirements. An observation file alone cannot enable installation.
 
