@@ -20,9 +20,22 @@ Open **Where do you need to prepare paperwork?** under Household, or use **Jump 
 2. To make an exception, select a learner first. Under their name, choose another option or **General planning only**. The other profiles keep their own settings.
 3. Back up and [update the planner and its readers](upgrade.md) first. Choose **Save preferences**. Check the profile name and saved choice before preparing a copy. To clear the household setting, save **No preference**. To clear a learner exception, save **Use household choice** for that learner.
 
-The guide only tells you where to start. Choose the matching worksheet manually. Keep existing files and start a separate draft after a move. Check current forms with the school or authority. This setting cannot change an existing document, select a form for submission or sign you up for testing.
+### Open a blank worksheet
+
+In the browser planner, open **Where do you need to prepare paperwork?** and check the profile and preview. Pick a worksheet before or after saving your choice. The browser starts a blank copy without sending a name, private answers or records into it.
+
+- For Victoria, choose **Victorian subject plan** to plan ahead or **Evidence and review** to record completed work.
+- For other Australian locations, **State or territory worksheet** opens the selected location. Keep your application and review notes separate.
+- Choose the Singapore primary example or Philippine school portfolio to start with those prompts. Check school instructions separately.
+- Use **Family week · all examples** for a blank family sheet or to browse other examples. You can leave the regional preference empty.
+
+Keep the private planner running. Its browser worksheets work without the classroom or internet. Official links need internet. The Android app and older installations may show directions only. In that case use [the downloaded Australian folder](australian-home-education.md) or [the classroom planning page](planning.md).
+
+Save or print with the worksheet’s own buttons before closing, signing out or letting the planner session expire. **Save preferences** keeps your choice only. Keep downloaded answers private. If you move, keep the old file and start a new copy. Check current forms with your school or authority before using any example.
 
 Everyone with access to the private planner can see the choices. They are saved in the owner’s local `plan.json` and its planner backups. They stay out of the learner’s My Lamp day, printed copies and progress exports. Older backups retain earlier choices. Sign out before sharing a device.
+
+**For the host.** Keep `parent`, `docs` and `portal` from the same build. The browser requests one of four blank project pages from the private planner. The worksheet opens in a separate browser frame that cannot read the surrounding planner. A state or programme code may appear after `#` in the frame address. The server receives only the blank page path. Missing files can limit which buttons appear.
 
 ## Open a private session
 

@@ -216,7 +216,57 @@ const paperwork = (() => {
   function clear() {
     home = individual = save = null;
   }
-  function setup(choices) {
+  let worksheets = [];
+  function openWorksheet(name, title, preset) {
+    const frame = document.createElement('iframe');
+    frame.title = title;
+    frame.referrerPolicy = 'no-referrer';
+    frame.setAttribute('sandbox', 'allow-scripts allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox');
+    // Only a format code stays in the frame fragment. No child, saved plan,
+    // session link or access token enters the worksheet.
+    frame.src = '/worksheets/' + name + (preset ? '#' + preset : '');
+    el('worksheet-title').textContent = title;
+    el('worksheet-page').replaceChildren(frame);
+    el('worksheet').showModal();
+  }
+  function closeWorksheet(event) {
+    event.preventDefault();
+    if (!confirm('Close this worksheet? Any answers you have not saved or printed will be lost.')) return;
+    el('worksheet-page').replaceChildren();
+    el('worksheet').close();
+  }
+  el('worksheet-close').onclick = el('worksheet').oncancel = closeWorksheet;
+  function showWorksheets(choice) {
+    const actions = el('worksheet-actions');
+    actions.replaceChildren();
+    el('worksheet-options').hidden = !worksheets.length;
+    if (!worksheets.length) return;
+    let missing = false;
+    function offer(name, title, preset = '') {
+      if (!worksheets.includes(name)) {
+        missing = true;
+        return;
+      }
+      const launch = button(title, () => openWorksheet(name, title, preset));
+      launch.setAttribute('aria-haspopup', 'dialog');
+      actions.append(launch);
+    }
+    if (choice === 'au-vic') {
+      offer('subject', 'Victorian subject plan');
+      offer('review', 'Evidence and review');
+    } else if (choice.startsWith('au-')) {
+      offer('areas', 'State or territory worksheet', choice.slice(3));
+    } else if (choice === 'sg-primary') {
+      offer('week', 'Singapore primary example', 'sg');
+    } else if (choice === 'ph-school') {
+      offer('week', 'Philippine school portfolio', 'ph');
+    }
+    if (worksheets.includes('week')) offer('week', 'Family week · all examples');
+    el('worksheet-help').textContent = missing ?
+      'A matching worksheet is unavailable here. Use the manual instructions above or ask the host to check the installation.' : '';
+  }
+  function setup(choices, available) {
+    worksheets = !window.LampNative && Array.isArray(available) ? available : [];
     // Older planners can still show a week and handle time requests.
     if (!choices || !Object.keys(choices).length) {
       el('paperwork').hidden = true;
@@ -241,7 +291,7 @@ const paperwork = (() => {
     el('paperwork-status').textContent = '';
     let guide = 'Use Family week in the classroom planning page. If your region is missing, suggest a public source to the project without sharing family details.';
     if (choice.startsWith('au-')) {
-      guide = 'Open australia.html in the downloaded Australian kit and select ' +
+      guide = 'In the Australian offline kit, open docs/australia.html and select ' +
         label.split(' · ')[1] + '. ' + (choice === 'au-vic' ?
         'Use the Victorian plan for a new draft and the evidence organiser for review.' :
         'Keep the application worksheet separate from your review notes.') +
@@ -250,8 +300,9 @@ const paperwork = (() => {
       guide = 'On the classroom planning page, choose ' + (choice === 'sg-primary' ?
         'Singapore for the primary planning example.' :
         'Philippines for a school portfolio example. Check the format with your school.') +
-        ' The classroom must be running. Check current instructions separately.';
+        ' A separate classroom page needs the classroom running. Check current instructions separately.';
     }
+    showWorksheets(choice);
     el('paperwork-guide').textContent = guide;
     return choice ? text : '';
   }
@@ -2199,7 +2250,7 @@ async function openPlanner() {
   const data = await api('open');
   key = data.key;
   plan = data.plan;
-  paperwork.setup(data.paperwork);
+  paperwork.setup(data.paperwork, data.worksheets);
   pairings = data.pairings || {weekly: [data.weekly].filter(Boolean), sites: [data.sites].filter(Boolean)};
   el('nextdns-option').open = data.nextdns;
   el('nextdns-option').hidden = Boolean(window.LampNative);
