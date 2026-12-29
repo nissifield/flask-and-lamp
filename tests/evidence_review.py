@@ -384,6 +384,19 @@ def check(page, path, engine):
     expect(page.locator("#imagebox")).to_be_visible()
     resized = base64.b64decode(page.locator("#thumb").get_attribute("src").split(",", 1)[1])
     assert b"fictional-place" not in resized and resized.startswith(b"\xff\xd8")
+    # Rejecting a replacement must keep the existing picture and its description together.
+    page.fill("#caption", "Original description")
+    original = page.locator("#thumb").get_attribute("src")
+    page.set_input_files("#photo", {"name": "broken.png", "mimeType": "image/png",
+                                    "buffer": b"invalid"})
+    expect(page.locator("#error")).to_contain_text("valid JPEG or PNG")
+    expect(page.locator("#imagebox")).to_be_visible()
+    assert page.locator("#thumb").get_attribute("src") == original
+    expect(page.locator("#caption")).to_have_value("Original description")
+    # A successful replacement needs a fresh description, even for a similar file.
+    page.set_input_files("#photo", {"name": "new.png", "mimeType": "image/png", "buffer": png})
+    expect(page.locator("#caption")).to_have_value("")
+    expect(page.locator("#caption")).to_be_focused()
     page.fill("#caption", "Illustration for a sample")
     page.press("#rubric > summary", "Enter")
     page.select_option("#judgement", index=2)
