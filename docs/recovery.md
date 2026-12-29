@@ -14,17 +14,27 @@ The guide below covers the default local HTTPS installation, rootless Podman, on
 | Host owner | Certificate volume with private signing keys | Copy while stopped. Keep the original public classroom certificate separately. Verify both HTTPS ports against it. Never give the signing keys to clients. |
 | Planner owner | Saved `plan.json` with goals, attempts, private records, assignments and the week | Close all writers. Compare the two learners, including an earlier attempt and the changed date. Keep pairing keys, approvals and service configuration separately. |
 | Parent | Unsaved tabs and standalone plans on each device | Save a new working copy. **JSON is readable**, can contain private notes and omits evidence pictures. A printed or PDF review is also readable and covers only the selected material. Keep these on protected storage. |
-| Parent | Protected evidence file for **each** learner | Save a fresh encrypted file and reopen it on a second device before resetting anything. Check all dates, the correct learner, included resized pictures and that nothing is marked for printing. |
+| Parent | Encrypted subject drafts (`.lamp-plan`) | Keep the original download and passphrase apart. Open the copy in the [subject planner](victoria-plan.html). Check the answers against the correct learner. Keep Word edits and templates separately. The draft omits name and birth date. |
+| Parent | Encrypted application and progress drafts (`.lamp-state`) | Keep a separate file for each learner and location. Save open work first. Use a fresh [worksheet](state-review.html) to check the saved location and both sets of answers. Opening a file replaces both drafts. Keep private reminders separately. |
+| Parent | Protected evidence file (`.lamp`) for **each** learner | Save a fresh encrypted file and reopen it on a second device before resetting anything. Check all dates, the correct learner, included resized pictures and that nothing is marked for printing. |
 | Parent | Original photos, scans, work samples, purchased resources and referenced documents | Copy the originals separately. Open each from the second copy. A reference, thumbnail or file name cannot replace it. |
 | Host owner | Login file, settings, signing keys and optional phone, router or service state | Protect independently following [the upgrade guide](upgrade.md). Review revoked access. Be ready to set up optional equipment again. |
 | Recovery key holder | Independent recovery keys, passphrases and trusted receipts | Test access away from the original host. Keep each passphrase independently available. Losing a key or passphrase may make a copy unusable. Never include these in support messages. |
 
-Keep a private dated checklist, on paper if preferred. Record where each copy lives, the last successful check, who checked it and the next action. For a parent summary without locations or names, optionally maintain a private text file outside the project with mode 0600. Use one row per item with its last successful check date in UTC, or `partial`, `missing`, `unknown` or `unused`. Use the oldest check across learners. A picture missing for one learner makes that row partial. Here is an example with fictional dates.
+The three encrypted copies **exclude** these browser downloads. Keep the offline
+pages that open them and any paper or readable exports you still need. A
+`my-lamp-day.json` file is a readable copy of selected tasks. It cannot
+restore the planner or a child’s check marks. Test each download separately
+before discarding any earlier copy.
+
+Keep a private dated checklist, on paper if preferred. Record where each copy lives, the last successful check, who checked it and the next action. For a parent summary without locations or names, optionally maintain a private text file outside the project with mode 0600. Use one row per item with its last successful check date in UTC, or `partial`, `missing`, `unknown` or `unused`. Use the oldest check across learners. A picture missing for one learner makes that row partial. Use `unused` only when no one uses that file type. Earlier lists without `subjects` or `worksheets` show those rows as unknown. Here is an example with fictional dates.
 
 ```text
 classroom 2026-05-04
 planner 2026-05-04
 plans 2026-05-04
+subjects unused
+worksheets partial
 evidence partial
 originals missing
 tls 2026-05-04

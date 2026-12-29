@@ -21,6 +21,8 @@ SEPARATE = {
     "classroom": "Classroom record check",
     "planner": "Planner record check",
     "plans": "Standalone plans",
+    "subjects": "Encrypted subject drafts (.lamp-plan)",
+    "worksheets": "Encrypted worksheet drafts (.lamp-state)",
     "evidence": "Protected evidence for every learner",
     "originals": "Original pictures and referenced files",
     "tls": "Private classroom certificates",

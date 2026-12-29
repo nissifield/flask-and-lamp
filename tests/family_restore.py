@@ -11,7 +11,7 @@ import tarfile
 import tempfile
 
 from backup import keys, payload, run, use_keyring
-from upgrade import fixture
+from recovery_example import compare_planner, fixture
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = (sys.executable, "-B", ROOT / "classroom/family_restore.py")
@@ -26,7 +26,7 @@ def files(volume):
 def comparison_checks():
     # Read-only. No classroom, browser, database or actual key needed.
     sheet = (ROOT / "docs/recovery-check.md").read_text()
-    yes = [b"y"] * 13
+    yes = [b"y"] * 14
 
     def compare(answers, success=False):
         result = run(*CLI, "compare", data=b"".join(value + b"\n" for value in answers), success=success)
@@ -43,10 +43,23 @@ def comparison_checks():
         assert f"| {row} |" in sheet
         assert f"{row}. " in prompts
 
+    expected_rows = {
+        3: ("Alex", "compare lengths", "Sam", "explain a drawing"),
+        4: ("Tuesday 3 March 2026",), 5: ("Thursday 5 March", "Friday 6 March"),
+        6: ("Sketch A", "Sketch B"), 7: ("Used a ruler", "Blue folder"),
+        8: ("Alex", "Sam"), 9: ("Folded span",), 10: ("span.png",),
+        11: ("Sample Learner", "Family", "The Good Samaritan", "Zenande’s helping hands"),
+        12: ("50%", "Who is my neighbor?"), 14: (".lamp-plan", ".lamp-state"),
+    }
+    for row, terms in expected_rows.items():
+        expected = next(line for line in sheet.splitlines() if line.startswith(f"| {row} |"))
+        assert all(term in expected for term in terms), row
+
     # A positive picture or successful sign-in cannot hide a separate failure.
     for row, answer, expected in ((1, b"n", "Recovery key"), (5, b"", "Latest planner change"),
                                   (8, b"private-marker", "protected evidence"),
-                                  (10, b"n", "Full originals"), (12, b"N", "Coach report")):
+                                  (10, b"n", "Full originals"), (12, b"N", "Coach report"),
+                                  (14, b"n", ".lamp-state")):
         answers = yes.copy()
         answers[row - 1] = answer
         summary = compare(answers)
@@ -56,7 +69,8 @@ def comparison_checks():
     summary = compare([b"n", *yes[1:8]])
     assert "Recovery key" in summary and "Both HTTPS" not in summary
     assert "Saved picture" in summary and "settings review" in summary
-    assert summary.count(" - ") == 6
+    assert summary.count(" - ") == 7
+    assert ".lamp-state" in compare(yes[:13])  # An earlier sheet cannot approve the added row.
 
 
 def check(folder):
@@ -103,9 +117,24 @@ def check(folder):
     db = folder / "test.sqlite3"
     connection = sqlite3.connect(db)
     with connection:
-        connection.execute("CREATE TABLE report (lesson TEXT, learner TEXT, score INTEGER)")
-        connection.execute("INSERT INTO report VALUES ('Fictional map', 'Fictional learner', 5)")
+        # Synthetic tables exercise the backup transport. The HTTPS trial uses Kolibri.
+        connection.execute("CREATE TABLE enrolment (learner TEXT, class TEXT)")
+        connection.execute("INSERT INTO enrolment VALUES ('Sample Learner', 'Family')")
+        connection.execute("CREATE TABLE report (learner TEXT, lesson TEXT, complete INTEGER, book TEXT, quiz TEXT, score INTEGER)")
+        connection.execute("INSERT INTO report VALUES (?, ?, ?, ?, ?, ?)",
+                           ("Sample Learner", "The Good Samaritan", 1, "Zenande’s helping hands",
+                            "Who is my neighbor?", 50))
     connection.close()
+
+    def check_report(path):
+        with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True) as conn:
+            found = conn.execute("SELECT learner, class, lesson, complete, book, quiz, score "
+                                 "FROM report JOIN enrolment USING (learner)").fetchall()
+            assert found == [("Sample Learner", "Family", "The Good Samaritan", 1,
+                              "Zenande’s helping hands", "Who is my neighbor?", 50)]
+        conn.close()
+
+    check_report(db)
     lesson = {"db.sqlite3": db.read_bytes(), ".node_id": b"fictional"}
     ca = {".https-required": b"", "caddy/pki/authorities/local/root.crt": root.read_bytes(),
           "caddy/pki/authorities/local/root.key": b"fictional test placeholder"}
@@ -119,7 +148,7 @@ def check(folder):
         result = subprocess.run([*verify, *extra], input=data, capture_output=True)
         assert (result.returncode == 0) == success
         assert (b"Three copies opened" in result.stdout) == success
-        for marker in (b"Fictional", b"private-marker", b"sample@example.invalid"):
+        for marker in (b"Alex", b"Sample Learner", b"Blue folder", b"private-marker", b"sample@example.invalid"):
             assert marker not in result.stdout + result.stderr
         return result.stdout
 
@@ -184,6 +213,7 @@ def check(folder):
         changed = bad / "different"
         changed.write_bytes(planner.read_bytes() + b" ")
         assert b"differs" in check_copies("--same-as", changed)
+        assert b"differs" in check_copies("--same-as", planner.with_name("earlier.json"))
         for problem in ("permissions", "missing", "link"):
             check_copies("--same-as", bad / problem)
         assert b"latest work still need checking" in check_copies(success=True)
@@ -194,16 +224,20 @@ def check(folder):
         run("podman", "volume", "exists", target + "_tls", success=False)
         assert b"Staged only" in run(*stage, data=confirm)
         assert (work / "planner/plan.json").read_bytes() == planner.read_bytes()
+        assert not (work / "planner/original-week.txt").exists()
+        original = folder / "separate-week.txt"
+        shutil.copyfile(planner.with_name("original-week.txt"), original)
+        compare_planner(work / "planner/plan.json", original)
         second = folder / "retry"
         second.mkdir()
         run(*stage, "--work", second, data=confirm, success=False)
         assert not list(second.iterdir())
         assert files(volume) == files(target) == lesson
         assert files(volume + "_tls") == files(target + "_tls") == ca
-        db.write_bytes(files(target)["db.sqlite3"])
-        connection = sqlite3.connect(db)
-        assert connection.execute("SELECT * FROM report").fetchall() == [("Fictional map", "Fictional learner", 5)]
-        connection.close()
+        after = folder / "restored.sqlite3"
+        after.write_bytes(files(target)["db.sqlite3"])
+        check_report(after)
+        assert db.read_bytes() == lesson["db.sqlite3"]
         assert initial == {path: path.read_bytes() for path in copies.iterdir()}
     finally:
         for name in (volume, volume + "_tls", target, target + "_tls"):
