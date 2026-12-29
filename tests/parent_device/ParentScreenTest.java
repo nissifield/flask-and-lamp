@@ -59,6 +59,13 @@ public final class ParentScreenTest extends Instrumentation {
         return "true".equals(answer.poll(3, TimeUnit.SECONDS));
     }
 
+    private boolean controlsAvailable() throws Exception {
+        return check("['.lamp-theme select','#person','#logout'].every(selector => {" +
+                "const el = document.querySelector(selector);" +
+                "return el && !el.matches(':disabled') && getComputedStyle(el).visibility === 'visible' && " +
+                "el.offsetWidth > 0 && el.offsetHeight > 0; })");
+    }
+
     private void theme(String name, String rgb) throws Exception {
         stage = name;
         if (!check("(() => { const pick = document.querySelector('.lamp-theme select');" +
@@ -67,6 +74,7 @@ public final class ParentScreenTest extends Instrumentation {
                 "getComputedStyle(document.body).backgroundColor === 'rgb(" + rgb + ")' && " +
                 "document.documentElement.scrollWidth <= innerWidth && " +
                 "document.getElementById('person').value === 'Example'; })()")) throw new AssertionError();
+        if (!controlsAvailable()) throw new AssertionError();
     }
 
     @Override public void onStart() {
@@ -84,6 +92,8 @@ public final class ParentScreenTest extends Instrumentation {
                 if (SystemClock.uptimeMillis() >= end) throw new AssertionError();
                 SystemClock.sleep(100);
             }
+            stage = "planner controls";
+            if (!controlsAvailable()) throw new AssertionError();
             stage = "default";
             if (!check("document.querySelector('.lamp-theme select').value === 'olive' && " +
                     "(document.getElementById('person').value = 'Example') === 'Example'")) throw new AssertionError();
