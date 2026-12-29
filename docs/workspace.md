@@ -40,6 +40,12 @@ Proposed boundaries build on [the existing stack](../compose.yaml), #111 and #28
 
 In a [local Nextcloud Files test](workspace-validation.md#nextcloud-files-recovery-lab), the old backup brought back the tutor's read access. Require a parent to review current permissions **before** re-enabling access. Never assume an older copy knows about a later removal. This finding applies to the tested file shares. Editor and room selection stays open.
 
+### Removing a file share and ending a session are separate actions
+
+The [HTTP session trial](workspace-validation.md#nextcloud-files-http-sessions) found that both signed-in tutor sessions immediately lost the shared file when River removed the grant. The tutor could still use the account. Require separate controls for **Stop sharing this file** and **Remove this person**. The second must remove all grants in scope, end the relevant sessions and prevent new access outside the remaining approved roles. Explain which other activities or households remain accessible before confirming. Keep the workspace unavailable during recovery until current permissions are checked and old sessions are invalidated.
+
+Nextcloud Files remains a candidate for an isolated local workspace. These checks cover the server response to file access and session changes. They leave integration with the classroom, role setup, trusted HTTPS, assisted recovery, moderated calls and device-specific sign-out open. Keep learner access off.
+
 ## Candidate trials for [#159](https://github.com/nissifield/flask-and-lamp/issues/159)
 
 | Candidate | Install and readiness trial | Open release questions |
