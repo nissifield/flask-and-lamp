@@ -112,7 +112,7 @@ Check the fingerprint before typing **SAVE**. Enter cancels. Before the first ex
 
 **Private receipt saved** means the helper wrote a new owner-only file (mode 0600) after reading back all three encrypted files and checking their checksums. It does not replace an existing receipt. Keep the receipt, public certificate and recovery key away from the backup drive. [Open the three copies with the recovery key](#check-the-three-copies-before-restoring) before relying on them.
 
-**Interrupted or changed during backup?** Keep older sets. Treat the current attempt as incomplete. The helper checks for a changed planner file and restarted services before issuing a receipt. These checks cannot prevent concurrent edits. Check the drive, space, key and service state. Retry the full set during another outage with a fresh receipt name.
+**Interrupted or changed during backup?** Keep older sets. Treat the current attempt as incomplete. The helper checks for a changed planner file and checks that services are still stopped before issuing a receipt. It can miss a brief restart between checks. If any service ran or anyone edited records during copying, repeat the full backup even if a receipt was written. Check the drive, space, key and service state. Retry the full set during another outage with a fresh receipt name.
 
 **Manual option.** Omit both location flags from the check and omit `--write-receipt` from the save command. Keep the output private. After success, copy exactly four lines to a private text file (mode 0600) away from the backups. Start with `revision`, followed by the classroom, TLS and planner checksum lines in that order. Leave out the prompts and reminders.
 

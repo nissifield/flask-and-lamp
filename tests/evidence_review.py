@@ -65,6 +65,11 @@ def backup_focus(browser):
             page.press("#backup summary", "Enter")
             expect(repeat).not_to_have_attribute("aria-invalid", "true")
             expect(repeat).to_have_value("")
+            expect(page.locator("#status")).to_be_empty()
+            page.press("#backup summary", "Enter")
+            page.fill("#secret", "corrected example only")
+            repeat.fill("corrected example only")
+            expect(page.locator("#status")).to_be_empty()
             page.close()
 
 

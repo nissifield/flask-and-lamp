@@ -485,7 +485,16 @@ const draftStatus = get('draft-status');
 const draftControls = get('draft-controls');
 const subtle = window.crypto?.subtle;
 let operation = 0;
+function dismissPassphraseError() {
+  const field = draftControls.querySelector('input[aria-invalid="true"]');
+  if (!field) return;
+  field.removeAttribute('aria-invalid');
+  field.removeAttribute('aria-label');
+  draftStatus.textContent = '';
+}
+draftControls.addEventListener('input', dismissPassphraseError);
 function forgetAccess() {
+  dismissPassphraseError();
   operation++;
   // A blank value alone can retain the previous user's browser undo history.
   for (const field of [get('draft-secret'), get('draft-repeat')]) {
@@ -574,9 +583,15 @@ async function openDraft(secret, file, token) {
 async function useDraft(opening) {
   const secret = get('draft-secret').value;
   const file = get('draft-file').files[0];
-  if (secret.trim().length < 14 || (!opening && secret !== get('draft-repeat').value)) {
-    draftStatus.textContent = 'Use 14 or more characters. To save, enter the same passphrase twice.';
-    get('draft-secret').focus();
+  const short = secret.trim().length < 14;
+  if (short || (!opening && secret !== get('draft-repeat').value)) {
+    dismissPassphraseError();
+    const field = get(short ? 'draft-secret' : 'draft-repeat');
+    draftStatus.textContent = short ? 'Use at least 14 characters. Spaces at the start and end do not count.' :
+      'Both passphrases must match. Repeat the first passphrase.';
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-label', field.labels[0].textContent + '. ' + draftStatus.textContent);
+    field.focus();
     return;
   }
   const token = ++operation;

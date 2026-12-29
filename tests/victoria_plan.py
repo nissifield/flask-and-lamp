@@ -192,7 +192,7 @@ def private_draft(page, path, engine):
     page.fill('#draft-secret', secret)
     page.fill('#draft-repeat', 'different passphrase')
     page.press('#draft-save', 'Enter')
-    expect(status).to_contain_text('enter the same')
+    expect(status).to_contain_text('Both passphrases must match')
     page.fill('#draft-repeat', secret)
     with page.expect_download() as result:
         page.press('#draft-save', 'Enter')

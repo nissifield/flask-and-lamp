@@ -1149,14 +1149,14 @@ function clearPassphraseError() {
     field.removeAttribute('aria-label');
   }
 }
-function editPassphrase() {
+function dismissPassphraseError() {
   if (by('secret').hasAttribute('aria-invalid') || by('repeatSecret').hasAttribute('aria-invalid')) status('');
 }
 by('backupControls').addEventListener('input', event => {
-  if (event.target.type === 'password') editPassphrase();
+  if (event.target.type === 'password') dismissPassphraseError();
 });
 function clearAccess() {
-  clearPassphraseError();
+  dismissPassphraseError();
   if (operation && subtle && by('backupControls').disabled) status('Backup cancelled. No file opened or saved.');
   operation++;
   // A blank value alone can retain the previous user's browser undo history.

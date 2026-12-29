@@ -380,7 +380,16 @@ const subtle = window.crypto?.subtle;
 const access = by('draft-controls');
 const feedback = by('draft-status');
 let generation = 0;
+function dismissPassphraseError() {
+  const field = access.querySelector('input[aria-invalid="true"]');
+  if (!field) return;
+  field.removeAttribute('aria-invalid');
+  field.removeAttribute('aria-label');
+  feedback.textContent = '';
+}
+access.addEventListener('input', dismissPassphraseError);
 function forgetAccess() {
+  dismissPassphraseError();
   generation++;
   // A blank value alone can retain the previous user's browser undo history.
   for (const field of [by('secret'), by('repeat')]) {
@@ -460,9 +469,15 @@ async function recover(secret, file, token) {
 async function useFile(opening) {
   const secret = by('secret').value;
   const file = by('draft-file').files[0];
-  if (secret.trim().length < 14 || (!opening && secret !== by('repeat').value)) {
-    feedback.textContent = 'Use at least 14 characters. Enter the same passphrase twice to save.';
-    by('secret').focus();
+  const short = secret.trim().length < 14;
+  if (short || (!opening && secret !== by('repeat').value)) {
+    dismissPassphraseError();
+    const field = by(short ? 'secret' : 'repeat');
+    feedback.textContent = short ? 'Use at least 14 characters. Spaces at the start and end do not count.' :
+      'Both passphrases must match. Repeat the first passphrase.';
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-label', field.labels[0].textContent + '. ' + feedback.textContent);
+    field.focus();
     return;
   }
   const token = ++generation;

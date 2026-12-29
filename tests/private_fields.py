@@ -26,6 +26,27 @@ def check(page, name, panel):
             field.press(key)
             expect(field).to_have_value('', timeout=500)
 
+    if panel == 'draft':
+        save = section.locator('#draft-save, #save-draft')
+        status = page.locator('#draft-status')
+        save.press('Enter')
+        expect(fields.first).to_be_focused()
+        expect(status).to_contain_text('at least 14 characters')
+        fields.first.fill('a fictional phrase')
+        expect(status).to_be_empty()
+        save.press('Enter')
+        expect(fields.last).to_be_focused()
+        expect(fields.last).to_have_attribute('aria-invalid', 'true')
+        expect(fields.last).to_have_accessible_name(
+            fields.last.evaluate("field => field.labels[0].textContent") +
+            '. Both passphrases must match. Repeat the first passphrase.')
+        toggle.press('Enter')
+        expect(status).to_be_empty()
+        toggle.press('Enter')
+        expect(fields.last).not_to_have_attribute('aria-invalid', 'true')
+        assert fields.last.get_attribute('aria-label') is None
+        expect(fields.first).to_have_value('')
+
 
 if __name__ == '__main__':
     with sync_playwright() as pw:
