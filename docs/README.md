@@ -11,7 +11,7 @@
 | Start a classroom | [Prepare Ubuntu](ubuntu-setup.md), then [choose a setup path](parent-setup.md). A helper can use the [technical reference](setup-reference.md). |
 | Come back after a break | [Reopen a working classroom](parent-setup.md#come-back-tomorrow) or [check a problem](first-run.md#return-or-recover). |
 | Prepare a review | [Choose an Australian worksheet](australian-home-education.md) or [plan for another setting](planning.md). Check the requirements independently. |
-| Try an editable PDF | [Fill the A4 or US Letter practice record](pdf-practice.html). Only these two blank examples work. Use your school’s original for real paperwork. |
+| Try an editable PDF | [Fill the A4 or US Letter practice record](pdf-practice.html). Open either blank example or an unchanged copy saved by the editor. Use your school’s original for real paperwork. |
 | Teach with others | [Agree on boundaries](family-forms.md) or [rehearse a tutor handover](provider-pilot.md). |
 | Publish resources for families | [Design for paper and screen](provider-design.md) and [build a pack](provider-format.md). |
 | Protect work before a change | [Check the backup inventory](recovery.md), [practise recovering](recovery-check.md), [compare your separate files](recovery-files.html) and [read the upgrade limits](upgrade.md). |
