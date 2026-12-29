@@ -13,6 +13,7 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "classroom"))
 import portable
+import family_restore
 
 
 class KitTest(unittest.TestCase):
@@ -83,6 +84,23 @@ class KitTest(unittest.TestCase):
         compose = (self.installed / "compose.yaml").read_text()
         self.assertEqual(compose.count("pull_policy: never"), 2)
         self.assertNotIn("@sha256:", compose)
+
+    def test_recovery_identity_without_git(self):
+        expected = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.source, text=True).strip()
+        with patch.object(family_restore.certificate, "ROOT", self.installed), redirect_stdout(StringIO()), \
+                patch.object(family_restore.certificate, "run", side_effect=AssertionError("Unexpected Git call")):
+            self.assertEqual(family_restore.revision(), expected)
+            (self.installed / ".git").touch()
+            with self.assertRaises(ValueError):
+                family_restore.revision()
+            (self.installed / ".git").unlink()
+            image = self.installed / "portable-images/portal.tar"
+            image.write_bytes(b"damaged")
+            with self.assertRaises(ValueError):
+                family_restore.revision()
+            self.manifest.unlink()
+            with self.assertRaises(ValueError):
+                family_restore.revision()
 
     def reject(self):
         with self.store as store:

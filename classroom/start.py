@@ -8,6 +8,7 @@ import sys
 import certificate
 from certificate import PROJECT, run
 import preflight
+import portable
 import family_status
 
 
@@ -140,7 +141,14 @@ def guide(returning, *, create=None):
         return stop(RECOVERY if returning else "Setup stopped before installation. Try option 1 for a paper lesson.")
     secure = True
     if not returning:
-        if not (certificate.ROOT / ".git").exists():
+        if any(os.path.lexists(certificate.ROOT / name) for name in ("portable.json", "portable-images")):
+            if create != "blank":
+                return stop("Use the portable setup wizard for a new blank classroom. See docs/portable-kit.md.")
+            try:
+                portable.verify()
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+                return stop("Kit check failed. Stop and check the original ZIP. See docs/portable-kit.md.")
+        elif not (certificate.ROOT / ".git").exists():
             print("This folder lacks the Git history needed for guided backup and recovery.")
             print("For a lasting classroom, press Enter to cancel and follow docs/ubuntu-setup.md.")
             print("An extracted ZIP still works for offline lessons and temporary testing.")

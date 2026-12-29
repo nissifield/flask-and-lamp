@@ -14,7 +14,7 @@ After the picnic, follow **Record the lesson and review it** on the [offline sta
 
 ## Choose a classroom path
 
-**First time?** Start on this computer only. For guided recovery, use the Git checkout described below. An extracted ZIP works for offline lessons but cannot identify the software revision. Follow the [Ubuntu 24.04 x86-64 checklist](ubuntu-setup.md) to check memory and disk space and install the tools. It uses a regular Linux account, Python 3.10 or newer, rootless Podman, podman-compose 1.6.0 and curl. See the [equipment table](pilot-support.md) for the results so far.
+**First time?** Start on this computer only. For guided recovery use the Git checkout below or a [complete verified portable kit](portable-kit.md). An ordinary source ZIP cannot identify the software revision. Follow the [Ubuntu 24.04 x86-64 checklist](ubuntu-setup.md) to check memory and disk space and install the tools. It uses a regular Linux account, Python 3.10 or newer, rootless Podman, podman-compose 1.6.0 and curl. See the [equipment table](pilot-support.md) for the results so far.
 
 **Coming back?** Use the same Linux account and project folder. For a guided demo classroom, choose **3**. For a [manual installation](setup-reference.md#set-up-a-blank-classroom-manually-instead), use its restart instructions instead. For another household device, first confirm a lesson works here, then follow the [home network guide](classroom-https.md).
 

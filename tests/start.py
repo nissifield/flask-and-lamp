@@ -245,6 +245,22 @@ class Guide(unittest.TestCase):
             (Path(self.home) / ".git").touch()
             self.assertNotIn("lacks the Git history", self.visit(["2", ""]))
 
+    def test_portable_menu_keeps_demo_off(self):
+        with patch.object(certificate, "ROOT", Path(self.home)):
+            (Path(self.home) / "portable-images").mkdir()
+            self.assertIn("portable setup wizard", self.visit(["2"], expected=1))
+            self.assertFalse(self.actions)
+
+            self.assertIn("portable setup wizard", self.assistant("--create", "demo", expected=1))
+            self.assertFalse(self.actions)
+            with patch("start.portable.verify", side_effect=ValueError):
+                self.assertIn("Kit check failed", self.assistant("--create", "blank", expected=1))
+                self.assertFalse(self.actions)
+            with patch("start.portable.verify") as verify:
+                self.assistant("--create", "blank")
+                verify.assert_called_once_with()
+                self.assertEqual(self.actions, ["start"])
+
     def test_new_and_return(self):
         self.visit(['2', ''])
         self.assertFalse(self.actions)

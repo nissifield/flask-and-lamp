@@ -61,7 +61,19 @@ Do not reset them or set up another classroom over them.
 
 ## What to keep for a replacement computer
 
-The installer restores no records. Before replacing a computer, have a helper
+The installer restores no records. A complete, independently checked kit can
+identify the source revision for guided backup and recovery without Git.
+From the extracted folder, run `python3 -B classroom/family_restore.py check`
+and match the revision to the one you saved separately. Keep the entire
+folder unchanged, including both image archives. If anything is missing,
+stop and check a fresh extraction. An ordinary GitHub source ZIP cannot do this.
+
+For a replacement, compare the original kit ZIP to its trusted checksum before
+running any code. Use the same processor type. Verify and load the kit as above,
+then follow the recovery guide without starting the new-classroom wizard.
+The separate backup keys, receipt and public certificate are still required.
+
+Before replacing a computer, have a helper
 use the [recovery guide](recovery.md). Keep the following items independently
 of the original computer.
 

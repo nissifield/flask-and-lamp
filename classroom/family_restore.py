@@ -14,6 +14,7 @@ import backup
 import certificate
 import family_status
 import preflight
+import portable
 
 
 PLANNER = certificate.ROOT / "parent/plan_backup.py"
@@ -59,6 +60,15 @@ def compare():
 
 
 def revision():
+    # Never borrow an enclosing repository's identity or fall back to Git
+    # after a damaged kit. Check every file, including both image archives.
+    if any(os.path.lexists(certificate.ROOT / name) for name in ("portable.json", "portable-images")):
+        if os.path.lexists(certificate.ROOT / ".git"):
+            raise ValueError
+        try:
+            return portable.verify()["revision"]
+        except (KeyError, TypeError, AttributeError, RecursionError) as exc:
+            raise ValueError from exc
     root = certificate.run("git", "rev-parse", "--show-toplevel", capture=True)
     if Path(root).resolve() != certificate.ROOT:
         raise ValueError("Expected the classroom checkout")
@@ -254,14 +264,14 @@ def main():
         try:
             commit = revision()
         except (OSError, ValueError, subprocess.SubprocessError):
-            print("Use the original Git checkout with Git installed. A downloaded ZIP cannot identify the revision.")
+            print("Use the original Git checkout or a complete, independently trusted portable kit. A source ZIP is insufficient.")
             print("Keep the existing classroom. See Make the three copies in docs/recovery.md.")
             return 1
         if not shutil.which("gpg"):
             print("Install GnuPG before using guided recovery. See docs/recovery.md.")
             return 1
         if args.action == "check":
-            print("Found Git and GnuPG. Compare this revision with your installation record:", commit)
+            print("GnuPG found. Compare this revision with your independent installation record:", commit)
             print("This checks the project and tools only. Still check your key, drive and planner.")
             return 0
         if args.required_gib < 1:
