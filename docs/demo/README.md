@@ -1,6 +1,13 @@
-# What happens to homework when the internet pauses?
+# Recorded demonstrations
 
-[Watch the 75-second demo](flask-and-lamp.mp4) · [Download captions](flask-and-lamp.vtt) · [Visit the project](https://github.com/nissifield/flask-and-lamp)
+| Choose a recording | Text and captions |
+| --- | --- |
+| [Plan and review a family week](learning-week.mp4) · 2 min 18 sec | [Transcript](learning-week.md) · [Captions](learning-week.vtt) |
+| [Pause home internet and keep reading](flask-and-lamp.mp4) · 75 sec | [Transcript below](#transcript) · [Captions](flask-and-lamp.vtt) |
+
+The recordings show earlier builds and fictional households. Use the [guide for your version](../README.md) for current instructions. The lessons and assessments demonstrate the tools.
+
+## What happens to homework when the internet pauses?
 
 Sam and Alex are fictional. The demonstration uses a local classroom, a private parent planner and My Lamp on an Android emulator. The pause acts on new internet connections through the managed home network. It leaves local resources available. Mobile data and other networks are outside this control.
 

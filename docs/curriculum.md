@@ -1,6 +1,6 @@
 # A family learning progression
 
-This is a proposed sequence for planning and review. It does not certify compliance with a local curriculum. Choose an entry point by what the learner can explain or demonstrate. Move at the learner’s pace. A parent can separate literacy support from the difficulty of the maths or science task.
+These examples demonstrate how planning could work. They are not teaching materials or a complete curriculum. It does not certify compliance with a local curriculum. Choose an entry point by what the learner can explain or demonstrate. Move at the learner’s pace. A parent can separate literacy support from the difficulty of the maths or science task.
 
 | Approximate age | Scripture and service | English | Mathematics | Science | Milestone |
 | --- | --- | --- | --- | --- | --- |

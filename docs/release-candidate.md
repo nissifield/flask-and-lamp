@@ -1,6 +1,6 @@
 # Family preview RC2 review
 
-**For engineering review with fictional records only.** There is no signed release, migration recommendation or permission to recruit families. See the [RC2 release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) for the exact revision and test results. [Issue #32](https://github.com/nissifield/flask-and-lamp/issues/32) retains the earlier review history.
+**Published prerelease for engineering review with fictional records only.** Use the [RC2 source folder](https://github.com/nissifield/flask-and-lamp/tree/family-preview-rc2) for the steps below. The [development review](handoff.md) covers later changes. There is no signed release, migration recommendation or permission to recruit families. See the [RC2 release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) for the exact revision and test results. [Issue #32](https://github.com/nissifield/flask-and-lamp/issues/32) retains the earlier review history.
 
 ## What to compare
 
