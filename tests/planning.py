@@ -42,6 +42,25 @@ def open_copy(page, data, result, accept=None):
     expect(page.locator('#file-status')).to_contain_text(result)
 
 
+def clear_drafts(page, *, accept):
+    # An unchanged title alone cannot prove that the cancel path actually ran.
+    # Require the intended prompt before proceeding to another file or learner.
+    seen = []
+
+    def choose(dialog):
+        seen.append((dialog.type, dialog.message))
+        if accept:
+            dialog.accept()
+        else:
+            dialog.dismiss()
+
+    page.once('dialog', choose)
+    page.press('#clear-all', 'Enter')
+    assert seen == [('confirm', 'Clear all drafts and reminders for this learner? Downloaded files will remain.')]
+    if accept:
+        expect(page.locator('#notice')).to_have_text('All drafts cleared.')
+
+
 def check_copies(page):
     model, paper = page.locator('#model'), page.locator('#paper')
     page.fill('#local-note', 'Private index reminder')
@@ -65,8 +84,7 @@ def check_copies(page):
     page.fill('#sheet-name', 'Unsaved title')
     open_copy(page, saved, 'Cancelled', accept=False)
     expect(paper).to_contain_text('Unsaved title')
-    page.once('dialog', lambda d: d.dismiss())
-    page.click('#clear-all')
+    clear_drafts(page, accept=False)
     expect(paper).to_contain_text('Unsaved title')
     for keys, bad in [
         (['formats', 'ph', 'edition'], 'old'), (['formats', 'portfolio', 'edition'], 2),
@@ -83,8 +101,7 @@ def check_copies(page):
         item[keys[-1]] = bad
         open_copy(page, invalid, 'Invalid planning copy')
         expect(paper).to_contain_text('Unsaved title')
-    page.once('dialog', lambda d: d.accept())
-    page.click('#clear-all')
+    clear_drafts(page, accept=True)
     expect(page.locator('#local-note')).to_have_value('')
     page.press('#files summary', 'Enter')
     open_copy(page, saved, 'Opened', accept=True)
@@ -236,8 +253,7 @@ def check(page):
     expect(page.locator('#when-1')).to_have_value('')
     model.select_option('ph')
     expect(paper).to_contain_text('Revision · folder C')
-    page.once('dialog', lambda d: d.accept())
-    page.click('#clear-all')
+    clear_drafts(page, accept=True)
     expect(model).to_have_value('family')
     expect(page.locator('#goal')).to_have_value('')
     expect(page.locator('#evidence')).to_have_value('')
