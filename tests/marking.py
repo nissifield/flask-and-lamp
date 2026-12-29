@@ -186,6 +186,9 @@ def exercise(page, home, apply_week):
             expect(summary).to_contain_text(action)
         for secret in ("Private drawer", "Archived work", "Sibling model", "Paper reply", "New challenge"):
             expect(summary).not_to_contain_text(secret)
+        page.once("dialog", lambda dialog: dialog.dismiss())
+        page.press("#practice-previous", "Enter")
+        expect(page.locator("#practice-start")).to_have_value("2028-04-01")
         expect(page.locator("#practice-list input:visible")).to_have_value("Try a stronger fold")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.fill("#practice-target", "2028-04-07")
@@ -275,6 +278,79 @@ def exercise(page, home, apply_week):
         server.wait()
 
 
+def saved_week(page, home, full):
+    """One learner's new practice must not displace the rest of the household."""
+    baseline = sample("Current project")
+    sheet = baseline["week"]
+    sheet.update(start="2028-04-08", windows={"2": "Afternoon"})
+    sheet["tasks"].append(dict(task="Another activity", name="Lou", day=2, mode="Adult help",
+                               at="14:30", minutes=30, material="Private supplies", supplies=["ready"],
+                               done=False, optional=False, alternative="Private alternative"))
+    if full:
+        sheet["tasks"].extend(dict(sheet["tasks"][0], task="Entry " + str(i)) for i in range(58))
+    path = Path(home) / ".local/share/flask-and-lamp/parent/plan.json"
+    path.parent.mkdir(parents=True, mode=0o700)
+    path.write_text(json.dumps(validate(baseline)))
+    path.chmod(0o600)
+    server, link = start()
+    try:
+        page.goto(link)
+        page.select_option("#jump-to", "practice-review")
+        page.press("#planner-jump button", "Enter")
+        page.press("#practice-previous", "Enter")
+        expect(page.locator("#practice-start")).to_have_value("2028-04-01")
+        expect(page.locator("#practice-start")).to_be_focused()
+        expect(page.locator("#practice-previous")).to_be_disabled()
+        page.locator("#practice-list select").nth(1).select_option("Practise")
+        page.check("#practice-week")
+        page.press("#practice-save", "Enter")
+        expect(page.locator("#practice-message")).to_contain_text("Added 1 practice milestone")
+        baseline["people"][0]["goals"].append(dict(task="Try a stronger fold", target="2028-04-14", stage="Planned"))
+        assert json.loads(path.read_text()) == baseline
+        apply = page.locator("#teach-apply")
+        if full:
+            expect(apply).to_be_hidden()
+            expect(page.locator("#teach-note")).to_contain_text("60 activities")
+            return
+        preview = page.locator("#teach-preview")
+        expect(apply).to_have_text("Add practice to saved week")
+        expect(page.locator("#teach-review")).to_be_disabled()
+        expect(page.locator("#teach-review")).to_have_value("3")
+        expect(page.locator("#teach-window-2")).to_be_disabled()
+        expect(page.locator("#teach-days input").nth(1)).to_be_disabled()
+        page.locator("#teach-days input").nth(0).uncheck()
+        page.locator("#teach-days input").nth(3).uncheck()
+        expect(apply).to_be_hidden()
+        page.press("#week-settings button:not(#teach-apply)", "Enter")
+        expect(preview).to_contain_text("Afternoon only · 45 min")
+        expect(preview).to_contain_text("Plan separate adult help times")
+        expect(preview).to_contain_text("Try a stronger fold")
+        private = ("Lou", "Another activity", "Private", "Count books", "14:30")
+        for secret in private:
+            expect(preview).not_to_contain_text(secret)
+        page.once("dialog", lambda dialog: dialog.dismiss())
+        apply.press("Enter")
+        assert json.loads(path.read_text()) == baseline
+        page.once("dialog", lambda dialog: dialog.accept())
+        apply.press("Enter")
+        expect(page.locator("#teach-note")).to_contain_text("Week saved")
+        expected = json.loads(path.read_text())
+        assert expected["week"]["tasks"].pop() == dict(task="Try a stronger fold", name="Ari",
+            day=2, minutes=15, material="", mode="Adult help", optional=False, done=False)
+        assert expected == baseline
+        with page.expect_download() as event:
+            page.press("#teach-save", "Enter")
+        copy = event.value.path().read_text()
+        assert "Try a stronger fold" in copy and all(word not in copy for word in private)
+        page.press("#teach-undo", "Enter")
+        expect(page.locator("#teach-note")).to_contain_text("Last change undone")
+        assert json.loads(path.read_text()) == baseline
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    finally:
+        server.terminate()
+        server.wait()
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw[os.getenv("LAMP_BROWSER", "chromium")].launch()
@@ -283,6 +359,12 @@ if __name__ == "__main__":
                 page = browser.new_page(viewport={"width": 320, "height": 740})
                 page.set_default_timeout(4500)
                 exercise(page, home, apply_week)
+                page.context.close()
+        for full in (False, True):
+            with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, HOME=home):
+                page = browser.new_page(viewport={"width": 320, "height": 740})
+                page.set_default_timeout(4500)
+                saved_week(page, home, full)
                 page.context.close()
         browser.close()
     print("Matched guides, private queue, Coach link, selected practice, save retry and isolation passed")

@@ -1501,6 +1501,9 @@ function showPractice() {
   learningWeek.discardPractice();
   const first = el('practice-start'), target = el('practice-target'), list = el('practice-list');
   const context = el('practice-context');
+  const previous = el('practice-previous');
+  previous.hidden = el('practice-review').hidden || !plan.week || plan.week.start < '0001-01-08';
+  previous.disabled = previous.hidden || first.value === dateOffset(plan.week.start, -7);
   list.replaceChildren();
   el('practice-preview').replaceChildren();
   el('practice-message').textContent = context.textContent = target.value = '';
@@ -1570,6 +1573,14 @@ function previewPractice() {
   return tasks.map(task => ({task, stage:'Planned', target:target.value}));
 }
 el('practice-start').oninput = showPractice;
+el('practice-previous').onclick = () => {
+  if (el('practice-previous').disabled) return;
+  if (el('practice-list').querySelector('option:checked:not([value=""])') &&
+      !confirm('Clear these unsaved choices and review the week before your saved plan?')) return;
+  el('practice-start').value = dateOffset(plan.week.start, -7);
+  showPractice();
+  el('practice-start').focus();
+};
 el('practice-list').onchange = el('practice-list').oninput = el('practice-target').oninput = previewPractice;
 el('practice-week').onchange = el('practice-minutes').oninput = previewPractice;
 el('practice-save').onclick = () => {

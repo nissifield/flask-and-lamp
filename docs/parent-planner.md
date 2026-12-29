@@ -458,14 +458,16 @@ Changing dates, changing learners or teaching years, saving the plan or choosing
 
 ### Choose what to practise next week
 
-Under **Review work and prepare a handover**, open **Review the week and choose practice**. Choose a learner and a starting date. Compare seven days of paper and digital records with the original work. Check missing or older observations in Kolibri before deciding. A score of zero is a recorded result.
+Under **Review work and prepare a handover**, open **Review the week and choose practice**. Choose a learner and a starting date. If you have already planned next week, select **Review the week before the saved plan**. Compare seven days of paper and digital records with the original work. Check missing or older observations in Kolibri before deciding. A score of zero is a recorded result.
 
 1. Choose **Keep**, **Practise**, **Defer** or **Drop**. Only **Practise** creates a saved goal. The other choices are temporary. Set a review date.
-2. For a new sheet, tick **Preview a new week** and set minutes per activity. To keep the existing sheet, leave this unticked.
+2. To schedule practice, tick **Preview next week’s practice after saving** and set minutes per activity. Leave it unticked to save only the milestones.
 3. Choose **Add selected practice milestones**. To schedule one later, open **Plan my week**, add an activity for that learner and choose **Use a saved goal**.
-4. If you requested a new week, review the proposal. It includes just that learner’s practice with adult help on available days up to the review date. Adjust the days and preview again if needed. Changing learners, periods or review dates clears the suggestion.
+4. If you requested a preview, review the proposal. It includes just that learner’s practice with adult help on available days up to the review date. Adjust the days and preview again if needed. Changing learners, periods or review dates clears the suggestion.
 
-**Save this week** replaces the household sheet, including fixed events and sibling tasks. Keep a copy first. Cancelling the replacement keeps the saved practice milestones, original attempts and current week.
+If the first day matches your saved week, choose a few of its teaching days and preview again. The list shows only the new practice. Daily minutes include all saved activities on those days. **Add practice to saved week** keeps existing tasks, completion marks, fixed events and other learners’ plans. The week can hold 60 activities.
+
+With a different first day, **Save this week** replaces the household sheet, including fixed events and sibling tasks. Keep a copy first. Cancelling either change keeps the saved practice milestones, original attempts and current week.
 
 ### Review several submissions
 

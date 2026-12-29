@@ -53,7 +53,8 @@
 <option value="repeat">Repeat this routine without completion marks</option>
 <option value="carry">Carry unfinished flexible activities forward</option>
 </select></label>
-<p>New weeks replace this working sheet. Save a copy first. Milestones and reviews in profiles stay unchanged. Fixed events never move automatically.</p>
+<p id="teach-keep-week" hidden>Choose days for the new practice. Your saved week keeps its activities, teaching times and review day.</p>
+<p id="teach-new-week">New weeks replace this working sheet. Save a copy first. Milestones and reviews in profiles stay unchanged. Fixed events never move automatically.</p>
 <button>Preview week</button>
 <div id="teach-preview"></div>
 <button type="button" id="teach-apply" class="primary" hidden>Save this week</button>
@@ -455,13 +456,14 @@
 <summary>Review the week and choose practice</summary>
 <p>Read the saved work for seven days with your learner. Keep what worked, practise a skill again, defer a decision or drop an activity from future plans. These choices clear when you change dates, switch profiles or save.</p>
 <label>First day to review<input id="practice-start" type="date" min="0001-01-01" max="9999-12-24"></label>
+<button type="button" id="practice-previous" hidden>Review the week before the saved plan</button>
 <p id="practice-context" role="status"></p>
 <div id="practice-list"></div>
 <label id="practice-date" hidden>Review new practice on<input id="practice-target" type="date" max="9999-12-31"></label>
 <div id="practice-schedule" hidden>
-<label class="check"><input type="checkbox" id="practice-week">Preview a new week with just these practice activities after saving</label>
+<label class="check"><input type="checkbox" id="practice-week">Preview next week’s practice after saving</label>
 <label id="practice-length" hidden>Minutes per practice activity<input id="practice-minutes" type="number" min="1" max="480" value="15" required></label>
-<p id="practice-explain" hidden>Uses your available days and adult help. The working week stays unchanged until you separately confirm a replacement. Save a copy of the old week first.</p>
+<p id="practice-explain" hidden>Practice uses your available days and adult help. If the first day matches your saved week, you can add practice to it. A different start date replaces the whole sheet after you confirm. Save a copy first.</p>
 </div>
 <div id="practice-preview"></div>
 <p id="practice-message" tabindex="-1" role="status"></p>
