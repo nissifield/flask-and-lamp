@@ -11,9 +11,15 @@ Look for **Saved at** after each change and check the entry itself. A preview or
 
 For optional [device controls](#manage-several-devices), start with a spare device. Schedules start as drafts. The [local website filter](#filter-websites-locally) works without a subscription. NextDNS publishing is optional.
 
+## Choose a colour theme
+
+Use **Theme** at the top of the planner to choose **Olive** (the default), **White** or **Dark**. Switching colours leaves your work in place. Printouts keep their original colours.
+
+Only the colour name is saved for this browser and site. The classroom and private planner have separate settings. A new planner address, a private window or an app that blocks browser storage may start in Olive again.
+
 ## Move around a long plan
 
-With a profile selected, press Tab from **Sign out** to **Jump to**. Check the learner and year, select a section or milestone, then Tab to **Go** and press Enter. End selects the last milestone on a desktop keyboard when milestones exist. Moving focus leaves the saved plan alone. Choose **Back to planner shortcuts** after the progress report to return. Cancel an edit or feedback replacement if you want to keep your unsaved work.
+With a profile selected, press Tab from **Sign out** through **Theme** to **Jump to**. Check the learner and year, select a section or milestone, then Tab to **Go** and press Enter. End selects the last milestone on a desktop keyboard when milestones exist. Moving focus leaves the saved plan alone. Choose **Back to planner shortcuts** after the progress report to return. Cancel an edit or feedback replacement if you want to keep your unsaved work.
 
 Use the planner’s print buttons to prepare the selected week, lesson or handover. Check the recipient and every page in print preview. The browser’s general print command shows a reminder to choose a copy inside the planner. Keep the adult guides and private notes separate.
 

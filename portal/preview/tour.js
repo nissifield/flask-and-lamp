@@ -39,7 +39,7 @@ document.querySelectorAll('[data-chapter]').forEach(button=>{
   button.onclick = ()=>show(slides.findIndex(s=>s[0]===button.dataset.chapter));
 });
 document.addEventListener('keydown', event=>{
-  if(event.altKey || event.ctrlKey || event.metaKey) return;
+  if(event.target instanceof HTMLSelectElement || event.altKey || event.ctrlKey || event.metaKey) return;
   if(event.key==='ArrowRight') show(current+1);
   if(event.key==='ArrowLeft') show(current-1);
 });

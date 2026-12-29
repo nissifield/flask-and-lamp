@@ -41,6 +41,8 @@ def check(page, directory):
         page.keyboard.press("Tab")
         expect(page.locator("#logout")).to_be_focused()
         page.keyboard.press("Tab")
+        expect(page.get_by_role("combobox", name="Theme", exact=True)).to_be_focused()
+        page.keyboard.press("Tab")
         expect(picker).to_be_focused()
         picker.press("End")
         page.keyboard.press("Tab")

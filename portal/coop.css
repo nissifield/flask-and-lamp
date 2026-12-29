@@ -1,13 +1,13 @@
 main { max-width: 46rem; margin: auto }
 nav { display: flex; gap: .7em 1.5em; flex-wrap: wrap }
-.print-help { font-size: .95em; color: #466055 }
+.print-help { font-size: .95em; color: var(--muted, #466055) }
 article { border-top: 2px solid; padding: 1.6em 0; scroll-margin-top: 1rem }
 h1 { font-size: clamp(2.3rem, 5vw, 3.8rem) }
 h2 { margin-top: .5em }
 h3 { margin: 1.2em 0 .2em }
 .lead { font: 1.4em/1.35 Georgia, serif }
-aside, blockquote { margin: 1.2em 0; padding: 1.2em; background: #f7e8ce; border: none; border-radius: .8em }
-blockquote { background: #e1eee6 }
+aside, blockquote { margin: 1.2em 0; padding: 1.2em; background: var(--sand, #f7e8ce); border: none; border-radius: .8em }
+blockquote { background: var(--panel, #e1eee6) }
 code { overflow-wrap: anywhere }
 ol { padding-left: 1.5em }
 li + li { margin-top: .7em }
@@ -15,10 +15,10 @@ li::marker { font-weight: bold }
 table { width: 100%; border-collapse: collapse; table-layout: fixed }
 caption, th { text-align: left; font-weight: 700 }
 caption { padding: .5em 0 }
-th, td { border: 1px solid #75897e; padding: .4em; height: 2.3em; overflow-wrap: anywhere }
-thead { background: #e1eee6 }
+th, td { border: 1px solid var(--edge, #75897e); padding: .4em; height: 2.3em; overflow-wrap: anywhere }
+thead { background: var(--panel, #e1eee6) }
 .offers th { height: 3em }
-.line { padding-bottom: 1.9em; border-bottom: 1px solid #75897e }
+.line { padding-bottom: 1.9em; border-bottom: 1px solid var(--edge, #75897e) }
 @media (max-width: 32rem) {
   table { font-size: .88em }
   th, td { padding: .25em }

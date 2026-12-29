@@ -22,7 +22,8 @@ def expected_assets():
     items["index.html"] = index.replace(script, b'<script src="/bridge.js" defer></script>' + script)
     items["NOTICE"] = (ANDROID / "NOTICE").read_bytes()
     items["bridge.js"] = (ANDROID / "bridge.js").read_bytes()
-    items["lamp.svg"] = (ROOT / "portal/lamp.svg").read_bytes()
+    for name in ("lamp.svg", "theme.css", "theme.js"):
+        items[name] = (ROOT / "portal" / name).read_bytes()
     return {"assets/" + name: data for name, data in items.items()}
 
 

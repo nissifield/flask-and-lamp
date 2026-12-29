@@ -248,7 +248,7 @@ public final class MainActivity extends Activity {
                 if(url.startsWith(ORIGIN+"/") && request.getMethod().equals("GET")){
                     String name=url.substring(ORIGIN.length()+1);
                     if(name.isEmpty()||name.equals("#native"))name="index.html";
-                    if(Arrays.asList("index.html","bridge.js","app.js","learning.js","providers.js","app.css","lamp.svg").contains(name)){
+                    if(Arrays.asList("index.html","bridge.js","app.js","learning.js","providers.js","app.css","lamp.svg","theme.css","theme.js").contains(name)){
                         String mime=name.endsWith(".js")?"application/javascript":name.endsWith(".css")?"text/css":
                             name.endsWith(".svg")?"image/svg+xml":"text/html";
                         try{

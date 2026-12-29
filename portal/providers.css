@@ -1,22 +1,22 @@
 body { overflow-wrap:anywhere }
-.pitch { display:grid; grid-template-columns:5fr 4fr; gap:4%; background:#dfeee3; border-radius:1.5rem; padding:6%; align-items:center }
+.pitch { display:grid; grid-template-columns:5fr 4fr; gap:4%; background:var(--highlight, #dfeee3); border-radius:1.5rem; padding:6%; align-items:center }
 .pitch h1 { font-size:clamp(2.25rem,5.4vw,4.4rem); text-wrap:balance }
 figure { margin:0; text-align:center }
 svg { display:block; width:100% }
-figcaption, small { color:#3a5b50; font-size:.9rem }
+figcaption, small { color:var(--muted, #3a5b50); font-size:.9rem }
 h3 { font:700 1.23rem/1.25 system-ui,sans-serif; margin:1rem 0 .45rem }
 .workflow, .print-tip, article, .next { margin-top:2rem }
 .workflow { padding:1.5rem 4% }
 .workflow h2, article h2 { margin:.45rem 0 }
 .workflow ol { list-style:none; display:grid; grid-template-columns:repeat(3, 1fr); padding:0; gap:2rem; counter-reset:steps }
-.workflow li { border-top:1px solid #809a8b; padding-top:1rem }
-.workflow li::before { counter-increment:steps; content:"0" counter(steps); font-size:1.3rem; font-weight:700; color:#8b4528 }
-.print-tip { background:#f7e8ce; padding:1rem 4%; border-radius:.8rem }
-article { padding:4%; border:1px solid #95ac9a; border-radius:1.1rem; background:white }
-.example { border-left:.25rem solid #618872; padding-left:1rem }
+.workflow li { border-top:1px solid var(--edge, #809a8b); padding-top:1rem }
+.workflow li::before { counter-increment:steps; content:"0" counter(steps); font-size:1.3rem; font-weight:700; color:var(--gold, #8b4528) }
+.print-tip { background:var(--sand, #f7e8ce); padding:1rem 4%; border-radius:.8rem }
+article { padding:4%; border:1px solid var(--edge, #95ac9a); border-radius:1.1rem; background:var(--surface, white) }
+.example { border-left:.25rem solid var(--edge, #618872); padding-left:1rem }
 table { width:100%; border-collapse:collapse }
 caption { text-align:left; font-weight:650; margin-bottom:.35rem }
-th, td { width:50%; padding:.5rem; border:1px solid #617c72; text-align:left }
+th, td { width:50%; padding:.5rem; border:1px solid var(--edge, #617c72); text-align:left }
 td { height:3rem }
 .next { max-width:46rem; margin-inline:auto }
 pre { overflow:auto; padding:1rem; border-radius:.65rem; color:#f8fff9; background:#153e33; font-size:.9rem }

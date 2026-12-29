@@ -14,7 +14,9 @@ def check(page):
     page.on("request", lambda req: requests.append((req.method, urlsplit(req.url))))
     page.goto(base + "/providers.html")
     expect(page.get_by_role("heading", level=1)).to_contain_text("curriculum")
-    expect(page.locator("form, input, textarea, iframe, script")).to_have_count(0)
+    expect(page.locator("form, input, textarea, iframe")).to_have_count(0)
+    expect(page.locator("script")).to_have_count(1)
+    expect(page.locator("script")).to_have_attribute("src", "/theme.js")
     for width in (320, 390, 768, 1280):
         page.set_viewport_size({"width": width, "height": 800})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width

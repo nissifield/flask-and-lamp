@@ -434,8 +434,17 @@ def check(browser, directory):
         page.keyboard.press("Tab")
         expect(page.locator("#logout")).to_be_focused()
         page.keyboard.press("Tab")
+        expect(page.get_by_role("combobox", name="Theme")).to_be_focused()
+        page.keyboard.press("Tab")
         expect(page.locator("#person")).to_be_focused()
         page.fill("#person", "Sam")
+        picker = page.get_by_role("combobox", name="Theme", exact=True)
+        for colour, background in (("dark", "rgb(16, 25, 22)"), ("white", "rgb(247, 249, 245)"),
+                                   ("olive", "rgb(223, 238, 227)")):
+            picker.select_option(colour)
+            expect(page.locator("body")).to_have_css("background-color", background)
+            expect(page.locator("#person")).to_have_value("Sam")
+        page.locator("#person").focus()
         page.keyboard.press("Enter")
         expect(page.locator("#heading")).to_have_text("Sam")
         page.click("#assign summary")
