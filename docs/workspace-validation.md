@@ -72,14 +72,14 @@ Extend [core recovery](recovery.md) separately after #107, #26, #28, #157 and #1
 
 **Result on 29 December 2026** · A backup taken before a tutor was removed gave the tutor read access again on restore. Reapplying the removal and taking a fresh backup kept the tutor out on the next restore. This is expected for a point-in-time copy. Keep restored data isolated until an adult checks current permissions against a separate record of removals. Deny access when that record is missing. The test applies a known fictional removal explicitly. Automatic reconciliation is still unresolved.
 
-The [test runner](../tests/workspace_nextcloud.py) starts three separate rootless containers, one at a time. It uses the [server's own file and sharing APIs](../tests/workspace_nextcloud.php) through PHP on the command line. A web server never starts. The containers run with networking disabled, no published ports, no household mounts, a read-only root and temporary storage. The runner accepts no archive, directory, password or account input.
+In its default mode the [test runner](../tests/workspace_nextcloud.py) starts three separate rootless containers, one at a time. It uses the [server's own file and sharing APIs](../tests/workspace_nextcloud.php) through PHP on the command line. This mode starts no web server. The containers run with networking disabled, no published ports, no household mounts, a read-only root and temporary storage. The runner accepts no archive, directory, password or account input.
 
 | Stage | Observed with fictional accounts |
 | --- | --- |
-| Create | River recorded a private note and two revisions of a bridge experiment. Garden and Tutor could read the shared file, but writes failed. Guest had no access. The other three accounts could not see River's note. Public link creation failed after it was disabled. |
+| Create | River recorded a private note and two revisions of a bridge experiment. Garden and Tutor could read the shared file, but writes failed. Guest and Sibling had no access. Only River could see the note. Public link creation failed after it was disabled. |
 | Save and revoke | The fixture saved the configuration, SQLite database and files after the last PHP writer exited. It then removed the tutor and confirmed the file disappeared from that account. |
 | First fresh container | The restored copy retained ownership, both revisions, the private note and Garden's read-only access. Tutor could read the file again. The test reapplied the removal and saved a second snapshot. |
-| Second fresh container | Tutor and Guest could not open the shared file. Garden retained read-only access. The private note, revisions, ownership and public link restriction survived. |
+| Second fresh container | Tutor, Guest and Sibling could not open the shared file. Garden retained read-only access. The private note, revisions, ownership and public link restriction survived. |
 | Both snapshots | GnuPG rejected a wrong passphrase and a truncated encrypted copy before restore. Correct decryption reproduced the original archive bytes. |
 
 To repeat on a disposable x86-64 Linux test machine, use rootless Podman, Python 3 and GnuPG with gpgconf. The first command downloads the pinned image. Omit it if that exact image is already present. The second command runs offline and leaves the downloaded image in the local cache.
@@ -91,7 +91,27 @@ python3 tests/workspace_nextcloud.py
 
 The trial used Nextcloud 33.0.12-apache, PHP 8.4.29, SQLite, Podman 6.2.1 and GnuPG 2.4.9 on Linux x86-64. Each snapshot stayed in memory in the runner. The passphrases were random and disposable. This is a lab test only. Never use this fixture to back up family work.
 
-**Still open** · The test bypasses interactive sign-in. It gives no result for browsers, mobile clients, active sessions, expired invitations, rooms, calls, external storage, deletion deadlines or retained downloads. It does not test a parent restoring a real installation, app upgrades, recovery key custody or the classroom backup tool. The [upstream backup](https://docs.nextcloud.com/server/stable/admin_manual/maintenance/backup.html) and [restore](https://docs.nextcloud.com/server/stable/admin_manual/maintenance/restore.html) guides cover additional installation-specific data. Check the matching release before any deployment. #158 and #161 remain open.
+### Nextcloud Files HTTP sessions
+
+Run the [HTTP client test](../tests/workspace_http.php) with the same pinned image and rootless Podman setup.
+
+```sh
+python3 tests/workspace_nextcloud.py --http
+```
+
+This mode starts a temporary PHP web server on loopback **inside one network-isolated container**. No host port is published. The test submits the Nextcloud sign-in form with independent cookies, checks the signed-in identity and requests the files through WebDAV. A browser is unnecessary. All five accounts are fictional. Guest and Sibling are ordinary local test accounts without grants.
+
+| Check | Observed on Nextcloud Files 33.0.12 |
+| --- | --- |
+| Initial access | River, Garden and two independent Tutor sessions could read the shared CSV. Guest and Sibling could not. Only River could read the private note. |
+| Ordinary sign-out | Guest signed out. The existing client then received HTTP 401 for both the account and file requests. |
+| Restart and removal | Tutor's session survived a server restart. Removing the share kept both Tutor sessions signed in, while the old file path returned 404. Garden still opened the file. |
+| End Tutor sessions | Removing the two server session records ended both Tutor sessions. Their account and file requests returned 401. Garden remained signed in and retained file access. |
+| Restore before sign-in | The server stopped. The test restored an older copy to fresh directories, verified the obsolete grant, reapplied the removal, discarded old sessions and verified the grants before restarting. The old clients received 401. Fresh sign-ins confirmed only River and Garden could read the CSV. |
+
+The HTTP trial uses a temporary **unencrypted** snapshot of SQLite, files and configuration inside the container. The client’s temporary password files, cookies and PHP session files stay outside the snapshot. The restored database still contains account and session records. The default three-container trial separately checks encryption. Both tests use the built-in service controls directly. Revoking a file does not disable the tutor's account or erase previously downloaded copies.
+
+**Still open** · Check actual browser and mobile interfaces, trusted HTTPS, shared-device caches, remembered sign-ins, account removal, time-limited invitations, rooms, calls, external storage and deletion deadlines. Validate a parent restoring a real installation, app upgrades, recovery key custody and the classroom backup tool. The [upstream backup](https://docs.nextcloud.com/server/stable/admin_manual/maintenance/backup.html) and [restore](https://docs.nextcloud.com/server/stable/admin_manual/maintenance/restore.html) guides cover additional installation-specific data. Check the matching release before any deployment. #158, #161 and #164 remain open.
 
 ## Delivery order after the trials
 

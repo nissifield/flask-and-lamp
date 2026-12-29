@@ -25,8 +25,13 @@ $shares = Server::get(IManager::class);
 $stage = $argv[1];
 verify($users->userExists('lab-owner'), 'Missing lab account');
 if ($stage === 'prepare') {
-    foreach (['river', 'garden', 'tutor', 'guest'] as $id) {
-        verify((bool)$users->createUser($id, bin2hex(random_bytes(24))), 'Missing test identity');
+    foreach (['river', 'garden', 'tutor', 'guest', 'sibling'] as $id) {
+        $password = bin2hex(random_bytes(24));
+        if (getenv('LAMP_HTTP_LAB') === '1') {
+            verify(file_put_contents('/tmp/' . $id . '.txt', $password) === strlen($password),
+                'Missing temporary sign-in fixture');
+        }
+        verify((bool)$users->createUser($id, $password), 'Missing test identity');
     }
 }
 $river = $root->getUserFolder('river');
@@ -85,7 +90,7 @@ foreach ($history as $version) {
     fclose($stream);
 }
 verify($foundOriginal, 'Missing earlier attempt');
-foreach (['garden', 'tutor', 'guest'] as $recipient) {
+foreach (['garden', 'tutor', 'guest', 'sibling'] as $recipient) {
     $folder = $root->getUserFolder($recipient);
     $allowed = $recipient === 'garden' || ($stage === 'before' && $recipient === 'tutor');
     $grants = $shares->getSharedWith($recipient, IShare::TYPE_USER);
