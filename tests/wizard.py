@@ -205,14 +205,14 @@ class Wizard(unittest.TestCase):
 
     def test_corrupt_source_never_offers_install(self):
         self.session.portable = True
-        self.run_setup.side_effect = [ok(), subprocess.CompletedProcess([], 1)]
+        self.run_setup.return_value = subprocess.CompletedProcess([], 1, "Kit check failed")
         self.assertEqual(self.request("check"), "paused")
         self.request("blank", 409)
-        self.run_setup.assert_called_with("classroom/portable.py", "verify")
+        self.run_setup.assert_called_once_with("classroom/start.py", "--check")
 
     def test_damaged_kit(self):
         self.session.portable = True
-        self.run_setup.side_effect = [ok(), ok(), ok(), subprocess.CompletedProcess([], 1)]
+        self.run_setup.side_effect = [ok(), ok(), subprocess.CompletedProcess([], 1)]
         self.request("check")
         self.assertEqual(self.request("blank"), "paused")
         self.request("blank", 409)

@@ -43,13 +43,30 @@ differs or the source is uncertain. Do this before extracting or running code.
 sha256sum classroom-kit.zip
 ```
 
-Extract into an empty folder on the computer. Open the Flask-and-Lamp folder.
-Use the [setup wizard](parent-setup.md) and choose a blank classroom. Helpers can check the files
-and load the images separately from that folder.
+Extract into a new, empty folder on the computer. Keep the original ZIP
+outside it. For a stronger check, a helper can run this command from an
+already trusted release. Replace the paths and the final placeholder with the
+64-character SHA-256 supplied separately by the builder.
 
 ```sh
-python3 -B classroom/portable.py verify
-python3 -B classroom/portable.py load
+python3 -B classroom/portable.py verify --folder "/path/to/Flask-and-Lamp" \
+  --kit "/path/to/classroom-kit.zip" TRUSTED_SHA256
+```
+
+This reads the ZIP and extracted files without running the other folder’s
+code. It checks the exact manifest, revision, processor type, every packaged
+file and both image archives. A modified manifest can agree with modified
+files. The trusted ZIP comparison catches that change. A normal check without
+`--kit` uses only the local manifest and ignores generated Python bytecode.
+The stronger check requires a clean extraction. If it stops, keep existing
+files untouched and check a fresh copy with the helper.
+
+For a new classroom, open the extracted folder and follow the
+[setup wizard](parent-setup.md). Choose **Blank**. For a recovery rehearsal,
+a helper can instead run this command from the checked folder.
+
+```sh
+python3 -B classroom/portable.py load --kit "/path/to/classroom-kit.zip" TRUSTED_SHA256
 ```
 
 Loading checks the complete kit first. It imports only the two local images.
@@ -58,6 +75,24 @@ exact local image IDs with downloads disabled. Use the same regular Linux
 account for the setup guide. If a copy fails, check free space, verify the ZIP
 again and extract into a new folder. Keep existing classroom files and volumes.
 Do not reset them or set up another classroom over them.
+
+## Come back after a restart
+
+Open **Flask and Lamp Classroom** in Applications, or open **Start Flask and Lamp.sh**
+from the original folder and choose **Check this computer**. Keep the same
+Linux account. The check reads the kit files and both image archives. With an
+existing certificate it also checks the classroom and portal image IDs and
+the names of their data volumes. It does not start stopped containers.
+
+- If you stopped both services yourself, ask the original owner to
+  [restart the existing containers](first-run.md#return-or-recover). Check
+  again before signing in. Keep the original browser profile and certificate.
+- If one service is missing, either image differs, or a certificate warning
+  appears, stop. Keep the original kit, both volumes and trust settings. Ask
+  the owner to check the previous working version. Never choose **Blank** to
+  repair an installation.
+- After signing in, check a known lesson and result. Use the
+  [kit comparison](upgrade.md#compare-two-portable-kits) before planning an update.
 
 ## What to keep for a replacement computer
 
