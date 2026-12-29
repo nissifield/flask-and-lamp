@@ -69,6 +69,13 @@ class Wizard(unittest.TestCase):
         self.request("check", 410)
         self.run_setup.assert_not_called()
 
+    def test_workspace_stays_off_even_after_check(self):
+        self.assertEqual(self.request("check"), "choose")
+        self.request("workspace", 409)
+        self.request("blank?collaboration=1", 409)
+        self.assertEqual(self.request("finish"), "done")
+        self.run_setup.assert_called_once_with("classroom/start.py", "--check")
+
     def test_once(self):
         self.assertEqual(self.request("check"), "choose")
         self.assertEqual(self.request("demo"), "ready")
