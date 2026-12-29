@@ -130,6 +130,114 @@ def word_copy(page, directory):
     expect(page.locator('#word-status')).to_be_empty()
 
 
+def private_draft(page, path, engine):
+    """Return to one plan without reopening a sibling’s answers or hidden notes."""
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('request', lambda r: errors.append(r.url) if not r.url.startswith('file:') else None)
+    page.goto(path.as_uri())
+    page.set_viewport_size({'width': 320, 'height': 740})
+    secret = 'invented practice example'
+    status = page.locator('#draft-status')
+    picker = page.locator('#draft-file')
+    page.press('#sample', 'Enter')
+    page.press('#replace', 'Enter')
+    page.check('#identify')
+    page.fill('#child', 'Fictional Robin')
+    page.fill('#birth', '2016-01-05')
+    page.fill('#where', 'Library & <park>\nMāori')
+    page.fill('#support', 'Private support detail')
+    for index in (0, 1, 2):
+        page.locator('#areas summary').nth(index).press('Enter')
+        page.select_option(f'#mode-{index}', 'school')
+        page.fill(f'#school-{index}', f'Local arrangement {index}')
+    page.select_option('#mode-0', 'request')
+    page.select_option('#mode-1', 'plan')
+    page.press('#draft summary', 'Enter')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.fill('#draft-secret', secret)
+    page.fill('#draft-repeat', 'different passphrase')
+    page.press('#draft-save', 'Enter')
+    expect(status).to_contain_text('enter the same')
+    page.fill('#draft-repeat', secret)
+    with page.expect_download() as result:
+        page.press('#draft-save', 'Enter')
+    expect(status).to_contain_text('Check Downloads')
+    assert result.value.suggested_filename == 'private-subject.lamp-plan'
+    saved = result.value.path().read_bytes()
+    assert all(item not in saved for item in (b'Private support', b'invented practice', b'Robin'))
+    area_id = page.get_attribute('#content-1 button', 'data-id')
+    assert area_id
+    for field in ('#draft-secret', '#draft-repeat'):
+        expect(page.locator(field)).to_have_value('')
+    page.fill('#where', 'Changed after saving')
+    expect(status).to_contain_text('Changes in this tab')
+    page.reload()
+    expect(page.locator('#where')).to_have_value('')
+    page.check('#identify')
+    page.fill('#child', 'Second learner')
+    page.fill('#where', 'Sibling location')
+    page.press('#draft summary', 'Enter')
+
+    def select(data, password=secret):
+        page.fill('#draft-secret', password)
+        picker.set_input_files({'name': 'copy.lamp-plan', 'mimeType': 'application/octet-stream', 'buffer': data})
+
+    corrupted = saved[:-1] + bytes([saved[-1] ^ 1])
+    for data, password in ((saved, 'a different phrase'), (corrupted, secret),
+                           (b'bad file', secret), (b'x' * 524289, secret)):
+        select(data, password)
+        page.press('#draft-open', 'Enter')
+        expect(status).to_contain_text('Could not open')
+        expect(page.locator('#draft-secret')).to_have_value('')
+        expect(picker).to_have_value('')
+        expect(page.locator('#copy')).to_contain_text('Sibling location')
+    select(saved)
+    page.once('dialog', lambda dialog: dialog.dismiss())
+    page.press('#draft-open', 'Enter')
+    expect(status).to_contain_text('Cancelled')
+    expect(page.locator('#child')).to_have_value('Second learner')
+    select(saved)
+    page.once('dialog', lambda dialog: dialog.accept())
+    page.press('#draft-open', 'Enter')
+    expect(status).to_contain_text('Draft opened')
+    expect(page.locator('#overview')).to_be_focused()
+    expect(page.locator('#where')).to_have_value('Library & <park>\nMāori')
+    expect(page.locator('#support')).to_have_value('Private support detail')
+    expect(page.locator('#mode-0')).to_have_value('request')
+    expect(page.locator('#school-2')).to_have_value('Local arrangement 2')
+    for field in ('#child', '#birth', '#detail-0', '#resource-0', '#school-0', '#school-1',
+                  '#draft-file', '#draft-secret'):
+        expect(page.locator(field)).to_have_value('')
+    assert page.get_attribute('#content-1 button', 'data-id') == area_id
+    check_print(page, engine, 'garden bird example', 'Local arrangement 2',
+                absent=['Second learner', 'Robin', 'Sibling location', secret,
+                        'Local arrangement 0', 'Local arrangement 1', 'Open draft'])
+    # A pending read must not restore a draft after a reset or navigation.
+    page.press('#draft summary', 'Enter')
+    select(saved)
+    page.evaluate("""async () => {
+        const pending = document.querySelector('#draft-open').onclick();
+        window.dispatchEvent(new Event('pagehide'));
+        await pending;
+    }""")
+    for field in ('#where', '#draft-file', '#draft-secret', '#support', '#school-2'):
+        expect(page.locator(field)).to_have_value('')
+    assert page.get_attribute('#content-1 button', 'data-id') is None
+
+    # The standalone worksheet must remain usable without Web Crypto.
+    fallback = page.context.new_page()
+    fallback.add_init_script("Object.defineProperty(window.crypto, 'subtle', {value: undefined})")
+    fallback.goto(path.as_uri())
+    expect(fallback.locator('#draft-status')).to_contain_text('unavailable')
+    expect(fallback.locator('#draft-save')).to_be_disabled()
+    expect(fallback.locator('#draft-open')).to_be_disabled()
+    fallback.fill('#where', 'Print a private copy')
+    expect(fallback.locator('#copy')).to_contain_text('Print a private copy')
+    fallback.close()
+    assert not errors, errors
+
+
 def exercise(page, path, engine):
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -239,8 +347,9 @@ if __name__ == '__main__':
         copy = Path(directory) / SOURCE.name
         shutil.copyfile(SOURCE, copy)
         browser = pw[engine].launch()
-        page = browser.new_page(offline=True)
+        page = browser.new_context(offline=True).new_page()
         exercise(page, copy, engine)
+        private_draft(page, copy, engine)
         word_copy(page, Path(directory))
         browser.close()
-    print('Victorian planning example, offline privacy, Word copy, prompts and A4 print checks passed')
+    print('Victorian planning example, encrypted drafts, offline privacy, Word copy, prompts and A4 print checks passed')

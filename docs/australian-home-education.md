@@ -4,6 +4,12 @@
 
 **Start with fictional work.** This is an early family planning tool. It cannot certify curriculum coverage, make registration decisions, book assessments or submit reports. Use the latest instructions from the relevant authority. Select your location in the folder. Victoria has a dedicated plan and review. For the other seven states and territories, open [the local worksheet](state-review.html). Keep the application draft separate from the progress draft. Check the official sources, select only the answers you want, then confirm the preview. To work on paper, select blank writing lines. Print before closing and reset both drafts before changing learners.
 
+## Continue a Victorian plan later
+
+In [the Victorian planner](victoria-plan.html), choose **Save or reopen an encrypted draft**. Enter a unique passphrase of at least 14 characters twice. Choose **Save encrypted draft** and check Downloads for the new `.lamp-plan` file. Keep the passphrase separately. You cannot reset it. Save again after changes. The classroom backup does not include these downloads.
+
+To continue offline, open the same planner, enter the passphrase once, select the file and choose **Open draft**. Save any other plan before confirming replacement. Check the learner yourself. The file keeps the overview, support notes, area choices and visible teaching and school details. It leaves out the name and birth date fields, hidden answers and the Word template. Edits made in Word stay in Word.
+
 ## Make a Victorian subject plan in Word
 
 1. While online, check the [VRQA guidance](https://www2.vrqa.vic.gov.au/develop-home-education-learning-plan) and download the blank **subject-based learning plan**. Keep the original file unchanged. The template is optional.
