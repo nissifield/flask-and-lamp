@@ -119,7 +119,7 @@ Keep these items away from the original computer.
 - Keep the matching ZIP and its trusted checksum, plus a record of the operating
   system, processor, Podman and Compose versions. Retain the host installers
   and their dependencies separately where their terms allow.
-- Save protected copies of the classroom volume, HTTPS volume and private `plan.json`. Check the [separate files](recovery.md#where-are-our-records), including `.lamp`, `.lamp-plan`, `.lamp-state`, work samples and original photos. Keep private recovery keys and passphrases away from the drive.
+- Save protected copies of the classroom volume, HTTPS volume and private `plan.json`. Check the [separate files](recovery.md#where-are-our-records), including `.lamp`, `.lamp-plan`, `.lamp-state`, `.lamp-family`, work samples and original photos. Keep private recovery keys and passphrases away from the drive.
 - Keep a paper recovery checklist. Record a few dates and lesson results to
   compare after restoring. Confirm the restored classroom, planner and evidence
   agree before relying on the new computer.

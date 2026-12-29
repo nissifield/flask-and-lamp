@@ -26,7 +26,7 @@ def files(volume):
 def comparison_checks():
     # Read-only. No classroom, browser, database or actual key needed.
     sheet = (ROOT / "docs/recovery-check.md").read_text()
-    yes = [b"y"] * 14
+    yes = [b"y"] * 15
 
     def compare(answers, success=False):
         result = run(*CLI, "compare", data=b"".join(value + b"\n" for value in answers), success=success)
@@ -50,6 +50,7 @@ def comparison_checks():
         8: ("Alex", "Sam"), 9: ("Folded span",), 10: ("span.png",),
         11: ("Sample Learner", "Family", "The Good Samaritan", "Zenande’s helping hands"),
         12: ("50%", "Who is my neighbor?"), 14: (".lamp-plan", ".lamp-state"),
+        15: (".lamp-family", "Alex", "Victoria", "Blue folder"),
     }
     for row, terms in expected_rows.items():
         expected = next(line for line in sheet.splitlines() if line.startswith(f"| {row} |"))
@@ -59,7 +60,7 @@ def comparison_checks():
     for row, answer, expected in ((1, b"n", "Recovery key"), (5, b"", "Latest planner change"),
                                   (8, b"private-marker", "protected evidence"),
                                   (10, b"n", "Full originals"), (12, b"N", "Coach report"),
-                                  (14, b"n", ".lamp-state")):
+                                  (14, b"n", ".lamp-state"), (15, b"n", ".lamp-family")):
         answers = yes.copy()
         answers[row - 1] = answer
         summary = compare(answers)
@@ -69,7 +70,8 @@ def comparison_checks():
     summary = compare([b"n", *yes[1:8]])
     assert "Recovery key" in summary and "Both HTTPS" not in summary
     assert "Saved picture" in summary and "settings review" in summary
-    assert summary.count(" - ") == 7
+    assert summary.count(" - ") == 8
+    assert ".lamp-family" in compare(yes[:14])
     assert ".lamp-state" in compare(yes[:13])  # An earlier sheet cannot approve the added row.
 
 

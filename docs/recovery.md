@@ -22,6 +22,7 @@ The guide below covers the default local HTTPS installation, rootless Podman, on
 | Planner owner | Saved `plan.json` with goals, attempts, private records, assignments, paperwork preferences and the week | Close all writers. Compare the two learners, including an earlier attempt and the changed date. Keep pairing keys, approvals and service configuration separately. |
 | Parent | Unsaved tabs and standalone plans on each device | Save a fresh [planning copy](planning.md#keep-an-editable-copy-for-later) before closing the tab. `family-planning.json` is readable. It includes all visited formats, unticked answers and reminders. Check it in a fresh tab. A printed or PDF review covers only the selected material. |
 | Parent | Encrypted subject drafts (`.lamp-plan`) | Keep the original download and passphrase apart. Open the copy in the [subject planner](victoria-plan.html). Check the answers against the correct learner. Keep Word edits and templates separately. Name and birth date fields and hidden answers stay out. Free text can still identify the learner. |
+| Parent | Encrypted family portfolios (`.lamp-family`) | Save each learner’s draft separately. In a fresh [family portfolio](educator-demo.html) open **Save or reopen a private family draft** in **Record learning**. Compare the learner, location, answers and private notes. Opening replaces the current family answers and clears print selections. Save the educator lesson separately. |
 | Parent | Encrypted application and progress drafts (`.lamp-state`) | Keep a separate file for each learner and location. Save open work first. Use a fresh [worksheet](state-review.html) to check the saved location and both sets of answers. Opening replaces both drafts and clears reminders and print choices. Keep private reminders separately. |
 | Parent | Protected evidence file (`.lamp`) for **each** learner | Save all entries for that learner, including private notes. Choose whether to include resized pictures. Reopen on a second device before resetting anything. Check learner, dates and pictures. Print choices should be clear. |
 | Parent | Original photos, scans, work samples, purchased resources and referenced documents | Copy the originals separately. Open each from the second copy. A reference, thumbnail or file name cannot replace it. |
@@ -38,7 +39,7 @@ These readable files need private storage too. None can replace `plan.json`.
 
 ### Check backup dates
 
-Keep a private dated checklist, on paper if preferred. Record where each copy lives, the last successful check, who checked it and the next action. For a parent summary without locations or names, optionally maintain a private text file outside the project with mode 0600. Use one row per item with its last successful check date in UTC, or `partial`, `missing`, `unknown` or `unused`. Use the oldest check across learners. A picture missing for one learner makes that row partial. Use `unused` only when no one uses that file type. Earlier lists without `subjects` or `worksheets` show those rows as unknown. Here is an example with fictional dates.
+Keep a private dated checklist, on paper if preferred. Record where each copy lives, the last successful check, who checked it and the next action. For a parent summary without locations or names, optionally maintain a private text file outside the project with mode 0600. Use one row per item with its last successful check date in UTC, or `partial`, `missing`, `unknown` or `unused`. Use the oldest check across learners. A picture missing for one learner makes that row partial. Use `unused` only when no one uses that file type. Earlier lists without `subjects`, `worksheets` or `portfolios` show those rows as unknown. Here is an example with fictional dates.
 
 ```text
 classroom 2026-05-04
@@ -46,6 +47,7 @@ planner 2026-05-04
 plans 2026-05-04
 subjects unused
 worksheets partial
+portfolios unknown
 evidence partial
 originals missing
 tls 2026-05-04
