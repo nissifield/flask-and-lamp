@@ -241,6 +241,9 @@ def fallback(browser, native=False):
         actions = page.locator('#worksheet-actions')
         if native:
             expect(page.locator('#worksheet-options')).to_be_hidden()
+            expect(page.locator('#paperwork-sources')).to_be_hidden()
+            expect(page.locator('#paperwork-source-note')).to_contain_text('Offline kit')
+            expect(page.locator('#paperwork-links a')).to_have_count(0)
             expect(actions.locator('button')).to_have_count(0)
         else:
             expect(page.locator('#worksheet-help')).to_contain_text('unavailable')

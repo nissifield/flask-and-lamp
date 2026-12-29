@@ -243,7 +243,20 @@
 <option value="general">General planning only</option>
 </select></label>
 <p id="paperwork-preview" role="status"></p>
+<p>Browse without saving. Everyone with planner access can see choices saved in the private plan and its backups. Back up and update older readers first.</p>
+<div class="paperwork-buttons">
+<button id="paperwork-save" class="primary" disabled>Save preferences</button>
+<button id="paperwork-reset" type="button">Undo changes</button>
+</div>
+<p id="paperwork-status" role="status"></p>
+<p>To clear, select <b>No preference</b> or <b>Use household choice</b> and save. Earlier plans, drafts, reports and other learners’ overrides stay as they are.</p>
 <p id="paperwork-guide"></p>
+<p id="paperwork-source-note" hidden></p>
+<details id="paperwork-sources" hidden>
+<summary>Official links · internet required</summary>
+<p>Links open in a new tab. Close it separately before sharing this device.</p>
+<div id="paperwork-links"></div>
+</details>
 <p id="paperwork-suggest" hidden>Missing a location? <a href="https://github.com/nissifield/flask-and-lamp/issues/151" target="_blank" rel="noopener noreferrer">Suggest a public source</a> (internet and GitHub sign-in needed to comment). Keep names, personal details and family files out of public posts.</p>
 <div id="worksheet-options" hidden>
 <p>Open a blank worksheet here without starting the classroom. No learner details are copied. Official links need internet.</p>
@@ -256,12 +269,7 @@
 <button id="earlier-open" type="button" aria-haspopup="dialog">Open earlier tool</button>
 </details>
 </div>
-<p>Browse without saving. To clear a choice, select No preference or Use household choice and save. Saving changes the guide for future work. Earlier plans, local drafts, reports and other profile overrides stay as they are.</p>
-<p>Everyone with planner access can see saved choices. They stay in the private plan and its backups. Back up and update older readers before saving.</p>
-<button id="paperwork-save" class="primary" disabled>Save preferences</button>
-<button id="paperwork-reset" type="button">Undo changes</button>
 </form>
-<p id="paperwork-status" role="status"></p>
 </details>
 <p id="paperwork-saved"></p>
 </section>

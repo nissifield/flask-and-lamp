@@ -233,6 +233,9 @@ body.print-report > :not(#report-printout) { display:none !important }
 #mark-position,#mark-context { font-weight:650 }
 #mark-preview:empty { margin:0 }
 
+.paperwork-buttons { display:flex; flex-wrap:wrap; gap:.55rem }
+#paperwork a { color:var(--link, #194d40); text-underline-offset:.18em }
+#paperwork-links a { display:flex; align-items:center; min-height:44px }
 #worksheet-options button { margin:0 .4rem .5rem 0 }
 #worksheet { width:min(100%,76rem); max-width:100%; max-height:100%; padding:.6rem }
 #worksheet[open] { display:flex; flex-direction:column; height:96vh; height:96dvh }

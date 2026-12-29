@@ -315,10 +315,55 @@ const paperwork = (() => {
       individual.add(new Option(label, code));
     }
   }
+  // One entry point per existing worksheet. Only these fixed links may leave the planner.
+  // Keep the kit and classroom source notes in sync with tests/paperwork.py.
+  const sources = {
+    'au-act': ['ACT · Home education', 'https://www.act.gov.au/education-and-training/find-a-school-and-enrol/home-education-home-schooling'],
+    'au-nsw': ['NSW · Home schooling requirements', 'https://www.nsw.gov.au/education-and-training/home-schooling/requirements-home-schooling'],
+    'au-nt': ['NT · Home education', 'https://nt.gov.au/learning/primary-and-secondary-students/home-education'],
+    'au-qld': ['Queensland · Reporting', 'https://education.qld.gov.au/schools-and-educators/other-education/Pages/reporting.aspx'],
+    'au-sa': ['South Australia · Home education', 'https://www.sa.gov.au/topics/education-and-learning/schools/alternative-schooling/home-education'],
+    'au-tas': ['Tasmania · Registration', 'https://oer.tas.gov.au/home-education-registration/register-for-home-education/'],
+    'au-vic': ['Victoria · Learning plan and templates', 'https://www2.vrqa.vic.gov.au/develop-home-education-learning-plan'],
+    'au-wa': ['Western Australia · Registration', 'https://www.education.wa.edu.au/register-for-home-education'],
+    'sg-primary': ['Singapore · MOE exemptions', 'https://www.moe.gov.sg/primary/compulsory-education/exemptions'],
+    'ph-school': ['Philippines · DepEd order (PDF)', 'https://www.deped.gov.ph/wp-content/uploads/2022/01/DO_s2022_001.pdf#page=11']
+  };
+  function showSources(choice) {
+    const note = el('paperwork-source-note'), panel = el('paperwork-sources'), links = el('paperwork-links');
+    panel.open = false;
+    panel.ontoggle = null;
+    links.replaceChildren();
+    note.textContent = '';
+    const entry = Object.hasOwn(sources, choice) && sources[choice];
+    note.hidden = !entry;
+    panel.hidden = !entry || !!window.LampNative;
+    if (!entry) return;
+    const australian = choice.startsWith('au-');
+    note.textContent = australian ?
+      'Offline kit source check · 28 December 2026. Confirm current forms with your authority. Optional NAPLAN planning is separate in the kit.' :
+      'Planning example · 28 December 2026. Source text could not be verified. Local review pending. Check with the school or authority.';
+    if (panel.hidden) return;
+    // No destination in the page until an adult asks for online sources.
+    panel.ontoggle = () => {
+      links.replaceChildren();
+      if (!panel.open) return;
+      function add(text, href) {
+        const link = node('a', text);
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        links.append(link);
+      }
+      add(...entry);
+      if (australian) add('Optional · NAPLAN information', 'https://www.nap.edu.au/naplan');
+    };
+  }
   function preview() {
     const person = plan.people[selected];
     const target = individual.value ? individual : home;
-    const choice = target.value;
+    const unavailable = target.selectedOptions[0]?.hasAttribute('data-unavailable');
+    const choice = unavailable ? 'general' : target.value;
     const label = choice ? target.selectedOptions[0].text : 'General planning';
     const changed = home.value !== (plan.paperwork || '') || individual.value !== (person?.paperwork || '');
     const text = (person?.name || 'Household') + ' · ' + label +
@@ -342,6 +387,7 @@ const paperwork = (() => {
         ' A separate classroom page needs the classroom running. Check current instructions separately.';
     }
     showWorksheets(choice);
+    showSources(choice);
     el('paperwork-guide').textContent = guide;
     return choice ? text : '';
   }
@@ -351,8 +397,20 @@ const paperwork = (() => {
     el('earlier-worksheets').open = false;
     el('earlier-tool').selectedIndex = 0;
     el('earlier-open').disabled = true;
-    home.value = plan.paperwork || '';
-    individual.value = person?.paperwork || '';
+    // A missing option in a partial catalogue must not turn into a request to
+    // delete the saved preference when the other selector is changed.
+    function restoreChoice(picker, code = '') {
+      picker.querySelector('option[data-unavailable]')?.remove();
+      picker.value = code;
+      if (code && picker.value !== code) {
+        const previous = new Option('Saved choice unavailable · keep it', code);
+        previous.dataset.unavailable = '';
+        picker.add(previous);
+        picker.value = code;
+      }
+    }
+    restoreChoice(home, plan.paperwork);
+    restoreChoice(individual, person?.paperwork);
     el('paperwork-override').hidden = !person;
     el('paperwork-profile').textContent = person ? 'For ' + person.name + ' only' : '';
     const current = preview();
