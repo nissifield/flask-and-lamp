@@ -1,0 +1,194 @@
+"""Open local blank sheets without putting private planner records in the browser frame."""
+from pathlib import Path
+import json
+import os
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from urllib.error import HTTPError
+from urllib.parse import urlsplit
+from urllib.request import urlopen, Request
+
+from playwright.sync_api import expect, sync_playwright
+from parent import start
+
+
+def boundary(base):
+    for route in ('subject', 'review', 'areas', 'week'):
+        with urlopen(base + '/worksheets/' + route, timeout=5) as response:
+            body = response.read().decode()
+            assert 'Test Learner' not in body and 'Private activity' not in body
+            assert response.headers['Cache-Control'] == 'no-store'
+            assert response.headers['Referrer-Policy'] == 'no-referrer'
+            policy = response.headers['Content-Security-Policy']
+            assert "default-src 'none'" in policy and "connect-src 'none'" in policy
+            assert "script-src 'sha256-" in policy and "form-action 'none'" in policy
+            assert "frame-ancestors 'self'" in policy
+            assert 'sandbox allow-scripts' in policy and 'allow-same-origin' not in policy
+    for suffix in ('', 'week?child=1', 'plan.json', '../parent/plan.json',
+                   '%2E%2E/plan.json', 'week/../../open', 'week/'):
+        try:
+            urlopen(base + '/worksheets/' + suffix, timeout=5)
+        except HTTPError as error:
+            assert error.code == 404
+        else:
+            raise AssertionError(suffix)
+    try:
+        urlopen(Request(base + '/worksheets/week', headers={'Host': 'invalid.test'}), timeout=5)
+    except HTTPError as error:
+        assert error.code == 404
+    else:
+        raise AssertionError('wrong host')
+
+
+def check(page, root):
+    file = root / '.local/share/flask-and-lamp/parent/plan.json'
+    file.parent.mkdir(mode=0o700, parents=True)
+    original = json.dumps(dict(people=[dict(name='Test Learner', lists=[], pauses=[], devices=[],
+        goals=[dict(task='Private activity', target='2028-12-03', stage='Planned')])],
+        lists=[], paperwork='au-vic'))
+    file.write_text(original)
+    file.chmod(0o600)
+    server, link = start()
+    base = link.split('/#')[0]
+    requests = []
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.on('request', lambda req: requests.append(req))
+    page.set_default_timeout(5500)
+    frame = page.frame_locator('#worksheet-page iframe')
+    actions = page.locator('#worksheet-actions')
+    try:
+        boundary(base)
+        page.goto(link)
+        page.press('#paperwork > summary', 'Enter')
+
+        def open_sheet(label):
+            opener = actions.get_by_role('button', name=label, exact=True)
+            opener.press('Enter')
+            expect(page.get_by_role('dialog', name=label)).to_be_visible()
+            expect(page.locator('#worksheet-close')).to_be_focused()
+            expect(frame.locator('body')).to_be_visible()
+            assert frame.locator('body').evaluate('() => document.documentElement.scrollWidth <= innerWidth')
+            assert frame.locator('body').evaluate("""() => {
+                try { window.parent.document.body; return false; }
+                catch (error) { return error.name === 'SecurityError'; }
+            }""")
+            assert 'Test Learner' not in frame.locator('body').inner_text()
+            assert 'Private activity' not in frame.locator('body').inner_text()
+            return opener
+
+        def close_sheet(opener):
+            page.once('dialog', lambda dialog: dialog.accept())
+            page.press('#worksheet-close', 'Enter')
+            expect(page.locator('#worksheet-page iframe')).to_have_count(0)
+            expect(opener).to_be_focused()
+
+        opener = open_sheet('Victorian subject plan')
+        expect(frame.locator('#draft-save')).to_be_enabled()
+        frame.locator('#where').fill('Fictional library')
+        expect(frame.locator('#copy')).to_contain_text('Fictional library')
+        frame.locator('#draft summary').press('Enter')
+        frame.locator('#draft-secret').fill('fictional private file')
+        frame.locator('#draft-repeat').fill('fictional private file')
+        with page.expect_download() as result:
+            frame.locator('#draft-save').press('Enter')
+        assert result.value.suggested_filename == 'private-subject.lamp-plan'
+        draft = result.value.path().read_bytes()
+        assert b'Fictional library' not in draft
+        page.once('dialog', lambda dialog: dialog.dismiss())
+        page.press('#worksheet-close', 'Escape')
+        expect(frame.locator('#where')).to_have_value('Fictional library')
+        close_sheet(opener)
+        opener = open_sheet('Victorian subject plan')
+        expect(frame.locator('#where')).to_have_value('')
+        frame.locator('#draft summary').press('Enter')
+        frame.locator('#draft-secret').fill('fictional private file')
+        frame.locator('#draft-file').set_input_files(dict(name='copy.lamp-plan', buffer=draft,
+                                                         mimeType='application/octet-stream'))
+        page.once('dialog', lambda dialog: dialog.accept())
+        frame.locator('#draft-open').press('Enter')
+        expect(frame.locator('#where')).to_have_value('Fictional library')
+        close_sheet(opener)
+        opener = open_sheet('Evidence and review')
+        expect(frame.locator('#backupControls')).to_be_enabled()
+        close_sheet(opener)
+
+        for code in ('qld', 'act', 'nsw', 'nt', 'sa', 'tas', 'wa'):
+            page.select_option('#paperwork-home', 'au-' + code)
+            opener = open_sheet('State or territory worksheet')
+            expect(frame.locator('#region')).to_have_value(code)
+            close_sheet(opener)
+        for code, label, preset in [('sg-primary', 'Singapore primary example', 'sg'),
+                                    ('ph-school', 'Philippine school portfolio', 'ph'),
+                                    ('general', 'Family week · all examples', 'family')]:
+            page.select_option('#paperwork-person', code)
+            opener = open_sheet(label)
+            expect(frame.locator('#model')).to_have_value(preset)
+            expect(frame.locator('#editor')).to_be_visible()
+            frame.locator('#sheet-name').fill('Private local heading')
+            expect(frame.locator('#paper-name')).to_have_text('Private local heading')
+            close_sheet(opener)
+
+        # A shared-device handoff must remove the open worksheet too.
+        open_sheet('Family week · all examples')
+        frame.locator('#sheet-name').fill('Lost when locked')
+        page.evaluate("window.dispatchEvent(new Event('pagehide'))")
+        expect(page.locator('#locked')).to_be_visible()
+        expect(page.locator('iframe')).to_have_count(0)
+        assert file.read_text() == original
+        assert page.url == base + '/'
+        blanks = [r for r in requests if '/worksheets/' in r.url]
+        assert len(blanks) == 14
+        for request in blanks:
+            assert request.method == 'GET' and request.post_data is None
+            assert not urlsplit(request.url).query
+            assert not {'authorization', 'cookie', 'referer'} & request.all_headers().keys()
+        assert all(r.url.startswith(base + '/') for r in requests)
+        assert not errors, errors
+    finally:
+        server.terminate()
+        server.wait()
+
+
+def fallback(browser, native=False):
+    # A partial installation can offer the generic form. The bundled Android
+    # planner cannot embed a web frame at all and must retain the manual route.
+    server, link = start()
+    page = browser.new_page()
+    try:
+        if native:
+            page.add_init_script("window.LampNative = {close: () => {}}")
+
+        def partial(route):
+            response = route.fetch()
+            data = response.json()
+            data['worksheets'] = ['week']
+            route.fulfill(response=response, json=data)
+
+        page.route('**/open', partial)
+        page.goto(link)
+        page.press('#paperwork > summary', 'Enter')
+        expect(page.locator('#paperwork-guide')).to_contain_text('Australian offline kit')
+        actions = page.locator('#worksheet-actions')
+        if native:
+            expect(page.locator('#worksheet-options')).to_be_hidden()
+            expect(actions.locator('button')).to_have_count(0)
+        else:
+            expect(page.locator('#worksheet-help')).to_contain_text('unavailable')
+            expect(actions.locator('button')).to_have_text(['Family week · all examples'])
+    finally:
+        page.close()
+        server.terminate()
+        server.wait()
+
+
+if __name__ == '__main__':
+    with sync_playwright() as pw, TemporaryDirectory() as folder:
+        browser = pw[os.getenv('LAMP_BROWSER', 'chromium')].launch()
+        page = browser.new_page(viewport={'width': 320, 'height': 760})
+        with patch.dict(os.environ, HOME=folder):
+            check(page, Path(folder))
+            fallback(browser)
+            fallback(browser, native=True)
+        browser.close()
+    print('Blank local worksheet routes, sandbox isolation and keyboard handoffs passed')

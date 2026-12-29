@@ -217,3 +217,10 @@ body.print-report > :not(#report-printout) { display:none !important }
 #mark-current,#mark-comments { background:white; border-left:4px solid #518167; padding:.5rem .8rem; margin:.75rem 0 }
 #mark-position,#mark-context { font-weight:650 }
 #mark-preview:empty { margin:0 }
+
+#worksheet-options button { margin:0 .4rem .5rem 0 }
+#worksheet { width:min(100%,76rem); max-width:100%; max-height:100%; padding:.6rem }
+#worksheet[open] { display:flex; flex-direction:column; height:96vh; height:96dvh }
+#worksheet-title { font-size:1.3rem }
+#worksheet-page { flex:1; min-height:0 }
+#worksheet-page iframe { width:100%; height:100%; border:1px solid #b4c7b9 }
