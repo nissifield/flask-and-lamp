@@ -32,6 +32,10 @@ summary{cursor:pointer;font-weight:bold}
 <p>Aim for 4 GiB of memory and 20 GiB free for a small trial. We stop below 1 GiB free. Exact minimums and download sizes are still being tested. Allow extra space for lessons and a separate backup.</p>
 </section>
 <p id="status" role="status"></p>
+<div id="working" hidden>
+<progress aria-label="Setup in progress"></progress> <span id="elapsed" role="timer"></span>
+<p>Keep this tab and the launcher window open. Downloads can take several minutes. We can’t predict the finish time. If interrupted, wait for the current task to finish before checking again.</p>
+</div>
 <pre id="report" hidden></pre>
 <button id="check">Check this computer</button>
 <section id="choose" hidden>
@@ -46,12 +50,17 @@ summary{cursor:pointer;font-weight:bold}
 </section>
 <section id="ready" hidden>
 <h2>Before you sign in</h2>
+<p id="return-help" hidden>Already trusted this certificate in your School profile? Keep that setting and use the same profile. Check the saved fingerprint before signing in. If setup was interrupted, follow the report above first.</p>
 <p>Use a separate Firefox School profile. In Settings → Privacy &amp; Security → View Certificates → Authorities, import the public classroom.crt above. Press Ctrl+H in Files to show hidden folders.</p>
 <p>Check every pair of the fingerprint against the one above before trusting it for websites. Stop on a mismatch or browser warning. Never share passwords or files.</p>
 <label><input id="trust" type="checkbox"> I checked the fingerprint and I’m in my School profile.</label>
 <a id="open" hidden href="https://localhost:8080/" target="_blank" rel="noopener noreferrer">Open my classroom</a>
 <p>If you set up trust in another profile, type <b>https://localhost:8080/</b> there instead. Bookmark it to return.</p>
-<p>For a fresh blank classroom choose <b>Parent guide</b>, then <b>Open classroom → Group learning</b>. Create a facility, disable guest access and self-registration and require learner passwords. See docs/assisted-setup.md.</p>
+<p id="blank-help">For a fresh blank classroom choose <b>Parent guide</b>, then <b>Open classroom → Group learning</b>. Create a facility, disable guest access and self-registration and require learner passwords. See docs/assisted-setup.md.</p>
+<h2>Next time</h2>
+<p>Add an optional shortcut to your Linux Applications menu. It checks the running classroom before you sign in. It won’t install or restart anything. Keep this folder on this computer.</p>
+<button class="secondary" id="shortcut">Add classroom shortcut</button>
+<p id="shortcut-status" role="status"></p>
 </section>
 </main>
 <details id="help"><summary>Restore a backup or try a paper lesson</summary>
@@ -74,16 +83,58 @@ function choice() {
 }
 document.querySelectorAll('input[name=mode]').forEach(input => input.onchange = choice);
 el('trust').onchange = () => el('open').hidden = !el('trust').checked;
+function send(action) {
+  return fetch('/'+action,{method:'POST',body:'',headers:{'X-Setup-Key':key}});
+}
+let busy = false;
+let expiry;
+function expire() {
+  el('heading').textContent = 'Reopen the launcher';
+  el('intro').textContent = 'This private setup link is no longer available. Wait for any installation to finish, then open the launcher again.';
+  el('intro').hidden = false;
+  el('report').textContent = el('status').textContent = '';
+  el('trust').checked = false;
+  for(const id of ['check','requirements','choose','ready','open','report','finish']) el(id).hidden = true;
+  el('heading').focus();
+}
+function keepOpen(event) {
+  event.preventDefault();
+  event.returnValue = true;
+}
 async function step(action) {
+  if(busy) return;
+  busy = true;
+  clearTimeout(expiry);
   const installing = action === "blank" || action === "demo";
+  if(installing) window.addEventListener('beforeunload',keepOpen);
   for(const id of ['choose','ready','check','report','intro']) el(id).hidden = true;
   el('finish').disabled = true;
-  el('status').textContent = installing ? 'Preparing your classroom. This may take several minutes. Keep this window open.' : 'Please wait…';
+  el('heading').textContent = installing ? 'Setting up your classroom' : action==='finish' ? 'Closing setup' : 'Checking this computer';
+  el('status').textContent = 'Please wait…';
+  el('working').hidden = action==='finish';
+  el('elapsed').textContent = '0 seconds elapsed';
+  const start = Date.now();
+  let polling = false;
+  const timer = setInterval(async () => {
+    const seconds = Math.floor((Date.now()-start)/1000);
+    el('elapsed').textContent = Math.floor(seconds/60)+' min '+seconds%60+' sec elapsed';
+    if(polling) return;
+    polling = true;
+    try {
+      const response = await send('progress');
+      if(response.ok) {
+        const {progress} = await response.json();
+        if(progress && !el('working').hidden && el('status').textContent!==progress) el('status').textContent=progress;
+      }
+    } catch { /* Wait for the original request. Never repeat an installation. */ }
+    finally { polling = false; }
+  }, 1000);
   try {
-    const response = await fetch('/'+action,{method:'POST',headers:{'X-Setup-Key':key}});
+    const response = await send(action);
     if (!response.ok) throw Error();
     const data = await response.json();
     const state = data.stage;
+    if(state!=='done') expiry = setTimeout(expire, data.idle*1000);
     portable = data.portable;
     el('heading').textContent = {choose:'Choose your classroom',paused:'Setup paused',ready:'Classroom verified',done:'Setup closed'}[state];
     el('status').textContent = state==='done' ? 'You can close this tab. Closing setup leaves a running classroom in place.' : '';
@@ -92,6 +143,12 @@ async function step(action) {
     el('requirements').hidden = !['choose','paused'].includes(state);
     el('choose').hidden = state!=='choose';
     el('ready').hidden = state!=='ready';
+    el('trust').checked = false;
+    el('open').hidden = true;
+    el('return-help').hidden = !data.returning;
+    el('blank-help').hidden = action!=='blank';
+    if (data.returning && state==='ready') el('heading').textContent = 'Welcome back';
+    if (data.returning && state==='paused') el('status').textContent = 'Keep your classroom and certificate files. If you stopped the classroom, see Return or recover in docs/first-run.md. Start only the original containers.';
     el('check').hidden = state!=='paused';
     el('check').textContent = 'Check again';
     el('trial').hidden = portable;
@@ -104,11 +161,32 @@ async function step(action) {
     el('status').textContent = 'If another window is working, wait for it to finish. Otherwise reopen the launcher to check the classroom. Keep all existing files.';
     el('finish').hidden = true;
   }
+  window.removeEventListener('beforeunload',keepOpen);
+  clearInterval(timer);
+  el('working').hidden = true;
+  busy = false;
   el('finish').disabled = false;
   el('heading').focus();
 }
+el('shortcut').onclick = async () => {
+  if(busy) return;
+  el('shortcut').disabled = el('finish').disabled = true;
+  try {
+    const response = await send('shortcut');
+    if(!response.ok) throw Error();
+    const data = await response.json();
+    clearTimeout(expiry);
+    expiry = setTimeout(expire, data.idle*1000);
+    el('shortcut-status').textContent = data.message;
+  } catch {
+    el('shortcut-status').textContent = 'Could not confirm the shortcut. Use Start Flask and Lamp.sh to check again.';
+  }
+  el('finish').disabled = false;
+};
 el('check').onclick = () => step('check');
 el('install').onclick = () => step(document.querySelector('input[name=mode]:checked').value);
 el('finish').onclick = () => step('finish');
+if(!key) expire();
+else if(document.documentElement.dataset.return==='true') step('check');
 </script>
 </html>
