@@ -143,6 +143,19 @@ def rehearse(work, prior):
     original = frozen / "plan.json"
     inspect_copy(original, "--previous")
     previous_reader(prior, original)
+    preference = work / "paperwork.json"
+    for profile in (False, True):
+        draft = deepcopy(before)
+        target = draft["people"][0] if profile else draft
+        target["paperwork"] = "sg-primary" if profile else "au-qld"
+        preference.write_text(json.dumps(draft))
+        inspect_copy(preference)
+        inspect_copy(preference, "--previous", expected=3)
+        previous_reader(prior, preference, rejected=True)
+        for invalid in (None, "", True, {}, [], "private school name", "au-invalid"):
+            target["paperwork"] = invalid
+            preference.write_text(json.dumps(draft))
+            inspect_copy(preference, expected=1)
     linked = deepcopy(before)
     linked["people"][0]["evidenceId"] = "ab" * 12
     transfer = work / "linked.json"

@@ -12,6 +12,18 @@ Use the planner’s print buttons to prepare the selected week, lesson or handov
 
 Before saving a [publisher collection](provider-pilot.md), back up the planner and [update every reader](upgrade.md). Keep the original files and matching private guides for older reprints. Only one edition of each unit stays in the library.
 
+## Choose a paperwork guide
+
+Open **Where do you need to prepare paperwork?** under Household, or use **Jump to → Paperwork preferences**. Skip this step to keep using general planning. The planner never chooses a location for you.
+
+1. Browse the household options. The preview points to the Australian offline worksheets, a Singapore primary example or a Philippine school portfolio example. Other families can use **Family week** on the classroom planning page.
+2. To make an exception, select a learner first. Under their name, choose another option or **General planning only**. The other profiles keep their own settings.
+3. Back up and [update the planner and its readers](upgrade.md) first. Choose **Save preferences**. Check the profile name and saved choice before preparing a copy. To clear the household setting, save **No preference**. To clear a learner exception, save **Use household choice** for that learner.
+
+The guide only tells you where to start. Choose the matching worksheet manually. Keep existing files and start a separate draft after a move. Check current forms with the school or authority. This setting cannot change an existing document, select a form for submission or sign you up for testing.
+
+Everyone with access to the private planner can see the choices. They are saved in the owner’s local `plan.json` and its planner backups. They stay out of the learner’s My Lamp day, printed copies and progress exports. Older backups retain earlier choices. Sign out before sharing a device.
+
 ## Open a private session
 
 If the browser and planner are on the **same computer**, run this from the repository with Python 3.10 or newer. No SSH tunnel is needed.

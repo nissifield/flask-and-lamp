@@ -90,6 +90,7 @@ function lock() {
   referenceRows.length = 0;
   providerLibrary.clear();
   learningWeek.clear();
+  paperwork.clear();
   key = '';
   earlierPeriod = '';
   plan = leases = null;
@@ -145,7 +146,7 @@ function warn(error) {
   if (target.id === 'message') target.focus();
 }
 
-async function update(change, next = selected, done = () => {}) {
+async function savePlan(change, apply) {
   if (busy) return;
   busy = true;
   const draft = structuredClone(plan);
@@ -153,6 +154,25 @@ async function update(change, next = selected, done = () => {}) {
   el('dns-review').disabled = true;
   try {
     change(draft, draft.people[selected]);
+    if (new TextEncoder().encode(JSON.stringify(draft)).length > 1024 * 1024) {
+      throw Error('The household plan exceeds 1 MiB. Nothing was saved. Keep your earlier work and shorten this change.');
+    }
+    const saved = await api('save', draft);
+    el('message').textContent = '';
+    el('saved').textContent = 'Saved at ' + new Date().toLocaleTimeString();
+    apply(saved);
+  } catch (error) {
+    warn(error);
+  } finally {
+    busy = false;
+    el('workspace')?.removeAttribute('aria-busy');
+    if (key) el('dns-review').disabled = false;
+  }
+}
+
+function update(change, next = selected, done = () => {}) {
+  return savePlan((draft, person) => {
+    change(draft, person);
     if (draft.week && plan.people[selected]) {
       const old = plan.people[selected].name;
       if (draft.people.length < plan.people.length) {
@@ -162,10 +182,8 @@ async function update(change, next = selected, done = () => {}) {
         for (const t of draft.week.tasks) if (t.name === old) t.name = draft.people[selected].name;
       }
     }
-    if (new TextEncoder().encode(JSON.stringify(draft)).length > 1024 * 1024) {
-      throw Error('The household plan exceeds 1 MiB. Nothing was saved. Keep your earlier work and shorten this change.');
-    }
-    plan = await api('save', draft);
+  }, saved => {
+    plan = saved;
     if (next !== selected || plan.people.length !== el('people').childElementCount) {
       earlierPeriod = '';
       activeMac = null;
@@ -179,18 +197,10 @@ async function update(change, next = selected, done = () => {}) {
       resetCoverage();
     }
     selected = Math.max(0, Math.min(next, plan.people.length - 1));
-    el('message').textContent = '';
-    el('saved').textContent = 'Saved at ' + new Date().toLocaleTimeString();
     render();
     if (pairings.sites.length) queueMicrotask(refreshControls);
     done();
-  } catch (error) {
-    warn(error);
-  } finally {
-    busy = false;
-    el('workspace')?.removeAttribute('aria-busy');
-    if (key) el('dns-review').disabled = false;
-  }
+  });
 }
 
 function submit(id, handler) {
@@ -199,6 +209,91 @@ function submit(id, handler) {
     handler();
   };
 }
+// Keep planning preferences inside the authenticated workspace. No location lookups,
+// browser storage, public links or changes to a learner's existing work.
+const paperwork = (() => {
+  let home = el('paperwork-home'), individual = el('paperwork-person'), save = el('paperwork-save');
+  function clear() {
+    home = individual = save = null;
+  }
+  function setup(choices) {
+    for (const [code, label] of Object.entries(choices)) {
+      home.add(new Option(label, code));
+      individual.add(new Option(label, code));
+    }
+  }
+  function preview() {
+    const person = plan.people[selected];
+    const target = individual.value ? individual : home;
+    const choice = target.value;
+    const label = choice ? target.selectedOptions[0].text : 'General planning';
+    const changed = home.value !== (plan.paperwork || '') || individual.value !== (person?.paperwork || '');
+    const text = (person?.name || 'Household') + ' · ' + label +
+      (individual.value ? ' · Profile choice' : ' · Household choice');
+    save.disabled = !changed;
+    el('paperwork-reset').disabled = !changed;
+    el('paperwork-preview').textContent = (changed ? 'Preview only · ' : 'Current · ') + text;
+    el('paperwork-status').textContent = '';
+    let guide = 'Use Family week in the classroom planning page. If your region is missing, suggest a public source to the project without sharing family details.';
+    if (choice.startsWith('au-')) {
+      guide = 'Open australia.html in the downloaded Australian kit and select ' +
+        label.split(' · ')[1] + '. ' + (choice === 'au-vic' ?
+        'Use the Victorian plan for a new draft and the evidence organiser for review.' :
+        'Keep the application worksheet separate from your review notes.') +
+        ' The worksheets work offline. Official links need internet.';
+    } else if (choice === 'sg-primary' || choice === 'ph-school') {
+      guide = 'On the classroom planning page, choose ' + (choice === 'sg-primary' ?
+        'Singapore for the primary planning example.' :
+        'Philippines for a school portfolio example. Check the format with your school.') +
+        ' The classroom must be running. Check current instructions separately.';
+    }
+    el('paperwork-guide').textContent = guide;
+    return choice ? text : '';
+  }
+  function render() {
+    const person = plan.people[selected];
+    home.value = plan.paperwork || '';
+    individual.value = person?.paperwork || '';
+    el('paperwork-override').hidden = !person;
+    el('paperwork-profile').textContent = person ? 'For ' + person.name + ' only' : '';
+    const current = preview();
+    el('paperwork-saved').textContent = current;
+    for (const note of document.querySelectorAll('.paperwork-current')) {
+      note.textContent = current ? 'Current planning preference · ' + current + '. Excluded from copies.' : '';
+      note.hidden = !current;
+    }
+  }
+  function setChoice(record, value) {
+    if (value) record.paperwork = value;
+    else delete record.paperwork;
+  }
+  home.onchange = individual.onchange = preview;
+  el('paperwork-reset').onclick = () => { render(); home.focus(); };
+  submit('paperwork-form', async () => {
+    if (busy || save.disabled) return;
+    home.disabled = individual.disabled = save.disabled = el('paperwork-reset').disabled = true;
+    try {
+      await savePlan((draft, person) => {
+        setChoice(draft, home.value);
+        if (person) setChoice(person, individual.value);
+      }, saved => {
+        // Preserve in-progress editors and their existing object references.
+        setChoice(plan, saved.paperwork);
+        if (plan.people[selected]) setChoice(plan.people[selected], saved.people[selected].paperwork);
+        render();
+        el('paperwork-status').textContent = 'Preferences saved. Existing work is unchanged.';
+      });
+    } finally {
+      if (key) {
+        home.disabled = individual.disabled = false;
+        if (home.value !== (plan.paperwork || '') || individual.value !== (plan.people[selected]?.paperwork || ''))
+          preview();
+      }
+    }
+  });
+  return {setup, render, clear};
+})();
+
 submit('add-person', () => update(d => {
   d.people.push({name: el('person').value, devices: [], pauses: [], lists: []});
 }, plan.people.length, () => {
@@ -1855,6 +1950,7 @@ function shortcuts(person, goals) {
   add('Learning plan and progress', 'learning');
   add('Plan my week', 'week-panel');
   add('Choose a profile', 'people');
+  add('Paperwork preferences', 'paperwork');
   add('Provider library', 'provider-library');
   if (!el('period-report').hidden) add('Dated progress report', 'period-report');
   if (!el('adult-transfer').hidden) add('Transfer to offline evidence', 'adult-transfer');
@@ -1960,6 +2056,7 @@ function showGoals(person) {
 }
 
 function render() {
+  paperwork.render();
   providerLibrary.render();
   learningWeek.render();
   const person = plan.people[selected];
@@ -2096,6 +2193,7 @@ async function openPlanner() {
   const data = await api('open');
   key = data.key;
   plan = data.plan;
+  paperwork.setup(data.paperwork);
   pairings = data.pairings || {weekly: [data.weekly].filter(Boolean), sites: [data.sites].filter(Boolean)};
   el('nextdns-option').open = data.nextdns;
   el('nextdns-option').hidden = Boolean(window.LampNative);

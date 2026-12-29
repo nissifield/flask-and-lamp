@@ -211,6 +211,27 @@
 <button class="primary">Add profile</button>
 </form>
 </section>
+<section class="private-note">
+<details id="paperwork">
+<summary>Where do you need to prepare paperwork?</summary>
+<p>Optional. Skip this to plan without a region. No location is detected.</p>
+<form id="paperwork-form" autocomplete="off">
+<label>Household default<select id="paperwork-home"><option value="">No preference</option></select></label>
+<label id="paperwork-override"><span id="paperwork-profile"></span><select id="paperwork-person">
+<option value="">Use household choice</option>
+<option value="general">General planning only</option>
+</select></label>
+<p id="paperwork-preview" role="status"></p>
+<p id="paperwork-guide"></p>
+<p>Browse without saving. To clear a choice, select No preference or Use household choice and save. Saving changes the guide for future work. Earlier plans, local drafts, reports and other profile overrides stay as they are.</p>
+<p>Everyone with planner access can see saved choices. They stay in the private plan and its backups. Back up and update older readers before saving.</p>
+<button id="paperwork-save" class="primary" disabled>Save preferences</button>
+<button id="paperwork-reset" type="button">Undo changes</button>
+</form>
+<p id="paperwork-status" role="status"></p>
+</details>
+<p id="paperwork-saved"></p>
+</section>
 <section>
 <h2>Shared lists</h2>
 <p>Create a list once and choose which profiles use it.</p>
@@ -255,6 +276,7 @@
 <section>
 <div class="spread"><h2 id="heading" tabindex="-1"></h2>
 <div><button id="rename">Rename</button> <button class="quiet" id="remove">Remove</button></div></div>
+<p class="paperwork-current private-note" hidden></p>
 <details id="learning"><summary>Learning plan and progress</summary>
 <p>Anyone with planner access can read these milestones. Save each change before editing another milestone. Choose one profile per learner. Record classroom work by hand after reviewing it together.</p>
 <label id="period-choice" hidden>Teaching period<select id="period-view"></select></label>
@@ -343,6 +365,7 @@
 </div>
 <p>These choices affect this copy only. Use <b>Start a new teaching year</b> separately to repeat any unfinished milestones.</p>
 </fieldset>
+<p class="paperwork-current private-note" hidden></p>
 <h3>Check the exact copy</h3>
 <div id="report-preview" class="report-copy" role="region" aria-label="Dated report preview" tabindex="0"></div>
 <p>The detailed report includes the profile name, milestone text, work references and recorded scores. Check every line for personal details. Keep the file or printout private.</p>
@@ -368,6 +391,7 @@
 <p id="transfer-message" tabindex="-1" role="status"></p>
 <div id="transfer-results" hidden>
 <div id="transfer-options"></div>
+<p class="paperwork-current private-note" hidden></p>
 <h3>Check the adult copy</h3>
 <p id="transfer-state" role="status"></p>
 <div id="transfer-preview" class="report-copy" role="region" aria-label="Adult transfer preview" tabindex="0"></div>
@@ -563,6 +587,7 @@
 </details>
 <div id="milestones"></div>
 <p>Save a private text copy only on a trusted device. It includes this profile’s name and saved milestones.</p>
+<p class="paperwork-current private-note" hidden></p>
 <button type="button" id="progress-export">Save progress report</button>
 <button type="button" id="jump-back">Back to planner shortcuts</button>
 </details>

@@ -150,8 +150,31 @@ def evidence_sources(plan):
                 yield from goal.get("records", [])
 
 
+# Private resource shortcuts only. No inference from a child's name, device or location.
+PAPERWORK = {
+    "au-act": "Australia · Australian Capital Territory",
+    "au-nsw": "Australia · New South Wales",
+    "au-nt": "Australia · Northern Territory",
+    "au-qld": "Australia · Queensland",
+    "au-sa": "Australia · South Australia",
+    "au-tas": "Australia · Tasmania",
+    "au-vic": "Australia · Victoria",
+    "au-wa": "Australia · Western Australia",
+    "sg-primary": "Singapore · Primary example",
+    "ph-school": "Philippines · School portfolio",
+}
+
+
+def check_paperwork(record, *, profile=False):
+    if "paperwork" in record:
+        value = record["paperwork"]
+        require(type(value) is str and (value in PAPERWORK or (profile and value == "general")),
+                "Choose a listed planning option or clear the preference.")
+
+
 def validate(plan):
-    require(set(plan) - {"household", "week", "providers"} == {"people", "lists"})
+    require(set(plan) - {"household", "week", "providers", "paperwork"} == {"people", "lists"})
+    check_paperwork(plan)
     scope = plan.get("household", [])
     require(type(scope) is list and len(set(scope)) == len(scope) and set(scope) <= {"hagezi", "social"})
     people, lists = plan["people"], plan["lists"]
@@ -172,7 +195,8 @@ def validate(plan):
         require(1 <= len(item["sites"]) <= 5000, "Use 1 to 5,000 different domains per list.")
     assigned = set()
     for p in people:
-        require(set(p) - {"hagezi", "social", "goals", "history", "period", "evidenceId"} == {"name", "devices", "lists", "pauses"})
+        require(set(p) - {"hagezi", "social", "goals", "history", "period", "evidenceId", "paperwork"} == {"name", "devices", "lists", "pauses"})
+        check_paperwork(p, profile=True)
         validate_goals(p.get("goals", []))
         if "history" in p or "period" in p:
             history = p.get("history")

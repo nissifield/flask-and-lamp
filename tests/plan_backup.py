@@ -24,7 +24,9 @@ def check(root):
     plan["week"]["windows"] = {"0": "Afternoon"}
     plan["week"]["tasks"][0].update(support="Model together", alternative="Sort markers")
 
+    plan["paperwork"] = "au-vic"
     learner = plan["people"][0]
+    learner["paperwork"] = "ph-school"
     first = dict(period="2027-08-15", goals=learner.pop("goals"))
     learner.update(period="2028-08-15", history=[first], goals=[
         dict(task="Repeat rainfall", target="2028-09-02", stage="Planned")])
@@ -46,6 +48,7 @@ def check(root):
     assert archive.stat().st_mode & 0o777 == 0o600
     data = archive.read_bytes()
     assert b"Fictional workbook" not in data and b"Sort markers" not in data
+    assert b"au-vic" not in data and b"ph-school" not in data
     assert hashlib.sha256(data).hexdigest() == digest
     recover = (*CLI, "restore", archive, digest, dest)
     for home in ("sender", "unrelated"):
