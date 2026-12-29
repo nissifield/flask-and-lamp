@@ -42,7 +42,7 @@
 <form id="week-settings" autocomplete="off">
 <label>First day of the week<input id="teach-start" type="date" required min="0001-01-01" max="9999-12-25"></label>
 <fieldset><legend>Days available</legend>
-<p>Choose when flexible work can happen. For a co-op morning, choose Afternoon only. Check minutes and fixed appointment times yourself. These choices follow the day positions when the start date changes.</p>
+<p>Choose when flexible work can happen. For a co-op morning, choose Afternoon only. Add start times to check for overlaps. Morning ends at noon. These choices follow the day positions when the start date changes.</p>
 <div id="teach-days" class="line"></div></fieldset>
 <label>Review together on<select id="teach-review" required></select></label>
 <label>Starting plan<select id="teach-template">
@@ -74,6 +74,7 @@
 <div class="line">
 <label>Day<select id="teach-day"></select></label>
 <label>Activity type<select id="teach-mode"><option>Together</option><option>Independent</option><option>Adult help</option><option>Outing</option><option>Fixed</option></select></label>
+<label>Start time (optional)<input id="teach-at" type="time"></label>
 <label>Minutes<input id="teach-minutes" type="number" min="1" max="480" required value="25"></label>
 </div>
 <label class="check"><input id="teach-optional" type="checkbox">Optional</label>

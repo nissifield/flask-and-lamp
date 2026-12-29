@@ -343,7 +343,11 @@ Each period has 46 milestone spaces per learner. All years share the 1 MiB house
 
 ### Plan a family week
 
-If an appointment takes up part of a teaching day, choose morning or afternoon for flexible work. Check the preview after a move or swap. The planner gives extra activities to full days first. Check fixed times and the actual length of the remaining work yourself. Add any timing reminder the learner needs when preparing a My Lamp day.
+If an appointment takes up part of a teaching day, choose morning or afternoon for flexible work. Check the preview after a move or swap. The planner gives extra activities to full days first. Add an optional **Start time** in local time. To move an activity within its day, set its new time on the sheet and choose **Save time**. Choose **Clear time** to leave it flexible.
+
+Start times and minutes help you spot overlapping adult help, fixed appointments and activities outside your morning or afternoon. Morning ends at noon. An activity can start exactly when another finishes. Split overnight activities across days. Warnings cover unfinished work and follow **Essentials only**. Check untimed work and actual supplies yourself. The sheet shows start times. The warning leaves out other learners’ names and activity details.
+
+Back up the working plan before adding times. Older planners that do not recognise the new field cannot open a timed plan. Update all copies of the planner first. Add any timing reminder the learner needs when preparing a My Lamp day.
 
 For individual work, choose **Model together**, **Try with prompts** or **Try alone**. Record an independent alternative for times when two learners need help together. Check the warnings on the adult plan. The support notes stay off the child’s copy. Update the planner on any device that will open a plan using these new fields.
 

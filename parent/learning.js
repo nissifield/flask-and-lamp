@@ -64,6 +64,43 @@ const learningWeek = (() => {
   const teachingDay = (sheet, day) => dayName(sheet.start,day) + windowLabel(sheet,day);
   const needsAdult = t => !t.done && (t.mode === 'Adult help' || t.support === 'Model together' ||
     t.support === 'Try with prompts');
+  const minute = time => Number(time.slice(0,2)) * 60 + Number(time.slice(3));
+  const timing = task => (task.at ? task.at + ' · ' : '') + task.minutes + ' min';
+  function validTime(field, minutes) {
+    if (!field.reportValidity()) return false;
+    if (!field.value || minute(field.value) + minutes <= 1440) return true;
+    note('This activity runs past midnight. Choose an earlier start or split it across days.');
+    field.focus();
+    return false;
+  }
+  function checkTimes(box, tasks, sheet, day) {
+    // Only announce the date and type of conflict. A different learner's
+    // private task label and start time must never appear on this sheet.
+    const active = tasks.filter(t => !t.done);
+    const timed = active.filter(t => t.at);
+    const adults = active.filter(needsAdult);
+    const warnings = new Set();
+    if (adults.length > 1 && adults.some(t => !t.at))
+      warnings.add('Plan separate adult help times. Add start times to compare them.');
+    const window = sheet.windows?.[day];
+    for (let i=0; i<timed.length; i++) {
+      const a = timed[i], start = minute(a.at), end = start + a.minutes;
+      if (a.mode !== 'Fixed' && ((window === 'Morning' && end > 720) || (window === 'Afternoon' && start < 720)))
+        warnings.add('An activity falls outside the teaching window.');
+      for (const b of timed.slice(i+1)) {
+        if (end <= minute(b.at) || minute(b.at) + b.minutes <= start) continue;
+        if (a.mode === 'Fixed' || b.mode === 'Fixed') {
+          if (!a.name || !b.name || a.name === b.name)
+            warnings.add('A fixed event overlaps another activity.');
+        } else if ((needsAdult(a) || a.mode === 'Together') && (needsAdult(b) || b.mode === 'Together')) {
+          warnings.add('Adult help overlaps. Change a time or arrange another adult.');
+        } else if (!a.name || !b.name || a.name === b.name) {
+          warnings.add('Two activities overlap for the same learner.');
+        }
+      }
+    }
+    if (warnings.size) box.append(node('br'), node('b', iso(sheet.start,day) + ' · '), [...warnings].join(' '));
+  }
   const guidance = t => [t.support, t.alternative && 'Independent alternative · ' + t.alternative]
     .filter(Boolean).join(' · ');
   const note = message => { get('note').textContent = message; };
@@ -148,9 +185,9 @@ const learningWeek = (() => {
       const entries = tasks.filter(t => t.day === day);
       const minutes = entries.reduce((sum,t) => sum + t.minutes,0);
       box.append(node('b', teachingDay(preview,day) + ' · ' + minutes + ' min across all activities'));
-      for (const t of entries) box.append(node('p', [t.name || 'Shared', t.task, t.mode, t.minutes + ' min',
+      for (const t of entries) box.append(node('p', [t.name || 'Shared', t.task, t.mode, timing(t),
         t.optional && 'Optional', guidance(t)].filter(Boolean).join(' · ')));
-      if (entries.filter(needsAdult).length > 1) box.append(node('div','Plan separate adult help times.'));
+      checkTimes(box, entries, preview, day);
       if (windows[day] && entries.some(t => t.mode === 'Fixed'))
         box.append(node('div','Check fixed times separately. Only flexible work follows the teaching window.'));
       checkMaterials(box, entries, start, day, {all:true});
@@ -212,11 +249,10 @@ const learningWeek = (() => {
     const tasks = sheet.tasks.filter(t => t.day === +target && (!t.name || t.name === who));
     const minutes = [...tasks, ...moved].reduce((sum,t) => sum + t.minutes, 0);
     box.append(node('p', who + ' · ' + teachingDay(sheet,+view) + ' → ' + teachingDay(sheet,+target)));
-    for (const t of moved) box.append(node('p', [t.task,t.minutes + ' min',guidance(t)].filter(Boolean).join(' · ')));
+    for (const t of moved) box.append(node('p', [t.task,timing(t),guidance(t)].filter(Boolean).join(' · ')));
     box.append(node('p', 'New total for that day including shared and optional work · ' + minutes + ' min'));
     if (tasks.some(t => t.mode === 'Fixed')) box.append(node('p','A fixed event is already scheduled that day.'));
-    if (sheet.tasks.filter(t => (t.day === +target || moved.includes(t)) &&
-        needsAdult(t)).length > 1) box.append(node('p','Plan separate adult help times.'));
+    checkTimes(box, [...sheet.tasks.filter(t => t.day === +target), ...moved], sheet, +target);
     checkMaterials(box, [...sheet.tasks.filter(t => t.day === +target), ...moved], sheet.start, +target);
     get('move-day').disabled = false;
     return moved;
@@ -434,9 +470,8 @@ const learningWeek = (() => {
         const included = tasks.filter(t => !t.name || t.name === who);
         const minutes = included.reduce((sum,t) => sum+t.minutes,0);
         box.append(node('b',teachingDay(week,day) + ' · ' + minutes + ' min including shared and optional work'));
-        for (const t of included) box.append(node('p', [t.task,t.mode,t.minutes+' min',t.done?'Done':'',guidance(t)].filter(Boolean).join(' · ')));
-        if (tasks.filter(needsAdult).length > 1)
-          box.append(node('p','Plan separate adult help times.'));
+        for (const t of included) box.append(node('p', [t.task,t.mode,timing(t),t.done?'Done':'',guidance(t)].filter(Boolean).join(' · ')));
+        checkTimes(box, tasks, week, day);
         checkMaterials(box, tasks, week.start, day);
       }
       proposed = next;
@@ -479,7 +514,7 @@ const learningWeek = (() => {
       checked.disabled = !selected.length || selected.length > 3;
       const lines = ['Learning day · '+date+windowLabel(plan.week,+view), 'Tick the activities you try. Keep a drawing, sample or spoken explanation.'];
       for (const t of selected) {
-        lines.push('',(t.done ? '[x] ' : '[ ] ') + t.task, t.mode + ' · ' + t.minutes + ' min' + (t.optional?' · Optional':''));
+        lines.push('',(t.done ? '[x] ' : '[ ] ') + t.task, t.mode + ' · ' + timing(t) + (t.optional?' · Optional':''));
         if (t.material) lines.push('Gather · '+t.material);
       }
       lines.push('', 'What to bring back or explain  ______________________', '', 'My question  ____________________________________');
@@ -530,7 +565,7 @@ const learningWeek = (() => {
         const index = sheet.tasks.indexOf(task);
         const row = node('article');
         row.append(node('b', (task.done ? 'Done · ' : '') + task.task),
-          node('p', [task.mode, task.minutes + ' min',task.optional ? 'Optional' : 'Essential'].join(' · ')));
+          node('p', [task.mode, timing(task),task.optional ? 'Optional' : 'Essential'].join(' · ')));
         if (!task.done && !output.querySelector('[data-next]')) {
           row.dataset.next = '';
           row.tabIndex = -1;
@@ -546,6 +581,28 @@ const learningWeek = (() => {
           options(move, sheet.days.map(d=>[d,teachingDay(sheet,d)]),day);
           tools.append(move,button('Move',()=>change(index,t=>{t.day=+move.value;},'Activity moved.')));
         }
+        if (!task.done) {
+          const clock = node('input');
+          clock.type = 'time';
+          clock.value = task.at || '';
+          clock.setAttribute('aria-label', 'Start time for ' + task.task);
+          const adjust = button('Save time', () => {
+            if (!validTime(clock,task.minutes)) return;
+            change(index, item => {
+              if (clock.value) item.at = clock.value;
+              else delete item.at;
+            }, 'Time updated. Check the day for overlaps.');
+          });
+          adjust.setAttribute('aria-label', 'Save time for ' + task.task);
+          tools.append(clock,adjust);
+          if (task.at) {
+            const clearTime = button('Clear time', () => change(index, item => {
+              delete item.at;
+            }, 'Start time removed.'));
+            clearTime.setAttribute('aria-label', 'Clear time for ' + task.task);
+            tools.append(clearTime);
+          }
+        }
         tools.append(button('Remove',()=>{
           if (confirm('Remove ' + task.task + ' from this working sheet?')) {
             change(index,(_,s)=>s.tasks.splice(index,1),'Activity removed.');
@@ -555,11 +612,11 @@ const learningWeek = (() => {
         output.append(row);
       }
     }
-    const conflicts = days.filter(d => sheet.tasks.filter(t=>t.day===d && needsAdult(t)).length>1);
-    get('conflict').textContent = conflicts.length ? 'Plan separate adult help times on ' +
-      conflicts.map(d=>iso(sheet.start,d)).join(', ') + '.' : '';
+    get('conflict').replaceChildren();
     for (const day of days) {
-      checkMaterials(get('conflict'), sheet.tasks.filter(t => t.day === day), sheet.start, day, {jump:true});
+      const scheduled = sheet.tasks.filter(t => t.day === day && (!t.optional || !get('short').checked));
+      checkTimes(get('conflict'), scheduled, sheet, day);
+      checkMaterials(get('conflict'), scheduled, sheet.start, day, {jump:true});
     }
   }
   function fillOffer() {
@@ -612,7 +669,7 @@ const learningWeek = (() => {
         get('name').value = get('material').value = '';
         packDraft = null;
       }
-      get('support').value = get('alternative').value = '';
+      get('support').value = get('alternative').value = get('at').value = '';
     };
     get('goal').onchange = () => { get('name').value = get('goal').value; };
     submit('teach-task',()=>{
@@ -620,6 +677,8 @@ const learningWeek = (() => {
       const task = {name, task:get('name').value.trim(), material:get('material').value.trim(),
         day:+get('day').value, minutes:+get('minutes').value, optional:get('optional').checked,
         mode:get('mode').value, done:get('done').checked};
+      if (!validTime(get('at'), task.minutes)) return;
+      if (get('at').value) task.at = get('at').value;
       if (name && get('support').value) task.support = get('support').value;
       if (name && get('alternative').value.trim()) task.alternative = get('alternative').value.trim();
       sheet.tasks.push(task);
@@ -627,7 +686,7 @@ const learningWeek = (() => {
         get('person').value = name; get('view').value='week'; get('short').checked=false;
         packDraft = null;
         get('name').value=get('material').value=get('goal').value='';
-        get('support').value = get('alternative').value = '';
+        get('support').value = get('alternative').value = get('at').value = '';
         get('done').checked=get('optional').checked=false;
         draw(); get('name').focus();
       });
