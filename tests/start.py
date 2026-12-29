@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'classroom'))
 import certificate
 import install
 import start
+import wizard
 
 
 class Guide(unittest.TestCase):
@@ -67,7 +68,13 @@ class Guide(unittest.TestCase):
             return SimpleNamespace(returncode=self.extra_volume if command[-1].endswith("_tls") else self.volume)
         self.assertEqual(kwargs['stderr'], subprocess.DEVNULL)
         value = ''
-        if command[:2] == ('podman', 'ps'):
+        if command == ("git", "rev-parse", "--show-toplevel"):
+            # An extracted ZIP can also sit inside an unrelated repository.
+            root = certificate.ROOT
+            value = str(root if (root / ".git").exists() else root.parent)
+        elif command == ("git", "rev-parse", "--verify", "HEAD"):
+            value = "a" * 40
+        elif command[:2] == ('podman', 'ps'):
             value = self.portal if "label=com.docker.compose.service=portal" in command else self.service
         elif command[:3] == ("podman", "exec", self.portal):
             if command[3:5] == ("sh", "-c"):
@@ -138,7 +145,9 @@ class Guide(unittest.TestCase):
         self.assertIn('Ready for a new', self.assistant('--check'))
         self.assertEqual(os.listdir(self.home), [])
         self.assertFalse(self.actions)
-        self.assertIn('Coach', self.assistant('--create', 'demo'))
+        report = self.assistant('--create', 'demo')
+        self.assertIn('Coach', report)
+        self.assertEqual(wizard.public_copy(report), self.ca)
         self.assertEqual(self.actions, ['start', 'install'])
         original = self.file.read_bytes()
         original_open = Path.open
@@ -148,7 +157,9 @@ class Guide(unittest.TestCase):
             return original_open(path, *args, **kwargs)
 
         with patch.object(Path, 'open', private_open):
-            self.assertIn('Existing local classroom verified', self.assistant('--check'))
+            report = self.assistant('--check')
+            self.assertIn('Existing local classroom verified', report)
+            self.assertEqual(wizard.public_copy(report), self.ca)
         self.assertFalse(self.actions)
         for choice in ('blank', 'demo'):
             self.assistant('--create', choice, expected=1)
@@ -159,6 +170,7 @@ class Guide(unittest.TestCase):
         log = self.assistant('--create', 'blank')
         self.assertEqual(self.actions, ['start'])
         self.assertEqual(self.verified, ['https'])
+        self.assertEqual(wizard.public_copy(log), self.ca)
         self.assertIn('first person', log)
         self.assertNotIn('The Good Samaritan', log)
         self.assertFalse(self.file.exists())
@@ -243,7 +255,26 @@ class Guide(unittest.TestCase):
             self.assertFalse(self.actions)
             # A linked Git worktree has a .git file instead of a directory.
             (Path(self.home) / ".git").touch()
-            self.assertNotIn("lacks the Git history", self.visit(["2", ""]))
+            self.assertNotIn("Temporary trial only", self.visit(["2", ""]))
+
+    def test_assisted_source_zip_warns_before_choice_and_during_creation(self):
+        with patch.object(certificate, "ROOT", Path(self.home)):
+            report = self.assistant("--check")
+            self.assertIn("Temporary trial only", report)
+            self.assertIn("verified USB kit", report)
+            self.assertFalse(self.actions)
+            self.assertEqual(os.listdir(self.home), [])
+            self.assertIn("Temporary trial only", self.assistant("--create", "blank"))
+            self.assertEqual(self.actions, ["start"])
+
+    def test_assisted_missing_recovery_tools_keep_temporary_setup_available(self):
+        with patch("start.family_restore.revision", side_effect=FileNotFoundError), \
+                patch("shutil.which", side_effect=lambda tool: None if tool == "gpg" else "tool"):
+            report = self.assistant("--check")
+            self.assertIn("Temporary trial only", report)
+            self.assertIn("Install GnuPG", report)
+            self.assertIn("Setup makes no backup", report)
+            self.assertFalse(self.actions)
 
     def test_portable_menu_keeps_demo_off(self):
         with patch.object(certificate, "ROOT", Path(self.home)):

@@ -1,10 +1,12 @@
 """Launch a single-use setup page for the default local classroom."""
 import argparse
+import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
 import secrets
+import ssl
 import stat
 import subprocess
 import sys
@@ -24,6 +26,22 @@ IDLE = 15 * 60
 def run(*args):
     return subprocess.run([sys.executable, "-B", *args], cwd=ROOT, text=True,
                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+
+
+def public_copy(report):
+    """Only return the public CA verified by the successful setup command."""
+    path = certificate.default_output()
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
+        info = os.fstat(stream.fileno())
+        if (not stat.S_ISREG(info.st_mode) or info.st_size > 65536
+                or info.st_uid != os.getuid() or info.st_mode & 0o022):
+            raise ValueError
+        der = certificate.public_root(stream.read(65537).decode("ascii"))
+    # Demo checks the classroom before and after it adds accounts. Both must agree.
+    fingerprints = {line for line in report.splitlines() if line.startswith("SHA-256 fingerprint:")}
+    if fingerprints != {"SHA-256 fingerprint: " + hashlib.sha256(der).digest().hex(":").upper()}:
+        raise ValueError
+    return ssl.DER_cert_to_PEM_cert(der)
 
 
 def install_shortcut():
@@ -186,7 +204,16 @@ class Handler(BaseHTTPRequestHandler):
                 session.stage = "paused"
                 message = "Setup stopped. Keep existing files and check docs/first-run.md with the owner."
             session.last = time.monotonic()
-            payload = dict(stage=session.stage, message=message, idle=IDLE,
+            public = None
+            if session.stage == "ready" and self.path in ("/check", "/blank", "/demo"):
+                try:
+                    public = public_copy(message)
+                except (OSError, ValueError):
+                    session.stage = "paused"
+                    session.return_only = True
+                    message = ("The public certificate could not be matched to this check. "
+                               "Keep your original files and trust settings. Check again before signing in.")
+            payload = dict(stage=session.stage, message=message, idle=IDLE, certificate=public,
                            portable=session.portable, returning=session.return_only)
             self.respond(200, json.dumps(payload).encode(), "application/json")
         finally:

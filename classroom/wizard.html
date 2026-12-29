@@ -83,7 +83,9 @@ summary{cursor:pointer;font-weight:bold}
 <section id="ready" hidden>
 <h2>Before you sign in</h2>
 <p id="return-help" hidden>Already trusted this certificate in your School profile? Keep that setting and use the same profile. Check the saved fingerprint before signing in. If setup was interrupted, follow the report above first.</p>
-<p>Use a separate Firefox School profile. In Settings → Privacy &amp; Security → View Certificates → Authorities, import the public classroom.crt above. Press Ctrl+H in Files to show hidden folders.</p>
+<p>First visit? Save this public certificate on this computer. Saving it won’t change browser trust.</p>
+<a id="certificate" download="classroom.crt" hidden>Save public certificate</a>
+<p>In a separate Firefox School profile, open Settings → Privacy &amp; Security → View Certificates → Authorities. Import the copy you just saved, or use the original classroom.crt listed above.</p>
 <p>Check every pair of the fingerprint against the one above before trusting it for websites. Stop on a mismatch or browser warning. Never share passwords or files.</p>
 <label><input id="trust" type="checkbox"> I checked the fingerprint and I’m in my School profile.</label>
 <a id="open" hidden href="https://localhost:8080/" target="_blank" rel="noopener noreferrer">Open my classroom</a>
@@ -132,7 +134,15 @@ function send(action) {
 }
 let busy = false;
 let expiry;
+function certificateCopy(pem) {
+  const link = el('certificate');
+  if(link.hasAttribute('href')) URL.revokeObjectURL(link.href);
+  link.removeAttribute('href');
+  link.hidden = !pem;
+  if(pem) link.href = URL.createObjectURL(new Blob([pem], {type:'application/octet-stream'}));
+}
 function expire() {
+  certificateCopy(null);
   showWorkspace(false);
   el('heading').textContent = 'Reopen the launcher';
   el('intro').textContent = 'This private setup link is no longer available. Wait for any installation to finish, then open the launcher again.';
@@ -149,6 +159,7 @@ function keepOpen(event) {
 async function step(action) {
   if(busy) return;
   busy = true;
+  certificateCopy(null);
   showWorkspace(false);
   clearTimeout(expiry);
   const installing = action === "blank" || action === "demo";
@@ -190,6 +201,7 @@ async function step(action) {
     el('requirements').hidden = !['choose','paused'].includes(state);
     el('choose').hidden = state!=='choose';
     el('ready').hidden = state!=='ready';
+    if(state==='ready') certificateCopy(data.certificate);
     el('trust').checked = false;
     el('open').hidden = true;
     el('return-help').hidden = !data.returning;

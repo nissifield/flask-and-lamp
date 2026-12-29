@@ -58,16 +58,23 @@ def exercise(browser, offline):
         expect(page.locator("#choose")).to_be_visible()
         expect(page.locator("[value=blank]")).to_be_checked()
         workspace(page, ["Linux trial", "x86_64 · 4 logical processors", "4.0 GiB", "20.0 GiB"])
+        expect(page.locator("#certificate")).to_be_hidden()
         if offline:
             expect(page.locator("#trial")).to_be_hidden()
         else:
             page.locator("[value=demo]").check()
             expect(page.locator("#install")).to_have_text("Set up demo classroom")
-        for selector in ["#install", "#trust"]:
-            expect(page.locator(selector)).to_be_visible()
-            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-            page.locator(selector).focus()
-            page.keyboard.press("Space")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.locator("#install").press("Space")
+        expect(page.locator("#certificate")).to_be_visible()
+        with page.expect_download() as result:
+            page.locator("#certificate").press("Enter")
+        assert result.value.suggested_filename == "classroom.crt"
+        assert result.value.path().read_text() == "fictional certificate"
+        expect(page.locator("#open")).to_be_hidden()
+        expect(page.locator("#trust")).not_to_be_checked()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.locator("#trust").press("Space")
         expect(page.locator("#workspace")).to_be_hidden()
         expect(page.locator("#hardware dd")).to_have_text(["Unknown"] * 4)
         expect(page.locator("#open")).to_have_attribute("href", "https://localhost:8080/")
@@ -148,6 +155,7 @@ def check_return(browser):
         page.clock.fast_forward((wizard.IDLE + 1) * 1000)
         expect(page.locator("#open")).to_be_hidden()
         expect(page.locator("#report")).to_have_text("")
+        assert page.locator("#certificate").get_attribute("href") is None
         page.reload()
         expect(page.locator("h1")).to_have_text("Reopen the launcher")
         expect(page.locator("#check")).to_be_hidden()
@@ -157,7 +165,8 @@ def check_return(browser):
         assert not worker.is_alive()
 
 
-with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, HOME=home, XDG_DATA_HOME=""), sync_playwright() as driver:
+with (tempfile.TemporaryDirectory() as home, patch.dict(os.environ, HOME=home, XDG_DATA_HOME=""),
+      patch.object(wizard, "public_copy", return_value="fictional certificate"), sync_playwright() as driver):
     browser = getattr(driver, os.environ.get("LAMP_BROWSER", "chromium")).launch()
     with patch.object(wizard, "run", return_value=subprocess.CompletedProcess([], 0, facts() + "SHA-256 " + "AA:"*32)):
         for offline in [False, True]:

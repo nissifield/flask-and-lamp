@@ -8,10 +8,10 @@
 
 1. Keep the project folder on your computer. For a [USB kit](portable-kit.md), have your helper compare the ZIP with the trusted checksum **before extracting or running anything**. Never run the classroom from the removable drive.
 2. In Files, open **Start Flask and Lamp.sh** and choose **Run as a program**. If necessary, allow running it in Properties → Permissions. If your desktop opens a text editor instead, open Terminal in the folder and run `sh "Start Flask and Lamp.sh"`. Keep that window open.
-3. If the page did not open, use the private link in the launcher window on this computer. Keep it out of messages and screenshots. Choose **Check this computer**. Read the report on existing services, tools and space.
+3. If the page did not open, use the private link in the launcher window on this computer. Keep it out of messages and screenshots. Choose **Check this computer**. Read the report on existing services, tools and space. If you see **Temporary trial only**, see [Setup warnings](#setup-warnings) before choosing a classroom.
 4. If you already have a classroom, stop here and [check the return instructions](#come-back-tomorrow). On a new installation choose **Blank classroom** to add your own resources or **Try the demo** for fictional accounts and three books. A Git installation needs internet. The verified USB kit offers Blank only.
 5. Read the summary, then choose **Set up blank classroom** or **Set up demo classroom**. Keep the tab and launcher window open. The page shows the current task and elapsed time. Downloads can take several minutes.
-6. [Check the public certificate](first-run.md#trust-this-classroom) in a separate Firefox School profile. Compare the full fingerprint displayed in setup. Stop on any warning or mismatch. Keep setup open until you finish this check.
+6. On your first visit, choose **Save public certificate**. [Check the saved copy](first-run.md#trust-this-classroom) in a separate Firefox School profile. Compare the full fingerprint with setup before trusting it. Stop on any warning or mismatch. Keep setup open during this check.
 7. In School, open [https://localhost:8080/](https://localhost:8080/) and bookmark it. If setup opened in a different browser, type the address in School yourself. [Finish privately](assisted-setup.md#finish-privately). For Blank, the first person to finish becomes administrator. For Demo, try a learner quiz, sign out and check the result as a parent.
 8. To reopen from Applications next time, choose **Add classroom shortcut**. You can also skip this and use **Start Flask and Lamp.sh** again.
 9. Choose **Close setup**. The classroom stays running. The setup page expires after 15 minutes of inactivity. Refreshing the page discards the private setup link. Wait for any installation to finish before reopening the launcher.
@@ -42,6 +42,12 @@ Open **.local → share → applications** in your home folder. Check that
 `flask-and-lamp-classroom.desktop` points to your original script before
 removing that file. If a helper changed the desktop data folder, ask them
 to locate the entry. Keep your classroom, certificates and project folder.
+
+## Setup warnings
+
+**Temporary trial only** means setup could not identify this version for guided backup and recovery. A source ZIP still works for a temporary demonstration with fictional data. For a lasting classroom, start with a [trusted Git checkout](ubuntu-setup.md) or a [verified portable kit](portable-kit.md). Ask a helper to install GnuPG if it is missing. Setup does not make a backup.
+
+**The public certificate could not be matched** means you should keep the original files and browser trust settings. Ask the owner to [check the certificate](classroom-https.md#recovery). Never replace an existing certificate to silence a warning.
 
 ## If setup pauses
 

@@ -1,5 +1,6 @@
 """Exercise setup with a temporary home and simulated classroom checks."""
 from http.client import HTTPConnection
+import hashlib
 import json
 import os
 import shlex
@@ -35,6 +36,9 @@ class Wizard(unittest.TestCase):
         self.session = self.server.session
         self.session.portable = False
         mock = patch.object(wizard, "run", Mock(return_value=ok()))
+        copy = patch.object(wizard, "public_copy", return_value="verified public copy")
+        self.copy = copy.start()
+        self.addCleanup(copy.stop)
         self.run_setup = mock.start()
         self.addCleanup(mock.stop)
 
@@ -51,6 +55,10 @@ class Wizard(unittest.TestCase):
             data = response.read()
             if data:
                 result = json.loads(data)
+                if result.get("stage") == "ready" and path in {"blank", "demo", "check"}:
+                    self.assertEqual(result["certificate"], "verified public copy")
+                else:
+                    self.assertIsNone(result.get("certificate"))
                 return result.get("stage", result.get("progress"))
         finally:
             client.close()
@@ -83,6 +91,15 @@ class Wizard(unittest.TestCase):
         self.request("check", 409)
         self.assertEqual(self.request("finish"), "done")
         self.request("check", 410)
+        self.assertEqual(self.run_setup.call_count, 2)
+
+    def test_certificate_mismatch_only_offers_existing_classroom_retry(self):
+        self.request("check")
+        self.copy.assert_not_called()
+        self.copy.side_effect = ValueError("private fixture")
+        self.assertEqual(self.request("blank"), "paused")
+        self.request("blank", 409)
+        self.assertEqual(self.request("check"), "paused")
         self.assertEqual(self.run_setup.call_count, 2)
 
     def test_existing(self):
@@ -231,6 +248,36 @@ class Wizard(unittest.TestCase):
         self.assertEqual(self.request("demo"), "paused")
         self.request("demo", 409)
         self.assertEqual(self.request("check"), "choose")
+
+
+class CertificateCopy(unittest.TestCase):
+    def test_only_verified_public_root(self):
+        with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, HOME=home):
+            path = wizard.certificate.default_output()
+            path.parent.mkdir(parents=True)
+            pem = subprocess.check_output([
+                "openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
+                "-keyout", os.devnull, "-nodes", "-subj", "/CN=Fictional",
+                "-addext", "basicConstraints=critical,CA:TRUE"
+            ], text=True, stderr=subprocess.DEVNULL)
+            path.write_text(pem)
+            path.chmod(0o600)
+            digest = hashlib.sha256(wizard.certificate.public_root(pem)).digest()
+            report = "Verified both HTTPS ports.\nSHA-256 fingerprint: " + digest.hex(":").upper()
+            self.assertEqual(wizard.public_copy(report), pem)
+            self.assertEqual(wizard.public_copy(report + "\n" + report), pem)
+            for bad in ("", report + "AA", report + "\n" + report + "AA"):
+                with self.assertRaises(ValueError):
+                    wizard.public_copy(bad)
+            path.write_text(pem + "private marker")
+            with self.assertRaises(ValueError):
+                wizard.public_copy(report)
+            other = path.with_suffix(".other")
+            other.write_text(pem)
+            path.unlink()
+            path.symlink_to(other)
+            with self.assertRaises(OSError):
+                wizard.public_copy(report)
 
 
 if __name__ == "__main__":

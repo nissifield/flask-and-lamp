@@ -1,6 +1,7 @@
 """Guide a family through the default local classroom without handling passwords."""
 import argparse
 import os
+import shutil
 import stat
 import subprocess
 import sys
@@ -10,6 +11,7 @@ from certificate import PROJECT, run
 import preflight
 import portable
 import family_status
+import family_restore
 
 
 PREVIEW = ("podman-compose", "-f", "compose.yaml", "-p", PROJECT)
@@ -129,6 +131,19 @@ def kit_services(manifest):
     return 0
 
 
+def recovery_advice(kit):
+    """Keep temporary trials available even when recovery cannot identify this build."""
+    if not kit:
+        try:
+            family_restore.revision()
+        except (OSError, ValueError, subprocess.SubprocessError):
+            print("Temporary trial only. We could not check the Git history needed for guided backup and recovery.")
+            print("For a lasting classroom, use a trusted Git checkout or verified USB kit. See docs/ubuntu-setup.md.")
+    if not shutil.which("gpg"):
+        print("Install GnuPG for guided backup and recovery. Ask a helper to follow docs/ubuntu-setup.md.")
+    print("Setup makes no backup. Keep a separate drive and test recovery with fictional records.")
+
+
 def assisted_check():
     kit = portable.present(certificate.ROOT)
     if kit:
@@ -166,6 +181,7 @@ def assisted_check():
         return stop("Setup paused. Review the checks above with the owner. See docs/assisted-setup.md.")
     if not new_project_available():
         return stop(RECOVERY)
+    recovery_advice(kit)
     print("Ready for a new local classroom. Nothing has been installed.")
     if kit:
         print("Use the setup wizard to check this kit and install a blank classroom.")
@@ -194,10 +210,7 @@ def guide(returning, *, create=None):
         return stop(RECOVERY if returning else "Setup stopped before installation. Try option 1 for a paper lesson.")
     secure = True
     if not returning:
-        if not kit and not (certificate.ROOT / ".git").exists():
-            print("This folder lacks the Git history needed for guided backup and recovery.")
-            print("For a lasting classroom, press Enter to cancel and follow docs/ubuntu-setup.md.")
-            print("An extracted ZIP still works for offline lessons and temporary testing.")
+        recovery_advice(kit)
         if create is None:
             print("This creates a classroom on this computer only. Internet is needed for the software and three books.")
             print("It enables HTTPS on ports 8080 and 8081 and exports a public certificate.")
