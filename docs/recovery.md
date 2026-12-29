@@ -2,7 +2,7 @@
 
 **Choose the task that matches your records.** Use fictional data for this preview. Follow the guide from the version that made the backups. [Published RC2](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/recovery.md) has a different set of commands.
 
-- **I use paper or offline tools.** [Find the parent rows](#where-are-our-records). Save and reopen a private copy on another device. No server commands are needed.
+- **I use paper or offline tools.** [Find the parent rows](#where-are-our-records). Save a private copy. [Check separate files](#check-separate-files) and reopen them on another device. No server commands are needed.
 - **I run the classroom and planner.** [Make three encrypted copies](#make-the-three-copies), then [check that each opens](#check-the-three-copies-before-restoring). Keep your separate files too.
 - **I need to replace the computer.** [Stage a restore](#stage-on-a-replacement-host), then [compare actual records](#isolated-comparison). Never start a blank classroom to recover data.
 - **I run only part of the system.** See [classroom only](#encrypted-podman-backups), [private certificates](classroom-https.md#recovery), [planner only](parent-planner.md#encrypted-planner-snapshot) or [existing Docker installations](#existing-docker-installations).
@@ -36,6 +36,18 @@ These readable files need private storage too. None can replace `plan.json`.
 - `private-learning-records.json` can contain private evidence notes. It omits pictures.
 - `adult-evidence.json` carries selected records for [transfer to the organiser](parent-planner.md#transfer-to-offline-evidence). It can identify a learner. Never send it as a report.
 - `my-lamp-day.json` carries selected tasks for a child. It cannot restore the child’s check marks.
+
+### Check separate files
+
+Use [Check separate files](recovery-files.html) offline in a current browser. It helps spot a missing original, an older draft or two learners’ files with swapped names. It does not copy, encrypt or open the records for you.
+
+1. **Before copying**, gather the saved files for this group in one private folder. Include protected evidence, drafts, the earlier plan and full original files. Choose **Make a receipt before copying** and select the group together. Use distinct file names. Choose **Prepare receipt**.
+2. On private paper, write down the date and which file each number represents. Check the list against what you meant to protect. Choose **Download private receipt**. Confirm the download. Keep this text file independently of the original computer and backup drive. Anyone with a candidate file could check it against the receipt. Keep it private.
+3. Copy the files separately to protected storage. Keep the names unchanged. Keep the page too. Choose **Clear this page** when finished. Keep the classroom’s four-line receipt separate.
+4. On the replacement, open the same page, choose **Check copied files**, select the trusted receipt and select the whole copied group. Choose **Check files**. Check any missing or changed row numbers against your paper list. If you see extra files, check the group you selected. Never replace a failed receipt with one made from the copied files.
+5. Reopen each copy and compare the work, dates and pictures yourself. A match confirms only the selected files’ names and contents at the time of the check. If you lack the original receipt, compare each item manually.
+
+Use a separate receipt for each group of up to 100 non-empty files, 32 MiB each and 256 MiB in total. Check larger files separately. The receipt stores the file count and a SHA-256 checksum per file. Each checksum covers the file name in UTF-8, a zero byte and the original bytes. It omits folder paths, dates and readable file names.
 
 ### Check backup dates
 

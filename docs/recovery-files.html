@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Check separate files · Flask and Lamp</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0 auto;padding:1rem;max-width:46rem;font:1rem/1.5 system-ui,sans-serif;color:#22371e;background:#dfeee3;overflow-wrap:anywhere}
+header,section{padding:clamp(1rem,4vw,2rem);margin-bottom:1rem;border-radius:1rem;background:#fbfcf4}
+header{background:#344c2b;color:#fffdf3}
+h1,h2{font:700 2rem/1.15 Georgia,serif;margin:.4rem 0}
+h2{font-size:1.5rem}
+p{margin:.7rem 0}
+label{display:block;font-weight:650}
+input,select,button,a{font:inherit;max-width:100%;padding:.55rem;border:1px solid #63775d;border-radius:.5rem;min-height:44px}
+input,select{width:100%;display:block;background:white;color:inherit;margin:.35rem 0 1rem}
+button,a{background:white;color:#22371e;font-weight:650;cursor:pointer}
+button:disabled{opacity:.65;cursor:wait}
+#run,a{background:#344c2b;color:white}
+a{display:inline-block}
+[hidden]{display:none}
+:focus-visible{outline:3px solid #a84314;outline-offset:3px}
+.buttons{display:flex;flex-wrap:wrap;gap:.7rem}
+#status:not(:empty){margin-top:1rem;padding:.75rem;background:#fff0ce;border-left:.35rem solid #8a4c17}
+#list:empty{display:none}
+@media print{body>*{display:none}body::before{content:"Private file checks stay off printed reports."}}
+</style>
+</head>
+<body>
+<header>
+<b>Flask and Lamp · Offline recovery</b>
+<h1>Check separate files</h1>
+<p>Check a copy of each learner’s drafts, evidence and full original pictures. Include any earlier plans you want to keep.</p>
+</header>
+<main>
+<section>
+<h2>Which files do you have?</h2>
+<p>This page reads the files you choose on this device. It sends nothing and makes no backup. Keep all copies and receipts private. Use fictional files for practice.</p>
+<label for="mode">I want to</label>
+<select id="mode">
+<option value="compare">Check copied files</option>
+<option value="record">Make a receipt before copying</option>
+</select>
+<div id="check">
+<p>Use the receipt you kept separately from the original computer and backup drive. Never make a replacement receipt from the copies you are checking.</p>
+<label for="receipt">Original file receipt</label>
+<input type="file" id="receipt" aria-describedby="receiptHint">
+<p id="receiptHint">Choose the text receipt made here. The classroom’s four-line receipt is separate.</p>
+</div>
+<p id="record" hidden>Choose the original files before you copy them. On private paper, note the file beside each number shown after this step. The receipt contains a count and checksums. It leaves out readable file names and contents.</p>
+<label for="files" id="fileLabel">Copied files</label>
+<p id="limits">Select the whole group at once, up to 100 files with distinct names, 32 MiB per file and 256 MiB in total. Use separate receipts for other groups.</p>
+<input type="file" id="files" multiple aria-describedby="limits">
+<div class="buttons">
+<button id="run">Check files</button>
+<button id="clear">Clear this page</button>
+</div>
+<p id="status" role="status" tabindex="-1"></p>
+<ol id="list"></ol>
+<a id="download" hidden download="private-file-receipt.txt">Download private receipt</a>
+</section>
+<section>
+<h2>Before you rely on a copy</h2>
+<p>Open the copies with the right passphrases and check dates, notes and pictures. A match only confirms the file names and bytes you selected. It cannot detect work left out of the original group or prove that a file opens.</p>
+<p>Keep older copies. Check the classroom, planner and certificate backups separately.</p>
+</section>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const maxFiles = 100;
+const heading = 'Flask and Lamp offline files v1';
+let generation = 0;
+function clearResult() {
+  generation++;
+  if ($('download').hasAttribute('href')) URL.revokeObjectURL($('download').href);
+  $('download').removeAttribute('href');
+  $('download').hidden = true;
+  $('status').textContent = '';
+  $('list').replaceChildren();
+}
+function reset() {
+  clearResult();
+  const record = $('mode').value === 'record';
+  $('files').value = $('receipt').value = '';
+  $('check').hidden = record;
+  $('record').hidden = !record;
+  $('fileLabel').textContent = record ? 'Original files' : 'Copied files';
+  $('run').textContent = record ? 'Prepare receipt' : 'Check files';
+}
+function report(message) {
+  $('status').textContent = message;
+  $('status').focus();
+}
+async function readReceipt(file) {
+  if (!file || !file.size || file.size > 8192) return;
+  const [title, count, ...rows] = (await file.text()).trimEnd().split(/\r?\n/);
+  if (title !== heading || count !== String(rows.length) || !rows.length || rows.length > maxFiles ||
+      new Set(rows).size !== rows.length || !rows.every(row => /^[0-9a-f]{64}$/.test(row))) return;
+  return rows;
+}
+async function checksum(file) {
+  // Bind each original name to its contents so a pair of swapped learner files fails.
+  const bytes = await new Blob([file.name, '\0', file]).arrayBuffer();
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('');
+}
+async function run() {
+  clearResult();
+  const started = generation;
+  const files = Array.from($('files').files);
+  if (!files.length) return report('No files checked. Choose the files first.');
+  if (files.length > maxFiles || files.some(file => !file.size || file.size > 32 * 2**20) ||
+      files.reduce((sum, file) => sum + file.size, 0) > 256 * 2**20)
+    return report('Check incomplete. Look for empty files and check the size and count limits.');
+  if (new Set(files.map(file => file.name)).size !== files.length)
+    return report('Check incomplete. Two files share a name. Keep each group separate.');
+  const controls = document.querySelectorAll('button, select, input');
+  for (const el of controls) el.disabled = true;
+  try {
+    const record = $('mode').value === 'record';
+    const rows = record ? [] : await readReceipt($('receipt').files[0]);
+    if (started !== generation) return;
+    if (!rows) return report('Check incomplete. Choose the original, unchanged file receipt.');
+    $('status').textContent = 'Reading files on this device…';
+    const sums = [];
+    for (const file of files) {
+      sums.push(await checksum(file));
+      if (started !== generation) return;
+    }
+    if (record) {
+      const receipt = [heading, files.length, ...sums, ''].join('\n');
+      $('download').href = URL.createObjectURL(new Blob([receipt], {type:'text/plain'}));
+      $('download').hidden = false;
+      for (const file of files) {
+        const item = document.createElement('li');
+        item.textContent = file.name;
+        $('list').append(item);
+      }
+      report('Write down each number and name privately. Download the receipt, confirm it saved and keep it independently. Copy the files separately.');
+    } else {
+      const missing = rows.flatMap((sum, i) => sums.includes(sum) ? [] : [i + 1]);
+      const extra = sums.filter(sum => !rows.includes(sum)).length;
+      if (missing.length || extra) {
+        const detail = missing.length ? ' Missing, renamed or changed rows · ' + missing.join(', ') + '.' : '';
+        report('Check incomplete.' + detail + ' Unmatched files · ' + extra + '. Check your separate list. Keep the originals.');
+      } else {
+        report('All selected files match the receipt. Open each copy and check the actual work before relying on it.');
+      }
+    }
+  } catch {
+    if (started !== generation) return;
+    clearResult();
+    report('Check incomplete. Use a trusted local copy of this page in a current browser. Check file access and try again.');
+  } finally {
+    // Force a fresh read if the same file names are chosen after a retry.
+    $('files').value = '';
+    for (const el of controls) el.disabled = false;
+  }
+}
+$('mode').onchange = reset;
+$('files').onchange = $('receipt').onchange = clearResult;
+$('clear').onclick = () => { $('mode').value = 'compare'; reset(); $('mode').focus(); };
+$('run').onclick = run;
+window.onpagehide = window.onpageshow = () => { $('mode').value = 'compare'; reset(); };
+</script>
+</body>
+</html>

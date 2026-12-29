@@ -1,5 +1,6 @@
 """Open the fictional recovery sheet's separate downloads in a fresh offline browser context."""
 import base64
+import hashlib
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,6 +8,7 @@ from tempfile import TemporaryDirectory
 from playwright.sync_api import expect, sync_playwright
 
 from evidence_review import download
+from recovery_example import fixture
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 LEARNERS = [("Alex", "Bridge", "Used a ruler"), ("Sam", "Drawing", "Explained a drawing")]
@@ -136,6 +138,85 @@ def portfolio(browser, before, after):
     page.close()
 
 
+def file_check(browser, before, after, home):
+    page = open_page(browser, "recovery-files.html")
+    page.set_viewport_size(dict(width=320, height=680))
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    originals = [before / name for name in
+                 ("Alex.lamp", "Sam.lamp", "span.png", "Alex.lamp-family", "original-week.txt")]
+    page.select_option("#mode", "record")
+    page.set_input_files("#files", originals)
+    page.press("#run", "Enter")
+    expect(page.locator("#download")).to_be_visible()
+    names = page.locator("#list li").all_text_contents()
+    assert sorted(names) == sorted(p.name for p in originals)
+    receipt = home / "receipt.txt"
+    with page.expect_download() as event:
+        page.press("#download", "Enter")
+    event.value.save_as(receipt)
+    lines = receipt.read_text().splitlines()
+    assert lines[:2] == ["Flask and Lamp offline files v1", str(len(originals))]
+    assert lines[2:] == [hashlib.sha256(name.encode() + b"\0" + (before / name).read_bytes()).hexdigest()
+                         for name in names]
+    page.emulate_media(media="print")
+    expect(page.locator("#list")).to_be_hidden()
+    page.emulate_media(media="screen")
+    page.press("#clear", "Enter")
+    expect(page.locator("#download")).to_be_hidden()
+    expect(page.locator("#files")).to_have_value("")
+    expect(page.locator("#list li")).to_have_count(0)
+    expect(page.locator("#mode")).to_be_focused()
+    assert page.evaluate("localStorage.length === 0 && sessionStorage.length === 0")
+    page.close()
+
+    # A fresh tab has only the separately kept receipt and selected replacement files.
+    page = open_page(browser, "recovery-files.html")
+    page.set_viewport_size(dict(width=320, height=680))
+    page.set_input_files("#receipt", receipt)
+    status = page.locator("#status")
+
+    def check(files, message="Check incomplete"):
+        page.set_input_files("#files", files)
+        expect(status).to_have_text("")
+        page.press("#run", "Enter")
+        expect(status).to_contain_text(message)
+        expect(status).to_be_focused()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+    copied = [after / name for name in reversed(names)]
+    check([p for p in copied if p.name != "span.png"])
+    expect(status).to_contain_text("rows · " + str(names.index("span.png") + 1))
+    (after / "span.png").write_bytes((before / "span.png").read_bytes())
+    check(copied, "All selected files match")
+    # An unrelated item, an earlier copy and swapped names all fail.
+    extra = after / "other.txt"
+    extra.write_bytes(b"separate sample")
+    check([*copied, extra])
+    expect(status).to_contain_text("Unmatched files · 1")
+    alex, sam = after / "Alex.lamp", after / "Sam.lamp"
+    alex.write_bytes(b"stale")
+    check(copied)
+    alex.write_bytes((before / "Sam.lamp").read_bytes())
+    sam.write_bytes((before / "Alex.lamp").read_bytes())
+    check(copied)
+    expect(status).to_contain_text("Unmatched files · 2")
+    for path in [alex, sam]:
+        path.write_bytes((before / path.name).read_bytes())
+    check(copied, "All selected files match")
+    page.set_input_files("#receipt", dict(name="truncated.txt", mimeType="text/plain",
+                                         buffer="\n".join(lines[:-1]).encode()))
+    check(copied)
+    page.select_option("#mode", "record")
+    empty = after / "empty"
+    empty.touch()
+    check([empty])
+    expect(page.locator("#download")).to_be_hidden()
+    check([after / "Alex.lamp", before / "Alex.lamp"])
+    expect(status).to_contain_text("share a name")
+    assert page.evaluate("localStorage.length === 0 && sessionStorage.length === 0")
+    page.close()
+
+
 def rehearse(browser, home):
     before = home / "before"
     after = home / "after"
@@ -143,12 +224,14 @@ def rehearse(browser, home):
     after.mkdir()
     portfolio(browser, before / "Alex.lamp-family", after / "Alex.lamp-family")
     save_samples(open_page(browser, "evidence-review.html"), before)
+    fixture(home / "planner")
+    (before / "original-week.txt").write_bytes((home / "planner/original-week.txt").read_bytes())
     frozen = {p.name: p.read_bytes() for p in before.iterdir()}
-    for name in ("Alex.lamp", "Sam.lamp"):
+    for name in ("Alex.lamp", "Sam.lamp", "original-week.txt"):
         (after / name).write_bytes(frozen[name])
     compare_samples(open_page(browser, "evidence-review.html"), after)
     drawing = after / "span.png"
-    drawing.write_bytes(frozen["span.png"])
+    file_check(browser, before, after, home)
     page = browser.new_page(offline=True)
     page.goto(drawing.as_uri())
     assert page.locator("img").evaluate("img => img.naturalWidth === 240 && img.naturalHeight === 100")
@@ -161,4 +244,4 @@ if __name__ == "__main__":
         browser = getattr(driver, os.environ.get("LAMP_BROWSER", "chromium")).launch()
         rehearse(browser, Path(work))
         browser.close()
-    print("Two private learner copies, portfolio, observations, picture and missing original checked offline")
+    print("Two private learner copies, portfolio, observations, picture, original and file receipt checked offline")

@@ -11,11 +11,14 @@ Prepare these examples on the test computer. Use the [family week](parent-planne
 1. Make one paper copy of this sheet per run. Check each expected value on the source and correct the **Before** column if needed. Leave **After** blank. Keep the sheet away from the computer and the backup drive.
 2. Save Tuesday’s week as text **before** moving the activity. Save the changed week in the planner. Protect the original text file separately. Save a separate encrypted `.lamp` file for each learner. Include Alex’s picture. Check both copies reopen before closing the tabs. Keep the original drawing file separately.
 3. If using encrypted subject or worksheet drafts, save one file of each type used. Record one expected answer per draft on private paper. For a worksheet, note the saved location and an answer from both the application and progress drafts. For the [family portfolio](educator-demo.html), choose Victoria, enter Alex as the learner reference and “Blue folder” as a private note. Save an encrypted draft. Keep passphrases separately.
-4. [Make the three encrypted copies](recovery.md#make-the-three-copies). Preserve the independent receipt, public certificate and separate files. [Verify the three copies](recovery.md#check-the-three-copies-before-restoring) before staging. Keep the original computer off and unavailable during the comparison.
+4. [Check separate files](recovery.md#check-separate-files). Prepare one private receipt for both evidence files, the drawing, original plan and saved drafts. Record the numbered list privately. Keep the receipt apart from the copies.
+5. [Make the three encrypted copies](recovery.md#make-the-three-copies). Preserve the independent receipt, public certificate and separate files. [Verify the three copies](recovery.md#check-the-three-copies-before-restoring) before staging. Keep the original computer off and unavailable during the comparison.
 
 ## On the isolated replacement
 
 Follow [Stage on a replacement host](recovery.md#stage-on-a-replacement-host) and [Isolated comparison](recovery.md#isolated-comparison). Stop on any failed key, trust or staging check. Mark unfinished rows **unchecked**. Never bypass a warning to complete this sheet.
+
+Check the copied files against your independent file receipt. A missing or changed file keeps its row incomplete. A match still needs the checks below.
 
 For each row record what actually opened, then mark **match**, **different**, **missing** or **unchecked**. The numbers follow `python3 -B classroom/family_restore.py compare`. Only a match gets a `y`. For rows 14 and 15, check every draft that was used. If a type was unused, confirm that before answering `y`. Press Enter for every other result. The command does not save your answers.
 
@@ -43,7 +46,7 @@ For each row record what actually opened, then mark **match**, **different**, **
 
 Use only disposable copies. Keep the known good set and the source untouched.
 
-- **Missing original.** Leave `span.png` out of the replacement files. Row 9 can pass while row 10 fails.
+- **Missing original.** Leave `span.png` out of the replacement files. The file check must flag its number. Row 9 can pass while row 10 fails.
 - **Missing portfolio.** Withhold the family draft. Mark row 15 missing even if Alex’s planner note and evidence file both opened.
 - **Missing worksheet.** If a worksheet was used, withhold its copy. Mark row 14 missing even if all three encrypted copies opened.
 - **Old planner.** Prepare a separate valid set before moving the activity. With its own receipt, restore that earlier set and compare it with the latest sheet. Row 5 must fail even if the plan opens.
