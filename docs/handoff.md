@@ -1,5 +1,12 @@
 # Flask and Lamp pilot handoff
 
+## Start without sample lessons · 29 December 2026
+
+[Use your own materials](own-materials.md) separates a blank Kolibri installation on `main` from the private weekly planner and pack importer in Family Preview RC2. The public demonstration pages remain available.
+
+- In RC2, Chromium, Firefox and WebKit each saved an empty week, a manually entered task and a lesson from a new fictional JSON pack at 320 pixels. The saved plan contained only the two requested tasks. The existing provider tests also checked rejection, undo and sign-out.
+- A disposable HTTPS classroom reached setup with no facilities, users or imported channels. Local Podman DNS failed to resolve the classroom by name. A temporary internal address let both HTTPS ports pass the smoke test before and after restart. No browser trust store was changed. The manual wizard and a third-party channel import were not completed in this check.
+
 ## HTTPS setup and certificate recovery · 29 December 2026
 
 Use [the guided setup](first-run.md) for a new loopback classroom and [the LAN instructions](classroom-https.md) to change the binding. Keep the original project name and back up both volumes. An older LAN installation must include the HTTPS override when the portal is recreated. Existing running services do not change until upgraded.
@@ -262,10 +269,3 @@ The portal, parent guide and three starter activities run with Kolibri 0.19.5. F
 4. For redundancy, define acceptable downtime and data loss. Test recovery to a replacement host before adding automatic failover. Simulate a failed primary and a network partition. Verify only one writer, content availability, progress integrity and safe return of the original host.
 
 Additional parental controls and automatic failover remain planned. The current deployment has one server and one persistent classroom volume.
-
-## Start without sample lessons · 29 December 2026
-
-[Use your own materials](own-materials.md) separates a blank Kolibri installation on `main` from the private weekly planner and pack importer in Family Preview RC2. The public demonstration pages remain available.
-
-- In RC2, Chromium, Firefox and WebKit each saved an empty week, a manually entered task and a lesson from a new fictional JSON pack at 320 pixels. The saved plan contained only the two requested tasks. The existing provider tests also checked rejection, undo and sign-out.
-- A disposable HTTPS classroom reached setup with no facilities, users or imported channels. Local Podman DNS failed to resolve the classroom by name. A temporary internal address let both HTTPS ports pass the smoke test before and after restart. No browser trust store was changed. The manual wizard and a third-party channel import were not completed in this check.

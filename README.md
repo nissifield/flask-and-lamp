@@ -4,12 +4,16 @@
 
 **Curious minds. Thoughtful learning. Together at home.**
 
-Flask and Lamp helps families plan home education, organise lessons and keep records of learning. You choose what to teach. The project is inspired by Christian faith and takes its name from Jesus’ parable in Matthew 25:1–13.
+Flask and Lamp helps families and educators organise home learning with printable resources and a home-hosted classroom. You choose what to teach.
 
 > [!IMPORTANT]
 > **The included learning materials are for demonstration only.** The lessons, activities, worksheets, PDFs, quizzes, assessments and answer guides show how Flask and Lamp works. They are not intended for teaching children or assessing their progress. Use fictional learners and practice records in this early preview.
 
 **[Bring your own materials](docs/own-materials.md)** · [Blank week (PDF)](materials/planning/family-week.pdf) · [Set up an empty classroom](docs/setup-reference.md#set-up-a-blank-classroom-manually-instead) · [Import a lesson pack in Family Preview RC2](docs/own-materials.md#import-a-lesson-pack)
+
+The project is inspired by Christian faith and takes its name from Jesus' parable in Matthew 25:1–13. The starter classroom includes a Bible-based unit alongside other learning activities and resources.
+
+**Early preview** · The portal and parent guide are in English. The classroom has a language selector.
 
 **Explore the demo** · [Print a sample](#one-lesson-two-ways-to-learn) · [Plan a week](#plan-a-week-around-your-family) · [Review work](#review-work-and-share-progress) · [Set up the classroom](#get-started) · [Explore Android and family controls](#family-technology)
 
@@ -46,11 +50,11 @@ Practise sharing with counters at the kitchen table, build a paper bridge or ret
 
 ## Plan a week around your family
 
-The [printable books and offline kits](materials/README.md) are on `main`. To try the weekly planner, custom handouts and progress tools, use [Family Preview RC2](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc2) with fictional learners. [Start with an empty week or use your own lesson pack](docs/own-materials.md). The detailed links below follow the development branch.
+The [printable books and offline kits](materials/README.md) are on `main`. The weekly learning planner, custom handouts and progress tools below are a **proof of concept** on the [development branch](https://github.com/nissifield/flask-and-lamp/tree/development/family-roadmap). Try the [guided setup](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/first-run.md) with fictional learners.
 
 1. **[Plan around commitments](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#plan-a-family-week).** If Tuesday morning is for co-op, reserve the afternoon for flexible work. Plan one investigation for everyone, then choose who needs a demonstration, a prompt or time to try alone.
 2. **[Adjust the week](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#plan-a-family-week).** Check shared supplies, flag missing materials and swap two unfinished activities. Print a short day sheet or carry unfinished work into the next week.
-3. **[Send work home](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/curriculum.md#choose-a-week-on-paper).** Try one of 200 sample activities. Individual and custom sheets include a practice example and a place to finish. Print the matching teaching guide separately. Reprint a missing sheet using its activity code.
+3. **[Send work home](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/curriculum.md#choose-a-week-on-paper).** Pick from 200 activities. Individual and custom sheets include a practice example and a place to finish. Print the matching teaching guide separately. Reprint a missing sheet using its activity code.
 4. **[Give a child a My Lamp checklist](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/my-lamp.md#prepare-a-learning-day).** Select one learner’s tasks and add a reminder. Transfer the unencrypted day file privately to their Android device. The checklist works offline. Ticks clear when the child leaves and never sync back to the planner.
 5. **[Decide what to practise](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/parent-planner.md#choose-what-to-practise-next-week).** Review paper work alongside observations from Kolibri. An adult chooses what to revisit. Confirm a practice goal, then add it to a future week. Earlier attempts and feedback stay intact.
 
