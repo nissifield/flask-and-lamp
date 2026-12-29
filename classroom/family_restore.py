@@ -59,6 +59,9 @@ def compare():
 
 
 def revision():
+    root = certificate.run("git", "rev-parse", "--show-toplevel", capture=True)
+    if Path(root).resolve() != certificate.ROOT:
+        raise ValueError("Expected the classroom checkout")
     return certificate.run("git", "rev-parse", "--verify", "HEAD", capture=True)
 
 
@@ -226,6 +229,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("compare", help="compare restored records with a private checklist")
+    commands.add_parser("check", help="check the checkout and tools before scheduling downtime")
     for mode in ("save", "verify", "stage"):
         action = commands.add_parser(mode)
         action.add_argument("folder", type=Path, help="existing private backup directory")
@@ -247,6 +251,19 @@ def main():
     try:
         if args.action == "compare":
             return compare()
+        try:
+            commit = revision()
+        except (OSError, ValueError, subprocess.SubprocessError):
+            print("Use the original Git checkout with Git installed. A downloaded ZIP cannot identify the revision.")
+            print("Keep the existing classroom. See Make the three copies in docs/recovery.md.")
+            return 1
+        if not shutil.which("gpg"):
+            print("Install GnuPG before using guided recovery. See docs/recovery.md.")
+            return 1
+        if args.action == "check":
+            print("Found Git and GnuPG. Compare this revision with your installation record:", commit)
+            print("This checks the project and tools only. Still check your key, drive and planner.")
+            return 0
         if args.required_gib < 1:
             raise ValueError
         if args.action == "verify":
