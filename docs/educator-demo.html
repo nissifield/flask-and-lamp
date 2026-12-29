@@ -48,7 +48,10 @@ main,#review,#paper{display:block!important;margin:0;padding:0;border:0}h2{font-
 <nav aria-label="Demonstration steps">
 <button data-step="lesson">1 &nbsp; Share a lesson</button><button data-step="family">2 &nbsp; Record learning</button><button data-step="review">3 &nbsp; Prepare paperwork</button>
 </nav>
-<div class="screen" id="status" role="status"></div>
+<div class="screen row draft-heading">
+<div id="status" role="status"></div>
+<button id="finish">End session</button>
+</div>
 <section id="lesson">
 <div class="hero"><div>
 <div class="kicker">From an educator to a family</div>
@@ -113,7 +116,7 @@ main,#review,#paper{display:block!important;margin:0;padding:0;border:0}h2{font-
 </div>
 <p>Start a fresh draft for each learner. A plan shows intent. Add observations only after the activity.</p>
 <div class="grid"><label>Where will you report?<select id="area"></select></label>
-<div><label>Fictional learner reference<input id="alias" maxlength="70" placeholder="Learner A"></label></div></div>
+<div><label>Fictional learner reference<input id="alias" autocomplete="off" maxlength="70" placeholder="Learner A"></label></div></div>
 <aside id="local"></aside>
 <div class="row spaced"><button id="copy">Use the lesson goal and task</button><button id="example">Load fictional observations</button></div>
 <div id="planFields" class="grid"></div>
@@ -272,9 +275,10 @@ $('import').onchange=async e=>{
   try{
     if(f.size>131072)throw Error();
     const p=JSON.parse(await f.text());
-    if(!validPack(p)||before!==revision)throw Error();
+    if(before!==revision)return;
+    if(!validPack(p))throw Error();
     openLesson(p);
-  }catch{message('Could not open this file. Choose a single lesson exported by this tool. Check the file and try again.')}
+  }catch{if(before===revision)message('Could not open this file. Choose a single lesson exported by this tool. Check the file and try again.')}
 };
 function message(s){$('status').textContent=s;$('status').scrollIntoView({block:'center'})}
 function ready(){
@@ -605,11 +609,24 @@ $('vault').ontoggle=()=>{if(!$('vault').open)cancelDraftAction()};
 window.addEventListener('beforeunload',e=>{
   if((dirty&&hasWork())||edited){e.preventDefault();e.returnValue=true}
 });
-window.addEventListener('pagehide',()=>{
-  replaceFamily(locationCode);
-  edited=false;dirty=false;fillLesson(sample);$('vault').open=false;
-  $('saved').textContent='Session cleared.';go('lesson');
-});
+function endSession(){
+  // Invalidate pending file reads and saves before another person uses the tab.
+  replaceFamily('vic');
+  edited=false;
+  dirty=false;
+  fillLesson(sample);
+  $('role').selectedIndex=0;
+  $('import').value='';
+  for(const panel of document.querySelectorAll('details[open]'))panel.open=false;
+  $('saved').textContent='No family draft open.';
+  $('print').disabled=$('text').disabled=true;
+  go('lesson');
+  message('Session ended. Only the example lesson remains. Collect any printouts and check Downloads.');
+}
+$('finish').onclick=()=>{
+  if(confirm('End this session? This clears the lesson, family answers and private notes from this tab. Save both files first if needed. Downloads and other tabs stay unchanged.'))endSession();
+};
+window.addEventListener('pagehide',endSession);
 clearSecrets();
 if(!crypto.subtle)$('saved').textContent='Encrypted files are unavailable in this browser. Keep a private printed copy.';
 setRegion(locationCode);

@@ -40,4 +40,6 @@ See [DepEd Order 001, s. 2022, including Annexes 1–4](https://www.deped.gov.ph
 
 Save the private draft with a unique passphrase, confirm the download and reopen a copy before discarding work. Keep the passphrase separately. Clear the family draft before changing learner. A draft holds one learner and period, including private notes. It does not bundle sample files, the public lesson or print choices. Printed pages, PDFs, text and public lesson files are unencrypted.
 
+**Handing the device to someone else?** Choose **End session** and confirm. This clears the lesson edits, family answers, file choices and print selections in this tab. The example lesson returns. Close other tabs separately. Check Downloads, collect printouts and clear any shared clipboard. Ending the session cannot recall a file you have shared.
+
 The preview prepares supporting drafts. It cannot confirm registration, replace official forms, assess coverage, submit to a school or guarantee approval. A single activity demonstrates the workflow. Use the school’s or authority’s latest instructions. The single-lesson reader accepts the format written by this editor. Use the full provider tools for collections and larger packs.
