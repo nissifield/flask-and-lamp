@@ -34,6 +34,7 @@ CHECKS = (
     "Login, session, device and settings review complete",
     "Separate .lamp-plan and .lamp-state drafts reopened, or confirmed unused",
     "Each .lamp-family portfolio reopened with the right learner, location and notes, or confirmed unused",
+    "Each editable Office file opened separately and matched the right learner and attempt, or confirmed unused",
 )
 
 
@@ -149,6 +150,7 @@ def save(args, folder, volume, commit):
         print("Keep the receipt on separate trusted storage. This check cannot confirm a separate drive.")
     print("Stop both services and planner writers first. Keep older copies. Save each receipt separately.")
     print("This copies the classroom, private certificate volume and planner only.")
+    print("The planner cannot restore Office files. Back up each editable attempt separately.")
     print("Keep .lamp, .lamp-plan, .lamp-state and .lamp-family downloads, originals and settings separately.")
     print("Check the public recipient against the independent key record.", args.fingerprint)
     if input("After checking the drive, space, outage and recipient, type SAVE or Enter to cancel. ") != "SAVE":
@@ -206,7 +208,7 @@ def save(args, folder, volume, commit):
     else:
         backup.receipt(receipt, record, replace=False)
         print("Private receipt saved. Keep it separate. Verify the three copies with the recovery key.")
-    print("Copy offline .lamp, .lamp-plan, .lamp-state and .lamp-family files, originals and settings separately.")
+    print("Copy offline .lamp, .lamp-plan, .lamp-state and .lamp-family files, Office attempts, originals and settings separately.")
     return 0
 
 
@@ -248,7 +250,7 @@ def check_planner(planner, same_as, destination=None):
         print("Planner matched the selected private file exactly.")
     if destination is None:
         print("Three copies opened. No classroom was started, no volumes created and no planner saved.")
-        print("Recovery is still unconfirmed. Rehearse a restore and compare offline evidence and originals separately.")
+        print("Recovery is still unconfirmed. Rehearse a restore and compare offline evidence, Office files and originals separately.")
 
 
 def checked_workspace(args):

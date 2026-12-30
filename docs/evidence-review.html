@@ -422,7 +422,7 @@ function inRange(s) {
 }
 function preview() {
   const visible = child.samples.filter(inRange);
-  const selected = visible.filter(s=>s.picked && !s.draft);
+  const selected = visible.filter(s=>s.picked && !s.draft && s !== editing);
   const missing = selected.filter(s=>!s.resources.trim()).length;
   const drafts = visible.filter(s=>s.draft).length;
   const omitted = selected.filter(s=>!s.showObservation).length;
@@ -932,8 +932,15 @@ function render() {
     }
     const actions = node('div',undefined,'row');
     const label = s.title + ' · ' + formatDate(s.date);
-    if (!s.draft) item.querySelector('input').setAttribute('aria-label',label);
-    actions.append(button('Edit',label,()=>{
+    if (!s.draft) {
+      const choice = item.querySelector('input');
+      choice.setAttribute('aria-label',label);
+      choice.disabled = editing === s;
+      if (choice.disabled) item.append(node('p',
+        'Editing this sample. Choose Apply changes or Clear form in step 2 before selecting or copying it.', 'notice'));
+    }
+    if (editing === s) actions.append(button('Continue editing',label,()=>by('date').focus()));
+    else actions.append(button('Edit',label,()=>{
       if (!allowDiscard()) return;
       clearForm();
       editing = s;
@@ -951,7 +958,8 @@ function render() {
       s.picked = s.showObservation = s.includeCriteria = s.includePicture = false;
       render();
       by('date').focus();
-      status('Editing removes this sample from the print selection. Select it again after checking.');
+      status(s.draft ? 'Complete this private draft before selecting it for review.' :
+        'This sample is out of the review. Apply changes or clear the form before selecting or copying it.');
     }));
     if (!s.draft) actions.append(button('Another attempt',label,()=>{
       if (!allowDiscard()) return;
@@ -983,7 +991,7 @@ function render() {
       by('unselect').focus();
     }));
     item.append(detail,actions);
-    if (!s.draft) {
+    if (!s.draft && editing !== s) {
       // Reviewed transfers can include an individual mark in their activity description.
       if (actualSources.includes(s.link?.source) || ['App extract','Parent observation','Project photo'].includes(s.kind)) {
         item.append(node('small','This individual record belongs to one learner. Start shared drafts from a group activity instead.'));
@@ -1127,8 +1135,10 @@ by('sample').onsubmit = e => {
 };
 by('cancel').onclick = () => {
   if (!allowDiscard()) return;
+  const wasEditing = editing !== null;
   clearForm();
-  status('Form cleared.');
+  if (wasEditing) render();
+  status(wasEditing ? 'Form cleared. The earlier entry is unchanged.' : 'Form cleared.');
   by('date').focus();
 };
 by('detach').onclick = () => {

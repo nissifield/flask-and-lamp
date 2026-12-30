@@ -4,7 +4,8 @@ Use fictional records and a separate Linux account or test computer. A new folde
 
 | Which files do I have? | Where to start |
 | --- | --- |
-| **This RC6 source checkout** | [Set up or return to a classroom](parent-setup.md), or [try Office files offline](office-start.html) without installing a classroom. Track [RC6 setup checks](https://github.com/nissifield/flask-and-lamp/issues/226). |
+| **RC7 source checkout** | [Check all editable copies](recovery-check.md), [compare versions](upgrade.md) and [review the handover](pilot-review.md). See [RC7 checks and limits](https://github.com/nissifield/flask-and-lamp/issues/240). Use fictional records only. |
+| **[Family Preview RC6](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc6)** | [Set up or return to a classroom](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc6/docs/parent-setup.md), or try Office files offline with the guide in the RC6 folder without installing a classroom. Track [RC6 setup checks](https://github.com/nissifield/flask-and-lamp/issues/226). |
 | **[Family Preview RC5](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc5)** | [Try local Office files](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc5/docs/workspace.md) in the desktop planner. Keep each file separately. [RC5 checks](https://github.com/nissifield/flask-and-lamp/issues/225) apply to that version. |
 | **[Family Preview RC4](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc4)** | Public source for engineering review. The release notes supersede older RC3 links and private-review wording in that snapshot. Follow [the RC4 release decision](https://github.com/nissifield/flask-and-lamp/issues/213) and [pinned setup guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc4/docs/ubuntu-setup.md). |
 | **[RC3 archive](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc3)** | The [standalone family demo and videos](demo/README.md) show earlier screens. Use the [original RC3 review](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/release-candidate.md) and [release history](https://github.com/nissifield/flask-and-lamp/issues/32) for that version. |
@@ -30,7 +31,9 @@ The [planner](parent-planner.md#open-a-private-session) can run from an extracte
 
 ## Review an exact revision
 
-For **this RC6 checkout**, use the [Ubuntu guide](ubuntu-setup.md#get-the-project-folder) and the exact commit under review. Compare `git rev-parse HEAD` with that commit. Follow [the test handoff](handoff.md) for this revision. Keep the results separate from earlier releases.
+For **RC7**, follow the [Ubuntu guide](ubuntu-setup.md#get-the-project-folder). For a new test checkout, run `git clone --single-branch --branch family-preview-rc7 https://github.com/nissifield/flask-and-lamp.git lamp-rc7`. Compare `git -C lamp-rc7 rev-parse HEAD` with the full commit in the [RC7 release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc7). Stop if they differ. Follow [the test handoff](handoff.md) for this revision. Keep the results separate from earlier releases.
+
+For **RC6**, the [published source](https://github.com/nissifield/flask-and-lamp/tree/family-preview-rc6) is commit `2b5758f9c818408b8eb8838fc27c44914bfcb7a6`. Keep the original status list. RC6 cannot read a list with the new Office row. See [how to prepare for a return](upgrade.md).
 
 For **RC5**, the [published source](https://github.com/nissifield/flask-and-lamp/tree/family-preview-rc5) is commit `3ec7bf5279c2a87d30c4abd4bce43ef7727aefe5`. To inspect it in a separate folder, run `git clone --single-branch --branch family-preview-rc5 https://github.com/nissifield/flask-and-lamp.git lamp-rc5`. Check `git -C lamp-rc5 rev-parse HEAD` against that commit. The release checksum covers its inventory only. RC4 cannot reopen a plan with Office records.
 

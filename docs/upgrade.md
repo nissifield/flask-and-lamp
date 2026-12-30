@@ -3,6 +3,7 @@
 **Start with a copy.** Keep the current installation running while a helper compares [two Git checkouts](#compare-two-releases-without-stopping-the-classroom) or [two portable kits](#compare-two-portable-kits). These commands inspect the software. They do not install it or roll it back.
 
 1. [Check what an older planner can reopen](#know-the-one-way-step) before saving an Office record, new year, publisher collection, evidence transfer or paperwork preference.
+   If you use Office files or a backup checklist, [keep a way back to RC6](#keep-a-way-back-to-rc6).
 2. [Rehearse recovery](recovery-check.md) using fictional records. [Check the outage fits](#allow-time-to-turn-back) before asking to stop the classroom. Pausing the renewal worker can let temporary device rules expire.
 3. [Freeze the planner](#freeze-and-check-the-planner), then [check an isolated copy](#verify-on-the-copy-then-decide). Keep the earlier release and its matching records. [Stop and preserve both versions](#if-interrupted-or-reverting) if anything is missing.
 
@@ -21,6 +22,14 @@ These steps cover the development preview. Use the software and restore instruct
 | Plan from a different release | Check it separately | Check that exact reader on a copy |
 
 An earlier period has a start date and its own goals. Start dates increase. A new current period may have no goals yet. Opening the dashboard alone does not add these fields. Once saved, use matching planner, client assets, gateway and worker versions together. An old reader that cannot validate the file may also interrupt scheduled renewals. Never strip history, merge the goals by hand or submit an older browser tab’s stale plan.
+
+## Keep a way back to RC6
+
+Both the Git and portable kit checks flag changes to the status reader and recovery helper. They compare the software without opening your private checklist or documents.
+
+1. **Before switching**, keep your original [dated checklist](recovery.md#check-backup-dates) with your RC6 records. Use a separate private copy for this preview. A missing `office` row shows as **unknown** here. RC6 rejects the whole list if that row is present.
+2. **Check every editable file** even if the planner looks complete. Back up the original and every DOCX, XLSX or PPTX attempt separately. A fingerprint cannot restore a document. [Reopen and match each version](recovery.md#check-office-files) to the learner and attempt. Stop if one is missing or different.
+3. **If you go back**, use RC6 with its own snapshot and original checklist. Keep later files and notes separately. Repeat the Office checks by hand. The earlier 15 answers leave [row 16](recovery-check.md) unconfirmed. Mark it unused only if nobody used Office files.
 
 ## Decide whether to proceed
 
@@ -146,7 +155,7 @@ Retain the frozen copy unchanged. Record its location privately. Make an indepen
 | 3 | `--previous` found Office records, teaching periods, evidence links, paperwork preferences or collection metadata. Keep the current reader or recover its predecessor’s matching snapshot. |
 | 4 | `--same-as` found different plan bytes. Save both versions and account for every change before proceeding. |
 
-The helper reports no plan values. The `--previous` flag checks four known format changes. A pass still needs a test with the intended older reader. If `--same-as` also fails, the byte difference is reported first. It does not authenticate the backup or compare other files. Compare those separately. Never assume that a restored key or approval is still authorised.
+The helper reports no plan values. The `--previous` flag screens for older planner formats. It can flag Office records even though RC6 supports them. It does not check the separate dated checklist. Test the intended reader on a copy. If `--same-as` also fails, the byte difference is reported first. It does not authenticate the backup or compare other files. Compare those separately. Never assume that a restored key or approval is still authorised.
 
 ### Check for work saved after the backup
 

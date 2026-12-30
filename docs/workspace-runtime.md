@@ -4,6 +4,10 @@ This optional preview uses fictional accounts and files. It starts a temporary N
 
 **Before choosing an editor**, keep the original and work on a separate copy. In this trial a Word field lost its text restriction, chart bars disappeared and a slide title could be cut short. Reopen your copy in the original desktop app. Check the fields, chart bars and both slide titles. A save message or printed PDF cannot confirm that the editable file is intact. See [the compatibility checks](https://github.com/nissifield/flask-and-lamp/issues/227).
 
+**If a window disconnects, stop the trial.** After reconnecting, the editor showed “All changes saved” even though part of one person’s edit was missing in all three formats. For work you need to keep, use a separate copy in your desktop app.
+
+Wait until the terminal says **River and Garden are connected** before typing. After opening both editors, the trial gives both windows up to one minute to show two writers. If it cannot confirm both writers, or detects a connection loss during startup or editing, it stops both windows. A quick reconnect does not clear the warning. Check the terminal before starting again with a blank file. The trial cannot detect every stall or recover lost work.
+
 ## Prepare the lab once
 
 An administrator needs Linux on AMD64, local rootless Podman with memory and CPU limits, OpenSSL, NSS `certutil`, Python with venv, curl and a working sandboxed Chromium desktop. The automated print check also needs LibreOffice and Poppler's `pdftotext`. The three cached container images total about 4.6 GB on the test machine. Leave extra space for downloads, Chromium and temporary data. The editor and Files containers have 2400 MiB and 1200 MiB limits respectively. Allow additional memory for the browser, proxy and host. These figures describe the test, not a supported hardware minimum.
@@ -83,7 +87,21 @@ When editing slide titles, click outside the title and check both views before c
 
 `tests/workspace_revisions.py` uses the same isolated lab. For each of the three formats the browser tried to upload an edit while offline. The server copy stayed intact. The owner saved a separate edit. After reconnecting, a conditional upload from the old copy was refused. The test checked the new edition, removed the share, verified a separate private copy and restored the original using the [Nextcloud versions API](https://docs.nextcloud.com/server/stable/developer_manual/client_apis/WebDAV/versions.html). Both files matched byte for byte. The other two accounts could read neither.
 
-This checks file transfers on the pinned server. It does not test a broken connection halfway through typing in the live editor. The guided trial discards all edits. If either view disconnects, end the trial and restart with a blank file. In the separate desktop workflow keep each attempt in its own file. Reopen it to confirm your changes.
+This checks file transfers on the pinned server. A live editor handles keystrokes separately.
+
+### Test an interruption during typing
+
+First check the guided trial with `python3 -B tests/workspace_trial.py`. This simulates a disconnect during startup, a quick reconnect and a connection loss at the same time as a window closes. In a separate disposable lab, we stopped just the test editor while both writers were connected. Both windows closed, the file share was revoked and the guest still had no access. This check concerns the end of a trial. It cannot confirm the contents of a saved file.
+
+Use the prepared, isolated lab above. Run the normal two-writer check first. After it exits, run this separate test. It deliberately keeps the editors open after a disconnect to measure the underlying behaviour outside the guided trial.
+
+```sh
+python3 -B tests/workspace_interruption.py
+```
+
+One adult finishes an edit. The test disconnects the other browser during typing, allows a new connection, then closes both windows. It checks each person’s edit in the returned file, a copy reopened in LibreOffice and a PDF. It reports the save label separately. It exits unsuccessfully if either mark is incomplete or the socket does not reopen.
+
+**Known failure under [#227](https://github.com/nissifield/flask-and-lamp/issues/227).** The edit from the writer who stayed online survived. The interrupted edit was incomplete in the document, spreadsheet and slides. This test checks the final result. It cannot tell which keystrokes the editor accepted during the interruption. Keep this workflow out of family use.
 
 ### Check the planner without the workspace
 

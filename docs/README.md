@@ -1,6 +1,6 @@
 # Find the right Flask and Lamp guide
 
-**RC6 source preview.** Use invented records. For the quickest start, extract the whole source ZIP and open `docs/start-here.html` in your browser. GitHub shows the code for HTML pages. Open the local files to use them. [Match an earlier download to its guide](release-candidate.md).
+**RC7 source preview.** Use invented records. For the quickest start, extract the whole source ZIP and open `docs/start-here.html` in your browser. GitHub shows the code for HTML pages. Open the local files to use them. [Match an earlier download to its guide](release-candidate.md).
 
 | What would you like to do? | Start here |
 | --- | --- |

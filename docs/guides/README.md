@@ -1,6 +1,6 @@
 # Flask and Lamp guides
 
-**RC6 source preview.** Follow these guides with the files in this folder. If you have a different download, [find its matching guide](../release-candidate.md). GitHub links need internet.
+**RC7 source preview.** Follow these guides with the files in this folder. If you have a different download, [find its matching guide](../release-candidate.md). GitHub links need internet.
 
 **First visit?** Extract the whole folder, open `docs/start-here.html` in a browser and choose **Try a lesson on paper**. Use fictional details. The lessons, assessments and PDFs demonstrate the software. Families can choose general or Christian resources and bring their own materials.
 

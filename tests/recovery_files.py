@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from playwright.sync_api import expect, sync_playwright
 
 from evidence_review import download
-from recovery_example import fixture
+from recovery_example import OFFICE_FILES, compare_planner, fixture
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 LEARNERS = [("Alex", "Bridge", "Used a ruler"), ("Sam", "Drawing", "Explained a drawing")]
@@ -203,7 +203,7 @@ def file_check(browser, before, after, home):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     originals = [before / name for name in
                  ("Alex.lamp", "Sam.lamp", "span.png", "Alex.lamp-family", "original-week.txt",
-                  "Thursday.lamp-plan", "Review.lamp-state")]
+                  "Thursday.lamp-plan", "Review.lamp-state", *OFFICE_FILES)]
     page.select_option("#mode", "record")
     page.set_input_files("#files", originals)
     page.press("#run", "Enter")
@@ -245,9 +245,16 @@ def file_check(browser, before, after, home):
 
     copied = [after / name for name in reversed(names)]
     (after / "span.png").write_bytes((before / "span.png").read_bytes())
-    for missing in ("span.png", "Thursday.lamp-plan", "Review.lamp-state", "Alex.lamp-family"):
+    for missing in ("span.png", "Thursday.lamp-plan", "Review.lamp-state", "Alex.lamp-family", *OFFICE_FILES):
         check([path for path in copied if path.name != missing])
-        expect(status).to_contain_text("rows · " + str(names.index(missing) + 1))
+        expect(status).to_contain_text("rows · " + str(names.index(missing) + 1) + ".")
+    # An old copy renamed to the expected later filename must also fail.
+    first, later = OFFICE_FILES
+    (after / later).write_bytes((after / first).read_bytes())
+    check(copied)
+    expect(status).to_contain_text("rows · " + str(names.index(later) + 1) + ".")
+    expect(status).to_contain_text("Unmatched files · 1")
+    (after / later).write_bytes((before / later).read_bytes())
     check(copied, "All selected files match")
     # An unrelated item, an earlier copy and swapped names all fail.
     extra = after / "other.txt"
@@ -286,15 +293,16 @@ def rehearse(browser, home):
     portfolio(browser, before / "Alex.lamp-family", after / "Alex.lamp-family")
     save_samples(open_page(browser, "evidence-review.html"), before)
     save_worksheets(browser, before)
-    fixture(home / "planner")
+    fixture(home / "planner", office_files=before)
     (before / "original-week.txt").write_bytes((home / "planner/original-week.txt").read_bytes())
     frozen = {p.name: p.read_bytes() for p in before.iterdir()}
-    for name in ("Alex.lamp", "Sam.lamp", "original-week.txt", "Thursday.lamp-plan", "Review.lamp-state"):
+    for name in ("Alex.lamp", "Sam.lamp", "original-week.txt", "Thursday.lamp-plan", "Review.lamp-state", *OFFICE_FILES):
         (after / name).write_bytes(frozen[name])
     compare_samples(open_page(browser, "evidence-review.html"), after)
     compare_worksheets(browser, after)
     drawing = after / "span.png"
     file_check(browser, before, after, home)
+    compare_planner(home / "planner/plan.json", after / "original-week.txt", office_files=after)
     page = browser.new_page(offline=True)
     page.goto(drawing.as_uri())
     assert page.locator("img").evaluate("img => img.naturalWidth === 240 && img.naturalHeight === 100")
@@ -307,4 +315,4 @@ if __name__ == "__main__":
         browser = getattr(driver, os.environ.get("LAMP_BROWSER", "chromium")).launch()
         rehearse(browser, Path(work))
         browser.close()
-    print("Two learner copies, portfolio, plan, worksheets, picture, original and file receipt checked offline")
+    print("Two learner copies, portfolio, plan, worksheets, originals, both Office attempts and file receipt checked offline")

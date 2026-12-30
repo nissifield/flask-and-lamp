@@ -29,6 +29,19 @@ PARTS = {
 }
 
 
+def edit_document(blank, revision):
+    """Stand in for an offline editor for the fictional planner and recovery attempts."""
+    output = BytesIO()
+    with ZipFile(BytesIO(blank)) as source, ZipFile(output, "w") as target:
+        for part in source.infolist():
+            data = source.read(part)
+            if part.filename == "word/document.xml":
+                assert b"<w:p/>" in data
+                data = data.replace(b"<w:p/>", b"<w:p><w:r><w:t>" + revision + b"</w:t></w:r></w:p>")
+            target.writestr(part, data)
+    return output.getvalue()
+
+
 def check_package(content, ext):
     with ZipFile(BytesIO(content)) as archive:
         names = archive.namelist()

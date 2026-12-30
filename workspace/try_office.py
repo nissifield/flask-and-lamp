@@ -89,17 +89,60 @@ def ports_available():
         return False
 
 
-def wait_for_finish(pages):
+class EditorConnection:
+    """Observe the local editor connection without reading messages or changing routing."""
+
+    def __init__(self, page, origin):
+        self.opened = False
+        self.lost = False
+        self.endpoint = origin.replace("https:", "wss:") + "/"
+        page.on("websocket", self.observe)
+
+    def observe(self, channel):
+        if channel.url.startswith(self.endpoint):
+            self.opened = True
+            channel.on("close", self.interrupted)
+            channel.on("socketerror", self.interrupted)
+
+    def interrupted(self, *_):
+        # A new connection cannot confirm which keystrokes survived.
+        self.lost = True
+
+
+def writers_ready(pages, connections):
+    """Keep watching both sockets while the two participant counts settle."""
+    counts = [page.frame_locator("iframe").locator(".btn-users").filter(
+        has_text=re.compile(r"^\s*2\s*$")).first for page in pages]
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        if any(c.lost for c in connections) or any(p.is_closed() for p in pages):
+            return False
+        if all(count.is_visible() for count in counts):
+            return not any(c.lost for c in connections)
+        pages[0].wait_for_timeout(200)
+    return False
+
+
+def wait_for_finish(pages, connections):
+    if (len(connections) != 2 or not all(c.opened and not c.lost for c in connections)
+            or any(p.is_closed() for p in pages)):
+        return False
     print("River and Garden are connected. Use fictional text only. Try typing in each window.")
-    print("Press Enter here to discard this session. It also ends when a window closes or after 15 minutes.",
-          flush=True)
+    print("Press Enter here to discard this session. It also ends on a detected disconnect, "
+          "window close or after 15 minutes.", flush=True)
     deadline = time.monotonic() + 900
-    while time.monotonic() < deadline and not any(p.is_closed() for p in pages):
+    while not any(p.is_closed() for p in pages):
+        if any(c.lost for c in connections):
+            return False
+        if time.monotonic() >= deadline:
+            break
         if select.select([sys.stdin], [], [], 0)[0]:
             sys.stdin.readline()
             break
         # Pump Playwright events while serving the two restricted browser contexts.
         pages[0].wait_for_timeout(200)
+    # A window close and a socket error can arrive in the same event batch.
+    return not any(c.lost for c in connections)
 
 
 def open_pair(session, client, suffix):
@@ -109,25 +152,33 @@ def open_pair(session, client, suffix):
     if session.dav("GET", name, "garden")[0] != 404 or session.dav("GET", name, "guest")[0] != 404:
         raise RuntimeError("The trial file is not private")
     grant = session.share(name)
-    pages = []
-    try:
-        for adult in ("river", "garden"):
-            page = reader(client, session, adult)
-            pages.append(page)
-            editor(session, page, adult, name)
-        for page in pages:
-            participants = page.frame_locator("iframe").locator(".btn-users")
-            participants.filter(has_text=re.compile(r"^\s*2\s*$")).first.wait_for(timeout=60000)
-        if session.dav("GET", name, "guest")[0] != 404:
-            raise RuntimeError("The trial file was shared with an unrelated account")
-        wait_for_finish(pages)
-    finally:
-        for page in pages:
-            if not page.is_closed():
-                page.context.close()
+
+    def revoke():
         session.revoke(grant)
         if session.dav("GET", name, "garden")[0] != 404:
             raise RuntimeError("Could not confirm share removal")
+
+    pages = []
+    connections = []
+    with ExitStack() as cleanup:
+        # Attempt both context closures and revocation even if one browser fails.
+        cleanup.callback(revoke)
+        adults = ("river", "garden")
+        # Finish both sign-ins before opening either editor connection.
+        for adult in adults:
+            page = reader(client, session, adult)
+            cleanup.callback(page.context.close)
+            pages.append(page)
+        for adult, page in zip(adults, pages):
+            if any(c.lost for c in connections) or any(p.is_closed() for p in pages):
+                return False
+            connections.append(EditorConnection(page, session.office))
+            editor(session, page, adult, name)
+        if not writers_ready(pages, connections):
+            return False
+        if session.dav("GET", name, "guest")[0] != 404:
+            raise RuntimeError("The trial file was shared with an unrelated account")
+        return wait_for_finish(pages, connections)
 
 
 def cancel(_signal, _frame):
@@ -153,6 +204,10 @@ def main():
         return 0
     print("Only on an isolated test computer. Two temporary local windows will share a blank", args.suffix.upper())
     print("All edits are discarded. Never upload a real file or enter personal details.")
+    print("Wait for the terminal to confirm both writers before typing.")
+    print("A detected connection loss ends both test windows, even during startup.")
+    print("If a window disconnects, stop the trial. It may say “All changes saved” even if edits are missing.")
+    print("For work you need to keep, edit a separate copy in your desktop app and reopen it to check.")
     print("Uses loopback HTTPS ports 18443 and 19443. Stop the trial to remove its containers and accounts.")
     if not sys.stdin.isatty() or input("Type TRY to start, or press Enter to cancel. ").strip() != "TRY":
         print("Cancelled. Nothing started.")
@@ -165,7 +220,11 @@ def main():
         signal.signal(sig, cancel)
     print("Starting local Files and the editor. Checking the connector, permissions and both connections…", flush=True)
     with lab.running() as session, browser_for(session, headless=False) as client:
-        open_pair(session, client, args.suffix)
+        finished = open_pair(session, client, args.suffix)
+    if not finished:
+        print("Trial stopped. An editor connection was lost or could not be confirmed.")
+        print("Edits may be incomplete. The temporary workspace was removed. Start again with a blank file.")
+        return 1
     print("Trial ended. The temporary workspace was removed.")
     return 0
 
@@ -177,4 +236,4 @@ if __name__ == "__main__":
         sys.exit("Trial interrupted. Check for leftover trial containers as described in " + GUIDE)
     except Exception:
         # Do not print browser requests, credentials, launch links or local paths.
-        sys.exit("Trial stopped. Check the local display, cache, free ports and cleanup steps in " + GUIDE)
+        sys.exit("Trial stopped. Edits may be incomplete. Check the local display, cache, free ports and cleanup steps in " + GUIDE)

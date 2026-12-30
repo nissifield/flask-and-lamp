@@ -1,7 +1,6 @@
 """Follow the offline family guide with a clean planner and two fictional documents."""
 from datetime import date
 from hashlib import sha256
-from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -9,10 +8,10 @@ import re
 import shutil
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
-from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
 
+from office_blanks import edit_document
 from parent import ROOT, start
 
 
@@ -58,19 +57,6 @@ def guide(browser, folder, engine):
     assert page.url == copy.as_uri() + "#return"
     assert all(url.partition("#")[0] == copy.as_uri() for url in requests)
     page.close()
-
-
-def edit(blank, revision):
-    # Stand in for an offline editor. Keep the downloaded package and home directory disposable.
-    output = BytesIO()
-    with ZipFile(BytesIO(blank)) as source, ZipFile(output, "w") as target:
-        for name in source.namelist():
-            data = source.read(name)
-            if name == "word/document.xml":
-                assert b"<w:p/>" in data
-                data = data.replace(b"<w:p/>", b"<w:p><w:r><w:t>" + revision + b"</w:t></w:r></w:p>")
-            target.writestr(name, data)
-    return output.getvalue()
 
 
 def walkthrough(browser, home):
@@ -121,7 +107,7 @@ def walkthrough(browser, home):
         with page.expect_download() as download:
             page.get_by_role("link", name="Document (.docx)", exact=True).press("Enter")
         blank = download.value.path().read_bytes()
-        attempts = [edit(blank, b"private draft"), edit(blank, b"private revision")]
+        attempts = [edit_document(blank, b"private draft"), edit_document(blank, b"private revision")]
         state = page.locator("#office-state")
         for i, data in enumerate(attempts, 1):
             if i == 2:

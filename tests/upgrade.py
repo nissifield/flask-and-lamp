@@ -250,7 +250,7 @@ def check_host(work):
     old.mkdir()
     git(old, "init", "-q")
     for name in ("parent/plans.py", "docs/evidence-review.html", "compose.https.yaml",
-                 "Caddyfile", "classroom/certificate.py"):
+                 "Caddyfile", "classroom/certificate.py", "classroom/family_status.py"):
         (old / name).parent.mkdir(exist_ok=True)
         (old / name).write_text("private-marker")
     shutil.copyfile(ROOT / "compose.yaml", old / "compose.yaml")
@@ -286,6 +286,8 @@ def check_host(work):
     assert installed in log and target in log and "Offline evidence organiser · same tracked files" in log
     assert "Plans and portfolio forms · changed" in log
     assert "Classroom and HTTPS setup · changed" in log  # New upgrade helper only.
+    assert "Status reader changed" not in log and "Recovery helper changed" not in log
+    assert "each editable Office attempt separately" in log
     assert "Other tracked files · changed" in log
     assert "Image pins match" in log and "Outage time not checked" in log
     assert "plan.json" in log and ".lamp-family" in log and "original certificate" in log
@@ -312,6 +314,16 @@ def check_host(work):
     (old / "private-marker").touch()
     run("clean, complete")
     (old / "private-marker").unlink()
+    # A changed status reader and a newly available recovery helper matter
+    # independently, even when the planner and images do not change again.
+    (new / "classroom/family_status.py").write_text("changed")
+    status = run("Status reader changed", revision=commit(new), success=True)
+    assert "RC6 and earlier reject the whole checklist" in status and "'office'" in status
+    assert "Recovery helper changed" not in status
+    shutil.copyfile(old / "classroom/family_status.py", new / "classroom/family_status.py")
+    (new / "classroom/family_restore.py").write_text("private-marker")
+    restore = run("Recovery helper changed", revision=commit(new), success=True)
+    assert "15-answer sheet" in restore and "Status reader changed" not in restore
     compose = new / "compose.yaml"
     source = compose.read_text()
     pin = source.split("@sha256:")[1][:64]

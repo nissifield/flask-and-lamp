@@ -113,6 +113,19 @@ def check_window(minutes):
           "after stopping. Turn back sooner if a check fails.")
 
 
+def compare_recovery(before, after):
+    # Compare verified file identities only. Never open a family's checklist or
+    # import a reader from the other checkout or kit.
+    status = "classroom/family_status.py"
+    restore = "classroom/family_restore.py"
+    if before.get(status) != after.get(status):
+        print("Status reader changed. Keep a separate dated checklist for each version.")
+        print("RC6 and earlier reject the whole checklist if it includes the 'office' row.")
+    if before.get(restore) != after.get(restore):
+        print("Recovery helper changed. Use each backup's original software and repeat the checks.")
+        print("An older 15-answer sheet leaves the Office check unanswered in this preview.")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--current", required=True, type=Path, help="current trusted checkout or extracted kit folder")
@@ -176,9 +189,11 @@ def main(argv=None):
     unchanged = "· same packaged files" if args.current_kit else "· same tracked files"
     for title in before:
         print(title, "· changed, rehearse before switching" if before[title] != after[title] else unchanged)
+    compare_recovery(before["Classroom and HTTPS setup"], after["Classroom and HTTPS setup"])
     print("Source comparison complete. Compatibility, running images and backups remain unverified.")
     print("Pause here. Back up the classroom, certificate and planner. Rehearse an isolated restore.")
     print("Check the original certificate, learner login and lesson result. Compare plan.json with the frozen copy.")
+    print("Back up and reopen each editable Office attempt separately. The planner cannot restore the files.")
     print("Keep .lamp, .lamp-plan, .lamp-state, .lamp-family, originals and settings separately. Try older files on copies.")
     print("Older readers can reject newer records. Roll back with the previous release and matching data.")
     print("Do not switch versions until recovery checks pass and the owner confirms the outage. See docs/upgrade.md.")

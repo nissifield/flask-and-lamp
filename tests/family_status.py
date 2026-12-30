@@ -81,6 +81,7 @@ class Report(unittest.TestCase):
         self.assertIn("(.lamp-family) · unknown", text)
         self.assertIn("(.lamp-plan) · unknown", text)
         self.assertIn("referenced files · missing", text)
+        self.assertIn("Editable Office files for every attempt · unknown", text)
         self.assertIn(f"Last full restore test · {self.now.date()}", text)
         self.client.assert_called_once_with("127.0.0.1", 8765, timeout=3)
         for command in self.probe.call_args_list:
@@ -165,11 +166,12 @@ class Report(unittest.TestCase):
         self.assertIn("Receipt unavailable", self.report("--receipt", str(inside), expected=1))
 
     def test_separate_draft_inventory(self):
-        self.notes.write_text("subjects unused\nworksheets partial\nportfolios missing\nplans 2001-04-05\n")
+        self.notes.write_text("subjects unused\nworksheets partial\nportfolios missing\noffice partial\nplans 2001-04-05\n")
         text = self.report()
         self.assertIn("(.lamp-plan) · unused", text)
         self.assertIn("(.lamp-state) · partial", text)
         self.assertIn("(.lamp-family) · missing", text)
+        self.assertIn("Editable Office files for every attempt · partial", text)
         self.assertIn("Standalone plans · 2001-04-05 · stale", text)
 
     def test_certificate_failure_old_file_and_stopped_planner(self):

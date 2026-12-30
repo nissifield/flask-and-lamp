@@ -1,15 +1,34 @@
 """Fictional records for the comparison in docs/recovery-check.md."""
 from datetime import date, timedelta
+from hashlib import sha256
 import json
 from pathlib import Path
 import sys
+from xml.etree import ElementTree
+from zipfile import ZipFile
+
+from office_blanks import edit_document
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "parent"))
+from office import DOWNLOADS
 from plans import validate
 from storage import save
 
+OFFICE_FILES = ("Try 1.docx", "Try 2.docx")
 
-def fixture(folder):
+
+def office_attempts(folder, template):
+    """Edit two copies of the blank test document outside the planner."""
+    blank = DOWNLOADS["/office/blank.docx"][2]()
+    for filename, text in zip(OFFICE_FILES, (b"Draft A", b"Draft B")):
+        path = folder / filename
+        with path.open("xb") as target:
+            target.write(edit_document(blank, text))
+        yield dict(template, ref=path.stem, kind="Office file",
+                   office={"format": "docx", "sha256": sha256(path.read_bytes()).hexdigest()})
+
+
+def fixture(folder, *, office_files=None):
     folder.mkdir(mode=0o700)
     first = dict(ref="Sketch A", date="2026-03-05", kind="Paper", status="Attempted", score=None,
                  feedback="", note="", next="", role="Parent", followup="")
@@ -36,11 +55,14 @@ def fixture(folder):
 
     bridge.update(day=3, done=True)
     alex["goals"][0]["records"] = [first, second]
+    # Older releases used by upgrade tests may only understand the paper attempts.
+    if office_files is not None:
+        alex["goals"][0]["records"].extend(office_attempts(office_files, first))
     save(folder / "plan.json", validate(plan))
-    compare_planner(folder / "plan.json", folder / "original-week.txt")
+    compare_planner(folder / "plan.json", folder / "original-week.txt", office_files=office_files)
 
 
-def compare_planner(path, original):
+def compare_planner(path, original, *, office_files=None):
     """Compare opened values against the sheet, independently of the source bytes."""
     plan = validate(json.loads(path.read_bytes()))
     alex, sam = plan["people"]
@@ -53,5 +75,17 @@ def compare_planner(path, original):
     start = date.fromisoformat(week["start"])
     assert [(t["task"], t["name"], (start + timedelta(days=t["day"])).isoformat(), t["done"])
             for t in week["tasks"]] == [("Bridge", "Alex", "2026-03-05", True), ("Walk", "", "2026-03-06", False)]
-    assert [(r["ref"], r["date"], r["kind"], r["note"]) for r in alex["goals"][0]["records"]] == [
+    records = alex["goals"][0]["records"]
+    assert [(r["ref"], r["date"], r["kind"], r["note"]) for r in records[:2]] == [
         ("Sketch A", "2026-03-05", "Paper", ""), ("Sketch B", "2026-03-06", "Paper", "Blue folder")]
+    if office_files is None:
+        assert len(records) == 2
+        return
+    assert len(records) == 4
+    for record, name, text in zip(records[2:], OFFICE_FILES, ("Draft A", "Draft B")):
+        document = office_files / name
+        assert record["ref"] == document.stem and record["kind"] == "Office file"
+        assert record["office"] == {"format": "docx", "sha256": sha256(document.read_bytes()).hexdigest()}
+        with ZipFile(document) as package:
+            root = ElementTree.fromstring(package.read("word/document.xml"))
+            assert "".join(root.itertext()) == text
