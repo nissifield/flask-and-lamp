@@ -67,6 +67,7 @@ result=$(device shell am instrument -w "$name/org.flaskandlamp.parent.ParentScre
 echo "$result"
 grep -Fq 'orientation_checks=passed' <<<"$result"
 grep -Fq 'paperwork_checks=passed' <<<"$result"
+grep -Fq 'milestone_checks=passed' <<<"$result"
 grep -Fq 'portfolio_checks=passed' <<<"$result"
 grep -Fq 'parent_checks=passed' <<<"$result"
 grep -Fq 'INSTRUMENTATION_CODE: -1' <<<"$result"

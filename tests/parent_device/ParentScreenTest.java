@@ -124,7 +124,9 @@ public final class ParentScreenTest extends Instrumentation {
                 "if (!find('teach-from-goals').offsetWidth) return false;" +
                 "find('teach-from-goals').click();" +
                 "const choices = find('teach-choices');" +
-                "return document.activeElement === find('teach-start') && find('teach-for').textContent.includes('Ari') && " +
+                "return document.activeElement === find('teach-start') && find('teach-setup').open && " +
+                "find('teach-start').offsetWidth && find('teach-start').checkVisibility?.() !== false && " +
+                "find('teach-for').textContent.includes('Ari') && " +
                 "choices.querySelectorAll('input').length === 1 && !choices.querySelector('input').checked && " +
                 "choices.textContent.includes('Practice') && !/EarlierA|FinishedA|SiblingB/.test(choices.textContent);" +
                 "})()")) throw new AssertionError();
@@ -229,8 +231,8 @@ public final class ParentScreenTest extends Instrumentation {
             paperwork();
             result.putString("paperwork_checks", "passed");
             milestoneWeek();
-            portfolio();
             result.putString("milestone_checks", "passed");
+            portfolio();
             result.putString("portfolio_checks", "passed");
             stage = "sign out";
             runOnMainSync(() -> view.evaluateJavascript("document.getElementById('logout').click()", null));

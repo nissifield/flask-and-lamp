@@ -216,6 +216,20 @@ const learningWeek = (() => {
   function readWindows(days) {
     return Object.fromEntries(days.map(i => [i,get('window-' + i).value]).filter(([,value]) => value));
   }
+  function revealWeek() {
+    const panel = el('week-panel');
+    // Android WebView can keep the contents of an open details element hidden
+    // after rotation. Reattach the same controls so drafts and listeners survive.
+    if (panel.open && panel.checkVisibility?.() && !get('setup').checkVisibility()) {
+      const active = document.activeElement;
+      panel.replaceWith(panel);
+      if (panel.contains(active)) active.focus();
+    }
+  }
+  function focusStart() {
+    revealWeek();
+    get('start').focus();
+  }
   function setDates(start) {
     const sheet = plan.week;
     get('start').value = start || sheet?.start || today();
@@ -873,7 +887,7 @@ const learningWeek = (() => {
       el('week-panel').open = get('setup').open = true;
       get('template').value = 'milestones';
       showDays();
-      get('start').focus();
+      focusStart();
     };
     get('apply').onclick = () => {
       if (!preview) return;
@@ -953,6 +967,7 @@ const learningWeek = (() => {
       draw();
     };
     el('week-panel').ontoggle = event => {
+      if (event.target.open) revealWeek();
       if (event.target.isConnected && !event.target.open) note('');
     };
     get('save').onclick = () => download('family-week.txt',
@@ -1024,7 +1039,7 @@ const learningWeek = (() => {
     else {
       el('teach-setup').open=true;
       note('Save a week first. Then check the activity and choose Add to week.');
-      get('start').focus();
+      focusStart();
     }
   }
   function previewPractice(start, goals, minutes) {
@@ -1037,7 +1052,7 @@ const learningWeek = (() => {
     el('week-panel').open = get('setup').open = true;
     setDates(start);
     prepare();
-    get('start').focus();
+    focusStart();
   }
   function clear() { clearDay(); undo=preview=roster=offered=packDraft=practice=milestones=null; }
   const goalsByTerm = new Map();
