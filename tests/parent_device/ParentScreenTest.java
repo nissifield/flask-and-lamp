@@ -158,8 +158,27 @@ public final class ParentScreenTest extends Instrumentation {
                 "edit(materials,'PencilA');" +
                 "if (!save.hidden || preview.textContent) return false;" +
                 "button.click();" +
-                "if (save.hidden || !preview.textContent.includes('PencilA') || preview.textContent.includes('RulerA') || " +
-                "document.documentElement.scrollWidth > innerWidth) return false;" +
+                "return !save.hidden && preview.textContent.includes('PencilA') && !preview.textContent.includes('RulerA') && " +
+                "document.documentElement.scrollWidth <= innerWidth;" +
+                "})()")) throw new AssertionError();
+        stage = "reopen the week with the edited proposal";
+        if (!check("(() => { document.querySelector('#week-panel > summary').click();" +
+                "return !document.querySelector('#week-panel').open; })()")) throw new AssertionError();
+        if (!check("(() => { document.querySelector('#week-panel > summary').click();" +
+                "return document.querySelector('#week-panel').open; })()")) throw new AssertionError();
+        long end = SystemClock.uptimeMillis() + 3000;
+        while (!check("document.querySelector('#teach-start').checkVisibility?.() !== false && " +
+                "document.querySelector('#teach-start').offsetWidth > 0")) {
+            if (SystemClock.uptimeMillis() >= end) throw new AssertionError();
+            SystemClock.sleep(100);
+        }
+        if (!check("(() => {" +
+                "const pick = selector => document.querySelector(selector);" +
+                "const preview = pick('#teach-preview'), save = pick('#teach-apply');" +
+                "if (pick('#teach-start').value !== '2028-12-10' || pick('#teach-slots select').value !== '1' || " +
+                "pick('#teach-slots input[type=time]').value !== '11:00' || " +
+                "pick('#teach-slots input:not([type=time])').value !== 'PencilA' || " +
+                "save.hidden || !preview.textContent.includes('PencilA')) return false;" +
                 "pick('#teach-choices input').click();" +
                 "return save.hidden && !preview.textContent && !pick('#teach-slots fieldset');" +
                 "})()")) throw new AssertionError();
