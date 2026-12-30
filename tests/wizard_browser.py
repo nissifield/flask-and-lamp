@@ -53,6 +53,11 @@ def wizard_page(browser, *, offline=False, shortcut=False):
         try:
             page.goto("http://" + server.address + "/#" + server.key)
             assert server.key not in page.url
+            main = page.get_by_role("main")
+            expect(main).to_have_count(1)
+            expect(page.get_by_role("banner")).to_have_count(1)
+            for area in ("heading", "intro", "setup-flow", "help", "finish"):
+                expect(main.locator("#" + area)).to_have_count(1)
             yield page
         finally:
             page.close()
@@ -98,6 +103,7 @@ def workspace(page, values):
     page.locator("#office summary").press("Enter")
     expect(page.locator("#office")).to_contain_text("Adults only")
     expect(page.locator("#office")).to_contain_text("Keep your original file unchanged")
+    expect(page.locator("#office")).to_contain_text("check form fields, chart bars and slide titles")
     with page.expect_popup() as popup:
         page.locator("#office-guide a").press("Enter")
     guide = popup.value
