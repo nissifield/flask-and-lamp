@@ -162,8 +162,19 @@ def check(page, root):
         text = transfer.value.path().read_text()
         assert 'Ari' in text and 'Measure rain' in text
         assert not any(word in text for word in ('ph-school', 'Australia', 'Philippines', 'au-vic'))
+        # Changing paperwork preferences kept Ari's draft. Cancelling the
+        # profile switch must preserve both that draft and the saved override.
+        before = file.read_bytes()
+        page.once('dialog', lambda dialog: dialog.dismiss())
+        page.locator('#people button').last.press('Enter')
+        expect(active).to_contain_text('Ari · Philippines')
+        expect(page.locator('#task')).to_have_value('A private draft')
+        assert file.read_bytes() == before
+        page.once('dialog', lambda dialog: dialog.accept())
         page.locator('#people button').last.press('Enter')
         expect(active).to_contain_text('Lou · Australia · Victoria')
+        expect(page.locator('#task')).to_have_value('')
+        assert file.read_bytes() == before
         expect(page.locator('#paperwork-links a')).to_have_count(0)
         expect(page.locator('#paperwork-source-note')).to_contain_text('Offline kit')
         expect(individual).to_have_value('')
