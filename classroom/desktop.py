@@ -90,7 +90,9 @@ def label(text, *, title=False):
 class Window(Gtk.Window):
     def __init__(self):
         super().__init__(title="Flask and Lamp")
-        self.set_default_size(586, 650)
+        monitor = self.get_display().get_primary_monitor() or self.get_display().get_monitor(0)
+        bounds = monitor.get_workarea()
+        self.set_default_size(min(586, bounds.width - 32), min(650, max(240, bounds.height - 90)))
         self.connect("delete-event", self.on_close)
         self.connect("key-press-event", self.on_key)
         self.busy = False
@@ -155,8 +157,10 @@ class Window(Gtk.Window):
         self.button(manage, "repair", "Check and repair")
         panel.add(label("Repair checks and starts the original services only. Close Firefox before stopping. "
                         "Closing this launcher leaves running classrooms available on this computer."))
-        self.show_all()
+        # Hide unavailable choices before sizing the window on a zoomed desktop.
+        view.show_all()
         self.idle()
+        self.show()
 
     def button(self, row, action, text, primary=False):
         item = Gtk.Button.new_with_label(text)

@@ -31,6 +31,20 @@ class DesktopTest(unittest.TestCase):
         self.window = self.d.Window()
         self.addCleanup(self.window.destroy)
 
+    def test_launcher_fits_desktop_and_scrolls_at_high_zoom(self):
+        w = self.window
+        monitor = w.get_display().get_primary_monitor() or w.get_display().get_monitor(0)
+        bounds = monitor.get_workarea()
+        for details in (False, True):
+            if details:
+                w.update({role: "fixture-" + role for role in self.d.demo.ROLES})
+            while self.d.Gtk.events_pending():
+                self.d.Gtk.main_iteration()
+            width, height = w.get_size()
+            self.assertLessEqual(width, bounds.width)
+            self.assertLessEqual(height, bounds.height)
+            self.assertEqual(w.get_child().get_policy()[1], self.d.Gtk.PolicyType.AUTOMATIC)
+
     def test_blank_and_return_options(self):
         w = self.window
         self.assertTrue(w.actions["new"].get_visible())
