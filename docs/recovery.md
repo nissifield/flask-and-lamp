@@ -207,7 +207,9 @@ Stop on any failed check, a browser warning or an unexpected first-time setup pa
 
 1. On the replacement computer, create a fresh [School profile](first-run.md#trust-this-classroom). Leave the old browser profile and its trust database behind. Import the saved public certificate only after matching its entire fingerprint with your original record.
 2. Sign in as the fictional learner and open a completed lesson and book. Sign out, then check the saved score as the coach.
-3. Use [the planner rehearsal](upgrade.md#verify-on-the-copy-then-decide) with a copy in a clean, separate account. Reopen offline files and originals separately. [Check each Office attempt](#check-office-files). Compare each item with your private list. The checklist takes yes or no answers only.
+3. Use [the planner rehearsal](upgrade.md#verify-on-the-copy-then-decide) with a copy in a clean, separate account. Reopen offline files and originals separately. [Check each Office attempt](#check-office-files). Compare each item with your private list. In the downloaded folder, open [the offline checklist](recovery-check.html) to mark and print the results. The page forgets them when you leave. Stop if anything is missing, different or unchecked.
+
+Alternatively, use the terminal checklist. It takes yes or no answers only.
 
 ```sh
 python3 -B classroom/family_restore.py compare

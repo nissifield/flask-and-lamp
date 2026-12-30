@@ -1,5 +1,9 @@
 # Show one lesson to an educator
 
+**RC8 adult testing.** Use invented details. You can try the lesson, print a copy and review the family example without a classroom or account. If an entry needs changing, the editor opens at that field. The learning goal and instructions each save as one paragraph. Put each material and question on its own line.
+
+When finished, save any files you need, choose **End session** and check Downloads on shared computers. [Give feedback](guides/feedback.md) with the version, the step you tried and what happened. Leave out names, screenshots and work samples.
+
 Use the walkthrough from the same [source folder](release-candidate.md#start-with-a-lesson) as the demonstration. For the earlier standalone RC3 download, use the [archived walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/educator-demo.md).
 
 [Open the offline demonstration](educator-demo.html) in a desktop browser. In a ZIP, extract the whole folder first. Use invented records and keep the browser window private. No installation, classroom account or internet connection is needed for the demonstration. Following an official link needs internet.

@@ -46,6 +46,34 @@ def run(page):
     assert lesson['lessons'] == example['lessons'][:1]
     assert lesson['rights'] == example['rights']
     press(page, '#editor summary')
+    title = page.locator('#title').input_value()
+    for field, bad_value, error in (
+        ('publisher', '', 'Enter the publisher'),
+        ('unit', 'Family lesson', 'Start with a lowercase letter'),
+        ('edition', '1.2', 'Use three numbers'),
+        ('objective', 'https://example.invalid', 'plain text'),
+        ('materials', 'pencil\n' + 'a' * 201, 'Check item 2'),
+        ('assessment', '\n'.join(['question'] * 26), 'at most 25'),
+        ('rights', '', 'permission to share'),
+    ):
+        control = page.locator('#' + field)
+        original = control.input_value()
+        control.fill(bad_value)
+        press(page, '#editor summary')
+        press(page, '#export')
+        expect(control).to_be_focused()
+        expect(control).to_be_in_viewport()
+        expect(control).to_have_attribute('aria-invalid', 'true')
+        expect(page.locator('#lessonProblem')).to_contain_text(error)
+        expect(control).to_have_accessible_description(page.locator('#lessonProblem').inner_text())
+        expect(page.locator('#title')).to_have_value(title)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        control.fill(original)
+        expect(page.locator('#lessonProblem,[aria-invalid]')).to_have_count(0)
+    page.fill('#objective', 'Compare the first attempt.\nCheck both attempts.')
+    exported = provider.loads(downloaded(page, '#export'))
+    assert exported['lessons'][0]['objective'] == 'Compare the first attempt. Check both attempts.'
+    page.fill('#objective', lesson['lessons'][0]['objective'])
     page.fill('#title', 'Example revision')
     downloaded(page, '#export')
     assert warns_before_leaving(page)
@@ -213,6 +241,14 @@ def run(page):
     page.check('[value=alias]')
     second = downloaded(page, '#text')
     assert b'Second learner' in second and b'First' not in second
+    with page.expect_popup() as opened:
+        press(page, 'a[href="guides/feedback.html"]')
+    feedback = opened.value
+    expect(feedback.locator('main')).to_contain_text('GitHub posts are public')
+    assert feedback.evaluate('window.opener === null')
+    assert 'Second learner' not in feedback.content()
+    feedback.close()
+    expect(page.locator('#alias')).to_have_value('Second learner')
     assert not errors, errors
 
 

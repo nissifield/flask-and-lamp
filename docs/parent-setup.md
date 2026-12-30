@@ -32,7 +32,9 @@ Check the result before you sign in.
 
 [Compare the fingerprint](first-run.md#trust-this-classroom) in the original School profile. A matching trusted certificate needs no new import. Confirm the match before opening the classroom. Stop if the certificate changed or the browser warns you. Sign in only through School, even if setup opened elsewhere.
 
-If you deliberately paused the classroom, have the owner [restart the existing containers](first-run.md#return-or-recover). Reopen the launcher and check a known lesson or result. If the stop was unexpected, keep both data volumes and ask the owner to investigate before restarting. The shortcut does not run at login.
+**Setup paused?** Read the setup report. If you deliberately stopped a USB kit classroom, the report can show the owner how to start the existing pair. Use those steps only in the original folder. Choose **Check again** before signing in, then check a known lesson or result.
+
+If the stop was unexpected, either service is missing or you see no instructions, leave the classroom as it is. Ask the owner to [check the installation](first-run.md#return-or-recover). The shortcut does not run at login.
 
 ### If the shortcut is unavailable
 

@@ -15,6 +15,7 @@ from playwright.sync_api import sync_playwright, expect
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "classroom"))
 import preflight
+import start
 import wizard
 
 
@@ -215,11 +216,35 @@ def check_paused(browser):
         run.assert_called_once_with("classroom/start.py", "--wizard-check")
 
 
+def check_stopped_kit(browser):
+    cert = wizard.certificate.default_output()
+    cert.parent.mkdir(parents=True, exist_ok=True)
+    cert.touch()
+    try:
+        replies = [result(facts() + start.STOPPED_KIT, 1), result("Only partly available", 1)]
+        with patch.object(wizard, "run", side_effect=replies) as run, wizard_page(browser, offline=True, shortcut=True) as page:
+            expect(page.locator("#report")).to_be_visible()
+            expect(page.locator("#report")).to_contain_text("Only if you deliberately paused")
+            expect(page.locator("#report")).to_contain_text("compose.https.yaml start --wait")
+            expect(page.locator("#heading")).to_be_focused()
+            expect(page.locator("#install")).to_be_hidden()
+            cleared(page)
+            within_width(page)
+            page.locator("#check").press("Enter")
+            expect(page.locator("#report")).to_contain_text("Only partly available")
+            expect(page.get_by_role("main")).not_to_contain_text("start --wait")
+            assert [call.args for call in run.call_args_list] == [("classroom/start.py", "--wizard-check")] * 2
+            cleared(page)
+    finally:
+        cert.unlink()
+
+
 def check_return(browser):
     # Missing certificate, stopped service, uncertain state and mismatch. Never offer fresh creation.
     with wizard_page(browser, shortcut=True) as page:
         expect(page.locator("h1")).to_have_text("Setup paused")
         expect(page.locator("#report")).to_contain_text("certificate is missing")
+        expect(page.locator("#status")).not_to_contain_text("Start only")
         expect(page.locator("#choose")).to_be_hidden()
         cert = wizard.certificate.default_output()
         cert.parent.mkdir(parents=True, exist_ok=True)
@@ -229,6 +254,8 @@ def check_return(browser):
             with patch.object(wizard, "run", return_value=reply), patch.object(wizard, "public_copy", side_effect=ValueError):
                 page.locator("#check").press("Enter")
                 expect(page.locator("#report")).to_contain_text(message)
+                expect(page.get_by_role("main")).not_to_contain_text("start --wait")
+                expect(page.locator("#status")).to_contain_text("If unsure, stop")
                 expect(page.locator("#install")).to_be_hidden()
                 cleared(page)
 
@@ -324,6 +351,7 @@ with (tempfile.TemporaryDirectory() as home, patch.dict(os.environ, HOME=home, X
     exercise(browser, mode="blank", gpg=False, zoom=1)
     exercise(browser, mode="demo", recovery=False, zoom=2)
     check_paused(browser)
+    check_stopped_kit(browser)
     check_return(browser)
     for state in ("empty", "configured", "demo"):
         for shortcut in (False, True):

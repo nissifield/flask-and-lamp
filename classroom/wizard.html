@@ -321,7 +321,7 @@ async function step(action) {
     el('start-choice').hidden = state!=='choose';
     el('choose').hidden = state!=='choose';
     if(state==='ready') showReady(data);
-    if (data.returning && state==='paused') el('status').textContent = 'Keep your classroom and certificate files. If you stopped the classroom, see Return or recover in docs/first-run.md. Start only the original containers.';
+    if (data.returning && state==='paused') el('status').textContent = 'Keep your files and trust settings. Read the setup report below with the original owner. If unsure, stop and see Return or recover in docs/first-run.md.';
     el('check').hidden = state!=='paused';
     el('check').textContent = 'Check again';
     el('trial').hidden = portable;

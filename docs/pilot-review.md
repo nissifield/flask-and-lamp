@@ -10,6 +10,16 @@ In a clean development checkout run `python3 tests/review_inventory.py`. Add `--
 
 Record signing, release artefacts, third-party rights and household compatibility separately. Follow the [read-only Android upgrade check](android-upgrade.md) with trusted inputs. Printing, installing a candidate and approaching a family are separate decisions.
 
+### Check the website links
+
+After fetching the published tag and the homepage branch, run this from the development checkout. Replace the example tag with the one you intend families to download.
+
+```sh
+python3 -B tests/preview_links.py family-preview-rc7 --homepage origin/main
+```
+
+Check the proposed homepage branch before merging and repeat on the updated `origin/main`. The check reads local Git objects for the homepage, guide index and demo. It checks the download labels, release links and tagged file paths. Open the links in a browser too. The check cannot confirm that the release is public or that section links still work.
+
 ### Check a public source download
 
 Use a trusted Git checkout of the reviewed commit. Get its full ID separately from the person who reviewed it. Keep this check separate from the [private review folder](rc4-review.md) and the [offline classroom kit](portable-kit.md).

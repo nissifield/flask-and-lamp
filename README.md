@@ -1,4 +1,4 @@
-# Flask and Lamp
+# Flask and Lamp · Family Preview RC8
 
 **Plan the week, teach together and keep a record of what each child learned.**
 
@@ -7,7 +7,7 @@ Flask and Lamp is a free, open-source platform for home education. Run it on you
 [Try it offline](#try-it-offline) · [Try Office files](#try-office-files) · [See the educator demo](#the-paper-bridge-challenge) · [Find your guide](docs/README.md)
 
 > [!IMPORTANT]
-> **RC7 source preview · Use fictional records only.** The included lessons, activities, PDFs, quizzes, assessments and answer guides demonstrate the software. They do not form a complete curriculum. Use your own materials for teaching and grading. Keep test work separate from household records.
+> **RC8 source preview · Use fictional records only.** The included lessons, activities, PDFs, quizzes, assessments and answer guides demonstrate the software. They do not form a complete curriculum. Use your own materials for teaching and grading. Keep test work separate from household records.
 
 ![An earthen flask and an oil lamp resting on books](docs/images/flask-and-lamp-family-banner.png)
 
@@ -15,9 +15,11 @@ Flask and Lamp is a free, open-source platform for home education. Run it on you
 
 Use the downloaded tools offline. Run the classroom on your home network or connect through a [private Tailscale network](docs/classroom-https.md#optional-private-tailscale-access). Local use requires no subscription, cloud account or AI service.
 
-**What changed in RC7?** While you edit a work sample, its earlier wording stays out of print and sibling copies. Check the saved version before selecting it again. [Check each editable Office file](docs/recovery-check.md) after a restore. Keep your original RC6 checklist if you may [switch back](docs/upgrade.md#keep-a-way-back-to-rc6).
+**Testing RC8?** Extract the ZIP and open `docs/start-here.html`. Parents can try a paper activity. Educators can edit a lesson and see which observations a family chooses to share. Neither demo needs installation or an account. [Give feedback](docs/guides/feedback.md) using invented details.
 
-[Match your download to its guide](docs/release-candidate.md) · [See the RC7 checks and limits](https://github.com/nissifield/flask-and-lamp/issues/240)
+Try the [offline recovery checklist](docs/recovery-check.html) after restoring fictional records. Check every file before switching computers. The organiser now blocks a known sibling’s transfer before showing the activity titles. Check the learner yourself if there is no link yet.
+
+[Match your download to its guide](docs/release-candidate.md) · [Download RC8 (ZIP)](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc8.zip) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc8) · [Follow RC8 testing](https://github.com/nissifield/flask-and-lamp/issues/244)
 
 ## How it helps your family
 
@@ -149,7 +151,7 @@ With a compatible setup, the [parent app](docs/android.md) and [My Lamp](docs/my
 
 ## What’s next
 
-- **Recovery and handover.** [Test the RC7 changes](https://github.com/nissifield/flask-and-lamp/issues/240) with fictional records before a family pilot. Independent checks on replacement hardware are still needed.
+- **Recovery and handover.** [Test the RC8 changes](https://github.com/nissifield/flask-and-lamp/issues/244) with fictional records before a family pilot. Independent checks on replacement hardware are still needed.
 - **Education partners.** We’re exploring [independent resource repositories](https://github.com/nissifield/flask-and-lamp/issues/196) and easier ways to arrange tutoring. Families will choose what to share.
 - **Forms and review packs.** We’re exploring [more editable Word and PDF forms](https://github.com/nissifield/flask-and-lamp/issues/149) and a guided review pack. This preview can [export one supported Victorian subject plan](docs/australian-home-education.md#make-a-victorian-subject-plan-in-word) for editing in Word. The [offline PDF editor](docs/pdf-practice.html) works only with its A4 and US Letter practice records.
 - **Optional hosting.** A hosted classroom is a long-term idea for families who prefer to skip server maintenance. The self-hosted option stays free.

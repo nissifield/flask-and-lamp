@@ -69,6 +69,19 @@ def exercise(page, engine):
                   activity="Bridge second attempt · Reviewed · 0%", observation="Folded a stronger bridge",
                   checkedDate="2026-12-05")
     file = dict(schema="lamp-adult-evidence-v1", learnerId="robinSibling101", learner="Robin", records=[plan, actual])
+    sibling = dict(file, learnerId="robinSibling102", records=[dict(actual, id="thirdRecord103", title="Sibling work")])
+
+    def reject_sibling():
+        # Same displayed name. Even opening the menu must not reveal the sibling's titles.
+        page.press("#adult summary", "Enter")
+        page.set_input_files("#adultFile", payload(sibling))
+        expect(page.locator("#adultMessage")).to_contain_text("different planner learner")
+        expect(page.locator("#adultPick")).to_be_hidden()
+        expect(page.locator("#adultRecord option")).to_have_count(0)
+        expect(page.locator("#adultPreview")).to_be_empty()
+        expect(page.locator("#adultUse")).to_be_disabled()
+        expect(page.locator("#adultFile")).to_have_value("")
+
     page.click("#adult summary")
     for invalid in [dict(file, records=[plan, plan]), dict(file, records=[dict(plan, date="2026-12-02")]),
                     dict(file, records=[dict(actual, date="2026-02-29")]), dict(file, private="private"),
@@ -101,6 +114,10 @@ def exercise(page, engine):
     page.fill("#activity", "Recorded two trials")
     page.fill("#observation", "First attempt")
     page.fill("#note", "Private canary")
+    # The first link is still in the unfinished form. Keep it and let the parent retry.
+    reject_sibling()
+    expect(page.locator("#note")).to_have_value("Private canary")
+    choose(file)
     page.click("#add")
     choose(None)
     expect(page.locator("#adultUse")).to_be_disabled()
@@ -122,10 +139,7 @@ def exercise(page, engine):
     expect(reviewed.locator(".share-activity")).to_have_count(0)
     expect(reviewed).to_contain_text("belongs to one learner")
 
-    # Same displayed name cannot relink this workspace to a sibling.
-    choose(dict(file, learnerId="robinSibling102", records=[dict(actual, id="thirdRecord103", title="Sibling work")]))
-    expect(page.locator("#adultUse")).to_be_disabled()
-    expect(page.locator("#adultMessage")).to_contain_text("different planner learner")
+    reject_sibling()
     page.fill("#date", "2026-12-04")
     page.fill("#observation", "Walk in the rain")
     page.click("#draft")

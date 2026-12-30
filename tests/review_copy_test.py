@@ -10,9 +10,27 @@ import warnings
 from zipfile import ZipFile, ZipInfo
 
 import review_copy as review
+from preview_links import PROJECT, RAW, check_page
 
 
 class ReviewCopy(unittest.TestCase):
+    def test_homepage_preview(self):
+        tag = "family-preview-rc8"
+        text = (f"# Preview RC8\n[Download RC8 (ZIP)]({PROJECT}/archive/refs/tags/{tag}.zip)\n"
+                f"[Notes]({PROJECT}/releases/tag/{tag})\n## Recovery\n"
+                f"[RC6 rollback]({PROJECT}/blob/{tag}/guide.md#back-to-rc6)\n"
+                f"[Kit]({RAW}/{tag}/kit.zip)")
+
+        def check(body):
+            return check_page("README.md", body, tag, {"guide.md", "kit.zip"})
+
+        self.assertEqual(check(text), 4)
+        for old, new in (("Preview RC8", "Preview RC7"), ("Download RC8", "Download RC7"),
+                         (tag + ".zip", "family-preview-rc7.zip"), ("guide.md", "gone.md"),
+                         (tag + "/kit", "family-preview-rc7/kit"), ("tag/" + tag, "tag/old")):
+            with self.subTest(change=old), self.assertRaises(ValueError):
+                check(text.replace(old, new))
+
     def test_committed_source(self):
         revision = review.git("rev-parse", "HEAD").decode().strip()
         with TemporaryDirectory() as temp:

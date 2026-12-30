@@ -319,6 +319,7 @@ class Guide(unittest.TestCase):
         paused = self.assistant('--check', expected=1)
         self.assertIn("not running", paused)
         self.assertIn("Never run setup again", paused)
+        self.assertNotIn("start --wait", paused)
         self.assertNotIn("https://localhost:8080/", paused)
         self.assertFalse(self.actions)
         self.service = 'flask-and-lamp_kolibri_1'
@@ -452,6 +453,9 @@ class Guide(unittest.TestCase):
         self.assistant("--create", "blank")
         original = self.cert.read_bytes()
         manifest = {"images": {"kolibri": {"id": "a" * 64}, "portal": {"id": "b" * 64}}}
+        folder = f"{certificate.ROOT}\ncompose.yaml,compose.https.yaml\n"
+        ports = json.dumps({f"{port}/tcp": [{"HostIp": "127.0.0.1", "HostPort": str(port)}]
+                            for port in (8080, 8081)})
         for state, image, volume, expected in [
             ("stopped", "b", "classroom_tls", "Both classroom containers are stopped"),
             ("running", "b", "classroom_tls", "only partly available"),
@@ -459,16 +463,40 @@ class Guide(unittest.TestCase):
             ("exited", "b", "other_volume", "Could not match"),
         ]:
             details = ["a" * 64 + " exited flask-and-lamp_classroom", "",
-                       image * 64 + f" {state} flask-and-lamp_{volume}", ""]
+                       image * 64 + f" {state} flask-and-lamp_{volume}", "", folder + "{}", folder + ports]
             with patch.object(start.portable, "present", return_value=True), \
                     patch.object(start.portable, "verify", return_value=manifest), \
                     patch.object(start, "run", side_effect=details) as commands:
-                self.assertIn(expected, self.assistant("--check", expected=1))
+                report = self.assistant("--wizard-check", expected=1)
+                self.assertIn(expected, report)
+                self.assertEqual("start --wait" in report, state == "stopped")
+                self.assertNotIn("https://localhost:8080/", report)
                 for call in commands.call_args_list:
                     self.assertIn(call.args[:3], [("podman", "volume", "exists"),
                                                  ("podman", "container", "inspect")])
             self.assertEqual(self.cert.read_bytes(), original)
             self.assertFalse(self.actions)
+
+        for kolibri, portal in [
+            ("different folder\ncompose.yaml,compose.https.yaml\n{}", folder + ports),
+            (folder + "{}", folder.replace(",compose.https.yaml", "") + ports),
+            (folder + ports, folder + ports),
+            (folder + "null", folder + ports.replace("127.0.0.1", "0.0.0.0")),
+            (folder + "{}", folder + "{}"),
+            (folder + "{}", "unknown"),
+            (folder + "{}", subprocess.CalledProcessError(1, "inspect")),
+        ]:
+            details = ["a" * 64 + " exited flask-and-lamp_classroom", "",
+                       "b" * 64 + " stopped flask-and-lamp_classroom_tls", "", kolibri, portal]
+            with patch.object(start.portable, "present", return_value=True), \
+                    patch.object(start.portable, "verify", return_value=manifest), \
+                    patch.object(start, "run", side_effect=details):
+                report = self.assistant("--check", expected=1)
+                self.assertIn("original owner", report)
+                self.assertNotIn("start --wait", report)
+                self.assertNotIn("https://localhost:8080/", report)
+                self.assertEqual(self.cert.read_bytes(), original)
+                self.assertFalse(self.actions)
 
     def test_new_and_return(self):
         self.visit(['2', ''])

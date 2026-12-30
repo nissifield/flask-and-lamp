@@ -14,6 +14,12 @@ def check(page):
     page.on('request', lambda request: requests.append(request.url))
     page.goto(PAGE.as_uri())
     expect(page.locator('.dots span')).to_have_count(12)
+    expect(page.locator('header')).to_contain_text('RC8 preview for adults')
+    expect(page.locator('header a[href="guides/feedback.html"]')).to_have_count(1)
+    expect(page.locator('nav a[href="educator-demo.html"]')).to_have_count(1)
+    checklist = page.get_by_role("link", name="check the restored records in a new tab")
+    expect(checklist).to_have_attribute("href", "recovery-check.html")
+    expect(checklist).to_have_attribute("rel", "noopener")
     # A returning USB-kit user must not leave bytecode behind in the verified folder.
     expect(page.locator('#return code')).to_have_text('python3 -B classroom/start.py')
     expect(page.locator('input, form, script, iframe, link')).to_have_count(0)
@@ -95,9 +101,16 @@ def picnic(browser):
     page = browser.new_page(offline=True, viewport={"width": 320, "height": 740})
     page.set_default_timeout(5000)
     page.goto(PAGE.as_uri())
+    page.locator('nav a[href="#return"]').press("Enter")
+    with page.expect_popup() as opened:
+        page.locator("#return").get_by_role("link", name="check the restored records in a new tab").press("Enter")
+    checklist = opened.value
+    expect(checklist.get_by_role("status")).to_contain_text("16 of 16 unresolved")
+    assert checklist.evaluate("window.opener === null")
+    checklist.close()
     page.locator('a[href="#record"]').press("Enter")
     with page.expect_popup() as opened:
-        page.locator('#record a[target]').press("Enter")
+        page.get_by_role("link", name="offline organiser in a new tab").press("Enter")
     entry = opened.value
     entry.set_default_timeout(5000)
     entry.fill("#nickname", "Picnic practice")
