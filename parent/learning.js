@@ -162,6 +162,9 @@ const learningWeek = (() => {
       };
     }
   }
+  function hasMilestoneDraft() {
+    return !!milestones?.slots.length;
+  }
   function showDays(event) {
     preview = null;
     get('apply').hidden = true;
@@ -329,6 +332,8 @@ const learningWeek = (() => {
     (learner ? box : get('apply')).focus();
   }
   function replaceWeek(next, after) {
+    if (hasMilestoneDraft() && (next !== preview || schedule() !== milestones) &&
+        !confirm('Discard the unsaved milestone schedule and change the saved week?')) return;
     savePlan(draft => {
       if (next) draft.week = next;
       else delete draft.week;
@@ -1012,5 +1017,5 @@ const learningWeek = (() => {
     if (!goalsByTerm.has(title)) goalsByTerm.set(title, []);
     goalsByTerm.get(title).push(objective);
   }
-  return {render,offer,clear,goalsByTerm,previewPractice,discardPractice,currentMilestones};
+  return {render,offer,clear,goalsByTerm,previewPractice,discardPractice,currentMilestones,hasMilestoneDraft};
 })();

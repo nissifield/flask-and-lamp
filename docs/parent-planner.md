@@ -394,7 +394,9 @@ Each period has 46 milestone spaces per learner. All years share the 1 MiB house
 3. Open **Add an activity or record a new experience**. Choose **For whom?** first. **Shared only** puts the activity on every learner’s sheet. For an individual task, choose a learner first. You can then select **Use a saved goal** or add support notes. Check the activity, materials, day, type and minutes. Choose **Add to week**.
 4. Under **Sheet for**, choose a learner. Use **Show** to check a single day or the whole week. Select **Finish** after the activity, or tick **Already finished** when adding an unexpected experience. A shared activity has one completion mark. [Record each learner’s work](#return-paper-review-and-hand-over) separately.
 
-**Use milestones you have already saved.** In **Learning plan and progress**, choose **Plan from current milestones**. You can also choose **Current milestones** for the named learner under **Starting plan**. Pick unfinished goals from the current year, including any from a saved term. Check the review date beside each title. A title goes on that learner’s sheet. Notes, marks and earlier work stay in the profile.
+**Use milestones you have already saved.** Save your edits first. In **Learning plan and progress**, choose **Plan from current milestones**. You can also choose **Current milestones** for the named learner under **Starting plan**. Pick unfinished goals from the current year, including any from a saved term. Check the review date beside each title. A title goes on that learner’s sheet. Notes, marks and earlier work stay in the profile.
+
+If you switch learners or teaching years with a schedule in progress, choose **Cancel** to keep editing. Confirming the switch discards the draft schedule. Saved weeks stay in place.
 
 Set the minutes per activity and choose a teaching day on or before each review date. If a date has passed, change the week, update the milestone first or untick it. Choose **Preview week**. For the same starting date, **Add activities to saved week** keeps the household plan. For a different date, **Replace family week** replaces everyone’s sheet. Keep a copy first.
 

@@ -791,11 +791,13 @@ function hasHandoverDraft() {
 }
 
 function canLeaveLearning({switching, savingWork, savingMilestone} = {}) {
-  const draft = (!savingWork && el('work-entry').dataset.dirty) || hasHandoverDraft() ||
+  const schedule = learningWeek.hasMilestoneDraft();
+  const draft = schedule || (!savingWork && el('work-entry').dataset.dirty) || hasHandoverDraft() ||
     (switching && (el('task').value || el('target').value || el('first-review').value)) ||
     editedMilestones(savingMilestone);
-  return !draft || confirm('Discard other unsaved learning entries and handover details to ' +
-    (switching || 'save this change') + '?');
+  const message = schedule ? 'Discard the unsaved milestone schedule and any other unsaved learning entries' :
+    'Discard other unsaved learning entries and handover details';
+  return !draft || confirm(message + ' to ' + (switching || 'save this change') + '?');
 }
 el('period-view').onchange = event => {
   if (busy || !canLeaveLearning({switching: 'change teaching years'})) {

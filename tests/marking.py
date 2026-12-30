@@ -600,9 +600,27 @@ def current_goals(page, home):
         page.select_option("#teach-template", "milestones")
         page.fill("#teach-start", "2028-03-28")
         choices.locator("input").first.check()
+        slots.first.get_by_label("Start time").fill("13:00")
+        slots.first.get_by_label("Materials").fill("Card")
         submit.press("Enter")
         expect(apply).to_have_text("Replace family week")
         expect(preview).not_to_contain_text("Count books")
+        prompts = []
+
+        def stay(dialog):
+            prompts.append(dialog.message)
+            dialog.dismiss()
+
+        page.once("dialog", stay)
+        page.locator("#people button").last.press("Enter")
+        page.once("dialog", stay)
+        page.select_option("#period-view", "2027-01-01")
+        assert len(prompts) == 2 and all("milestone schedule" in text for text in prompts)
+        expect(page.locator("#period-view")).to_have_value("")
+        expect(page.locator("#teach-start")).to_have_value("2028-03-28")
+        expect(slots.first.get_by_label("Start time")).to_have_value("13:00")
+        expect(slots.first.get_by_label("Materials")).to_have_value("Card")
+        expect(preview).to_contain_text("13:00")
         page.once("dialog", lambda dialog: dialog.accept())
         page.select_option("#period-view", "2027-01-01")
         expect(preview).to_be_empty()
