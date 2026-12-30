@@ -77,7 +77,9 @@ def http_sessions():
               + client + "\nEND_HTTP\nphp -d zend.exception_ignore_args=1 /tmp/http.php")
     observed = sandbox(script).decode().splitlines()
     expected = ["checked sign in and sign out", "checked file revocation in an active session",
-                "checked tutor session termination", "checked old sessions and new logins after restore"]
+                "checked tutor session termination", "checked restored tokens and quarantined grants",
+                "checked missing, stale and out-of-scope approvals stay offline",
+                "checked old sessions and new logins after restore"]
     if observed != expected:
         raise SystemExit("Incomplete HTTP test. No session result recorded.")
     for result in expected:
@@ -101,9 +103,9 @@ def main():
         try:
             print("Check read-only access and preserve the first revision. Save, then revoke the tutor.")
             old = sandbox(INSTALL + SAVE + "\ncheck revoke\ncheck after\n")
-            print("Restore the old snapshot in isolation. Check grants and reapply the tutor removal.")
-            reconciled = sandbox(RESTORE + "check before\ncheck revoke\ncheck after\n" + SAVE,
-                                 round_trip(home, old))
+            print("Quarantine the restored file and verify no access until Garden is approved again.")
+            review = "check before\ncheck quarantine\ncheck pending\ncheck approve-garden\ncheck after\n"
+            reconciled = sandbox(RESTORE + review + SAVE, round_trip(home, old))
             print("Restore the updated snapshot in a third isolated container.")
             if sandbox(RESTORE + "check after\n", round_trip(home, reconciled)):
                 raise SystemExit("Unexpected restore output")

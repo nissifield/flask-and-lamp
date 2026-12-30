@@ -1,6 +1,6 @@
 # Plan a child's study time
 
-**Development preview.** [Using RC3? Follow the matching planner guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/parent-planner.md). For a first trial on paper, [start with the parent guide](guides/parent.md).
+**Development preview.** [Match your version to the guide](release-candidate.md). For a first trial on paper, [start with the parent guide](guides/parent.md).
 
 Start with one fictional learner on a private test computer. The planner works without a classroom, phone, router connection or API key. Anyone who opens the planner can see every profile.
 
@@ -415,6 +415,16 @@ For individual work, choose **Model together**, **Try with prompts** or **Try al
 In **Plan my week**, choose one day and a learner under **Show** and **Sheet for**. Check the learner’s name even if you recently switched profiles. Open **Prepare a day for My Lamp**. Tick only suitable unfinished activities, including any shared tasks. **Essentials only** hides optional work. Add a short reminder or feedback, then review the actual wording. The app omits profile fields and material lists. Names you type into a title or message are still visible. A change to the weekly sheet clears this draft.
 
 Include any timing reminder the learner needs. Tick the privacy check and choose **Save My Lamp day** in the browser planner or compatible parent app. Transfer only the unencrypted JSON file privately. See the [child instructions](my-lamp.md#prepare-a-learning-day) for opening, clearing and deleting the copy. Ticks stay on the child’s screen until they leave. Review work together and record it separately. Printing a learner sheet is still available without a phone.
+
+### Keep a document, spreadsheet or presentation
+
+Back up the planner first. RC4 and earlier builds cannot open a plan with an **Office file** record. Use the same version on the desktop and phone.
+
+1. Choose the learner, then **Record work**. Open **Work with a document, spreadsheet or presentation**. Download a blank DOCX, XLSX or PPTX in a desktop browser, or work on a copy you already have.
+2. Save the edited copy in your private folder. Choose it in the planner, check the milestone, type a short task reference and set the status. Save the record. The planner stores a private fingerprint. Keep and back up each actual file yourself.
+3. To check a copy, choose **Edit record** and select the file again. To record an edit, choose **Record submission** or **Record another attempt** and give it a new reference. Changing a status or adding feedback keeps the existing fingerprint.
+
+On Android, choose **Office file** under **Evidence** and type a short reference. Desktop file checks are optional. Print from your editor. See [Office files and shared work](workspace.md#try-the-rc5-office-preview) for what stays private.
 
 ### Return paper, review and hand over
 

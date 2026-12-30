@@ -104,6 +104,10 @@ final class Client {
         [$status, $body] = $this->send($folder . 'private.txt');
         requireResult($this->account === 'river' ? $status === 200 && $body === 'Fictional observation' : $status === 404,
             'Private observation visibility');
+        [$status, $body] = $this->send($folder . 'garden.txt');
+        $other = in_array($this->account, ['river', 'garden'], true);
+        requireResult($other ? $status === 200 && $body === 'Updated by Garden' : $status === 404,
+            'Separate file scope or edit changed');
     }
 }
 
@@ -117,6 +121,27 @@ function invalidate(string $account, int $minimum = 0): void {
     requireResult(json_decode(run($list), true) === [], 'Old session record remains');
 }
 
+function checkFiles(string $stage): void {
+    requireResult(run(['php', '/tmp/check.php', $stage]) === 'verified ' . $stage, 'Files check: ' . $stage);
+}
+
+function checkClosed(): void {
+    requireResult(@fsockopen('127.0.0.1', 9080) === false, 'Listener open during isolated restore');
+}
+
+// This gate models the test operator's decision outside the snapshot. No real grants or UI.
+function resumeReviewedCopy(string $restore, ?array $approval) {
+    checkClosed();
+    if ($approval !== ['restore' => $restore, 'owner' => 'river', 'file' => 'bridge.csv',
+            'recipient' => 'garden', 'permission' => 'read']) {
+        return null;
+    }
+    checkFiles('pending');
+    checkFiles('approve-garden');
+    checkFiles('after');
+    return startServer();
+}
+
 // Each client has its own in-memory cookie jar. Only the server state goes in the snapshot.
 requireResult(mkdir('/tmp/sessions', 0700), 'Expected fresh session directory');
 $server = startServer();
@@ -128,18 +153,22 @@ foreach (ACCOUNTS as $id) {
 $secondTutor = new Client('tutor');
 $secondTutor->login();
 $secondTutor->check(true);
+// Leave one signed-in client untouched until after restore.
+$awayTutor = new Client('tutor');
+$awayTutor->login();
+$awayTutor->check(true);
 $clients['guest']->logout();
 echo "checked sign in and sign out\n";
 stopServer($server);
 run(['tar', '-czf', '/tmp/earlier.tar.gz', '-C', '/tmp', 'config', 'data']);
 $server = startServer();
 $clients['tutor']->check(true);
-requireResult(run(['php', '/tmp/check.php', 'revoke']) === 'verified revoke', 'Tutor grant removal');
+checkFiles('revoke');
 $clients['tutor']->check(false);
 $secondTutor->check(false);
 $clients['garden']->check(true);
 echo "checked file revocation in an active session\n";
-invalidate('tutor', 2);
+invalidate('tutor', 3);
 $clients['tutor']->signedOut();
 $secondTutor->signedOut();
 $clients['garden']->check(true);
@@ -151,13 +180,31 @@ foreach (['config', 'data', 'sessions'] as $directory) {
 }
 requireResult(mkdir('/tmp/sessions', 0700), 'Expected fresh session directory');
 run(['tar', '-xzf', '/tmp/earlier.tar.gz', '-C', '/tmp']);
-requireResult(run(['php', '/tmp/check.php', 'before']) === 'verified before', 'Expected old grant');
-requireResult(run(['php', '/tmp/check.php', 'revoke']) === 'verified revoke', 'Reapply tutor removal');
-requireResult(run(['php', '/tmp/check.php', 'after']) === 'verified after', 'Recheck access');
+checkClosed();
+checkFiles('before');
+checkFiles('quarantine');
+checkFiles('pending');
 foreach ([...ACCOUNTS, 'lab-owner'] as $id) {
-    invalidate($id);
+    // Require evidence that the snapshot actually brought old sessions back.
+    invalidate($id, match ($id) {
+        'tutor' => 3,
+        'river', 'garden', 'sibling' => 1,
+        default => 0,
+    });
 }
-$server = startServer();
+echo "checked restored tokens and quarantined grants\n";
+
+$restore = bin2hex(random_bytes(16));
+$approval = ['restore' => $restore, 'owner' => 'river', 'file' => 'bridge.csv',
+    'recipient' => 'garden', 'permission' => 'read'];
+foreach ([null, ['restore' => 'earlier'] + $approval, ['recipient' => 'tutor'] + $approval,
+          ['file' => 'private.txt'] + $approval, ['permission' => 'edit'] + $approval] as $invalid) {
+    requireResult(resumeReviewedCopy($restore, $invalid) === null, 'Incorrect approval accepted');
+    checkClosed();
+}
+echo "checked missing, stale and out-of-scope approvals stay offline\n";
+$server = resumeReviewedCopy($restore, $approval);
+$awayTutor->signedOut();
 $secondTutor->signedOut();
 foreach (ACCOUNTS as $id) {
     $clients[$id]->signedOut();

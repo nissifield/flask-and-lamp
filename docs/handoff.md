@@ -4,11 +4,11 @@ For family instructions, [choose a guide](README.md). Use fictional records and 
 
 ## Review this development copy
 
-For RC4, [prepare and verify a private review copy](rc4-review.md). Keep results for each revision separate from RC3.
+Start with [the RC5 office preview](workspace.md#try-the-rc5-office-preview). Keep existing plans and the actual files separate from the test account. For the previous version, use the [published RC4 source](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc4) and [RC4 review instructions](rc4-review.md). Keep test results tied to the exact revision.
 
-- Start with [the latest review priorities](issue-review.md), [tested devices and limits](pilot-support.md) and [the review checklist](pilot-review.md). The [RC3 release review](release-candidate.md) applies to that earlier candidate.
+- Check [the latest review priorities](issue-review.md), [tested devices and limits](pilot-support.md), [the review checklist](pilot-review.md) and [the release guide](release-candidate.md).
 - Keep [privacy review](review.md), [permissions](permissions.md), [package evidence](package-evidence.md) and independent trials open. The [optional workspace](workspace-validation.md) remains disabled.
-- Keep results from the [earlier integration](https://github.com/nissifield/flask-and-lamp/pull/195) and [RC3](release-candidate.md) separate from the newer checks.
+- Keep results from the [earlier integration](https://github.com/nissifield/flask-and-lamp/pull/195) and [RC3](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc3) separate from the newer checks.
 
 ## Ubuntu restart and recovery rehearsal
 

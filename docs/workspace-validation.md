@@ -104,16 +104,16 @@ Use the [workspace review form](../tests/workspace_safety.py) to record each res
 
 ### Nextcloud Files recovery lab
 
-**Result on 29 December 2026** · A backup taken before a tutor was removed gave the tutor read access again on restore. Reapplying the removal and taking a fresh backup kept the tutor out on the next restore. This is expected for a point-in-time copy. Keep restored data isolated until an adult checks current permissions against a separate record of removals. Deny access when that record is missing. The test applies a known fictional removal explicitly. Automatic reconciliation is still unresolved.
+**30 December 2026 · Isolated recovery for [#161](https://github.com/nissifield/flask-and-lamp/issues/161) and [#164](https://github.com/nissifield/flask-and-lamp/issues/164).** The earlier backup restored a tutor's old read permission. Keep a restored workspace closed until the owner reviews current access. These tests simulate that review with fictional decisions. Families do not yet have this recovery control.
 
 In its default mode the [test runner](../tests/workspace_nextcloud.py) starts three separate rootless containers, one at a time. It uses the [server's own file and sharing APIs](../tests/workspace_nextcloud.php) through PHP on the command line. This mode starts no web server. The containers run with networking disabled, no published ports, no household mounts, a read-only root and temporary storage. The runner accepts no archive, directory, password or account input.
 
 | Stage | Observed with fictional accounts |
 | --- | --- |
-| Create | River recorded a private note and two revisions of a bridge experiment. Garden and Tutor could read the shared file, but writes failed. Guest and Sibling had no access. Only River could see the note. Public link creation failed after it was disabled. |
+| Create | River kept a private note and two revisions of a CSV. Garden and Tutor could read the CSV, but writes failed. Garden edited a separate file and shared it read-only with River. Guest and Sibling had no access. Public link creation was blocked. |
 | Save and revoke | The fixture saved the configuration, SQLite database and files after the last PHP writer exited. It then removed the tutor and confirmed the file disappeared from that account. |
-| First fresh container | The restored copy retained ownership, both revisions, the private note and Garden's read-only access. Tutor could read the file again. The test reapplied the removal and saved a second snapshot. |
-| Second fresh container | Tutor, Guest and Sibling could not open the shared file. Garden retained read-only access. The private note, revisions, ownership and public link restriction survived. |
+| First fresh container | Both old read permissions returned. The test removed both from River’s file and verified that even Garden could no longer read it. A fresh decision restored only Garden’s read access. The test saved a second snapshot. |
+| Second fresh container | Only River and Garden could open the CSV. Both revisions, the private note and public link restriction survived. Garden’s separate edit, ownership and read-only grant to River survived every check. |
 | Both snapshots | GnuPG rejected a wrong passphrase and a truncated encrypted copy before restore. Correct decryption reproduced the original archive bytes. |
 
 To repeat on a disposable x86-64 Linux test machine, use rootless Podman, Python 3 and GnuPG with gpgconf. The first command downloads the pinned image. Omit it if that exact image is already present. The second command runs offline and leaves the downloaded image in the local cache.
@@ -137,11 +137,15 @@ This mode starts a temporary PHP web server on loopback **inside one network-iso
 
 | Check | Observed on Nextcloud Files 33.0.12 |
 | --- | --- |
-| Initial access | River, Garden and two independent Tutor sessions could read the shared CSV. Guest and Sibling could not. Only River could read the private note. |
-| Ordinary sign-out | Guest signed out. The existing client then received HTTP 401 for both the account and file requests. |
-| Restart and removal | Tutor's session survived a server restart. Removing the share kept both Tutor sessions signed in, while the old file path returned 404. Garden still opened the file. |
-| End Tutor sessions | Removing the two server session records ended both Tutor sessions. Their account and file requests returned 401. Garden remained signed in and retained file access. |
-| Restore before sign-in | The server stopped. The test restored an older copy to fresh directories, verified the obsolete grant, reapplied the removal, discarded old sessions and verified the grants before restarting. The old clients received 401. Fresh sign-ins confirmed only River and Garden could read the CSV. |
+| Initial access | River, Garden and three Tutor sessions read the CSV. Garden and Tutor had the same display name but distinct account IDs. Guest and Sibling could not read it. Only River saw the private note. |
+| Ordinary sign-out | Guest signed out. The account and file requests returned HTTP 401. |
+| Restart and removal | After a restart, removing the file grant left two active Tutor clients signed in. Both received HTTP 404 for the CSV. Garden retained access. The third Tutor client stayed idle until after recovery. |
+| End Tutor sessions | Nextcloud’s account controls removed all three Tutor session records. The two active clients received HTTP 401 for both account and file requests. Garden stayed signed in. |
+| Quarantine | With the listener stopped, the old copy restored both CSV grants and at least three Tutor session records. The test removed both grants, checked denial for Garden and Tutor, and cleared every test account’s old sessions. |
+| Check approval | The listener stayed closed with no approval, an earlier recovery ID, the wrong account, the wrong file or edit rights. A fresh decision for this recovery allowed Garden to read River’s CSV. Only then did the listener restart. |
+| Reopen | Every old client, including the idle Tutor client, received HTTP 401 for account and file requests. After fresh sign-in, only River and Garden could read the CSV. They could still read Garden’s separate edited file. Tutor could sign in but had neither file. |
+
+The lab supplies the review decision separately from the archive. It uses the Nextcloud sharing API and the built-in session list and removal commands. The decision check is part of the test runner. It does not authenticate a parent, recover every workspace permission or provide a sign-in gate in a deployed service.
 
 The HTTP trial uses a temporary **unencrypted** snapshot of SQLite, files and configuration inside the container. The client’s temporary password files, cookies and PHP session files stay outside the snapshot. The restored database still contains account and session records. The default three-container trial separately checks encryption. Both tests use the built-in service controls directly. Revoking a file does not disable the tutor's account or erase previously downloaded copies.
 

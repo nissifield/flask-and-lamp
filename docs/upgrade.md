@@ -2,7 +2,7 @@
 
 **Start with a copy.** Keep the current installation running while a helper compares [two Git checkouts](#compare-two-releases-without-stopping-the-classroom) or [two portable kits](#compare-two-portable-kits). These commands inspect the software. They do not install it or roll it back.
 
-1. [Check what an older planner can reopen](#know-the-one-way-step) before saving a new year, publisher collection, evidence transfer or paperwork preference.
+1. [Check what an older planner can reopen](#know-the-one-way-step) before saving an Office record, new year, publisher collection, evidence transfer or paperwork preference.
 2. [Rehearse recovery](recovery-check.md) using fictional records. [Check the outage fits](#allow-time-to-turn-back) before asking to stop the classroom. Pausing the renewal worker can let temporary device rules expire.
 3. [Freeze the planner](#freeze-and-check-the-planner), then [check an isolated copy](#verify-on-the-copy-then-decide). Keep the earlier release and its matching records. [Stop and preserve both versions](#if-interrupted-or-reverting) if anything is missing.
 
@@ -17,6 +17,7 @@ These steps cover the development preview. Use the software and restore instruct
 | Saved unit from a publisher collection | Checks the unit edition, rights and known publisher | Rejects the added publication fields. The same applies to the previous multi-year reader at `890ee26`. |
 | First confirmed adult evidence export | Retains private links on the selected learner and records | Older releases including `cbea6df` cannot read the added identifiers. Keep a snapshot from before the first transfer. |
 | Saved paperwork preference | Reads optional household and profile choices | Rejects these fields. Update all readers before saving a preference. |
+| First Office file record | Stores the task reference and, if selected, a private file fingerprint. Back up the actual files separately. | Rejects the plan. RC4 also rejects this evidence type, with or without a fingerprint. Keep the original snapshot and upgrade all readers first. |
 | Plan from a different release | Check it separately | Check that exact reader on a copy |
 
 An earlier period has a start date and its own goals. Start dates increase. A new current period may have no goals yet. Opening the dashboard alone does not add these fields. Once saved, use matching planner, client assets, gateway and worker versions together. An old reader that cannot validate the file may also interrupt scheduled renewals. Never strip history, merge the goals by hand or submit an older browser tab’s stale plan.
@@ -142,7 +143,7 @@ Retain the frozen copy unchanged. Record its location privately. Make an indepen
 | 0 | Current validation passed, as did any requested comparisons. Verify the intended release separately. |
 | 1 | File or format check failed. Preserve the input and investigate on a separate copy. |
 | 2 | Command usage error. Check `--help`. |
-| 3 | `--previous` found teaching periods, evidence links, paperwork preferences or collection metadata. Keep the current reader or recover its predecessor’s matching snapshot. |
+| 3 | `--previous` found Office records, teaching periods, evidence links, paperwork preferences or collection metadata. Keep the current reader or recover its predecessor’s matching snapshot. |
 | 4 | `--same-as` found different plan bytes. Save both versions and account for every change before proceeding. |
 
 The helper reports no plan values. The `--previous` flag checks four known format changes. A pass still needs a test with the intended older reader. If `--same-as` also fails, the byte difference is reported first. It does not authenticate the backup or compare other files. Compare those separately. Never assume that a restored key or approval is still authorised.

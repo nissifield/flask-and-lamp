@@ -1,6 +1,6 @@
 # Parent guide
 
-[All guides](README.md) · Development preview
+[All guides](README.md) · [Tell us what would make your day easier](feedback.md) · Development preview
 
 Try the ten-minute demonstration with twelve counters and a pencil. Use a made-up learner and practice records. Keep the exercise on paper or save a private copy in a browser. Neither needs a classroom, planner or internet connection.
 

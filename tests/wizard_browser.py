@@ -33,10 +33,26 @@ def workspace(page, values):
     expect(option).not_to_be_checked()
     expect(option).to_have_attribute("aria-describedby", "workspace-status")
     expect(page.locator("#workspace-status")).to_contain_text("Unavailable")
-    page.locator("#workspace summary").press("Enter")
+    expect(option).to_have_accessible_description(
+        "Unavailable in setup. Minimum requirements for collaboration are unknown. "
+        "The classroom works without it. Setup adds no workspace services or accounts.")
+    page.locator("#compare summary").press("Enter")
     expect(page.locator("#workspace h2").first).to_have_text("Your computer")
-    expect(page.locator("#workspace dl").first.locator("dd")).to_have_text(["Unknown for collaboration"] * 2)
+    expect(page.locator("#workspace-limits dd")).to_have_text(["Unknown for collaboration"] * 2)
+    expect(page.locator("#compare")).to_contain_text("classroom alone")
     expect(page.locator("#hardware dd")).to_have_text(values)
+    page.locator("#office summary").press("Enter")
+    expect(page.locator("#office")).to_contain_text("Adults only")
+    expect(page.locator("#office")).to_contain_text("Keep your original file unchanged")
+    with page.expect_popup() as popup:
+        page.locator("#office-guide a").press("Enter")
+    guide = popup.value
+    guide.wait_for_load_state()
+    assert guide.url == page.url + "docs/workspace.md"
+    assert guide.evaluate("!window.opener && !document.referrer")
+    expect(guide.locator("body")).to_contain_text(wizard.OFFICE_GUIDE.read_text().splitlines()[0])
+    guide.close()
+    expect(option).not_to_be_checked()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.set_viewport_size({"width": 640, "height": 800})
     page.evaluate("document.documentElement.style.zoom = '2'")
@@ -56,7 +72,14 @@ def exercise(browser, offline):
         page.locator("#check").focus()
         page.keyboard.press("Enter")
         expect(page.locator("#choose")).to_be_visible()
+        expect(page.locator("#heading")).to_be_focused()
+        expect(page.locator("#status")).to_contain_text("Nothing installed")
+        expect(page.locator("#start-choice legend")).to_be_in_viewport()
+        page.keyboard.press("Tab")
+        expect(page.locator("[value=blank]")).to_be_focused()
         expect(page.locator("[value=blank]")).to_be_checked()
+        page.keyboard.press("Tab")
+        expect(page.locator("#install")).to_be_focused()
         workspace(page, ["Linux trial", "x86_64 · 4 logical processors", "4.0 GiB", "20.0 GiB"])
         expect(page.locator("#certificate")).to_be_hidden()
         if offline:
@@ -104,6 +127,8 @@ def check_paused(browser):
         with patch.object(wizard, "run", return_value=report) as run:
             page.locator("#check").press("Enter")
             expect(page.locator("h1")).to_have_text("Setup paused")
+            expect(page.locator("#start-choice")).to_be_hidden()
+            expect(page.locator("#check")).to_be_visible()
             workspace(page, ["Unknown", "Unknown", "Unknown", "Less than 1 GiB"])
             expect(page.locator("#install")).to_be_hidden()
             page.locator("#finish").press("Enter")

@@ -14,6 +14,16 @@ function verify(bool $ok, string $message): void {
     }
 }
 
+function grantRead(IManager $shares, $file, string $owner, string $recipient): void {
+    $share = $shares->newShare();
+    $share->setNode($file);
+    $share->setShareType(IShare::TYPE_USER);
+    $share->setSharedBy($owner);
+    $share->setSharedWith($recipient);
+    $share->setPermissions(Constants::PERMISSION_READ);
+    $shares->createShare($share);
+}
+
 verify(PHP_SAPI === 'cli' && file_exists('/run/.containerenv'), 'Run this fixture in the lab container');
 verify(getenv('NEXTCLOUD_CONFIG_DIR') === '/tmp/config' && file_exists('/tmp/config/lab.config.php'),
     'Expected temporary lab configuration');
@@ -34,6 +44,7 @@ if ($stage === 'prepare') {
         verify((bool)$users->createUser($id, $password), 'Missing test identity');
     }
 }
+$garden = $root->getUserFolder('garden');
 $river = $root->getUserFolder('river');
 $owner = $users->get('river');
 $versions = Server::get(IVersionManager::class);
@@ -45,27 +56,42 @@ if ($stage === 'prepare') {
     $versions->createVersion($owner, $file);
     $file->putContent($current);
     foreach (['garden', 'tutor'] as $recipient) {
-        $share = $shares->newShare();
-        $share->setNode($file);
-        $share->setShareType(IShare::TYPE_USER);
-        $share->setSharedBy('river');
-        $share->setSharedWith($recipient);
-        $share->setPermissions(Constants::PERMISSION_READ);
-        $shares->createShare($share);
+        grantRead($shares, $file, 'river', $recipient);
+        $users->get($recipient)->setDisplayName('Visiting adult');
+    }
+    // A separately owned file and grant outside the scope of the review.
+    $other = $garden->newFile('garden.txt', 'First copy');
+    grantRead($shares, $other, 'garden', 'river');
+    $other->putContent('Updated by Garden');
+    echo 'verified ' . $stage;
+    exit(0);
+}
+$file = $river->get('bridge.csv');
+if (in_array($stage, ['revoke', 'quarantine'], true)) {
+    foreach ($stage === 'revoke' ? ['tutor'] : ['tutor', 'garden'] as $recipient) {
+        $grants = $shares->getSharedWith($recipient, IShare::TYPE_USER);
+        $matches = array_filter($grants, fn($grant) => $grant->getSharedBy() === 'river'
+            && $grant->getNodeId() === $file->getId());
+        verify(count($matches) === 1, 'Expected one matching grant');
+        $shares->deleteShare(reset($matches));
     }
     echo 'verified ' . $stage;
     exit(0);
 }
-if ($stage === 'revoke') {
-    $grants = $shares->getSharedWith('tutor', IShare::TYPE_USER);
-    verify(count($grants) === 1, 'Expected precisely one tutor grant');
-    $shares->deleteShare(reset($grants));
+if ($stage === 'approve-garden') {
+    verify(!$garden->nodeExists('bridge.csv') && !$root->getUserFolder('tutor')->nodeExists('bridge.csv'),
+        'Existing access must be cleared before review');
+    grantRead($shares, $file, 'river', 'garden');
     echo 'verified ' . $stage;
     exit(0);
 }
-verify(in_array($stage, ['before', 'after'], true), 'Unknown check');
+verify(in_array($stage, ['before', 'pending', 'after'], true), 'Unknown check');
+verify($users->get('garden')->getDisplayName() === 'Visiting adult'
+    && $users->get('tutor')->getDisplayName() === 'Visiting adult', 'Expected matching display names');
+$other = $river->get('garden.txt');
+verify($other->getOwner()->getUID() === 'garden' && $other->getContent() === 'Updated by Garden'
+    && !$other->isUpdateable() && !$other->isShareable(), 'Unrelated read permission or edit changed');
 verify($river->get('private.txt')->getContent() === 'Fictional observation', 'Missing private note');
-$file = $river->get('bridge.csv');
 verify($file->getContent() === $current, 'Changed owner copy');
 verify(!$shares->shareApiAllowLinks($owner), 'Public links enabled');
 $link = $shares->newShare();
@@ -92,7 +118,8 @@ foreach ($history as $version) {
 verify($foundOriginal, 'Missing earlier attempt');
 foreach (['garden', 'tutor', 'guest', 'sibling'] as $recipient) {
     $folder = $root->getUserFolder($recipient);
-    $allowed = $recipient === 'garden' || ($stage === 'before' && $recipient === 'tutor');
+    $allowed = ($stage !== 'pending' && $recipient === 'garden') || ($stage === 'before' && $recipient === 'tutor');
+    verify($folder->nodeExists('garden.txt') === ($recipient === 'garden'), 'Unrelated file visibility');
     $grants = $shares->getSharedWith($recipient, IShare::TYPE_USER);
     verify(count($grants) === (int)$allowed, 'Unexpected grant count');
     verify(!$folder->nodeExists('private.txt'), 'Private note was exposed');

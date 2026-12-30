@@ -143,6 +143,17 @@ def rehearse(work, prior):
     original = frozen / "plan.json"
     inspect_copy(original, "--previous")
     previous_reader(prior, original)
+    office = work / "office.json"
+    for linked in (False, True):
+        draft = deepcopy(before)
+        record = draft["people"][0]["goals"][0]["records"][0]
+        record["kind"] = "Office file"
+        if linked:
+            record["office"] = {"format": "xlsx", "sha256": "1" * 64}
+        office.write_text(json.dumps(draft))
+        inspect_copy(office)
+        inspect_copy(office, "--previous", expected=3)
+        previous_reader(prior, office, rejected=True)
     preference = work / "paperwork.json"
     for profile in (False, True):
         draft = deepcopy(before)

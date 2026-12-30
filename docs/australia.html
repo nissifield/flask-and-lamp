@@ -327,6 +327,7 @@ async function openFile(input,map){
   const file=input.files[0];input.value='';
   if(!file)return;
   const token=++reading;
+  $('message').textContent=map?'Checking the selected map…':'Checking the selected evidence…';
   try{
     check(file.size<=4*1024*1024);
     const data=JSON.parse(await file.text());
@@ -334,7 +335,10 @@ async function openFile(input,map){
     line(data.label,45);check(data.label.trim());
     if(map){
       validateMap(data);
-      if(!confirm('Replace the entire folder with the map for “'+data.label+'”? Local notes, practice plans and comparisons will clear.'))return;
+      if(!confirm('Replace the entire folder with the map for “'+data.label+'”? Local notes, practice plans and comparisons will clear.')){
+        $('message').textContent='Map not opened. Your current folder is unchanged.';
+        return;
+      }
       reset();
       $('learner').value=data.label.trim();$('period').value=data.period;
       data.map.forEach((r,i)=>{entries[i].status.value=r.stage;entries[i].note.value=r.note;});
@@ -345,8 +349,12 @@ async function openFile(input,map){
       if(data.label.trim()!==$('learner').value.trim()){
         $('message').textContent='Use the same learner label in both files. Clear the folder before switching learners.';return;
       }
-      if(!confirm('Compare this map with '+samples.length+' samples for “'+data.label+'”? Any previous comparison will clear.'))return;
+      if(!confirm('Compare this map with '+samples.length+' samples for “'+data.label+'”? Any previous comparison will clear.')){
+        $('message').textContent='Comparison cancelled. Your current folder is unchanged.';
+        return;
+      }
       forget();comparison=samples;$('learner').readOnly=true;$('range').hidden=false;recount();
+      $('message').textContent='Evidence compared. Your map is unchanged.';
     }
   }catch{
     if(token===reading)$('message').textContent='Cannot open this '+(map?'map':'evidence file')+'. Check the file type and 4 MiB limit. Nothing changed.';

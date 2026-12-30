@@ -85,7 +85,12 @@ def convert(files, folder, extension):
                 f"Missing {extension} output for {path.name}")
 
 
-def check_samples(folder, edited=False):
+def check_field(fields):
+    require(any("12" == "".join(field.itertext()).strip() and field.find(".//{*}text") is not None
+                for field in fields), "Lost editable text field or value")
+
+
+def check_samples(folder, edited=False, check_field=check_field):
     plan = Document(folder / FILES[0])
     require(plan.paragraphs[0].text == TITLE and plan.paragraphs[0].style.name == "Heading 1",
             "Lost heading or heading style")
@@ -96,9 +101,7 @@ def check_samples(folder, edited=False):
             "Changed table")
     with ZipFile(folder / FILES[0]) as archive:
         xml = ElementTree.fromstring(archive.read("word/document.xml"))
-        fields = xml.findall(".//{*}sdt")
-        require(any("12" == "".join(field.itertext()).strip() and field.find(".//{*}text") is not None
-                    for field in fields), "Lost editable text field or value")
+        check_field(xml.findall(".//{*}sdt"))
     if edited:
         require(tuple(c.text for c in table.rows[1].cells) == MARKS, "Missing document edits")
 

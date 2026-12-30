@@ -27,6 +27,9 @@ def check(root):
     plan["paperwork"] = "au-vic"
     learner = plan["people"][0]
     learner["paperwork"] = "ph-school"
+    fingerprint = hashlib.sha256(b"fictional Office attempt").hexdigest()
+    learner["goals"][0]["records"][0].update(kind="Office file",
+                                             office={"format": "docx", "sha256": fingerprint})
     first = dict(period="2027-08-15", goals=learner.pop("goals"))
     learner.update(period="2028-08-15", history=[first], goals=[
         dict(task="Repeat rainfall", target="2028-09-02", stage="Planned")])
@@ -49,6 +52,7 @@ def check(root):
     data = archive.read_bytes()
     assert b"Fictional workbook" not in data and b"Sort markers" not in data
     assert b"au-vic" not in data and b"ph-school" not in data
+    assert fingerprint.encode() not in data
     assert hashlib.sha256(data).hexdigest() == digest
     verify = (*CLI, "verify", archive, digest)
     recover = (*CLI, "restore", archive, digest, dest)
@@ -83,6 +87,9 @@ def check(root):
     separate.mkdir(mode=0o700)
     run(*CLI, "restore", archive, digest, separate)
     assert (separate / "plan.json").read_bytes() == before
+    previous = json.loads((separate / "plan.json").read_bytes())["people"][0]["history"][0]
+    assert previous["goals"][0]["records"][0]["office"] == {"format": "docx", "sha256": fingerprint}
+    assert set(separate.iterdir()) == {separate / "plan.json"}
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Teach a lesson and return feedback
 
-*Flask and Lamp · Development preview* · [All guides](README.md)
+*Flask and Lamp · Development preview* · [All guides](README.md) · [Share an idea for improving Flask and Lamp](feedback.md)
 
 Showing the software? [Try the five-minute demo](../educator-demo.md). Publishing your own materials? [Choose what works on paper, on screen or both](../provider-design.md).
 

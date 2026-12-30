@@ -119,6 +119,169 @@ def download(page):
     return json.loads(event.value.path().read_text())
 
 
+def copy_reminders(browser, path):
+    """A download request never clears a change, even if the browser silently cancels."""
+    page = browser.new_page(offline=True, viewport={"width": 320, "height": 740})
+    page.goto(path.as_uri())
+    page.set_default_timeout(5000)
+    guarded = "() => !dispatchEvent(new Event('beforeunload', {cancelable:true}))"
+    assert not page.evaluate(guarded)
+    page.fill("#observation", "One private observation")
+    page.press("#observation", "Tab")
+    expect(page.locator("#copyAdvice")).to_contain_text("unfinished")
+    assert page.evaluate(guarded)
+    page.once("dialog", lambda d: d.dismiss())
+    with page.expect_event("dialog") as warning:
+        page.evaluate("setTimeout(() => location.reload(), 0)")
+    assert warning.value.type == "beforeunload"
+    expect(page.locator("#observation")).to_have_value("One private observation")
+    page.fill("#date", "2028-04-21")
+    page.press("#draft", "Enter")
+    expect(page.locator("#copyAdvice")).to_contain_text("this tab only")
+    page.press("#privateCopy", "Enter")
+    expect(page.locator("#secret")).to_be_focused()
+    phrase = "fictional private reminder"
+
+    def request_backup():
+        page.fill("#secret", phrase)
+        page.fill("#repeatSecret", phrase)
+        page.press("#protect", "Enter")
+
+    page.evaluate("() => { window.originalDownload = downloadFile; downloadFile = () => {throw Error()}; }")
+    request_backup()
+    expect(page.locator("#status")).to_contain_text("Could not start")
+    expect(page.locator("#checkedCopy")).to_be_hidden()
+    assert page.evaluate(guarded)
+    page.evaluate("() => { downloadFile = () => {}; }")
+    request_backup()
+    expect(page.locator("#status")).to_contain_text("Download requested")
+    assert page.evaluate(guarded)
+    page.evaluate("() => { downloadFile = window.originalDownload; }")
+    with page.expect_download() as event:
+        request_backup()
+    assert page.evaluate(guarded)
+    restored = browser.new_page(offline=True)
+    restored.goto(path.as_uri())
+    restored.press("#backup summary", "Enter")
+    restored.set_input_files("#protectedFile", event.value.path())
+    restored.fill("#secret", phrase)
+    restored.press("#recover", "Enter")
+    expect(restored.locator("#cards")).to_contain_text("One private observation")
+    assert not restored.evaluate(guarded)
+    restored.close()
+    page.press("#checkedCopy", "Enter")
+    expect(page.locator("#who")).to_be_focused()
+    assert not page.evaluate(guarded)
+
+    # Only the edited learner needs a new copy. Print settings alone are temporary.
+    page.fill("#from", "2027-01-01")
+    assert not page.evaluate(guarded)
+    page.press("#new", "Enter")
+    page.fill("#nickname", "Fictional sibling")
+    page.press("#nickname", "Tab")
+    assert page.evaluate(guarded)
+    page.select_option("#who", "0")
+    expect(page.locator("#copyAdvice")).to_contain_text("other learners")
+    expect(page.locator("#checkedCopy")).to_be_hidden()
+    expect(page.locator("#who option").nth(1)).to_contain_text("check copy")
+    page.get_by_text("Optional introduction for the review copy").press("Enter")
+    page.fill("#context", "Changed introduction")
+    download(page)
+    page.fill("#note", "Unfinished edit")
+    expect(page.locator("#checkedCopy")).to_be_hidden()
+    page.once("dialog", lambda d: d.dismiss())
+    with page.expect_event("dialog") as prompt:
+        page.press("#clear", "Enter")
+    assert "unfinished sample" in prompt.value.message and "2 learners have unchecked changes" in prompt.value.message
+    expect(page.locator("#note")).to_have_value("Unfinished edit")
+    page.once("dialog", lambda d: d.accept())
+    page.press("#cancel", "Enter")
+    page.press("#checkedCopy", "Enter")
+    assert page.evaluate(guarded)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.evaluate("dispatchEvent(new Event('pagehide'))")
+    assert not page.evaluate(guarded)
+    expect(page.locator("#who option")).to_have_count(1)
+    expect(page.locator("#cards article")).to_have_count(0)
+    expect(page.locator("#context")).to_have_value("")
+    assert "Fictional sibling" not in page.content()
+
+    # Sharing a sample changes the original's link and adds a private draft for a sibling.
+    page.press("#example", "Enter")
+    group = page.locator(".share-activity").first
+    group.locator("summary").press("Enter")
+    group.locator("input").check()
+    page.once("dialog", lambda d: d.accept())
+    group.locator("button").press("Enter")
+    expect(page.locator("#who option")).to_have_text(["Learner 1 · check copy", "Example · Finch · check copy"])
+    page.select_option("#who", "0")
+    expect(page.locator("#privateCopy")).to_be_visible()
+    sample = download(page)["samples"][0]
+    assert sample["draft"] and not sample["reference"] and not sample["observation"]
+    page.press("#checkedCopy", "Enter")
+    page.select_option("#who", "1")
+    expect(page.locator("#checkedCopy")).to_be_hidden()
+    expect(page.locator("#privateCopy")).to_be_visible()
+    assert page.evaluate(guarded)
+    page.close()
+
+
+def office_transfer(page, path, engine):
+    """Keep the adult's selected observation apart from the original file and other learners."""
+    page.goto(path.as_uri())
+    page.set_default_timeout(5000)
+    page.fill("#date", "2028-02-08")
+    page.fill("#observation", "Earlier private draft")
+    page.press("#draft", "Enter")
+    record = dict(id="OfficeSample001", activityId="OfficeTask001", type="actual", title="Group notes",
+                  goal="Private goal", plannedDate="2028-02-09", date="2028-02-10", areas=["English"],
+                  resources="", activity="Revised one paragraph", observation="Individual observation",
+                  source="Office file", checkedDate="")
+    transfer = dict(schema="lamp-adult-evidence-v1", learnerId="PersonOffice01", learner="Fictional author")
+
+    def choose(item, owner=transfer):
+        data = json.dumps(dict(owner, records=[item]), separators=(",", ":")).encode()
+        page.set_input_files("#adultFile", {"name": "office.json", "mimeType": "application/json", "buffer": data})
+
+    page.press("#adult summary", "Enter")
+    for unsafe in [dict(record, filename="private.docx"), dict(record, digest="extra"),
+                   dict(record, checkedDate="2028-02-11")]:
+        choose(unsafe)
+        expect(page.locator("#adultMessage")).to_contain_text("original adult transfer")
+    choose(record)
+    page.select_option("#adultRecord", "0")
+    expect(page.locator("#adultPreview")).to_contain_text("Fictional author")
+    page.once("dialog", lambda d: d.accept())
+    page.press("#adultUse", "Enter")
+    expect(page.locator("#kind")).to_have_value("App extract")
+    expect(page.locator("#origin")).to_have_text("Office file")
+    expect(page.locator("#reference")).to_have_value("")
+    page.press("#support summary", "Enter")
+    page.fill("#reference", "Blue folder · revision 2")
+    page.press("#add", "Enter")
+    expect(page.locator("#adultUse")).to_be_disabled()
+    expect(page.locator("#adultMessage")).to_contain_text("Already linked")
+    expect(page.locator(".share-activity")).to_have_count(0)
+    page.locator("#cards article > label:first-child input").check()
+    page.check("#ack")
+    print_copy(page, engine, ["Group notes", "Revised one paragraph", "10 February 2028"],
+               ["Individual observation", "Earlier private draft", "Fictional author", "Private goal",
+                "Office file", "OfficeTask001", "revision 2", "9 February"])
+    saved = download(page)
+    first, second = saved["samples"]
+    assert first["draft"] and first["observation"] == "Earlier private draft"
+    assert second["link"]["source"] == "Office file" and second["reference"] == "Blue folder · revision 2"
+    upload(page, saved)
+    expect(page.locator("#status")).to_contain_text("Opened as a separate learner")
+    assert download(page)["samples"] == saved["samples"]
+    page.press("#adult summary", "Enter")
+    choose(record, dict(transfer, learnerId="OtherSibling01"))
+    page.select_option("#adultRecord", "0")
+    expect(page.locator("#adultMessage")).to_contain_text("different planner learner")
+    expect(page.locator("#adultUse")).to_be_disabled()
+    page.close()
+
+
 def fresh_fields(page, path):
     page.goto(path.as_uri())
     page.press("#example", "Enter")
@@ -251,7 +414,10 @@ def protected_copies(page, engine, record):
 
     picture_limits(page, secret)
     text = save(False)
+    expect(page.locator("#status")).to_contain_text("Pictures are missing")
+    expect(page.locator("#checkedCopy")).to_be_hidden()
     photo = save(True)
+    expect(page.locator("#checkedCopy")).to_be_visible()
     assert len(photo) > len(text) and text != save(False)
     page.fill("#secret", secret)
     page.press("#backup summary", "Enter")
@@ -618,6 +784,8 @@ if __name__ == "__main__":
         shutil.copyfile(SOURCE, copy)
         engine = os.getenv("LAMP_BROWSER", "chromium")
         browser = pw[engine].launch()
+        copy_reminders(browser, copy)
+        office_transfer(browser.new_page(offline=True), copy, engine)
         backup_focus(browser)
         fresh_fields(browser.new_page(offline=True, viewport={"width": 320, "height": 760}), copy)
         check(browser.new_page(offline=True, viewport={"width": 320, "height": 760}), copy, engine)

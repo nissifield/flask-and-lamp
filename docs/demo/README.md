@@ -1,5 +1,9 @@
 # Try Flask and Lamp
 
+**This checkout** · Open `docs/educator-demo.html` from the extracted source folder. Follow the [five-minute walkthrough](../educator-demo.md) with invented records. The [Office file preview](../workspace.md#try-the-rc5-office-preview) needs the desktop planner.
+
+## Archive · standalone RC3 demos
+
 **[Download the interactive family demo](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/family-demo.zip)** · [Download its checksum](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/family-demo.zip.sha256)
 
 1. Extract the whole folder and open `index.html` in your browser. Choose **Presenter guide** for a ten-minute tour.
@@ -12,7 +16,9 @@ The browser examples run locally after download. Enter fictional information onl
 
 ## Recorded demonstrations
 
-[Play the full video](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/paper-bridge.mp4) · [Play the vertical short](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/paper-bridge-short.mp4) · [Full MP4 in this repository](paper-bridge.mp4) · [Short MP4 in this repository](paper-bridge-short.mp4)
+The paper bridge recordings accompanied the earlier [RC3 preview](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc3). They predate the Office workflow.
+
+[Open the full video in this folder](paper-bridge.mp4) · [Open the short](paper-bridge-short.mp4)
 
 
 | Choose a recording | Text and captions |

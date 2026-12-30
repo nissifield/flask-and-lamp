@@ -93,6 +93,7 @@ let plan, leases, selected = 0, editing, busy = false, revision = 0;
 
 function lock() {
   if (!el('workspace')) return;
+  officeFiles.reset();
   clearComparison();
   resetMarking();
   fillDeclaration();
@@ -920,6 +921,105 @@ function updateScore() {
 }
 el('work-status').onchange = el('work-kind').onchange = updateScore;
 
+// The selected file stays in this browser. Persist a private version identifier
+// only. A slow read must never attach to another attempt after a form reset.
+const officeFiles = (() => {
+  const desktop = !window.LampNative && !!window.crypto?.subtle;
+  let generation = 0, saved = null, chosen = null, previousKind = null, pending = false, invalid = false;
+  const formats = new Map([['docx', 'word/document.xml'], ['xlsx', 'xl/workbook.xml'],
+                           ['pptx', 'ppt/presentation.xml']]);
+  const message = text => { el('office-state').textContent = text; };
+  function reset(record) {
+    ++generation;
+    pending = invalid = false;
+    chosen = null;
+    previousKind = null;
+    saved = record?.office || null;
+    el('office-tools').open = record?.kind === 'Office file';
+    el('office-desktop').hidden = !desktop;
+    el('office-manual').hidden = desktop;
+    el('office-file').value = '';
+    el('office-clear').hidden = true;
+    el('work-kind').disabled = !!saved;
+    el('office-label').textContent = saved ? 'Check a copy against the saved version (up to 16 MiB)' :
+      'Choose a file to record (up to 16 MiB)';
+    message(saved ? saved.format.toUpperCase() + ' version recorded. Use a new attempt to keep a different version.' : '');
+  }
+  async function identify(file) {
+    const format = file.name.split('.').pop().toLowerCase();
+    if (!file.name.includes('.') || !formats.has(format) || file.size < 22 || file.size > 16 * 1024 ** 2)
+      throw Error('Choose a DOCX, XLSX or PPTX file up to 16 MiB.');
+    const bytes = await file.arrayBuffer();
+    // Recognise common packaging mistakes. Never unpack, render or execute a file.
+    const raw = new TextDecoder('latin1').decode(bytes);
+    if (!raw.startsWith('PK\x03\x04') || !raw.includes('PK\x05\x06') ||
+        !raw.includes('[Content_Types].xml') || !raw.includes(formats.get(format)) ||
+        raw.includes('vbaProject.bin'))
+      throw Error('Check the format. Use a regular, unencrypted Office copy without macros.');
+    const hash = await crypto.subtle.digest('SHA-256', bytes);
+    return {format, sha256:Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('')};
+  }
+  el('office-file').oninput = event => event.stopPropagation();
+  el('office-file').onchange = async event => {
+    const field = event.currentTarget;
+    const file = field.files[0];
+    field.value = '';
+    if (!file || !desktop || busy) return;
+    const mine = ++generation;
+    pending = true;
+    el('office-clear').hidden = !!saved;
+    message('Checking this copy on your device…');
+    try {
+      const check = await identify(file);
+      if (mine !== generation) return;
+      if (saved) {
+        message(saved.sha256 === check.sha256 && saved.format === check.format ?
+          'This copy matches the saved version.' :
+          'Different version. The saved record is unchanged. Use a new attempt if needed.');
+        return;
+      }
+      const kind = el('work-kind');
+      if (kind.value === 'Reviewer comment')
+        throw Error('Keep a reviewer comment separate. Start a new work record to add a file.');
+      previousKind ??= kind.value;
+      chosen = check;
+      invalid = false;
+      kind.value = 'Office file';
+      kind.disabled = true;
+      kind.dispatchEvent(new Event('input', {bubbles:true}));
+      updateScore();
+      message(check.format.toUpperCase() + ' selected. Save the record to keep its fingerprint. Keep the file separately.');
+    } catch (error) {
+      if (mine !== generation) return;
+      const reason = error instanceof DOMException ? 'Could not read this copy. Try again.' : error.message;
+      invalid = !saved;
+      chosen = null;
+      message(reason + (saved ? ' The saved version is unchanged.' : ' Choose another file or clear the choice.'));
+      el('office-clear').hidden = !!saved;
+    } finally {
+      if (mine === generation) pending = false;
+    }
+  };
+  el('office-clear').onclick = () => {
+    if (busy || saved) return;
+    ++generation;
+    pending = invalid = false;
+    chosen = null;
+    const kind = el('work-kind');
+    kind.disabled = false;
+    if (previousKind !== null) kind.value = previousKind;
+    previousKind = null;
+    updateScore();
+    el('office-clear').hidden = true;
+    message('File choice cleared. Evidence type: ' + kind.value + '.');
+    el('office-file').focus();
+  };
+  el('work-kind').addEventListener('change', () => {
+    if (el('work-kind').value === 'Office file') el('office-tools').open = true;
+  });
+  return {reset, version:() => saved || chosen, checking:() => pending, invalid:() => invalid};
+})();
+
 // A declaration belongs to one entry. Keep it separate from shareable feedback.
 const referenceRows = Array.from({length: 3}, (_, i) => {
   const row = node('fieldset');
@@ -1342,6 +1442,7 @@ function workForm(goalIndex = 0, index = -1, record = null) {
   clearComparison();
   const form = el('work-entry');
   form.reset();
+  officeFiles.reset(record);
   for (const name of ['ref', 'score', 'note', 'feedback', 'next']) freshField(el('work-' + name));
   delete form.dataset.dirty;
   form.dataset.edit = index;
@@ -1366,6 +1467,8 @@ el('work-new').onclick = () => {
 };
 
 submit('work-entry', () => {
+  if (officeFiles.checking()) return warn(Error('Wait for the file check to finish before saving.'));
+  if (officeFiles.invalid()) return warn(Error('Choose a different Office file or clear the file choice before saving.'));
   const goal = el('work-goal').selectedIndex;
   const index = Number(el('work-entry').dataset.edit);
   const record = {};
@@ -1379,6 +1482,7 @@ submit('work-entry', () => {
   }
   const declaration = readDeclaration();
   if (declaration) record.declaration = declaration;
+  if (officeFiles.version()) record.office = officeFiles.version();
   const score = el('work-score');
   record.score = score.disabled || !score.value ? null : score.valueAsNumber;
   const queue = currentReview();
@@ -1631,6 +1735,11 @@ function listWork() {
       row.append(note);
     }
     if (record.declaration) row.append(privateDeclaration(record.declaration));
+    if (record.office) {
+      const version = node('p', record.office.format.toUpperCase() + ' · Choose Edit record to check a saved copy.');
+      version.className = 'private-note';
+      row.append(version);
+    }
     row.append(button('Edit record', () => {
       if (busy || !canReplaceEntry()) return;
       workForm(i, j, record);
@@ -1649,6 +1758,7 @@ function listWork() {
         if (busy || !canReplaceEntry()) return;
         workForm(i);
         el('work-kind').value = record.kind;
+        if (record.kind === 'Office file') el('office-tools').open = true;
         el('work-entry').dataset.dirty = 'yes';
         el('work-heading').textContent = label;
         el('work-message').textContent = 'Give this attempt a new reference. The earlier record stays unchanged.';

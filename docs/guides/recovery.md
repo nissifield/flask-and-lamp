@@ -9,8 +9,9 @@
 1. Keep paper work in a dated folder. Copy original photographs, scans and other files to protected storage.
 2. In the [offline organiser](../evidence-review.html), check **Current learner**. Choose **Add sample** or **Keep private draft** for work still in the form. Open **Protect or reopen a backup with pictures**.
 3. Enter a unique passphrase of at least 14 characters twice. Store it separately. There is no reset. To keep pictures, tick **Include this learner’s attached pictures and descriptions**. Keep originals even when you include the resized pictures.
-4. Choose **Save encrypted backup**. Find the downloaded `.lamp` file. It includes this learner’s saved entries and private notes, even outside the review dates.
-5. Keep the original tab open. In a fresh organiser tab, select the file, enter the passphrase in the first box and choose **Open as a separate learner**. Check a date, observation and any expected picture. Repeat for each learner.
+4. Choose **Save encrypted backup**. Find the downloaded `.lamp` file. It includes this learner’s entries and private notes, even outside the review dates. If the file is missing, keep the tab open and try again.
+5. Keep the original tab open. In a fresh organiser tab, select the file, enter the passphrase in the first box and choose **Open as a separate learner**. Check a date, observation and any expected picture.
+6. Return to the first tab. If the copy is complete, choose **I reopened and checked this learner’s copy** when offered. Repeat for each learner marked **check copy** before leaving. Your browser might close without warning.
 
 Keep another protected copy away from the computer. To [check a group of files](../recovery.md#check-separate-files), make a private receipt from the originals **before** copying them. A matching receipt cannot tell you whether you left something out or whether the passphrase works.
 

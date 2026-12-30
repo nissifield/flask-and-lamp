@@ -2,7 +2,7 @@
 
 Give families a paper option whenever it helps them learn. A parent should be able to take a permitted printout to the kitchen table, put the device away and know what to do next. For longer answers, a notebook is often more useful than extra printed pages.
 
-This guide is for educators, volunteers and co-ops publishing their own resources. It covers **Family Preview RC3** and the development preview. Families download packs manually. A repository can be as simple as a folder with a short guide and clearly named files. Families with a printed copy need no app, account or internet.
+This guide is for educators, volunteers and co-ops publishing their own resources. Families download packs manually. A repository can be as simple as a folder with a short guide and clearly named files. Families with a printed copy need no app, account or internet.
 
 ## Choose the right format
 
@@ -42,11 +42,11 @@ Keep private answers, private drafts, credentials and family work out of the rep
 
 ## Prepare the files
 
-Use the [RC3 publisher instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/provider-format.md) to check the format, build the pack and prepare the adult guide. In a development checkout, see `docs/provider-format.md`.
+Use the [publisher instructions](provider-format.md) from the same version to check the format, build the pack and prepare the adult guide.
 
 A collection’s `publication.print` setting applies to a whole unit. Separate units with different printing permissions. When set to `false`, the tools disable sheet printing, sheet downloads, guide generation and scheduling for that unit. Standalone packs have no such switch.
 
-To try the existing demonstration, open the extracted [RC3 source](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc3) or development project folder in a terminal with Python 3.10 or newer. Run these lines in order.
+To try the existing demonstration, open the [full source folder](release-candidate.md#start-with-a-lesson) in a terminal with Python 3.10 or newer. Run these lines in order.
 
 ```sh
 work=$(mktemp -d)

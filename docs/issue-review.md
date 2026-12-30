@@ -1,12 +1,12 @@
 # What still needs review
 
-Use the [open issues](https://github.com/nissifield/flask-and-lamp/issues?q=is%3Aissue+is%3Aopen) for current decisions. This guide groups the checks for the development preview. The [RC3 review](release-candidate.md) covers the published prerelease.
+Use the [open issues](https://github.com/nissifield/flask-and-lamp/issues?q=is%3Aissue+is%3Aopen) for current decisions. Track [RC5 Office testing](https://github.com/nissifield/flask-and-lamp/issues/225) and [RC6 setup work](https://github.com/nissifield/flask-and-lamp/issues/226) separately. [Choose the right source version](release-candidate.md) for each check.
 
-[Check the RC4 review copy](rc4-review.md) before using it. Record independent results for the exact revision on [#213](https://github.com/nissifield/flask-and-lamp/issues/213).
+[The RC4 review](rc4-review.md) and [release decision](https://github.com/nissifield/flask-and-lamp/issues/213) apply only to that revision. Keep independent findings under [#67](https://github.com/nissifield/flask-and-lamp/issues/67).
 
 ## What to try in the combined build
 
-Check a fresh copy with invented learners. Use the [published downloads](demo/README.md) to demonstrate RC3. Use this checkout to repeat the later checks below.
+Use this checkout and invented learners. The [older standalone demos](demo/README.md) show earlier builds.
 
 1. [Check the computer](parent-setup.md). Find the recovery warning on a source ZIP. Verify the public certificate before trust. Compare [the two releases](upgrade.md) before changing a working installation.
 2. [Plan a week](parent-planner.md) for two learners. Add practice to the same week and confirm that the other learner’s tasks remain. Compare the class report in a separate signed-in Coach tab. Results still need an adult to check them.

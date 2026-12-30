@@ -38,16 +38,57 @@ def check(page, folder):
     page.click("#add")
     page.locator("[name=title]").last.fill("Bridges · edition two")
 
-    def load(record, target="#compare", dialog=None):
+    message = page.locator("#message")
+
+    def hold_next_read():
+        # Delay exactly one real file read. A label already on screen is not
+        # evidence that an asynchronous confirmation has been answered.
+        page.evaluate("""() => {
+            const read = File.prototype.text;
+            File.prototype.text = function() {
+                File.prototype.text = read;
+                const text = read.call(this);
+                return new Promise(done => {
+                    window.finishRead = async () => {
+                        done(await text);
+                        await new Promise(resolve => requestAnimationFrame(resolve));
+                    };
+                });
+            };
+        }""")
+
+    def load(record, target="#compare", dialog=None, *, held=False):
+        replies = []
+
+        def respond(prompt):
+            replies.append((prompt.type, prompt.message))
+            prompt.accept() if dialog == "yes" else prompt.dismiss()
+
+        if held:
+            hold_next_read()
         if dialog:
-            page.once("dialog", lambda d: d.accept() if dialog == "yes" else d.dismiss())
+            page.once("dialog", respond)
         page.set_input_files(target, {"name": "private.json", "mimeType": "application/json",
                                       "buffer": json.dumps(record).encode()})
+        if held:
+            expect(message).to_contain_text("Checking the selected")
+            assert not replies
+            page.evaluate("finishRead()")
+        if dialog:
+            if target == "#loadMap":
+                result = "Opened the map for " + record["label"] if dialog == "yes" else "Map not opened"
+            else:
+                result = "Evidence compared" if dialog == "yes" else "Comparison cancelled"
+            expect(message).to_contain_text(result)
+            assert len(replies) == 1 and replies[0][0] == "confirm"
+            assert "“" + record["label"] + "”" in replies[0][1]
 
     load(dict(data, label="Other child"))
     expect(page.locator("#message")).to_contain_text("same learner")
     expect(page.locator("#range")).to_be_hidden()
     load(data, dialog="yes")
+    expect(page.locator("#total")).to_contain_text("2 dated samples")
+    load(data, dialog="no", held=True)
     expect(page.locator("#total")).to_contain_text("2 dated samples")
     expect(maths).to_contain_text("2 dated samples")
     expect(page.locator("#coverage article").nth(2)).to_contain_text("2 dated samples")
@@ -85,9 +126,23 @@ def check(page, folder):
     expect(page.locator("#message")).to_contain_text("Cannot open this map")
     expect(page.locator("#venue")).to_have_value("Private venue")
     changed = dict(saved, label="Second learner", period="Next term")
-    load(changed, "#loadMap", "no")
+    load(changed, "#loadMap", "no", held=True)
     expect(page.locator("#learner")).to_have_value(data["label"])
+    expect(page.locator("#venue")).to_have_value("Private venue")
+    # Select a newer file while the first choice is still being read.
+    hold_next_read()
+    load(dict(saved, label="Older choice"), "#loadMap")
+    expect(message).to_contain_text("Checking the selected map")
     load(changed, "#loadMap", "yes")
+    stale = []
+    def unexpected(prompt):
+        stale.append(prompt.message)
+        prompt.dismiss()
+    page.on("dialog", unexpected)
+    page.evaluate("finishRead()")
+    page.remove_listener("dialog", unexpected)
+    assert not stale
+    expect(message).to_contain_text("Opened the map for Second learner")
     expect(page.locator("#learner")).to_have_value("Second learner")
     expect(page.locator("#period")).to_have_value("Next term")
     for field in ["venue", "application", "from", "to"]:

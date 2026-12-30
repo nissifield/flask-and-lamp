@@ -1,8 +1,37 @@
 # Optional collaboration trial
 
-**Design and lab tests only** · [#156](https://github.com/nissifield/flask-and-lamp/issues/156) · 29 December 2026
+## Try the RC5 office preview
 
-Families can keep using the classroom, planner and printables as they do today. Live editing, chat and calls are proposals. No suite has passed the trial. There is no supported hardware minimum for collaboration yet. Keep trials local, with adults operating fictional accounts only. No off-home access, hosted service or federation is in scope.
+Use invented records. For the desktop file check, keep the private planner running. You need no shared workspace, internet connection or subscription. Live editing is a separate trial for adults. Chat, video and learner access remain unavailable. No minimum or recommended hardware for the complete suite has been established.
+
+1. Back up the plan before trying RC5. Earlier versions cannot open plans with Office records. Open the [private planner](parent-planner.md) in a desktop browser. Choose one fictional learner and a milestone.
+2. Go to **Record work → Work with a document, spreadsheet or presentation**. Choose a blank file or use a copy of an existing DOCX, XLSX or PPTX. Use your usual editor. Save a new copy for each attempt. Print from the editor for a paper lesson.
+3. Choose the saved copy in the planner. The browser calculates a fingerprint on this device. Check the work date, the task reference and the status. Choose **Assigned** for planned work. Review what the learner actually did before recording an attempt or mark. Select **Save record**.
+4. Choose **Edit record** and select a copy to compare it. Even resaving the same words can change the file. A match identifies identical bytes only. Use **Record submission** or **Record another attempt** for revisions.
+5. Keep the original and each edited file in your private backup. The plan stores the format and fingerprint only. If a workspace goes offline you can still match local copies, teach, print and record work.
+
+For a report, use a short reference and reviewed wording. Keep names of other learners, private comments and document links out. The organiser receives only the selected record data. Check the exact preview before export. A shared Office file might include speaker notes, hidden cells and revision history. Do not attach the group original to a learner’s report.
+
+The browser checks basic packaging and size up to 16 MiB. Only use trusted documents. The browser reads the chosen file on this device to calculate its fingerprint. It does not display or upload the document. Printing and editing require your own editor. The Android planner can record a reference manually.
+
+## Separate adult trial
+
+The [workspace programme](https://github.com/nissifield/flask-and-lamp/issues/156) is experimental. Keep trials local, with adults operating fictional accounts only. No off-home access, hosted service or federation is in scope.
+
+An operator can [prepare the isolated Linux test computer](workspace-runtime.md) and run the commands below in the trial environment. Installing the classroom does **not** start these services. You can skip them entirely.
+
+```sh
+python workspace/try_office.py --check
+python workspace/try_office.py --try docx
+```
+
+1. Read the check first. This looks for local tools and downloads already on the computer. It cannot establish how many people the computer can support.
+2. Choose `docx`, `xlsx` or `pptx`. Type `TRY` in the terminal to open two temporary adult views of a blank file. Leave the terminal open. Check that both people are connected before typing. Never use real records.
+3. Try an edit in each window. Press Enter in the terminal to finish. Closing an editor window or reaching 15 minutes also ends the session. **The trial discards all files and accounts.** Check the cleanup instructions after any interruption.
+
+The trial starts with a blank file and has no automatic transfer to the planner. Use the private desktop workflow above for a file you want to keep. Test results and formatting limits are in the [operator notes](workspace-runtime.md) and [compatibility issue](https://github.com/nissifield/flask-and-lamp/issues/227).
+
+**Storage example.** The three local Linux x86-64 image sizes reported by Podman added up to 4.3 GiB before shared layers. Download size, actual disk use, browser files, room for updates and backups are separate. This one measurement cannot establish a minimum.
 
 ## Decision for [#157](https://github.com/nissifield/flask-and-lamp/issues/157)
 
@@ -42,7 +71,7 @@ In a [local Nextcloud Files test](workspace-validation.md#nextcloud-files-recove
 
 ### Removing a file share and ending a session are separate actions
 
-The [HTTP session trial](workspace-validation.md#nextcloud-files-http-sessions) found that both signed-in tutor sessions immediately lost the shared file when River removed the grant. The tutor could still use the account. Require separate controls for **Stop sharing this file** and **Remove this person**. The second must remove all grants in scope, end the relevant sessions and prevent new access outside the remaining approved roles. Explain which other activities or households remain accessible before confirming. Keep the workspace unavailable during recovery until current permissions are checked and old sessions are invalidated.
+The [HTTP session trial](workspace-validation.md#nextcloud-files-http-sessions) found that two active tutor clients immediately lost the shared file when River removed the grant. The tutor could still use the account. Require separate controls for **Stop sharing this file** and **Remove this person**. The second must remove all grants in scope, end the relevant sessions and prevent new access outside the remaining approved roles. Explain which other activities or households remain accessible before confirming. Keep the workspace unavailable during recovery until current permissions are checked and old sessions are invalidated.
 
 Nextcloud Files remains a candidate for an isolated local workspace. These checks cover the server response to file access and session changes. They leave integration with the classroom, role setup, trusted HTTPS, assisted recovery, moderated calls and device-specific sign-out open. Keep learner access off.
 
@@ -56,7 +85,7 @@ Nextcloud Files remains a candidate for an isolated local workspace. These check
 
 For **each** candidate pin the server, connector, database, Files and Talk versions and verify release provenance before installation. Record support windows, source, notices and licence obligations under [#116](permissions.md). A Docker guide alone leaves Podman support unverified. Before upgrade, drain edits and take the encrypted snapshot described below. Rehearse migration on a clone. Roll back the matching software, configuration and data together on failure. For removal, revoke connector secrets and access, then follow River's removal path. Reject suites needing routine manual administration.
 
-Score each editor separately for fidelity, privacy, moderation, measured load and unattended setup. Use **untested**, **failed**, **passed with a documented limitation**, or **passed**, with build and evidence references per score. All five scores remain **untested** for all three. Data loss, unsafe access, unclear distribution rights or failed recovery block selection regardless of other scores. If none qualifies, keep the existing offline workflow.
+Score each editor separately for fidelity, privacy, moderation, measured load and unattended setup. Use **untested**, **failed**, **passed with a documented limitation**, or **passed**, with build and evidence references per score. The [Euro-Office trial](workspace-runtime.md) found limitations in a Word field and a spreadsheet chart. File permissions and session checks cover only the specific steps tested. The complete privacy, moderation, capacity and installation criteria remain open. The other editors are untested here. Data loss, unsafe access, unclear distribution rights or failed recovery block selection regardless of other scores. If none qualifies, keep the existing offline workflow.
 
 ## Reproduce the file checks
 
@@ -88,6 +117,6 @@ python tests/workspace_office.py --check-edits "$trial/returned"
 
 Repeat on desktop and mobile during a call. Test reconnect, conflicting edits to one cell, revision recovery, document chat, keyboard, zoom and screen reader use. Inspect fonts, chart labels, field editing (#152 and #153), images and actual printouts. Compare the suite's own PDF with the local render. Open in Microsoft Office where available. Log differences and unavailable checks separately.
 
-**Local result** · LibreOffice 26.8.4.1 preserved the checked properties and rendered four PDF pages across three files. A second run used edits written locally by Python. Removing the heading style, replacing the formula with a constant or deleting speaker notes each failed validation. This establishes a baseline only. Concurrent editing, candidate exports, visual fidelity, physical printing and Microsoft Office remain untested.
+**Local result** · LibreOffice 26.8.4.1 preserved the checked properties and rendered four PDF pages across three files. A second run used edits written locally by Python. Removing the heading style, replacing the formula with a constant or deleting speaker notes each failed validation. These were the initial local checks. The [two-adult trial](workspace-runtime.md) also tested simultaneous edits and reopened the downloaded copies. Full visual fidelity, physical printing and Microsoft Office remain unverified.
 
 See [the safety, capacity and recovery checks](workspace-validation.md) before any pilot.
