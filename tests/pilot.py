@@ -103,14 +103,23 @@ def browser_test(accounts, coach=False, *, base=BASE, env=None, score=100, revis
                 page.goto(lesson)
                 expect(activity_link).to_contain_text("Completed")
             page.get_by_text("Zenande’s helping hands", exact=True).last.click()
+            reader = page.locator("#pdf-container")
+            if revisit:
+                # A saved reading position can be beyond the first two pages.
+                # Wait for the virtual reader to resume before returning to the start.
+                expect(reader.locator("canvas:visible").first).to_be_visible(timeout=15000)
+                page.wait_for_load_state("networkidle")
+                reader.evaluate("element => element.scrollTo(0, 0)")
             expect(page.locator("body")).to_contain_text("Sibusiso Khumalo", timeout=15000)
-            # Kolibri creates hidden canvases in advance. Wait for each PDF.js
-            # render to finish before scrolling or navigating away.
-            expect(page.locator("#pdf-page-1 canvas")).to_be_visible(timeout=15000)
-            page.mouse.move(190, 320)
-            page.mouse.wheel(0, 550)
-            page.wait_for_function("document.querySelectorAll('canvas').length >= 2")
-            expect(page.locator("#pdf-page-2 canvas")).to_be_visible(timeout=15000)
+            for number in (1, 2):
+                canvas = reader.locator(f"#pdf-page-{number} canvas")
+                expect(canvas).to_be_visible(timeout=15000)
+                expect(canvas).to_be_in_viewport(timeout=15000)
+            if not revisit:
+                # Leave the fictional learner partway through the book for recovery.
+                reader.hover()
+                page.mouse.wheel(0, 1250)
+                expect(reader.locator("#pdf-page-8 canvas")).to_be_in_viewport(timeout=15000)
             # The virtual scroller debounces the final page update by 300 ms.
             page.wait_for_timeout(1000)
             page.wait_for_load_state("networkidle")
