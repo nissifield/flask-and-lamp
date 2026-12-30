@@ -10,7 +10,7 @@ import tarfile
 from zipfile import BadZipFile, ZipFile
 import zlib
 
-from review_inventory import git, NOTICES
+from review_inventory import check_links, git, NOTICES, Page
 from rights_register import check_licences, trace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "classroom"))
@@ -125,10 +125,21 @@ def review(path, expected, source):
             groups[name] = "container"
             with bundle.open(portable.PREFIX + name) as stream:
                 containers[name] = dict(pin=pin, **image_inventory(stream, identity, arch))
+        pages = {}
         for name in sorted(tracked):
             data = compose.encode() if name == "compose.yaml" else git("cat-file", "blob", revision + ":" + name)
             require(files[name] == sha256(data).hexdigest(), "Packaged file differs from reviewed source: " + name)
             groups[name] = review_group(name, source)
+            if name.endswith(".md"):
+                # These guides use inline links. Some fragments select a worksheet
+                # in JavaScript, so check their file paths only.
+                page = Page(b"")
+                page.links = [link.partition("#")[0] for link in re.findall(r"\]\(([^)\n]+)\)", data.decode())]
+                pages[name] = page
+            elif name == "CREDITS.html" or (name.startswith("docs/") and name.endswith(".html")):
+                # Portal and planner HTML use live server routes, unlike offline pages.
+                pages[name] = Page(data)
+        check_links(pages, set(files) | {str(Path(name).parent) for name in files})
         check_licences(files)
         members = {**files, "portable.json": sha256(raw).hexdigest()}
         return dict(status="distribution review pending", zip_sha256=expected.lower(), architecture=arch,

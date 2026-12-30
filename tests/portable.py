@@ -33,6 +33,7 @@ class KitTest(unittest.TestCase):
             path = self.source / name
             path.parent.mkdir(exist_ok=True, parents=True)
             path.write_text("test")
+        (self.source / "classroom/portable.py").write_bytes((portable.ROOT / "classroom/portable.py").read_bytes())
         (self.source / "compose.yaml").write_text("services:\n" + "".join(
             f"  {service}:\n    image: {repo}@sha256:{'a' * 64}\n"
             for service, repo in portable.REPOS.items()))
@@ -102,6 +103,20 @@ class KitTest(unittest.TestCase):
             portable.verify()
         self.assertIn(message, report.getvalue())
         self.assertIn("extra space", report.getvalue())
+
+    def test_offline_helper_checks_a_separate_copy(self):
+        # A trusted ZIP is the only project file on this offline computer.
+        checksum = portable.checksum(self.output)
+        with zipfile.ZipFile(self.output) as bundle:
+            helper = bundle.extract(portable.PREFIX + "classroom/portable.py", self.tmp / "helper")
+        command = [sys.executable, "-I", "-B", helper, "verify", "--folder", self.installed,
+                   "--kit", self.output, checksum]
+        result = subprocess.run(command, cwd=self.tmp, text=True, capture_output=True, check=True)
+        self.assertIn("Original ZIP checksum, manifest and all files match", result.stdout)
+        (self.installed / "classroom/portable.py").write_text("raise SystemExit(0)")
+        result = subprocess.run(command, cwd=self.tmp, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Unexpected or damaged file", result.stderr)
 
     def test_match_complete_original_zip(self):
         checksum = portable.checksum(self.output)

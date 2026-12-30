@@ -36,7 +36,7 @@ On 30 December 2026 we tested [b030c6f](https://github.com/nissifield/flask-and-
 
 Use a disposable Linux x86-64 test account with Python 3.10+, rootless Podman, curl, OpenSSH client tools and a running systemd user session. The router simulation creates a temporary timer in that session. Use a machine with the Chromium system libraries installed. The classroom trial needs internet for downloads and free loopback ports 8080 and 8081. It creates its own project. Never run the trial against a household classroom.
 
-From the repository root, run one command at a time. Stop on an error.
+Use the matching Git checkout for this trial. The portable kit omits GitHub workflows and has its own [offline checks](portable-kit.md#how-to-check-a-build). From the repository root, run one command at a time. Stop on an error.
 
 ```sh
 tools=$(mktemp -d)
@@ -51,7 +51,7 @@ python tests/pilot.py
 Check that the learner can open the activity and that the coach sees the saved result after recreation. A running service alone cannot confirm that work survived.
 
 - **Classroom access** — [Check both HTTPS ports and the original issuer](classroom-https.md#rehearse-with-fictional-accounts).
-- **Browser checks** — Follow the [workflow for this branch](../.github/workflows/check.yml) for its images, test order and browser versions.
+- **Browser checks** — Follow `.github/workflows/check.yml` in that checkout for its images, test order and browser versions.
 - **Phone and router** — [Read the prerequisites](family-appliance.md) before a separate [attended phone trial](android.md#attended-pixel-6-pro-check). Do not change a household network during a software check.
 
 ## Handoff after testing

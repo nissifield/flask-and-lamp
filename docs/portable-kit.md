@@ -9,9 +9,7 @@ Already have a kit? [Check the copy](#helper--check-the-copy-before-anyone-opens
 
 ## Before you start
 
-- Use the [Linux setup guide](ubuntu-setup.md) to prepare the computer with
-  Python 3.10 or later, rootless Podman, podman-compose 1.6.0, curl and a shell.
-  You also need a ZIP extractor and a browser. Preparing them may require internet access.
+- Follow the [Ubuntu checklist](ubuntu-setup.md#install-the-missing-tools) while online. Prepare Python 3.10 or later, rootless Podman, podman-compose 1.6.0, curl, OpenSSL, a shell, a ZIP extractor and Firefox. Install GnuPG for guided recovery. The kit includes the two classroom images. It does not install these tools.
 - Match the computer's processor to the kit. Local testing covers Linux x86-64.
   ARM64 still needs a separate build and a real device test.
 - Leave room for the ZIP, extracted files, installed images, lessons and backups.
@@ -51,12 +49,14 @@ differs or the source is uncertain. Do this before extracting or running code.
 sha256sum classroom-kit.zip
 ```
 
-Extract into a new, empty folder on the computer. Keep the original ZIP
-outside it. Have a helper run this command from an already trusted copy of this preview. Select the extracted **Flask-and-Lamp** folder itself. Replace the paths and the final placeholder with the
-64-character SHA-256 supplied separately by the builder.
+After the checksum matches, extract the whole ZIP into a new, empty folder on the computer. Keep the original ZIP outside it.
+
+Use the verifier from a trusted copy of this preview. **Only have the checked ZIP?** From that ZIP, extract just `Flask-and-Lamp/classroom/portable.py` into a second empty folder for the helper. This standalone verifier needs only Python. Keep it separate from the installation you are checking.
+
+In the helper folder, open Terminal in the directory containing `portable.py`. Replace both paths below. Use the full 64-character SHA-256 from the builder’s separate message.
 
 ```sh
-python3 -B classroom/portable.py verify --folder "/path/to/Flask-and-Lamp" \
+python3 -I -B portable.py verify --folder "/path/to/Flask-and-Lamp" \
   --kit "/path/to/classroom-kit.zip" TRUSTED_SHA256
 ```
 
@@ -66,7 +66,9 @@ file and both image archives. A modified manifest can agree with modified
 files. The trusted ZIP comparison catches that change. A normal check without
 `--kit` uses only the local manifest and ignores `.pyc` files in `__pycache__`.
 
-With `--kit`, expect **Original ZIP checksum, manifest and all files match**. Even an extra Python cache file can fail this check. Keep the folder unchanged. Run Python with `-B` to avoid writing new cache files. Keep downloads, notes and configuration files elsewhere. Adding a local network `.env` override inside this folder will break verification. On a mismatch, leave the original untouched and check a fresh extraction with the helper.
+With `--kit`, expect **Original ZIP checksum, manifest and all files match**. On a mismatch, leave the original untouched and check a fresh extraction with the helper.
+
+Keep the folder unchanged. Even an extra Python cache file or a local network `.env` override can fail the check. Run Python with `-B` to avoid writing cache files. For example, start the [separate planner](parent-planner.md#open-a-private-session) with `python3 -B parent/dashboard.py` from the checked folder. Keep downloads, notes and configuration files elsewhere.
 
 For a new classroom, open the extracted folder and follow the
 [setup wizard](parent-setup.md). Choose **Blank classroom**. The wizard checks the local manifest and loads both images. It does not compare with the original ZIP. Skip the numbered Demo installer. Keep using the extracted **Flask-and-Lamp** folder. Running the ordinary source copy separately can try to download the images again.
@@ -131,7 +133,7 @@ make its protected data unrecoverable. Keep the last good copy untouched.
 
 ## How to check a build
 
-Run `python3 -B tests/portable.py` for the fixture tests. For a real rehearsal,
+From the Git checkout, run `python3 -B tests/portable.py` and `python3 -B tests/portable_rights_test.py` for the fixture tests. The [ZIP review](rights-register.md#check-a-portable-classroom-zip) also checks local files linked from the guides and offline pages. For a real rehearsal,
 use a disposable computer with empty rootless Podman storage, registry access
 blocked and no household data. Verify the copied ZIP, extract and load it.
 Check the printed revision, both image IDs and the processor in portable.json.
@@ -158,4 +160,4 @@ smoke test. The certificate differed from the first test classroom's.
 The automated checks also build and load a kit using the runner’s image
 cache. That check alone cannot establish offline operation.
 
-A disconnected replacement computer, recovery of fictional progress on that replacement and an independent adult trial still need testing.
+A later [Ubuntu rehearsal](handoff.md#ubuntu-restart-and-recovery-rehearsal) loaded a kit on a second virtual machine offline and recovered the lesson, book and fictional score. Both machines ran on one laptop. Physical USB transfer, recovery on separate hardware and an independent adult trial still need testing.

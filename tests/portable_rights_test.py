@@ -84,6 +84,21 @@ class PortableReview(unittest.TestCase):
         self.assertEqual(report["containers"]["portable-images/portal.tar"]["layers"][0]["size"], 10)
         self.assertIn("pending", report["status"])
 
+    def test_offline_guide_links(self):
+        def add(name, data):
+            self.files[name] = self.tracked[name] = data
+
+        add("docs/start-here.html", b'<a href="setup.md">Setup</a><a href="#help" id="help">Help</a>')
+        add("docs/setup.md", b"[Back](start-here.html) [Web](https://example.invalid) [More](demo/)")
+        add("docs/demo/README.md", b"example")
+        self.check()
+        for name, data in (("docs/setup.md", b"[Workflow](../.github/workflows/check.yml)"),
+                           ("docs/start-here.html", b'<a href="missing.md">Missing</a>'),
+                           ("docs/start-here.html", b'<a href="#missing">Missing</a>')):
+            with self.subTest(name=name, data=data), self.assertRaisesRegex(ValueError, "Missing offline"):
+                with patch.dict(self.tracked, {name: data}), patch.dict(self.files, {name: data}):
+                    self.check()
+
     def test_missing_notice(self):
         for name in LICENCES:
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "missing or added"):

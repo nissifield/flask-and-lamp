@@ -18,7 +18,7 @@ Choose one path and keep its instructions with that version.
 - For a small trial, budget **4 GiB of memory visible to Linux and 20 GiB free on the classroom storage drive** after installing Ubuntu and the tools. These are planning examples. Allow more for extra books, other running programs and updates. Keep space for a protected backup on another device. For a new installation the guide stops below 1 GiB free. That check only detects a nearly full disk.
 - Use internet for Ubuntu packages and the Compose tool. A Git installation also downloads [Kolibri and Caddy](../compose.yaml). Only Demo downloads three books. Keep TCP ports 8080 and 8081 free on this computer. Local use needs no Wi-Fi sharing or router changes.
 
-The [automated checks](../.github/workflows/check.yml) use Ubuntu 24.04 on x86-64 and ARM64. [Issue #66](https://github.com/nissifield/flask-and-lamp/issues/66) tracks the tested equipment. This desktop procedure, capacity, physical reboot and Raspberry Pi performance still need independent trials.
+The [automated checks](handoff.md#reproduce-the-family-pilot) use Ubuntu 24.04 on x86-64 and ARM64. The [offline restart and recovery trial](handoff.md#ubuntu-restart-and-recovery-rehearsal) used x86-64 virtual machines. [Issue #66](https://github.com/nissifield/flask-and-lamp/issues/66) tracks the desktop, physical reboot and Raspberry Pi checks still needed.
 
 ## Install the missing tools
 
@@ -38,7 +38,7 @@ pipx install podman-compose==1.6.0
 pipx ensurepath
 ```
 
-Close Terminal and open a new one. If you have this preview’s trusted checkout or a verified kit, open Terminal there and skip the download.
+Close Terminal and open a new one. **Using a USB kit?** [Verify the ZIP and extracted folder](portable-kit.md#helper--check-the-copy-before-anyone-opens-it) and skip the Git download. For a verified kit or a trusted checkout, go to [Check the tools](#check-the-tools).
 
 For a new Git checkout of this preview, ask the helper for the **full 40-character revision** they reviewed. Stop if it is unavailable. In a new location, run the first line and paste the revision when prompted. Then run the Git commands. Keep existing installations untouched.
 

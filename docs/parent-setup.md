@@ -6,7 +6,7 @@
 
 ## Start here
 
-1. Keep the project folder on your computer. For a [USB kit](portable-kit.md), have your helper compare the ZIP with the trusted checksum **before extracting or running anything**. Never run the classroom from the removable drive.
+1. Keep the project folder on your computer. For a USB kit, have your helper [check the ZIP before extraction and the folder before opening it](portable-kit.md#helper--check-the-copy-before-anyone-opens-it). Never run the classroom from the removable drive.
 2. In Files, open **Start Flask and Lamp.sh** and choose **Run as a program**. If necessary, allow running it in Properties → Permissions. If your desktop opens a text editor instead, open Terminal in the folder and run `sh "Start Flask and Lamp.sh"`. Keep that window open.
 3. If the page did not open, use the private link in the launcher window on this computer. Keep it out of messages and screenshots. Choose **Check this computer**. Read the report on existing services, tools and space. If you see **Temporary trial only**, see [Setup warnings](#setup-warnings) before choosing a classroom.
 4. If you already have a classroom, stop here and [check the return instructions](#come-back-tomorrow). On a new installation choose **Blank classroom** to add your own resources or **Try the demo** for fictional accounts and three books. A Git installation needs internet. The verified USB kit offers Blank only.

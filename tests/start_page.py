@@ -13,6 +13,8 @@ def check(page):
     page.on('request', lambda request: requests.append(request.url))
     page.goto(PAGE.as_uri())
     expect(page.locator('.dots span')).to_have_count(12)
+    # A returning USB-kit user must not leave bytecode behind in the verified folder.
+    expect(page.locator('#return code')).to_have_text('python3 -B classroom/start.py')
     expect(page.locator('input, form, script, iframe, link')).to_have_count(0)
     for width in (320, 390, 1280):
         page.set_viewport_size({'width': width, 'height': 800})
