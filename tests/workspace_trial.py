@@ -48,6 +48,7 @@ class Check(unittest.TestCase):
 
             def cancel(prompt):
                 self.assertIn("Type TRY", prompt)
+                self.assertIn("Wait for the terminal to confirm both writers before typing", output.getvalue())
                 self.assertIn("connection loss ends both test windows", output.getvalue())
                 self.assertIn("If a window disconnects, stop the trial", output.getvalue())
                 self.assertIn("“All changes saved” even if edits are missing", output.getvalue())
@@ -125,20 +126,67 @@ class Check(unittest.TestCase):
         self.assertIn("Edits may be incomplete", output.getvalue())
         self.assertNotIn("Trial ended.", output.getvalue())
 
+    def test_loss_while_waiting_for_writers_stops_before_inviting_them_to_type(self):
+        for writer in (0, 1):
+            with self.subTest(writer=writer):
+                session, browser = MagicMock(), MagicMock()
+                session.office = trial.lab.Session.office
+                session.dav.return_value = (404, b"")
+                pages = [MagicMock(), MagicMock()]
+                browser.reader.side_effect = pages
+                sockets = []
+
+                def open_editor(_session, page, _adult, _name):
+                    channel = MagicMock(url="wss://office.test:19443/session")
+                    page.on.call_args.args[1](channel)
+                    sockets.append(dict(call.args for call in channel.on.call_args_list))
+
+                browser.editor.side_effect = open_editor
+                for page in pages:
+                    page.is_closed.return_value = False
+                    users = page.frame_locator().locator().filter().first
+                    users.is_visible.return_value = False
+                    users.wait_for.side_effect = AssertionError("Blocking wait masks an interruption")
+                pages[0].wait_for_timeout.side_effect = lambda _: sockets[writer]["close"]()
+                with patch.dict(sys.modules, {"runtime.browser": browser}), \
+                     patch.object(trial, "wait_for_finish") as wait, redirect_stdout(StringIO()) as output:
+                    self.assertFalse(trial.open_pair(session, object(), "docx"))
+                wait.assert_not_called()
+                self.assertNotIn("are connected", output.getvalue())
+                pages[0].wait_for_timeout.assert_called_once()
+                for page in pages:
+                    page.context.close.assert_called_once()
+                session.revoke.assert_called_once_with(session.share.return_value)
+
+    def test_both_writers_must_be_visible_together_before_timeout(self):
+        pages = [MagicMock(), MagicMock()]
+        watches = [MagicMock(opened=True, lost=False) for _ in pages]
+        for page in pages:
+            page.is_closed.return_value = False
+        pages[0].frame_locator().locator().filter().first.is_visible.side_effect = [True, False]
+        pages[1].frame_locator().locator().filter().first.is_visible.side_effect = [False, True]
+        with patch.object(trial.time, "monotonic", side_effect=[0, 1, 2, 60]):
+            self.assertFalse(trial.writers_ready(pages, watches))
+        self.assertEqual(pages[0].wait_for_timeout.call_count, 2)
+
     def test_normal_end_and_loss_at_time_limit(self):
-        for reason in ("enter", "window", "time", "loss"):
+        for reason in ("enter", "window", "time", "loss", "loss-and-close", "closed-before-start"):
             with self.subTest(reason=reason):
                 pages = [MagicMock(), MagicMock()]
                 watches = [MagicMock(opened=True, lost=False) for page in pages]
                 pages[0].is_closed.return_value = False
-                pages[1].is_closed.return_value = reason == "window"
-                if reason == "loss":
-                    pages[0].wait_for_timeout.side_effect = lambda _: setattr(watches[1], "lost", True)
+                pages[1].is_closed.return_value = reason == "closed-before-start"
+
+                def on_events(_):
+                    watches[1].lost = reason.startswith("loss")
+                    pages[1].is_closed.return_value = reason in ("window", "loss-and-close")
+
+                pages[0].wait_for_timeout.side_effect = on_events
                 with patch.object(trial, "time") as clock, patch.object(trial, "select") as terminal, \
                      patch.object(sys, "stdin", StringIO("\n")), redirect_stdout(StringIO()):
                     clock.monotonic.side_effect = (1, 2, 901)
                     terminal.select.return_value = ([1] if reason == "enter" else [], [], [])
-                    self.assertIs(trial.wait_for_finish(pages, watches), reason != "loss")
+                    self.assertIs(trial.wait_for_finish(pages, watches), reason in ("enter", "window", "time"))
 
     def test_permissions_and_teardown(self):
         for fmt in ("docx", "xlsx", "pptx"):

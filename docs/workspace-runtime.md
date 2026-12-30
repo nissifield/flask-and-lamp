@@ -6,7 +6,7 @@ This optional preview uses fictional accounts and files. It starts a temporary N
 
 **If a window disconnects, stop the trial.** After reconnecting, the editor showed “All changes saved” even though part of one person’s edit was missing in all three formats. For work you need to keep, use a separate copy in your desktop app.
 
-Wait for the terminal to confirm both writers before typing. The guided trial watches both local editor connections. A detected close or error ends the trial for both writers, even if the editor reconnects. Check the terminal for the result. This cannot detect every stalled connection or recover lost work. Start again with a blank file.
+Wait until the terminal says **River and Garden are connected** before typing. After opening both editors, the trial gives both windows up to one minute to show two writers. If it cannot confirm both writers, or detects a connection loss during startup or editing, it stops both windows. A quick reconnect does not clear the warning. Check the terminal before starting again with a blank file. The trial cannot detect every stall or recover lost work.
 
 ## Prepare the lab once
 
@@ -91,7 +91,7 @@ This checks file transfers on the pinned server. A live editor handles keystroke
 
 ### Test an interruption during typing
 
-First check the guided trial with `python3 -B tests/workspace_trial.py`. This simulates a connection error or close from either writer, including a quick reconnect. In a separate disposable lab, we stopped just the test editor while both writers were connected. Both windows closed, the file share was revoked and the guest still had no access. This check concerns the end of a trial. It cannot confirm the contents of a saved file.
+First check the guided trial with `python3 -B tests/workspace_trial.py`. This simulates a disconnect during startup, a quick reconnect and a connection loss at the same time as a window closes. In a separate disposable lab, we stopped just the test editor while both writers were connected. Both windows closed, the file share was revoked and the guest still had no access. This check concerns the end of a trial. It cannot confirm the contents of a saved file.
 
 Use the prepared, isolated lab above. Run the normal two-writer check first. After it exits, run this separate test. It deliberately keeps the editors open after a disconnect to measure the underlying behaviour outside the guided trial.
 

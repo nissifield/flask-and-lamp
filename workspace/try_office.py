@@ -109,8 +109,23 @@ class EditorConnection:
         self.lost = True
 
 
+def writers_ready(pages, connections):
+    """Keep watching both sockets while the two participant counts settle."""
+    counts = [page.frame_locator("iframe").locator(".btn-users").filter(
+        has_text=re.compile(r"^\s*2\s*$")).first for page in pages]
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        if any(c.lost for c in connections) or any(p.is_closed() for p in pages):
+            return False
+        if all(count.is_visible() for count in counts):
+            return not any(c.lost for c in connections)
+        pages[0].wait_for_timeout(200)
+    return False
+
+
 def wait_for_finish(pages, connections):
-    if len(connections) != 2 or not all(c.opened and not c.lost for c in connections):
+    if (len(connections) != 2 or not all(c.opened and not c.lost for c in connections)
+            or any(p.is_closed() for p in pages)):
         return False
     print("River and Garden are connected. Use fictional text only. Try typing in each window.")
     print("Press Enter here to discard this session. It also ends on a detected disconnect, "
@@ -126,7 +141,8 @@ def wait_for_finish(pages, connections):
             break
         # Pump Playwright events while serving the two restricted browser contexts.
         pages[0].wait_for_timeout(200)
-    return True
+    # A window close and a socket error can arrive in the same event batch.
+    return not any(c.lost for c in connections)
 
 
 def open_pair(session, client, suffix):
@@ -147,15 +163,19 @@ def open_pair(session, client, suffix):
     with ExitStack() as cleanup:
         # Attempt both context closures and revocation even if one browser fails.
         cleanup.callback(revoke)
-        for adult in ("river", "garden"):
+        adults = ("river", "garden")
+        # Finish both sign-ins before opening either editor connection.
+        for adult in adults:
             page = reader(client, session, adult)
             cleanup.callback(page.context.close)
             pages.append(page)
+        for adult, page in zip(adults, pages):
+            if any(c.lost for c in connections) or any(p.is_closed() for p in pages):
+                return False
             connections.append(EditorConnection(page, session.office))
             editor(session, page, adult, name)
-        for page in pages:
-            participants = page.frame_locator("iframe").locator(".btn-users")
-            participants.filter(has_text=re.compile(r"^\s*2\s*$")).first.wait_for(timeout=60000)
+        if not writers_ready(pages, connections):
+            return False
         if session.dav("GET", name, "guest")[0] != 404:
             raise RuntimeError("The trial file was shared with an unrelated account")
         return wait_for_finish(pages, connections)
@@ -184,7 +204,8 @@ def main():
         return 0
     print("Only on an isolated test computer. Two temporary local windows will share a blank", args.suffix.upper())
     print("All edits are discarded. Never upload a real file or enter personal details.")
-    print("Wait for both writers to connect. A detected connection loss ends both test windows.")
+    print("Wait for the terminal to confirm both writers before typing.")
+    print("A detected connection loss ends both test windows, even during startup.")
     print("If a window disconnects, stop the trial. It may say “All changes saved” even if edits are missing.")
     print("For work you need to keep, edit a separate copy in your desktop app and reopen it to check.")
     print("Uses loopback HTTPS ports 18443 and 19443. Stop the trial to remove its containers and accounts.")
@@ -215,4 +236,4 @@ if __name__ == "__main__":
         sys.exit("Trial interrupted. Check for leftover trial containers as described in " + GUIDE)
     except Exception:
         # Do not print browser requests, credentials, launch links or local paths.
-        sys.exit("Trial stopped. Check the local display, cache, free ports and cleanup steps in " + GUIDE)
+        sys.exit("Trial stopped. Edits may be incomplete. Check the local display, cache, free ports and cleanup steps in " + GUIDE)
