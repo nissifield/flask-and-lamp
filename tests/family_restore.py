@@ -376,13 +376,15 @@ def check(folder):
         check_copies("--required-gib", "99999999")
         check_copies("--mount", copies)
         check_copies("--root", bad / "link")
-        work.chmod(0o500)
-        try:
-            for result in (check_copies(), run(*stage, data=confirm, success=False)):
-                assert b"Workspace needs" in result and b"Type " not in result
-                assert b"Checking the classroom receipt" not in result and not list(work.iterdir())
-        finally:
-            work.chmod(0o700)
+        for mode in (0o500, 0o600, 0o300):
+            work.chmod(mode)
+            try:
+                for result in (check_copies(), run(*stage, data=confirm, success=False)):
+                    assert b"Workspace needs" in result and b"Type " not in result
+                    assert b"Checking the classroom receipt" not in result
+            finally:
+                work.chmod(0o700)
+            assert not list(work.iterdir())
         work.chmod(0o755)
         check_copies()
         work.chmod(0o700)

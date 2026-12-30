@@ -96,16 +96,22 @@ def check_mount(folder, mount, label):
 def check_access(folder, label):
     # Creating files needs write and search. Listing and syncing folders also need read.
     if not os.access(folder, os.R_OK | os.W_OK | os.X_OK):
-        print(f"{label} needs read and write access. Check the drive and folder permissions.")
+        print(f"{label} needs permission to enter the folder, list its files and save changes.")
         raise ValueError
+
+
+def private_destination(path, label):
+    # Check access before private() looks for .git inside the directory.
+    # On Python 3.12 that lookup raises PermissionError without search access.
+    check_access(path, label)
+    return backup.private(path)
 
 
 def checked_folder(args, *, check_space=True):
     check_mount(args.folder, args.mount, "Backup")
-    folder = backup.private(args.folder)
     if args.action in ("verify", "stage"):
-        return folder  # Existing copies can be on read-only storage.
-    check_access(folder, "Backup folder")
+        return backup.private(args.folder)  # Existing copies can be on read-only storage.
+    folder = private_destination(args.folder, "Backup folder")
     if check_space and args.required_gib is not None:
         if args.required_gib < 1 or shutil.disk_usage(folder).free < args.required_gib * 2**30:
             print("Check backup space. Choose a positive GiB target and a drive with at least that much free.")
@@ -115,8 +121,7 @@ def checked_folder(args, *, check_space=True):
 
 def receipt_target(path, folder, mount):
     check_mount(path.parent, mount, "Receipt")
-    parent = backup.private(path.parent)
-    check_access(parent, "Receipt folder")
+    parent = private_destination(path.parent, "Receipt folder")
     if parent.is_relative_to(folder) or os.path.lexists(path):
         raise ValueError
     if shutil.disk_usage(parent).free < 4096:
@@ -247,8 +252,7 @@ def check_planner(planner, same_as, destination=None):
 
 
 def checked_workspace(args):
-    work = backup.private(args.work)
-    check_access(work, "Workspace")
+    work = private_destination(args.work, "Workspace")
     if any(work.iterdir()) or shutil.disk_usage(work).free < args.required_gib * 2**30:
         raise ValueError
     return work
