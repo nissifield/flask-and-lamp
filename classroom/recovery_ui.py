@@ -10,15 +10,16 @@ from threading import Thread
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import GLib, Gtk
+from gi.repository import GLib, Gtk, Pango
 
 import recovery_ui_actions as actions
 
 
 TITLES = {"backup": "Back up family work", "restore": "Check or restore family work", "update": "Check an update"}
 INTRO = {
-    "backup": "Save work and close family windows first. A backup briefly stops a running classroom. "
-              "Choose two private drives. Keep the second one and your recovery phrase away from the first.",
+    "backup": "Back up briefly stops your classroom. Close family windows. Select two private drives for a "
+              "new backup. To verify an earlier one, select both dated folders and choose Verify only.",
+
     "restore": "Choose both dated folders from the same backup. Verify opens them without importing records. "
                "Use encrypted storage. The private key will ask for its recovery phrase.",
     "update": "Select the extracted Flask-and-Lamp folder from a separately verified candidate kit. "
@@ -51,7 +52,7 @@ class Window(Gtk.Window):
     def __init__(self, mode):
         super().__init__(title=TITLES[mode] + " · Flask and Lamp")
         self.mode, self.busy = mode, False
-        self.set_default_size(660, 690)
+        self.set_default_size(660, 640)
         self.connect("delete-event", lambda *_: self.busy)
         self.connect("destroy", lambda *_: Gtk.main_quit() if Gtk.main_level() else None)
         scroll = Gtk.ScrolledWindow()
@@ -59,6 +60,8 @@ class Window(Gtk.Window):
         self.add(scroll)
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, border_width=20)
         scroll.add(self.box)
+        title = self.label("")
+        title.set_markup("<b>FLASK AND LAMP     /     FAMILY RECOVERY</b>")
         self.label(INTRO[mode])
         self.details = self.label(summary())
         self.label(EXCLUSIONS)
@@ -91,7 +94,7 @@ class Window(Gtk.Window):
         self.buttons = Gtk.ButtonBox(spacing=6)
         self.buttons.set_layout(Gtk.ButtonBoxStyle.END)
         self.box.pack_start(self.buttons, False, False, 0)
-        if mode == "restore":
+        if mode in ("backup", "restore"):
             self.button("Verify only", "verify")
         self.button({"backup": "Back up", "restore": "Restore on new computer", "update": "Compare versions"}[mode], mode)
         close = Gtk.Button.new_with_label("Close")
@@ -100,6 +103,7 @@ class Window(Gtk.Window):
 
     def label(self, text):
         label = Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=58)
+        label.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
         self.box.pack_start(label, False, False, 0)
         return label
 
@@ -148,8 +152,11 @@ class Window(Gtk.Window):
         if mode == "backup" and (len(phrase.strip()) < 16 or phrase != self.again.get_text()):
             return self.report("Enter the same phrase twice. Use at least 16 characters.")
         if mode in ("backup", "restore") and not self.confirm(mode):
+            if mode == "backup":
+                self.phrase.set_text("")
+                self.again.set_text("")
             return self.report("Cancelled. Nothing changed.")
-        if mode == "backup":
+        if self.mode == "backup":
             self.phrase.set_text("")
             self.again.set_text("")
         budget = self.size.get_value_as_int() if mode != "update" else None

@@ -111,6 +111,8 @@ def save(copies, recovery, gib, phrase, notify):
          "Keep the key and receipt on a separate drive from the encrypted copies.")
     state = family.state()
     need(state in ("running", "stopped"), "Open your family classroom and finish setup first.")
+    need(not (recovery / RECEIPT).exists() and not any(copies.glob("classroom-*.tar.gpg")),
+         "Choose drive folders outside earlier backup sets. Use Verify only to check an existing set.")
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H%M%S UTC")
     plan = family.record_path().parent / "parent/plan.json"
     need(plan.is_file(), "Save your family planner before making a complete backup.")
@@ -151,9 +153,25 @@ def clean_target():
          "Keep the originals. Never reinstall over existing or incomplete records.")
 
 
+@contextmanager
+def workspace():
+    # The CLI sets TMPDIR for its lifetime. Restore it before starting Podman.
+    previous = os.environ.get("TMPDIR")
+    with tempfile.TemporaryDirectory(prefix="check-", dir=family.record_path().parent) as name:
+        try:
+            yield Path(name)
+        finally:
+            if previous is None:
+                os.environ.pop("TMPDIR", None)
+            else:
+                os.environ["TMPDIR"] = previous
+
+
 def check_set(copies, recovery, gib, restore, notify):
     folder, keys = (backup.private(location(path)) for path in (copies, recovery))
     receipt = keys / RECEIPT
+    need(receipt.is_file() and (keys / ROOT).is_file() and (keys / KEY).is_file(),
+         "Choose the dated Family backup and Recovery key folders from the same backup.")
     lines = family_status.receipt_lines(folder, receipt)
     need(lines and lines[0] == "revision " + family_restore.revision(),
          "Use the exact app version printed in your separate receipt. Keep the earlier installer.")
@@ -167,8 +185,7 @@ def check_set(copies, recovery, gib, restore, notify):
     notify("Unlock the key in the GnuPG prompt. Do not share your recovery phrase.")
     gpg("--import", data=family_status.read_private(keys / KEY, 1024 * 1024))
     # Keep readable temporary files under the user's private, encrypted home.
-    with tempfile.TemporaryDirectory(prefix="check-", dir=family.record_path().parent) as name:
-        work = Path(name)
+    with workspace() as work:
         args = Namespace(action="stage" if restore else "verify", folder=folder, work=work,
                          required_gib=gib, receipt=receipt, root=keys / ROOT, mount=None,
                          project=certificate.PROJECT, same_as=None)
@@ -187,7 +204,6 @@ def check_set(copies, recovery, gib, restore, notify):
     notify("Opening the restored classroom and verifying both HTTPS addresses…")
     portable.load()
     certificate.run(*start.COMPOSE, "up", "-d", "--wait", "--wait-timeout", "180", timeout=1200)
-    certificate.run(*start.COMPOSE, "start", "--wait", timeout=180)
     need(start.check_classroom(True) == "LAMP_READY", "An active administrator could not be confirmed.")
     family.remember_restored()
     return ("Restored on this computer. Keep the original computer off. Reopen the family classroom. "

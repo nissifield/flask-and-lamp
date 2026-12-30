@@ -1,0 +1,203 @@
+"""Desktop recovery with temporary homes, fictional records and disposable volume names."""
+from contextlib import contextmanager
+from io import BytesIO
+import os
+from pathlib import Path
+import secrets
+import sqlite3
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "classroom"))
+import recovery_ui_actions as actions
+from recovery_example import fixture
+
+
+def pod(*args, data=None):
+    return subprocess.run(["podman", "--remote=false", *args], input=data,
+                          check=True, capture_output=True, timeout=40).stdout
+
+
+def volume(name, records):
+    stream = BytesIO()
+    with tarfile.open(fileobj=stream, mode="w") as archive:
+        for path, value in records.items():
+            file = tarfile.TarInfo(path)
+            file.size = len(value)
+            archive.addfile(file, BytesIO(value))
+    pod("volume", "create", name)
+    pod("volume", "import", name, "-", data=stream.getvalue())
+
+
+class Recovery(unittest.TestCase):
+    def setUp(self):
+        self.mask = os.umask(0o077)
+        self.addCleanup(os.umask, self.mask)
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.home = Path(self.temp.name)
+        env = patch.dict(os.environ, HOME=str(self.home))
+        env.start()
+        self.addCleanup(env.stop)
+
+    def test_existing_hosts_and_shared_paths_blocked(self):
+        with patch.object(actions.family, "state", return_value="running"), self.assertRaises(actions.Notice):
+            actions.clean_target()
+        path = self.home / "copies"
+        path.mkdir()
+        for marker in (".git", ".stfolder"):
+            flag = self.home / marker
+            flag.mkdir()
+            with self.assertRaises(actions.Notice):
+                actions.location(path)
+            flag.rmdir()
+        with self.assertRaises(actions.Notice):
+            actions.save(self.home, path, 1, "", print)
+        with self.assertRaises(actions.Notice):
+            actions.make_key(path, "weak")
+        self.assertFalse(list(path.iterdir()))
+
+    @unittest.skipUnless(os.environ.get("DISPLAY"), "Run under Xvfb for graphical checks")
+    def test_windows(self):
+        from recovery_ui import Window, TITLES
+        for mode in TITLES:
+            window = Window(mode)
+            try:
+                window.show_all()
+                self.assertFalse(window.first.get_filename())
+                window.run(mode)
+                self.assertIn("Choose each required", window.status.get_text())
+                if mode == "backup":
+                    self.assertFalse(window.phrase.get_visibility())
+                    self.assertFalse(window.again.get_visibility())
+            finally:
+                window.destroy()
+
+    def test_read_only_update_comparison(self):
+        files = {name: "one" for name in ("parent/plan.py", "docs/evidence-review.html", "compose.yaml",
+                 "compose.https.yaml", "Caddyfile", "classroom/certificate.py", "classroom/start.py", "portal/index.html",
+                 "Start Flask and Lamp.sh", "portable-images/portal.tar")}
+        before = {"revision": "a" * 40, "files": files}
+        after = {"revision": "b" * 40, "files": {**files, "parent/plan.py": "two"}}
+        with patch.object(actions.portable, "verify", side_effect=[before, after]):
+            report = actions.compare(self.home)
+            self.assertIn("Planner", report)
+            self.assertIn("No changes applied", report)
+        self.assertFalse(list(self.home.iterdir()))
+
+    def test_family_backup(self):
+        actions.portable.local_store()
+        self.assertFalse(actions.preflight.custom_config())
+        keydrive = tempfile.TemporaryDirectory(dir="/dev/shm")
+        self.addCleanup(keydrive.cleanup)
+        keys = Path(keydrive.name)
+        self.assertNotEqual(self.home.stat().st_dev, keys.stat().st_dev)
+        source = "lamp-recovery-" + secrets.token_hex(10)
+        target = source + "-new"
+        source_volume = source + "_classroom"
+        target_volume = target + "_classroom"
+        db = self.home / "fictional.sqlite3"
+        with sqlite3.connect(db) as con:
+            con.execute("CREATE TABLE result (score INTEGER)")
+            con.execute("INSERT INTO result VALUES (50)")
+        con.close()
+        root = actions.certificate.default_output()
+        root.parent.mkdir(parents=True)
+        issuer = subprocess.check_output(
+            ["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
+             "-keyout", os.devnull, "-nodes", "-subj", "/CN=Fictional", "-addext", "basicConstraints=critical,CA:TRUE"],
+            stderr=subprocess.DEVNULL)
+        root.write_bytes(issuer)
+        fixture(root.parent / "parent")
+        original = (root.parent / "parent/plan.json").read_bytes()
+        phrase = secrets.token_hex(24)
+        # Only the test GnuPG home uses a fixture pinentry process.
+        pin = self.home / "pin"
+        pin.write_text('#!/bin/sh\necho OK\nwhile read x;do case "$x" in GETPIN*) echo "D '
+                       + phrase + '";echo OK;; BYE*)echo OK;exit 0;; *)echo OK;; esac;done\n')
+        pin.chmod(0o700)
+        session = actions.private_session
+
+        @contextmanager
+        def isolated():
+            with session():
+                ring = Path(os.environ["GNUPGHOME"])
+                (ring / "gpg-agent.conf").write_text(f"pinentry-program {pin}\n")
+                yield
+            self.assertFalse(ring.exists())
+
+        original_run = actions.certificate.run
+
+        def no_services(*command, **kwargs):
+            if command[0] == "podman-compose":
+                return
+            return original_run(*command, **kwargs)
+
+        # Exercise actual volume export/import and GPG. Mock only the installed
+        # release, service pair and clean-host checks. Never touch the default pair.
+        def run(mode, one, two, password=""):
+            return actions.perform(mode, one, two, 1, password, lambda _: None)
+
+        try:
+            volume(source_volume, {"db.sqlite3": db.read_bytes(), ".node_id": b"fictional"})
+            volume(source_volume + "_tls", {".https-required": b"", "caddy/pki/authorities/local/root.crt": issuer,
+                                            "caddy/pki/authorities/local/root.key": b"fictional"})
+            revision = "a" * 40
+            with (patch.object(actions, "private_session", isolated),
+                  patch.object(actions.family, "verified_kit", return_value={}),
+                  patch.object(actions.family_restore, "revision", return_value=revision),
+                  patch.object(actions.family, "state", return_value="stopped") as state,
+                  patch.object(actions.family_status, "VOLUME", source_volume),
+                  patch.object(actions.certificate, "PROJECT", target),
+                  patch.object(actions.certificate, "run", no_services),
+                  patch.object(actions.preflight, "main", return_value=0),
+                  patch.object(actions.portable, "load"),
+                  patch.object(actions.start, "check_classroom", return_value="LAMP_READY"),
+                  patch.object(actions.family, "remember_restored") as remember):
+                self.assertIn("Three encrypted", run("backup", self.home, keys, phrase))
+                folder, = self.home.glob("Family backup *")
+                key, = keys.iterdir()
+                self.assertEqual(len(list(folder.glob("*.gpg"))), 3)
+                self.assertNotIn(phrase.encode(), (key / actions.KEY).read_bytes())
+                self.assertEqual((key / actions.ROOT).read_bytes(), issuer)
+                receipt = key / actions.RECEIPT
+                record = receipt.read_bytes()
+                receipt.write_bytes(record.replace(revision.encode(), b"b" * 40))
+                with self.assertRaises(actions.Notice):
+                    run("verify", folder, key)
+                receipt.write_bytes(record)
+                self.assertIn("three encrypted", run("verify", folder, key))
+                protected = next(folder.glob("planner-*.gpg"))
+                data = protected.read_bytes()
+                protected.write_bytes(data + b"changed")
+                with self.assertRaises(ValueError):
+                    run("restore", folder, key)
+                protected.write_bytes(data)
+                with self.assertRaises(actions.Notice):
+                    run("restore", folder, key)
+                remember.assert_not_called()
+                os.environ["HOME"] = str(self.home / "replacement")
+                state.return_value = "missing"
+                self.assertIn("Restored", run("restore", folder, key))
+                remember.assert_called_once()
+                restored = actions.certificate.default_output()
+                self.assertEqual(restored.read_bytes(), issuer)
+                self.assertEqual((restored.parent / "parent/plan.json").read_bytes(), original)
+                with tarfile.open(fileobj=BytesIO(pod("volume", "export", target_volume))) as archive:
+                    self.assertEqual(archive.extractfile("db.sqlite3").read(), db.read_bytes())
+                with self.assertRaises(actions.Notice):
+                    run("restore", folder, key)
+        finally:
+            for name in (source_volume, target_volume):
+                for suffix in ("", "_tls"):
+                    subprocess.run(["podman", "--remote=false", "volume", "rm", name + suffix],
+                                   capture_output=True, timeout=30)
+
+
+if __name__ == "__main__":
+    unittest.main()
