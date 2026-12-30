@@ -42,6 +42,26 @@ class Check(unittest.TestCase):
                 self.assertIn("Cancelled", text)
                 self.assertEqual(asked, terminal)
 
+    def test_loss_warning_precedes_confirmation_for_each_editor(self):
+        for fmt in ("docx", "xlsx", "pptx"):
+            output = StringIO()
+
+            def cancel(prompt):
+                self.assertIn("Type TRY", prompt)
+                self.assertIn("connection loss ends both test windows", output.getvalue())
+                self.assertIn("If a window disconnects, stop the trial", output.getvalue())
+                self.assertIn("“All changes saved” even if edits are missing", output.getvalue())
+                self.assertIn("separate copy in your desktop app", output.getvalue())
+                return ""
+
+            with patch.object(sys, "argv", ["try_office", "--try", fmt]), \
+                 patch.object(trial, "check", return_value=[]), patch.object(trial.lab, "running") as start, \
+                 patch.object(sys.stdin, "isatty", return_value=True), redirect_stdout(output), \
+                 patch("builtins.input", side_effect=cancel) as prompt:
+                self.assertEqual(trial.main(), 0)
+            prompt.assert_called_once()
+            start.assert_not_called()
+
     def test_port_conflict_does_not_start_services(self):
         with patch.object(sys, "argv", ["try_office", "--try", "docx"]), patch.object(trial, "check", return_value=[]), \
              patch.object(sys.stdin, "isatty", return_value=True), patch("builtins.input", return_value="TRY"), \
@@ -51,9 +71,78 @@ class Check(unittest.TestCase):
         self.assertIn("trial port is unavailable", output.getvalue())
         start.assert_not_called()
 
+    def test_both_editor_connections_required(self):
+        pages = [MagicMock(), MagicMock()]
+        watches = [trial.EditorConnection(page, trial.lab.Session.office) for page in pages]
+        other = MagicMock(url="wss://office.test:194430/private")
+        for page in pages:
+            event, handler = page.on.call_args.args
+            self.assertEqual(event, "websocket")
+            handler(other)
+        other.on.assert_not_called()
+        watches[0].observe(MagicMock(url="wss://office.test:19443/session"))
+        with redirect_stdout(StringIO()) as output:
+            self.assertFalse(trial.wait_for_finish(pages, watches))
+        self.assertNotIn("are connected", output.getvalue())
+
+    def test_loss_from_either_writer_ends_trial_even_after_reconnect(self):
+        for writer in (0, 1):
+            for signal in ("close", "socketerror"):
+                with self.subTest(writer=writer, signal=signal):
+                    pages = [MagicMock(), MagicMock()]
+                    watches = [trial.EditorConnection(page, trial.lab.Session.office) for page in pages]
+                    for page in pages:
+                        page.is_closed.return_value = False
+                        channel = MagicMock(url="wss://office.test:19443/private-marker")
+                        page.on.call_args.args[1](channel)
+                        if page is pages[writer]:
+                            handlers = dict(call.args for call in channel.on.call_args_list)
+                    self.assertEqual(set(handlers), {"close", "socketerror"})
+
+                    def disconnect(_):
+                        handlers[signal]("private-marker")
+                        watches[writer].observe(MagicMock(url="wss://office.test:19443/reconnected"))
+
+                    pages[0].wait_for_timeout.side_effect = disconnect
+                    with patch.object(trial.select, "select", side_effect=[([], [], [])]), \
+                         redirect_stdout(StringIO()) as output:
+                        self.assertFalse(trial.wait_for_finish(pages, watches))
+                    self.assertTrue(watches[writer].lost)
+                    self.assertFalse(watches[1 - writer].lost)
+                    self.assertNotIn("private-marker", output.getvalue())
+
+    def test_loss_ends_with_warning_after_lab_cleanup(self):
+        browser = MagicMock()
+        with patch.dict(sys.modules, {"runtime.browser": browser}), \
+             patch.object(sys, "argv", ["try_office", "--try", "docx"]), \
+             patch.object(trial, "check", return_value=[]), patch.object(trial, "ports_available", return_value=True), \
+             patch.object(trial, "open_pair", return_value=False), patch.object(trial.signal, "signal"), \
+             patch.object(trial.lab, "running") as lab, patch.object(sys.stdin, "isatty", return_value=True), \
+             patch("builtins.input", return_value="TRY"), redirect_stdout(StringIO()) as output:
+            self.assertEqual(trial.main(), 1)
+        lab.return_value.__exit__.assert_called_once()
+        self.assertIn("Trial stopped", output.getvalue())
+        self.assertIn("Edits may be incomplete", output.getvalue())
+        self.assertNotIn("Trial ended.", output.getvalue())
+
+    def test_normal_end_and_loss_at_time_limit(self):
+        for reason in ("enter", "window", "time", "loss"):
+            with self.subTest(reason=reason):
+                pages = [MagicMock(), MagicMock()]
+                watches = [MagicMock(opened=True, lost=False) for page in pages]
+                pages[0].is_closed.return_value = False
+                pages[1].is_closed.return_value = reason == "window"
+                if reason == "loss":
+                    pages[0].wait_for_timeout.side_effect = lambda _: setattr(watches[1], "lost", True)
+                with patch.object(trial, "time") as clock, patch.object(trial, "select") as terminal, \
+                     patch.object(sys, "stdin", StringIO("\n")), redirect_stdout(StringIO()):
+                    clock.monotonic.side_effect = (1, 2, 901)
+                    terminal.select.return_value = ([1] if reason == "enter" else [], [], [])
+                    self.assertIs(trial.wait_for_finish(pages, watches), reason != "loss")
+
     def test_permissions_and_teardown(self):
         for fmt in ("docx", "xlsx", "pptx"):
-            for failure in ("none", "shared-before", "wrong-guest", "window", "revoke"):
+            for failure in ("none", "shared-before", "wrong-guest", "window", "revoke", "disconnected", "cleanup"):
                 with self.subTest(fmt=fmt, failure=failure):
                     session, browser = MagicMock(), MagicMock()
                     session.share.return_value = 38
@@ -67,8 +156,11 @@ class Check(unittest.TestCase):
                     with patch.dict(sys.modules, {"runtime.browser": browser}), patch.object(trial, "wait_for_finish") as wait:
                         if failure == "window":
                             wait.side_effect = RuntimeError("Screen unavailable")
-                        if failure == "none":
-                            trial.open_pair(session, object(), fmt)
+                        if failure == "cleanup":
+                            page2.context.close.side_effect = RuntimeError("Browser unavailable")
+                        if failure in ("none", "disconnected"):
+                            wait.return_value = failure == "none"
+                            self.assertIs(trial.open_pair(session, object(), fmt), failure == "none")
                         else:
                             with self.assertRaises(RuntimeError):
                                 trial.open_pair(session, object(), fmt)
@@ -82,7 +174,9 @@ class Check(unittest.TestCase):
                     if failure == "wrong-guest":
                         wait.assert_not_called()
                     else:
-                        wait.assert_called_once_with([page1, page2])
+                        wait.assert_called_once()
+                        self.assertEqual(wait.call_args.args[0], [page1, page2])
+                        self.assertEqual(len(wait.call_args.args[1]), 2)
                     for page in (page1, page2):
                         page.context.close.assert_called_once()
                     session.revoke.assert_called_once_with(38)

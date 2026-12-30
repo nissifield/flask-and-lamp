@@ -27,7 +27,7 @@ python workspace/try_office.py --try docx
 
 1. Read the check first. This looks for local tools and downloads already on the computer. It cannot establish how many people the computer can support.
 2. Choose `docx`, `xlsx` or `pptx`. Type `TRY` in the terminal to open two temporary adult views of a blank file. Leave the terminal open. Check that both people are connected before typing. Never use real records.
-3. Try an edit in each window. Press Enter in the terminal to finish. Closing an editor window or reaching 15 minutes also ends the session. **The trial discards all files and accounts.** Check the cleanup instructions after any interruption.
+3. Try an edit in each window. Press Enter in the terminal to finish. Closing a window, a detected connection loss or the 15-minute limit also ends the session. **The trial discards all files and accounts.** If either writer disconnects, stop even if the editor says it saved. Check the cleanup instructions before starting again.
 
 The trial starts with a blank file and has no automatic transfer to the planner. Use the private desktop workflow above for a file you want to keep. Test results and formatting limits are in the [operator notes](workspace-runtime.md) and [compatibility issue](https://github.com/nissifield/flask-and-lamp/issues/227).
 
