@@ -237,8 +237,14 @@ def exercise(page, home, apply_week):
         page.check("#practice-week")
         page.fill("#practice-minutes", "481")
         expect(save).to_be_disabled()
+        expect(page.locator("#practice-timetable")).to_have_count(0)
         page.fill("#practice-minutes", "20")
         expect(save).to_be_enabled()
+        timetable = page.locator("#practice-timetable")
+        expect(timetable).to_contain_text("replaces the whole working week")
+        expect(timetable).to_contain_text("20 min")
+        expect(timetable).not_to_contain_text("Count books")
+        suggestion = timetable.inner_text()
         page.fill("#goal-task-0", "Milestone draft")
         save.press("Enter")
         expect(page.locator("#practice-message")).to_contain_text("Finish your milestone edits")
@@ -260,6 +266,7 @@ def exercise(page, home, apply_week):
         expect(proposed).to_contain_text("Try a stronger fold")
         expect(proposed).to_contain_text("20 min")
         expect(proposed).to_contain_text("2028-04-14")
+        assert proposed.inner_text() == suggestion
         for text in ("Lou", "Count books", "Archived work", "Private drawer", "Local quiz"):
             expect(proposed).not_to_contain_text(text)
         page.once("dialog", lambda dialog: dialog.dismiss())
@@ -350,12 +357,29 @@ def practice_plan(page, home):
         page.locator("#practice-list input").nth(3).fill("Check the graph")
         page.fill("#practice-target", "2028-04-10")
         page.check("#practice-week")
+        timetable = page.locator("#practice-timetable")
+        for label in ("2028-04-08", "2028-04-10", "Afternoon only", "Library visit",
+                      "New practice · Ari · Try a stronger fold", "Check the graph",
+                      "Plan separate adult help times", "Done · Ari · First attempt", "Still missing · Bag"):
+            expect(timetable).to_contain_text(label)
+        for secret in ("Lou", "Sibling recording", "Private", "Used paper", "14:30", "Local quiz"):
+            expect(timetable).not_to_contain_text(secret)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert json.loads(path.read_text()) == baseline
+        page.emulate_media(media="print")
+        expect(timetable).to_be_hidden()
+        page.emulate_media(media="screen")
+        page.uncheck("#practice-week")
+        expect(timetable).to_have_count(0)
+        page.check("#practice-week")
+        suggestion = timetable.inner_text()
         page.press("#practice-save", "Enter")
         expect(page.locator("#practice-message")).to_contain_text("Added 2 practice milestones")
         initial = json.loads(path.read_text())
         assert initial["week"] == sheet
         first, second = page.locator("#teach-slots fieldset").all()
         preview = page.locator("#teach-preview")
+        assert preview.inner_text() == suggestion
         apply = page.locator("#teach-apply")
         submit = page.locator("#week-settings button:not(#teach-apply)")
         expect(first.locator("option")).to_have_count(2)  # day 3 is after the deadline
@@ -457,6 +481,9 @@ def saved_week(page, home, full):
         expect(page.locator("#practice-previous")).to_be_disabled()
         page.locator("#practice-list select").nth(1).select_option("Practise")
         page.check("#practice-week")
+        if full:
+            expect(page.locator("#practice-timetable")).to_contain_text("60 activities")
+            assert json.loads(path.read_text()) == baseline
         page.press("#practice-save", "Enter")
         expect(page.locator("#practice-message")).to_contain_text("Added 1 practice milestone")
         baseline["people"][0]["goals"].append(dict(task="Try a stronger fold", target="2028-04-14", stage="Planned"))

@@ -1761,7 +1761,14 @@ function previewPractice() {
   el('practice-message').textContent = problem ||
     [person.name, countLabel(tasks.length, 'new milestone'), 'Review on ' + target.value].join(' · ');
   el('practice-save').disabled = !!problem;
-  return tasks.map(task => ({task, stage:'Planned', target:target.value}));
+  const goals = tasks.map(task => ({task, stage:'Planned', target:target.value}));
+  if (schedule && !problem) {
+    const box = node('div');
+    box.id = 'practice-timetable';
+    learningWeek.practiceSummary(box,start,goals,+el('practice-minutes').value);
+    preview.append(node('h3','Suggested week · nothing saved yet'),box);
+  }
+  return goals;
 }
 el('practice-start').oninput = showPractice;
 el('practice-previous').onclick = () => {
