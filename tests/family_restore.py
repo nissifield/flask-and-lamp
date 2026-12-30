@@ -27,7 +27,7 @@ def files(volume):
 def comparison_checks():
     # Read-only. No classroom, browser, database or actual key needed.
     sheet = (ROOT / "docs/recovery-check.md").read_text()
-    yes = [b"y"] * 15
+    yes = [b"y"] * 16
 
     def compare(answers, success=False):
         result = run(*CLI, "compare", data=b"".join(value + b"\n" for value in answers), success=success)
@@ -52,6 +52,7 @@ def comparison_checks():
         11: ("Sample Learner", "Family", "The Good Samaritan", "Zenande’s helping hands"),
         12: ("50%", "Who is my neighbor?"), 14: (".lamp-plan", ".lamp-state"),
         15: (".lamp-family", "Alex", "Victoria", "Blue folder"),
+        16: ("Alex", "Office", "Try 1", "Try 2", "unused"),
     }
     for row, terms in expected_rows.items():
         expected = next(line for line in sheet.splitlines() if line.startswith(f"| {row} |"))
@@ -61,7 +62,8 @@ def comparison_checks():
     for row, answer, expected in ((1, b"n", "Recovery key"), (5, b"", "Latest planner change"),
                                   (8, b"private-marker", "protected evidence"),
                                   (10, b"n", "Full originals"), (12, b"N", "Coach report"),
-                                  (14, b"n", ".lamp-state"), (15, b"n", ".lamp-family")):
+                                  (14, b"n", ".lamp-state"), (15, b"n", ".lamp-family"),
+                                  (16, b"", "editable Office file")):
         answers = yes.copy()
         answers[row - 1] = answer
         summary = compare(answers)
@@ -71,7 +73,9 @@ def comparison_checks():
     summary = compare([b"n", *yes[1:8]])
     assert "Recovery key" in summary and "Both HTTPS" not in summary
     assert "Saved picture" in summary and "settings review" in summary
-    assert summary.count(" - ") == 8
+    assert summary.count(" - ") == 9
+    pending = compare(yes[:15])
+    assert " - 16. Each editable Office file" in pending and pending.count(" - ") == 1
     assert ".lamp-family" in compare(yes[:14])
     assert ".lamp-state" in compare(yes[:13])  # An earlier sheet cannot approve the added row.
 
@@ -214,7 +218,9 @@ def check(folder):
     work = folder / "work"
     copies.mkdir()
     work.mkdir()
-    fixture(folder / "private")
+    documents = folder / "separate-files"
+    documents.mkdir()
+    fixture(folder / "private", office_files=documents)
     planner = folder / "private/plan.json"
     root = folder / "root.crt"
     root.write_bytes(run("openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
@@ -265,7 +271,8 @@ def check(folder):
             assert label in result and b"revision " not in result and not list(copies.iterdir())
             run("podman", "volume", "create", name)
             run("podman", "volume", "import", name, "-", data=payload(records))
-        run(*save, data=b"\n", success=False)
+        cancelled = run(*save, data=b"\n", success=False)
+        assert cancelled.index(b"cannot restore Office files") < cancelled.index(b"type SAVE")
         run(*save, "--required-gib", "99999999", data=b"SAVE\n", success=False)
         run(*save, "--mount", copies, data=b"SAVE\n", success=False)
         assert not list(copies.iterdir())
@@ -326,6 +333,7 @@ def check(folder):
                                  "--required-gib", "1", "--write-receipt", automatic.relative_to(folder), *expected],
                                 cwd=folder, input=b"SAVE\n", capture_output=True, check=True).stdout
         assert b"Private receipt saved" in result and b"revision " not in result and b".gpg" not in result
+        assert b"Office attempts" in result
         assert automatic.stat().st_mode & 0o777 == 0o600
         assert len(automatic.read_text().splitlines()) == 4 and len(list(separate.iterdir())) == 3
         # Check encrypted files as the sender, without a secret key or household services.
@@ -426,7 +434,9 @@ def check(folder):
         assert not (work / "planner/original-week.txt").exists()
         original = folder / "separate-week.txt"
         shutil.copyfile(planner.with_name("original-week.txt"), original)
-        compare_planner(work / "planner/plan.json", original)
+        assert not list(work.rglob("*.docx"))
+        recovered = shutil.copytree(documents, folder / "reopened-files")
+        compare_planner(work / "planner/plan.json", original, office_files=recovered)
         second = folder / "retry"
         second.mkdir()
         run(*stage, "--work", second, data=confirm, success=False)
