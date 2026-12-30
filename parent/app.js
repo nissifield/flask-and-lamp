@@ -925,7 +925,7 @@ el('work-status').onchange = el('work-kind').onchange = updateScore;
 // only. A slow read must never attach to another attempt after a form reset.
 const officeFiles = (() => {
   const desktop = !window.LampNative && !!window.crypto?.subtle;
-  let generation = 0, saved = null, chosen = null, pending = false, invalid = false;
+  let generation = 0, saved = null, chosen = null, previousKind = null, pending = false, invalid = false;
   const formats = new Map([['docx', 'word/document.xml'], ['xlsx', 'xl/workbook.xml'],
                            ['pptx', 'ppt/presentation.xml']]);
   const message = text => { el('office-state').textContent = text; };
@@ -933,6 +933,7 @@ const officeFiles = (() => {
     ++generation;
     pending = invalid = false;
     chosen = null;
+    previousKind = null;
     saved = record?.office || null;
     el('office-tools').open = record?.kind === 'Office file';
     el('office-desktop').hidden = !desktop;
@@ -977,9 +978,12 @@ const officeFiles = (() => {
           'Different version. The saved record is unchanged. Use a new attempt if needed.');
         return;
       }
+      const kind = el('work-kind');
+      if (kind.value === 'Reviewer comment')
+        throw Error('Keep a reviewer comment separate. Start a new work record to add a file.');
+      previousKind ??= kind.value;
       chosen = check;
       invalid = false;
-      const kind = el('work-kind');
       kind.value = 'Office file';
       kind.disabled = true;
       kind.dispatchEvent(new Event('input', {bubbles:true}));
@@ -1001,9 +1005,13 @@ const officeFiles = (() => {
     ++generation;
     pending = invalid = false;
     chosen = null;
-    el('work-kind').disabled = false;
+    const kind = el('work-kind');
+    kind.disabled = false;
+    if (previousKind !== null) kind.value = previousKind;
+    previousKind = null;
+    updateScore();
     el('office-clear').hidden = true;
-    message('File choice cleared. Check the evidence type before saving.');
+    message('File choice cleared. Evidence type: ' + kind.value + '.');
     el('office-file').focus();
   };
   el('work-kind').addEventListener('change', () => {

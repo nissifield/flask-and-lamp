@@ -1,6 +1,6 @@
 # Plan a child's study time
 
-**Development preview.** [Using RC3? Follow the matching planner guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/parent-planner.md). For a first trial on paper, [start with the parent guide](guides/parent.md).
+**Development preview.** [Match your version to the guide](release-candidate.md). For a first trial on paper, [start with the parent guide](guides/parent.md).
 
 Start with one fictional learner on a private test computer. The planner works without a classroom, phone, router connection or API key. Anyone who opens the planner can see every profile.
 

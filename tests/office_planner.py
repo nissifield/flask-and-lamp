@@ -92,6 +92,17 @@ def exercise(page, home):
         page.press("#office-clear", "Enter")
         expect(page.locator("#office-file")).to_be_focused()
 
+        # A cancelled new file, even after a failed replacement, preserves the original source.
+        for kind in ("Paper", "Kolibri"):
+            page.select_option("#work-kind", kind)
+            choose(versions["docx"], "docx")
+            expect(state).to_contain_text("DOCX selected")
+            choose(b"Invalid", "xlsx")
+            expect(state).to_contain_text("Choose another")
+            page.press("#office-clear", "Enter")
+            expect(page.locator("#work-kind")).to_have_value(kind)
+            expect(page.locator("#work-kind")).to_be_enabled()
+
         # A late file read must not leak into a new form.
         page.evaluate("""() => {
           const read = File.prototype.arrayBuffer;
@@ -150,6 +161,21 @@ def exercise(page, home):
             assert saved[-1]["office"]["format"] == suffix and saved[-1]["status"] == "Attempted"
             assert not saved[-1]["note"] and saved[-1]["score"] is None
 
+        page.select_option("#work-kind", "Reviewer comment")
+        page.fill("#work-feedback", "Reviewer feedback stays private")
+        save("Adult note")
+        expect(page.locator("#work-message")).to_have_text("Saved Adult note")
+        page.locator("#work-row-0-3").get_by_text("Edit record", exact=True).click()
+        page.press("#office-tools > summary", "Enter")
+        choose(versions["xlsx"], "xlsx")
+        expect(state).to_contain_text("Keep a reviewer comment separate")
+        page.press("#office-clear", "Enter")
+        expect(page.locator("#work-kind")).to_have_value("Reviewer comment")
+        expect(page.locator("#work-score")).to_be_disabled()
+        page.press("#work-save", "Enter")
+        expect(page.locator("#work-message")).to_have_text("Updated Adult note")
+        assert records()[-1]["kind"] == "Reviewer comment" and "office" not in records()[-1]
+
         page.select_option("#jump-to", "adult-transfer")
         page.press("#planner-jump button", "Enter")
         page.fill("#transfer-from", "2026-09-01")
@@ -157,13 +183,14 @@ def exercise(page, home):
         page.press("#transfer-form button", "Enter")
         choices = page.locator("#transfer-options")
         expect(choices).not_to_contain_text("Plan first")
+        expect(choices).not_to_contain_text("Adult note")
         choices.locator("label.check", has_text="Try 2").locator("input").check()
         page.check("#transfer-check")
         with page.expect_download() as event:
             page.press("#transfer-save", "Enter")
         text = event.value.path().read_text()
         assert "Try 2" in text and "Office file" in text
-        private = ["Try 1", "Casey", "Private location", "do-not-share", "sha256",
+        private = ["Try 1", "Casey", "Private location", "do-not-share", "sha256", "Reviewer feedback", "Adult note",
                    *(x["office"]["sha256"] for x in saved)]
         for secret in private:
             assert secret not in text
