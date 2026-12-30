@@ -117,7 +117,8 @@ def trust(page, *, blank=False):
     assert page.locator("#open").get_attribute("href") is None
     expect(page.locator("#mismatch")).to_contain_text("Stop")
     assert page.locator("#fingerprint").text_content() == FINGERPRINT
-    expect(page.locator("#trust")).to_have_attribute("aria-describedby", "fingerprint")
+    expect(page.locator("#trust")).to_have_accessible_description(
+        page.locator("#mismatch").inner_text() + " SHA-256 fingerprint " + FINGERPRINT)
     page.keyboard.press("Tab")
     expect(page.locator("#certificate")).to_be_focused()
     with page.expect_download() as download:
@@ -268,6 +269,8 @@ def return_account(browser, classroom, shortcut):
             expect(page.locator("#open")).to_be_hidden()
             page.keyboard.press("Tab")
             expect(page.locator("#continue-blank")).to_be_focused()
+            expect(page.locator("#continue-blank")).to_have_accessible_description(
+                " ".join(page.locator("#incomplete p").all_inner_texts()))
             page.keyboard.press("Enter")
             expect(page.locator("#trust-heading")).to_be_focused()
         else:

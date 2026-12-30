@@ -69,9 +69,9 @@ summary{cursor:pointer;font-weight:bold}
 </section>
 <section id="ready" hidden>
 <div id="incomplete" hidden>
-<p><b>No accounts yet.</b> If you chose a blank classroom, finish privately. The first person to finish becomes the administrator.</p>
-<p>Expected demo logins or unsure? Stop here. Keep your files and see <b>Return or recover</b> in docs/first-run.md with the original owner.</p>
-<button id="continue-blank">Continue with a blank classroom</button>
+<p id="no-accounts"><b>No accounts yet.</b> If you chose a blank classroom, finish privately. The first person to finish becomes the administrator.</p>
+<p id="interrupted">Expected demo logins or unsure? Stop here. Keep your files and see <b>Return or recover</b> in docs/first-run.md with the original owner.</p>
+<button id="continue-blank" aria-describedby="no-accounts interrupted">Continue with a blank classroom</button>
 </div>
 <div id="access" hidden>
 <p id="account"></p>
@@ -82,9 +82,9 @@ summary{cursor:pointer;font-weight:bold}
 <p>In a separate Firefox School profile, open Settings → Privacy &amp; Security → View Certificates → Authorities → Import. Choose the saved classroom.crt. Compare every pair before trusting it for websites.</p>
 <p id="mismatch">Mismatch or browser warning? Stop. Keep your files and trust settings. Ask the owner to check <b>Recovery</b> in docs/classroom-https.md.</p>
 <div id="confirmation">
-<b>SHA-256 fingerprint</b>
+<b id="fingerprint-label">SHA-256 fingerprint</b>
 <code id="fingerprint"></code>
-<label><input id="trust" autocomplete="off" type="checkbox" aria-describedby="fingerprint"> The fingerprint matches and I trust this certificate in my School profile.</label>
+<label><input id="trust" autocomplete="off" type="checkbox" aria-describedby="mismatch fingerprint-label fingerprint"> The fingerprint matches and I trust this certificate in my School profile.</label>
 </div>
 <div id="next" hidden>
 <p id="blank-help" hidden>Choose <b>Parent guide</b>, then <b>Open classroom → Group learning</b>. Create a facility, disable guest access and self-registration and require learner passwords. See docs/assisted-setup.md.</p>
