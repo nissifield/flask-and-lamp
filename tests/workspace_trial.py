@@ -42,6 +42,25 @@ class Check(unittest.TestCase):
                 self.assertIn("Cancelled", text)
                 self.assertEqual(asked, terminal)
 
+    def test_loss_warning_precedes_confirmation_for_each_editor(self):
+        for fmt in ("docx", "xlsx", "pptx"):
+            output = StringIO()
+
+            def cancel(prompt):
+                self.assertIn("Type TRY", prompt)
+                self.assertIn("If a window disconnects, stop the trial", output.getvalue())
+                self.assertIn("“All changes saved” even if edits are missing", output.getvalue())
+                self.assertIn("separate copy in your desktop app", output.getvalue())
+                return ""
+
+            with patch.object(sys, "argv", ["try_office", "--try", fmt]), \
+                 patch.object(trial, "check", return_value=[]), patch.object(trial.lab, "running") as start, \
+                 patch.object(sys.stdin, "isatty", return_value=True), redirect_stdout(output), \
+                 patch("builtins.input", side_effect=cancel) as prompt:
+                self.assertEqual(trial.main(), 0)
+            prompt.assert_called_once()
+            start.assert_not_called()
+
     def test_port_conflict_does_not_start_services(self):
         with patch.object(sys, "argv", ["try_office", "--try", "docx"]), patch.object(trial, "check", return_value=[]), \
              patch.object(sys.stdin, "isatty", return_value=True), patch("builtins.input", return_value="TRY"), \

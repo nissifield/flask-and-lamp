@@ -153,6 +153,8 @@ def main():
         return 0
     print("Only on an isolated test computer. Two temporary local windows will share a blank", args.suffix.upper())
     print("All edits are discarded. Never upload a real file or enter personal details.")
+    print("If a window disconnects, stop the trial. It may say “All changes saved” even if edits are missing.")
+    print("For work you need to keep, edit a separate copy in your desktop app and reopen it to check.")
     print("Uses loopback HTTPS ports 18443 and 19443. Stop the trial to remove its containers and accounts.")
     if not sys.stdin.isatty() or input("Type TRY to start, or press Enter to cancel. ").strip() != "TRY":
         print("Cancelled. Nothing started.")

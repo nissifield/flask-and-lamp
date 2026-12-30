@@ -4,6 +4,8 @@ This optional preview uses fictional accounts and files. It starts a temporary N
 
 **Before choosing an editor**, keep the original and work on a separate copy. In this trial a Word field lost its text restriction, chart bars disappeared and a slide title could be cut short. Reopen your copy in the original desktop app. Check the fields, chart bars and both slide titles. A save message or printed PDF cannot confirm that the editable file is intact. See [the compatibility checks](https://github.com/nissifield/flask-and-lamp/issues/227).
 
+**If a window disconnects, stop the trial.** After reconnecting, the editor showed “All changes saved” even though part of one person’s edit was missing in all three formats. For work you need to keep, use a separate copy in your desktop app.
+
 ## Prepare the lab once
 
 An administrator needs Linux on AMD64, local rootless Podman with memory and CPU limits, OpenSSL, NSS `certutil`, Python with venv, curl and a working sandboxed Chromium desktop. The automated print check also needs LibreOffice and Poppler's `pdftotext`. The three cached container images total about 4.6 GB on the test machine. Leave extra space for downloads, Chromium and temporary data. The editor and Files containers have 2400 MiB and 1200 MiB limits respectively. Allow additional memory for the browser, proxy and host. These figures describe the test, not a supported hardware minimum.
