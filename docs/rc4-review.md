@@ -37,10 +37,12 @@ Use the [pilot review record](pilot-review.md) for **this commit**. Run [the aut
 
 | Check | What still needs independent evidence |
 | --- | --- |
-| [Privacy](review.md) and [recovery](recovery-check.md) | A different adult restores fictional records without the original host. Check the original certificate, the learner’s result and separate files. Test missing drives before stopping services. |
+| [Privacy and safeguarding](review.md) | Have an independent reviewer check who can see or change each learner’s records. Revoke access, restore a backup and try the shared device again. Keep sensitive findings private. |
+| [Recovery](recovery-check.md) | A different adult restores fictional records without the original host. Check the original certificate, the learner’s result and separate files. Test missing drives before stopping services. |
+| [Demonstration materials](pilot-review.md) | Ask a qualified educator to check accuracy, sequence, workload and adaptations. Arrange a separate theological review of Bible material. |
 | [Setup and devices](pilot-support.md) | Restart a physical Ubuntu Desktop host. Try home Wi-Fi, phone downloads and signed upgrades. |
 | [Family trial](family-trial.md) | Observe an independent parent. Listen to the screen reader and check real A4 and Letter output. |
-| [Regional paperwork](paperwork-sources.md) | Confirm current authorities, editions and school instructions. Review the Word layout in Microsoft Word. |
+| [Regional paperwork](paperwork-sources.md) | Confirm current authorities, editions and school instructions. Review the Word layout in Microsoft Word. Try the PDF editor only with its own A4 and Letter examples. |
 | [Redistribution](rights-register.md) | Check the actual package, licences, corresponding source and permissions. Record the release decision separately. |
 
 Use the core classroom without optional collaboration. Keep hosted services, new teaching content and other [held work](issue-review.md#work-on-hold) outside this review. A successful test run does not approve release.
