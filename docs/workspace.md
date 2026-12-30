@@ -2,7 +2,7 @@
 
 ## Try the RC5 office preview
 
-Use invented records. A parent can work with Office files on a desktop without a workspace account, server connection or subscription. Live editing is a separate trial for adults. Chat, video and learner access remain unavailable. No minimum or recommended hardware for the complete suite has been established.
+Use invented records. For the desktop file check, keep the private planner running. You need no shared workspace, internet connection or subscription. Live editing is a separate trial for adults. Chat, video and learner access remain unavailable. No minimum or recommended hardware for the complete suite has been established.
 
 1. Back up the plan before trying RC5. Earlier versions cannot open plans with Office records. Open the [private planner](parent-planner.md) in a desktop browser. Choose one fictional learner and a milestone.
 2. Go to **Record work → Work with a document, spreadsheet or presentation**. Choose a blank file or use a copy of an existing DOCX, XLSX or PPTX. Use your usual editor. Save a new copy for each attempt. Print from the editor for a paper lesson.
@@ -12,7 +12,7 @@ Use invented records. A parent can work with Office files on a desktop without a
 
 For a report, use a short reference and reviewed wording. Keep names of other learners, private comments and document links out. The organiser receives only the selected record data. Check the exact preview before export. A shared Office file might include speaker notes, hidden cells and revision history. Do not attach the group original to a learner’s report.
 
-The browser checks basic packaging and size up to 16 MiB. Only use trusted documents. No file is opened or uploaded by this check. Printing and editing require your own editor. The Android planner can record a reference manually.
+The browser checks basic packaging and size up to 16 MiB. Only use trusted documents. The browser reads the chosen file on this device to calculate its fingerprint. It does not display or upload the document. Printing and editing require your own editor. The Android planner can record a reference manually.
 
 ## Separate adult trial
 
@@ -117,6 +117,6 @@ python tests/workspace_office.py --check-edits "$trial/returned"
 
 Repeat on desktop and mobile during a call. Test reconnect, conflicting edits to one cell, revision recovery, document chat, keyboard, zoom and screen reader use. Inspect fonts, chart labels, field editing (#152 and #153), images and actual printouts. Compare the suite's own PDF with the local render. Open in Microsoft Office where available. Log differences and unavailable checks separately.
 
-**Local result** · LibreOffice 26.8.4.1 preserved the checked properties and rendered four PDF pages across three files. A second run used edits written locally by Python. Removing the heading style, replacing the formula with a constant or deleting speaker notes each failed validation. This establishes a baseline only. Concurrent editing, candidate exports, visual fidelity, physical printing and Microsoft Office remain untested.
+**Local result** · LibreOffice 26.8.4.1 preserved the checked properties and rendered four PDF pages across three files. A second run used edits written locally by Python. Removing the heading style, replacing the formula with a constant or deleting speaker notes each failed validation. These were the initial local checks. The [two-adult trial](workspace-runtime.md) also tested simultaneous edits and reopened the downloaded copies. Full visual fidelity, physical printing and Microsoft Office remain unverified.
 
 See [the safety, capacity and recovery checks](workspace-validation.md) before any pilot.

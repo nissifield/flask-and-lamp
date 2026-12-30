@@ -81,7 +81,7 @@ When editing slide titles, click outside the title and check both views before c
 
 `tests/workspace_revisions.py` uses the same isolated lab. For each of the three formats the browser tried to upload an edit while offline. The server copy stayed intact. The owner saved a separate edit. After reconnecting, a conditional upload from the old copy was refused. The test checked the new edition, removed the share, verified a separate private copy and restored the original using the [Nextcloud versions API](https://docs.nextcloud.com/server/stable/developer_manual/client_apis/WebDAV/versions.html). Both files matched byte for byte. The other two accounts could read neither.
 
-This checks file transfers on the pinned server. It does not test a broken connection halfway through typing in the live editor. If either view disconnects, keep a separate copy of your work. Reopen the owner's copy and compare versions before retrying. Never assume that an edit has been saved because it appears on screen.
+This checks file transfers on the pinned server. It does not test a broken connection halfway through typing in the live editor. The guided trial discards all edits. If either view disconnects, end the trial and restart with a blank file. In the separate desktop workflow keep each attempt in its own file. Reopen it to confirm your changes.
 
 ### Check the planner without the workspace
 
