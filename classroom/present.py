@@ -17,12 +17,14 @@ import wizard
 
 
 @contextmanager
-def profile(folder):
+def profile(folder, *, home_dir=None, trust=True):
     """Trust only the verified classroom CA in a fresh, separate Firefox profile."""
-    with tempfile.TemporaryDirectory(prefix="browser-", dir=folder) as home:
+    with tempfile.TemporaryDirectory(prefix="browser-", dir=home_dir or folder) as home:
         db = ["certutil", "-d", "sql:" + home]
-        for args in (["-N", "--empty-password"], ["-A", "-n", "Presentation classroom",
+        for args in (["-N", "--empty-password"], ["-A", "-n", "Flask and Lamp",
                      "-t", "C,,", "-i", str(folder / "classroom.crt")]):
+            if not trust and args[0] == "-A":
+                continue
             subprocess.run([*db, *args], check=True, capture_output=True, timeout=20)
         settings = {
             "browser.shell.checkDefaultBrowser": False,
@@ -41,20 +43,21 @@ def profile(folder):
 
 
 @contextmanager
-def planner(folder):
-    home = folder / "planner"
+def planner(folder, *, redirect_home=None, family=False):
+    home = folder if family else folder / "planner"
     home.mkdir(mode=0o700, exist_ok=True)
-    demo.require(not home.is_symlink(), "Check the presentation folder.")
-    cmd = [sys.executable, "-I", "-B", str(demo.ROOT / "classroom/presentation_planner.py")]
+    demo.require(not home.is_symlink(), "Check the planner folder.")
+    script = "desktop_planner.py" if family else "presentation_planner.py"
+    cmd = [sys.executable, "-I", "-B", str(demo.ROOT / "classroom" / script)]
     with subprocess.Popen(cmd, cwd=home, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL, text=True) as proc:
         try:
             proc.stdout.readline()
             url = proc.stdout.readline().strip()
             demo.require(re.fullmatch(r"http://127\.0\.0\.1:[0-9]+/#[a-zA-Z0-9_-]{43}", url),
-                         "The presentation planner is busy or could not start. Close the earlier demo first.")
+                         "The planner is busy or could not start. Close the earlier planner first.")
             # Keep the one-time link out of process arguments, downloads and terminal output.
-            with tempfile.NamedTemporaryFile("w", dir=home, suffix=".html") as redirect:
+            with tempfile.NamedTemporaryFile("w", dir=redirect_home or home, suffix=".html") as redirect:
                 redirect.write(f'<meta name="referrer" content="no-referrer">'
                                f'<meta http-equiv="refresh" content="0;url={url}">')
                 redirect.flush()
