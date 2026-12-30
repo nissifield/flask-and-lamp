@@ -11,18 +11,13 @@ from zipfile import BadZipFile, ZipFile
 import zlib
 
 from review_inventory import git, NOTICES
-from rights_register import trace
+from rights_register import check_licences, trace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "classroom"))
 import portable
 from portable import require
 
 
-# A changed or truncated licence in the reviewed revision also needs attention.
-LICENCES = {
-    "LICENSE": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
-    "LICENSES/CC-BY-SA-4.0.txt": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
-}
 CREDITS = {*NOTICES, "android/NOTICE", "docs/permissions.md", "docs/rights-register.md"}
 LIMIT = 2 * 1024 * 1024
 
@@ -134,8 +129,7 @@ def review(path, expected, source):
             data = compose.encode() if name == "compose.yaml" else git("cat-file", "blob", revision + ":" + name)
             require(files[name] == sha256(data).hexdigest(), "Packaged file differs from reviewed source: " + name)
             groups[name] = review_group(name, source)
-        for name, digest in LICENCES.items():
-            require(files[name] == digest, "Review changed licence text in " + name)
+        check_licences(files)
         members = {**files, "portable.json": sha256(raw).hexdigest()}
         return dict(status="distribution review pending", zip_sha256=expected.lower(), architecture=arch,
                     members={name: dict(sha256=digest, group=groups[name]) for name, digest in members.items()},

@@ -11,6 +11,7 @@ from zipfile import ZipFile
 
 import portable_rights as review
 from portable_rights import portable
+from rights_register import check_decoder, DECODER_SHA256, entries, LICENCES
 
 
 def digest(data):
@@ -48,7 +49,7 @@ class PortableReview(unittest.TestCase):
         self.addCleanup(self.folder.cleanup)
         self.zip = Path(self.folder.name) / "test.zip"
         self.tracked = {name: name.encode() for name in review.CREDITS}
-        self.tracked.update({name: (portable.ROOT / name).read_bytes() for name in review.LICENCES})
+        self.tracked.update({name: (portable.ROOT / name).read_bytes() for name in LICENCES})
         self.tracked["README.md"] = b"example"
         identity, archive = image()
         self.images = {s: dict(id=identity, pin=repo + "@sha256:" + "a" * 64) for s, repo in portable.REPOS.items()}
@@ -84,17 +85,40 @@ class PortableReview(unittest.TestCase):
         self.assertIn("pending", report["status"])
 
     def test_missing_notice(self):
-        del self.files["android/NOTICE"]
-        with self.assertRaisesRegex(ValueError, "missing or added"):
-            self.check()
+        for name in LICENCES:
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "missing or added"):
+                del self.files[name]
+                self.check()
+            self.files[name] = self.tracked[name]
 
     def test_changed_licence_in_kit_and_checkout(self):
-        self.files["LICENSE"] = b"truncated"
-        with self.assertRaisesRegex(ValueError, "differs from reviewed source"):
+        for name in ("LICENSE", "LICENSES/CC-BY-SA-4.0.txt"):
+            original = self.tracked[name]
+            self.files[name] = original[:80]
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "differs from reviewed source"):
+                self.check()
+            self.tracked[name] = self.files[name]
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "changed licence text"):
+                self.check()
+            self.tracked[name] = self.files[name] = original
+
+    def test_truncated_decoder_notice_in_kit_and_checkout(self):
+        # The attribution header alone used to pass even without the licence.
+        name = "android/NOTICE"
+        self.files[name] = self.tracked[name] = self.tracked[name].split(b"\n\n")[0]
+        with self.assertRaisesRegex(ValueError, "changed licence text in android/NOTICE"):
             self.check()
-        self.tracked["LICENSE"] = self.files["LICENSE"]
-        with self.assertRaisesRegex(ValueError, "changed licence text"):
-            self.check()
+
+    def test_changed_decoder_source_and_pin(self):
+        build = (portable.ROOT / "android/build.sh").read_text()
+        route = entries((portable.ROOT / "docs/rights-register.md").read_text())["decoder"]["route"]
+        check_decoder(build, route)
+        with self.assertRaisesRegex(ValueError, "changed QR decoder"):
+            check_decoder(build, route.replace("3.5.3", "3.5.4"))
+        for bad in (build.replace("core-3.5.3.jar", "core-3.5.4.jar"),
+                    build.replace(DECODER_SHA256, "b" * 64)):
+            with self.assertRaisesRegex(ValueError, "changed QR decoder"):
+                check_decoder(bad, route)
 
     def test_unclassified_binary(self):
         self.tracked["new.jar"] = self.files["new.jar"] = b"example"

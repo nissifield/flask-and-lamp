@@ -9,6 +9,15 @@ import sys
 from review_inventory import git, inventory
 
 
+# A changed or truncated licence in the reviewed revision also needs attention.
+LICENCES = {
+    "android/NOTICE": "1630408faf3151c85e609a2c45349c2943efa7180f2db858f78c8b00d65d2503",
+    "LICENSE": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+    "LICENSES/CC-BY-SA-4.0.txt": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+}
+DECODER_URL = "https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar"
+DECODER_SHA256 = "8d8064c1636fdaef7189dd9055c7d59950a8940a12f2293956446ec3c109fd82"
+
 KEYS = set("software lessons channel art film liberation noto decoder classroom feeds zenande zanele seed hardware".split())
 BOOKS = {
     "zenande": "c0f6535c46a752a58ac7224d4d6a6fd5",
@@ -21,6 +30,19 @@ SAMPLES = {
     "clockwork-fair": ("term-three", 1, "Count the missing tickets", "Together they make 34"),
     "mountain-mail": ("term-four", 1, "Read a map scale", "6 × 2 = 12 km"),
 }
+
+
+def check_licences(files):
+    for name, expected in LICENCES.items():
+        if files.get(name) != expected:
+            raise ValueError("Review changed licence text in " + name)
+
+
+def check_decoder(build, route):
+    pins = re.findall(r'([0-9a-f]{64})  \$zxing"', build)
+    if (pins != [DECODER_SHA256] or DECODER_URL not in build.split()
+            or not route.startswith("ZXing Core 3.5.3 ")):
+        raise ValueError("Review changed QR decoder version, source or checksum")
 
 
 def entries(text):
@@ -91,14 +113,15 @@ def trace():
                       ".mp3", ".wav", ".ogg") or path.endswith("/drawable/lamp.xml"):
             media[path] = dict(key="film" if path.startswith("docs/demo/") else "art",
                                sha256=sha256(read(path)).hexdigest())
-    if "portal/lamp.svg" not in media or b"../portal/lamp.svg bridge.js NOTICE" not in read("android/build.sh"):
+    build = read("android/build.sh").decode()
+    if "portal/lamp.svg" not in media or "../portal/lamp.svg bridge.js NOTICE" not in build:
         raise ValueError("Check parent branding")
     result["media"] = media
-    notice = read("android/NOTICE")
-    jar = re.search(rb'([0-9a-f]{64})  \$zxing"', read("android/build.sh"))
-    if not jar or b"ZXing Core 3.5.3" not in notice or b"Copyright ZXing authors" not in notice:
-        raise ValueError("Check QR decoder pin and attribution")
-    result["decoder"] = dict(jar_sha256=jar[1].decode(), notice_sha256=sha256(notice).hexdigest())
+    result["licence_sha256"] = {name: sha256(read(name)).hexdigest() for name in LICENCES}
+    check_licences(result["licence_sha256"])
+    check_decoder(build, result["review"]["decoder"]["route"])
+    result["decoder"] = dict(source=DECODER_URL, jar_sha256=DECODER_SHA256,
+                             notice_sha256=result["licence_sha256"]["android/NOTICE"])
     installer = read("classroom/install.py").decode()
     assessment = read("portal/assessment.js").decode()
     result["book_channel"] = re.search('BOOKS = "([0-9a-f]{32})"', installer)[1]

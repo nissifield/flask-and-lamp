@@ -16,6 +16,10 @@ Run `python3 tests/rights_register.py --json` from a clean candidate checkout wi
 
 The report reads this register and the materials from the same commit. To check `register_sha256`, replace `REVISION` with the report’s `revision` and run `git show REVISION:docs/rights-register.md | sha256sum` on Linux. In a disposable checkout, change a credit locally without committing and repeat the check. The reported digest and `review` rows should stay identical until the reviewed revision changes.
 
+Compare `licence_sha256` with the two licence texts and the full Android notice. The check stops if a file differs from the recorded copy, even when the same change appears in a kit. For the parent app, `decoder` records the expected download URL, JAR checksum and notice checksum. Check the cached JAR and the unsigned APK separately. Review any change to these files before updating the recorded values.
+
+The [ZXing 3.5.3 licence file](https://github.com/zxing/zxing/blob/zxing-3.5.3/LICENSE) includes a separate section for jai-imageio. The [Core module](https://github.com/zxing/zxing/blob/zxing-3.5.3/core/pom.xml) lists one direct dependency, JUnit for tests. Compare the libraries actually shipped in the APK with the notices before distribution.
+
 The register below supplies the review questions for those files. The source and licence links are leads for comparison with the exact edition. A current upstream page cannot identify an old embedded font, installed book, transitive dependency or actual bundled licence. A reviewer must inspect those separately. No source, book, feed or container is fetched by this check.
 
 | Key | Route and modifications to check | Creator or attribution evidence | Terms to compare | Open decision or missing evidence |
@@ -44,7 +48,7 @@ umask 077
 python3 -B tests/portable_rights.py ../classroom-kit.zip RECORDED_SHA256 --json > ../portable-review.json
 ```
 
-- `members` lists every ZIP file relative to `Flask-and-Lamp/`, with its hash and a group for review. The check compares the source files with Git, allowing the builder’s local image IDs and offline pull settings in Compose. It checks both licence texts against recorded hashes and requires the credits, permissions, register and Android notice. Investigate any change before updating these checks.
+- `members` lists every ZIP file relative to `Flask-and-Lamp/`, with its hash and a group for review. The check compares the source files with Git, allowing the builder’s local image IDs and offline pull settings in Compose. It checks both licence texts and the full Android notice against recorded hashes and requires the credits, permissions and register. Investigate any change before updating these checks.
 - `source_review` includes the two matching worksheet archives and their contents, plus the register’s credit and font checks. References to downloads such as books and the decoder describe build or setup inputs. Look in `members` to see what this ZIP carries.
 - `containers` records the declared registry pins and checks the actual OCI manifests, Linux processor, image config IDs and layer hashes. Compare each config ID with an independently verified image for that platform and pin. Inspect the software, notices and source for each layer separately. The checker leaves layers packed.
 
