@@ -138,7 +138,7 @@ def planner_stamp(path):
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
 
 
-def save(args, folder, volume, commit):
+def save(args, folder, volume, commit, *, confirmed=False):
     destination = folder.stat()
     receipt = args.write_receipt
     if receipt is not None:
@@ -153,7 +153,7 @@ def save(args, folder, volume, commit):
     print("The planner cannot restore Office files. Back up each editable attempt separately.")
     print("Keep .lamp, .lamp-plan, .lamp-state and .lamp-family downloads, originals and settings separately.")
     print("Check the public recipient against the independent key record.", args.fingerprint)
-    if input("After checking the drive, space, outage and recipient, type SAVE or Enter to cancel. ") != "SAVE":
+    if not confirmed and input("After checking the drive, space, outage and recipient, type SAVE or Enter to cancel. ") != "SAVE":
         return 1
     # The planner helper runs from the checkout. Preserve the caller's path and reject symlinks there.
     plan = str(args.plan.absolute())
@@ -212,9 +212,13 @@ def save(args, folder, volume, commit):
     return 0
 
 
-def check_target(args, volume):
-    if preflight.custom_config() or args.project == certificate.PROJECT:
+def check_target(args, volume, *, replacement_check=None):
+    # The CLI always uses a non-default rehearsal project. Only the desktop
+    # replacement flow supplies a second, clean-machine check under its lock.
+    if preflight.custom_config() or (args.project == certificate.PROJECT and replacement_check is None):
         raise ValueError
+    if replacement_check is not None:
+        replacement_check()
     info = certificate.run("podman", "info", "--format", "{{.Host.Security.Rootless}} {{.Store.VolumePath}}",
                            capture=True)
     rootless, location = info.split(" ", 1)
@@ -260,7 +264,7 @@ def checked_workspace(args):
     return work
 
 
-def check_or_stage(args, folder):
+def check_or_stage(args, folder, *, confirmed=False, replacement_check=None):
     checking = args.action == "verify"
     print("Checking the recorded software revision, private files and original public certificate.")
     classroom, tls, planner = receipt_files(folder, family_status.receipt_lines(folder, args.receipt))
@@ -273,18 +277,18 @@ def check_or_stage(args, folder):
     destination = work.stat()
     if checking:
         print("Open the three copies in temporary space on this private drive. Podman is not needed.")
-        if input("Use encrypted storage. Type CHECK to continue or press Enter to cancel. ") != "CHECK":
+        if not confirmed and input("Use encrypted storage. Type CHECK to continue or press Enter to cancel. ") != "CHECK":
             return 1
     else:
         volume = args.project + "_classroom"
         print("Checking space, new volumes and local Podman settings.")
-        check_target(args, volume)
+        check_target(args, volume, replacement_check=replacement_check)
         print("Isolate this computer and keep the original server off. Never run both copies.")
         print("Creates", volume, "and", volume + "_tls", "plus a readable planner in the chosen empty workspace.")
         print("Use protected storage. Nothing starts. On interruption keep partial targets isolated and retry under new names.")
-        if input("Type the new project name to stage both volumes or press Enter to cancel. ") != args.project:
+        if not confirmed and input("Type the new project name to stage both volumes or press Enter to cancel. ") != args.project:
             return 1
-        check_target(args, volume)
+        check_target(args, volume, replacement_check=replacement_check)
     # Recheck removable storage after the adult has considered the prompt.
     if not os.path.samestat(destination, checked_workspace(args).stat()) or checked_folder(args) != folder:
         raise ValueError
@@ -307,6 +311,8 @@ def check_or_stage(args, folder):
                 if not any(plan.iterdir()):
                     plan.rmdir()
                 raise
+            if replacement_check is not None:
+                check_target(args, volume, replacement_check=replacement_check)
             print("Importing into new volumes. Do not start the classroom.")
             for name, stream, label in ((volume, data, "classroom"), (volume + "_tls", authority, "certificate")):
                 try:

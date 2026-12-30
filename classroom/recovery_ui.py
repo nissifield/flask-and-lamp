@@ -1,0 +1,188 @@
+"""Private GTK controls for the installed family classroom."""
+import argparse
+from datetime import datetime
+import json
+import os
+from pathlib import Path
+import re
+from threading import Thread
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import GLib, Gtk
+
+import recovery_ui_actions as actions
+
+
+TITLES = {"backup": "Back up family work", "restore": "Check or restore family work", "update": "Check an update"}
+INTRO = {
+    "backup": "Save work and close family windows first. A backup briefly stops a running classroom. "
+              "Choose two private drives. Keep the second one and your recovery phrase away from the first.",
+    "restore": "Choose both dated folders from the same backup. Verify opens them without importing records. "
+               "Use encrypted storage. The private key will ask for its recovery phrase.",
+    "update": "Select the extracted Flask-and-Lamp folder from a separately verified candidate kit. "
+              "Compare files without running the candidate. This check cannot install an update.",
+}
+EXCLUSIONS = ("Included in a family backup — classroom, certificate volume and saved planner. "
+              "Keep offline evidence, original files, Office attempts, settings and recovery material separately. "
+              "The fictional example is separate.")
+FAIL = ("Could not finish. Check both drives, available space, the recovery phrase and original app version. "
+        "Keep earlier backups and any incomplete records. Do not reopen a partially restored classroom.")
+
+
+def summary():
+    try:
+        revision = json.loads((actions.certificate.ROOT / "portable.json").read_text())["revision"]
+        if not re.fullmatch("[a-f0-9]{40}", revision):
+            raise ValueError
+    except (OSError, TypeError, ValueError, KeyError):
+        revision = "unconfirmed"
+    try:
+        path = actions.family.record_path().with_name(actions.LAST)
+        stamp = actions.family_status.read_private(path, 40).decode("ascii").strip()
+        datetime.strptime(stamp, "%Y-%m-%d %H%M%S UTC")
+    except (OSError, ValueError):
+        stamp = "none recorded"
+    return f"Installed revision {revision[:12]}  ·  Last desktop backup {stamp}"
+
+
+class Window(Gtk.Window):
+    def __init__(self, mode):
+        super().__init__(title=TITLES[mode] + " · Flask and Lamp")
+        self.mode, self.busy = mode, False
+        self.set_default_size(660, 690)
+        self.connect("delete-event", lambda *_: self.busy)
+        self.connect("destroy", lambda *_: Gtk.main_quit() if Gtk.main_level() else None)
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        self.add(scroll)
+        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, border_width=20)
+        scroll.add(self.box)
+        self.label(INTRO[mode])
+        self.details = self.label(summary())
+        self.label(EXCLUSIONS)
+        self.form = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.box.pack_start(self.form, False, False, 0)
+        self.first = self.choose({"backup": "Drive for encrypted copies", "restore": "Family backup folder",
+                                  "update": "Extracted candidate folder"}[mode])
+        if mode != "update":
+            self.second = self.choose("Drive for recovery key and receipt" if mode == "backup" else "Recovery key folder")
+            self.size = Gtk.SpinButton.new_with_range(1, 65536, 1)
+            self.size.set_value(8)
+            self.field("Space to require in GiB. Allow for both uncompressed volumes and planner.", self.size)
+        if mode == "backup":
+            self.phrase, self.again = Gtk.Entry(), Gtk.Entry()
+            for field in (self.phrase, self.again):
+                field.set_visibility(False)
+                field.set_input_purpose(Gtk.InputPurpose.PASSWORD)
+            self.field("New recovery phrase, at least 16 characters. Store it privately.", self.phrase)
+            self.field("Repeat the phrase. There is no reset if you lose it.", self.again)
+        elif mode == "restore":
+            self.label("Restore creates a new classroom and readable planner on this machine. "
+                       "Use an isolated replacement computer with the original server off. "
+                       "Keep it offline until accounts and sessions have been checked.")
+        else:
+            self.label("Before changing versions, make and verify a fresh backup. Check compatibility, "
+                       "free space and time to return. Keep the matching installer and data for each version. "
+                       "Do not run older software on newer records.")
+        self.status = self.label("Choose the folders above to begin.")
+        self.status.set_can_focus(True)
+        self.buttons = Gtk.ButtonBox(spacing=6)
+        self.buttons.set_layout(Gtk.ButtonBoxStyle.END)
+        self.box.pack_start(self.buttons, False, False, 0)
+        if mode == "restore":
+            self.button("Verify only", "verify")
+        self.button({"backup": "Back up", "restore": "Restore on new computer", "update": "Compare versions"}[mode], mode)
+        close = Gtk.Button.new_with_label("Close")
+        close.connect("clicked", lambda *_: self.close())
+        self.buttons.add(close)
+
+    def label(self, text):
+        label = Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=58)
+        self.box.pack_start(label, False, False, 0)
+        return label
+
+    def field(self, name, widget):
+        self.form.pack_start(Gtk.Label(label=name, wrap=True, max_width_chars=58, xalign=0), False, False, 0)
+        widget.get_accessible().set_name(name)
+        self.form.pack_start(widget, False, False, 0)
+
+    def choose(self, name):
+        picker = Gtk.FileChooserButton.new(name, Gtk.FileChooserAction.SELECT_FOLDER)
+        picker.set_local_only(True)
+        self.field(name, picker)
+        return picker
+
+    def button(self, name, mode):
+        button = Gtk.Button.new_with_label(name)
+        button.connect("clicked", lambda *_: self.run(mode))
+        self.buttons.add(button)
+
+    def report(self, message):
+        self.status.set_text(message)
+        self.status.get_accessible().set_name(message)
+        self.status.grab_focus()
+
+    def confirm(self, mode):
+        warning = ("Stop the family classroom briefly and write a fresh backup to both drives?"
+                   if mode == "backup" else
+                   "Restore on this isolated computer? Confirm the old server is off and the hard drive "
+                   "is encrypted. The recovered classroom will start with its original identity.")
+        dialog = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
+                                   buttons=Gtk.ButtonsType.CANCEL, text=warning)
+        dialog.add_button("Back up" if mode == "backup" else "Restore", Gtk.ResponseType.OK)
+        dialog.set_default_response(Gtk.ResponseType.CANCEL)
+        answer = dialog.run()
+        dialog.destroy()
+        return answer == Gtk.ResponseType.OK
+
+    def run(self, mode):
+        if self.busy:
+            return
+        first = self.first.get_filename()
+        second = self.second.get_filename() if mode != "update" else None
+        if not first or (mode != "update" and not second):
+            return self.report("Choose each required folder.")
+        phrase = self.phrase.get_text() if mode == "backup" else ""
+        if mode == "backup" and (len(phrase.strip()) < 16 or phrase != self.again.get_text()):
+            return self.report("Enter the same phrase twice. Use at least 16 characters.")
+        if mode in ("backup", "restore") and not self.confirm(mode):
+            return self.report("Cancelled. Nothing changed.")
+        if mode == "backup":
+            self.phrase.set_text("")
+            self.again.set_text("")
+        budget = self.size.get_value_as_int() if mode != "update" else None
+        self.busy = True
+        self.form.set_sensitive(False)
+        self.buttons.set_sensitive(False)
+        self.report("Checking this installation. Keep this window open.")
+
+        def job():
+            try:
+                outcome = actions.perform(mode, Path(first), Path(second) if second else None, budget, phrase,
+                                          lambda message: GLib.idle_add(self.report, message))
+            except actions.Notice as exc:
+                outcome = str(exc)
+            except Exception:
+                outcome = ("Cannot compare these versions. Check both complete verified kit folders. Nothing changed."
+                           if mode == "update" else FAIL)
+            GLib.idle_add(self.finished, outcome)
+
+        Thread(target=job).start()
+
+    def finished(self, message):
+        self.busy = False
+        self.form.set_sensitive(True)
+        self.buttons.set_sensitive(True)
+        self.details.set_text(summary())
+        self.report(message)
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=list(TITLES), nargs="?", default="backup")
+    window = Window(parser.parse_args().action)
+    window.show_all()
+    Gtk.main()
