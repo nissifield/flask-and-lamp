@@ -98,13 +98,14 @@ def picnic(browser):
     page = browser.new_page(offline=True, viewport={"width": 320, "height": 740})
     page.set_default_timeout(5000)
     page.goto(PAGE.as_uri())
-    page.locator('a[href="#record"]').press("Enter")
+    page.locator('nav a[href="#return"]').press("Enter")
     with page.expect_popup() as opened:
-        page.get_by_role("link", name="check the restored records in a new tab").press("Enter")
+        page.locator("#return").get_by_role("link", name="check the restored records in a new tab").press("Enter")
     checklist = opened.value
     expect(checklist.get_by_role("status")).to_contain_text("16 of 16 unresolved")
     assert checklist.evaluate("window.opener === null")
     checklist.close()
+    page.locator('a[href="#record"]').press("Enter")
     with page.expect_popup() as opened:
         page.get_by_role("link", name="offline organiser in a new tab").press("Enter")
     entry = opened.value
