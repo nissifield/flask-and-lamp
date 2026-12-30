@@ -1,6 +1,7 @@
 """Test a real, temporary TLS gateway and dashboard using fictional household data."""
 import errno
 from http.client import HTTPSConnection
+from io import BytesIO
 from ipaddress import IPv4Network
 import json
 import os
@@ -304,6 +305,30 @@ class Phone(unittest.TestCase):
         self.assertEqual(path.read_bytes(), saved)
         self.assertEqual(self.request("logout", token, session)[0], 200)
         self.assertEqual(self.request("open", token)[1]["plan"], current)
+
+    def test_logout_reply_precedes_cleanup(self):
+        """The dashboard main thread can start cleanup as soon as the session expires."""
+        from dashboard import Handler
+
+        request = MagicMock(path="/logout", rfile=BytesIO(b"{}"))
+        srv = request.server
+        srv.opened = True
+        srv.lock = threading.Lock()
+        srv.until = time.monotonic() + 60
+        srv.host, srv.key = "127.0.0.1:8765", "fictional"
+        request.headers = {"Host": srv.host, "Origin": "http://" + srv.host,
+                           "Authorization": "Bearer " + srv.key, "Content-Type": "application/json",
+                           "Content-Length": "2"}
+
+        def final_reply(status, body):
+            self.assertEqual(srv.until, 0)
+            self.assertTrue(srv.lock.locked(), "Cleanup can end the process before the reply is sent")
+            self.assertEqual((status, body), (200, b"{}"))
+
+        request.reply.side_effect = final_reply
+        Handler.do_POST(request)
+        request.reply.assert_called_once()
+        self.assertFalse(srv.lock.locked())
 
     def test_preserve_active_laptop(self):
         token = self.pair()

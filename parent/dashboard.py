@@ -164,8 +164,9 @@ class Handler(BaseHTTPRequestHandler):
                     (DATA / "leases.json").unlink(missing_ok=True)
                     result = {}
                 elif self.path == "/logout":
+                    # Shutdown waits for this lock. Finish the reply before the handler can exit.
                     srv.until = 0
-                    result = {}
+                    return self.reply(200, b"{}")
                 else:
                     return self.reply(404)
                 output = json.dumps(result).encode()
