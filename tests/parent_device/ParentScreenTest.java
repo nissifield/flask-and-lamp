@@ -48,12 +48,16 @@ public final class ParentScreenTest extends Instrumentation {
             open.setAccessible(true);
             open.invoke(screen, null, make.newInstance(200,
                     "{\"key\":\"example\",\"plan\":{\"people\":[" +
-                    "{\"name\":\"Ari\",\"devices\":[],\"lists\":[],\"pauses\":[],\"goals\":[" +
+                    "{\"name\":\"Ari\",\"devices\":[],\"lists\":[],\"pauses\":[],\"period\":\"2028-01-01\"," +
+                    "\"history\":[{\"period\":\"2027-01-01\",\"goals\":[" +
+                    "{\"task\":\"EarlierA\",\"target\":\"2027-12-11\",\"stage\":\"Planned\"}]}],\"goals\":[" +
                     "{\"task\":\"Practice\",\"target\":\"2028-12-11\",\"stage\":\"Practising\",\"records\":[" +
                     "{\"ref\":\"WorkA\",\"date\":\"2028-12-10\",\"kind\":\"Paper\",\"status\":\"Reviewed\"," +
                     "\"score\":75,\"feedback\":\"FeedbackA\",\"note\":\"PrivateA\",\"next\":\"NextA\"," +
-                    "\"role\":\"Parent\",\"followup\":\"\"}]}]}," +
-                    "{\"name\":\"Lou\",\"devices\":[],\"lists\":[],\"pauses\":[],\"goals\":[]}]," +
+                    "\"role\":\"Parent\",\"followup\":\"\"}]}," +
+                    "{\"task\":\"FinishedA\",\"target\":\"2028-12-12\",\"stage\":\"Complete\"}]}," +
+                    "{\"name\":\"Lou\",\"devices\":[],\"lists\":[],\"pauses\":[],\"goals\":[" +
+                    "{\"task\":\"SiblingB\",\"target\":\"2028-12-13\",\"stage\":\"Planned\"}]}]," +
                     "\"lists\":[],\"paperwork\":\"au-vic\"},\"leases\":[]," +
                     "\"paperwork\":{\"au-vic\":\"Australia · Victoria\",\"ph-school\":\"Philippines · School portfolio\"}}"));
             view = planner();
@@ -112,6 +116,53 @@ public final class ParentScreenTest extends Instrumentation {
                 "})()")) throw new AssertionError();
     }
 
+    private void milestoneWeek() throws Exception {
+        stage = "choose a current milestone";
+        if (!check("(() => {" +
+                "const find = id => document.getElementById(id);" +
+                "find('jump-to').value = 'learning'; document.querySelector('#planner-jump button').click();" +
+                "if (!find('teach-from-goals').offsetWidth) return false;" +
+                "find('teach-from-goals').click();" +
+                "const choices = find('teach-choices');" +
+                "return document.activeElement === find('teach-start') && find('teach-for').textContent.includes('Ari') && " +
+                "choices.querySelectorAll('input').length === 1 && !choices.querySelector('input').checked && " +
+                "choices.textContent.includes('Practice') && !/EarlierA|FinishedA|SiblingB/.test(choices.textContent);" +
+                "})()")) throw new AssertionError();
+        stage = "avoid planning past the review date";
+        if (!check("(() => {" +
+                "const start = document.querySelector('#teach-start');" +
+                "start.value = '2028-12-12'; start.dispatchEvent(new Event('input',{bubbles:true}));" +
+                "document.querySelector('#teach-choices input').click();" +
+                "document.querySelector('#week-settings button').click();" +
+                "return document.querySelector('#teach-slots select').disabled && " +
+                "document.querySelector('#teach-slots').textContent.includes('2028-12-11') && " +
+                "document.querySelector('#teach-apply').hidden;" +
+                "})()")) throw new AssertionError();
+        stage = "preview a new week without saving";
+        if (!check("(() => {" +
+                "const pick = selector => document.querySelector(selector);" +
+                "function edit(field,value) { field.value = value; field.dispatchEvent(new Event('input',{bubbles:true})); }" +
+                "edit(pick('#teach-start'),'2028-12-10');" +
+                "const day = pick('#teach-slots select');" +
+                "if (day.disabled || day.options.length !== 2) return false;" +
+                "edit(day,'1'); edit(pick('#teach-slots input[type=time]'),'11:00');" +
+                "const materials = pick('#teach-slots input:not([type=time])'); edit(materials,'RulerA');" +
+                "const preview = pick('#teach-preview'), save = pick('#teach-apply'), button = pick('#week-settings button');" +
+                "button.click();" +
+                "const text = preview.textContent;" +
+                "if (save.hidden || save.textContent !== 'Save this week' || document.activeElement !== preview || " +
+                "!['Selected milestones for Ari','Practice','11:00','RulerA'].every(item => text.includes(item)) || " +
+                "/EarlierA|FinishedA|Lou|SiblingB|FeedbackA|PrivateA|NextA|WorkA|75%/.test(text)) return false;" +
+                "edit(materials,'PencilA');" +
+                "if (!save.hidden || preview.textContent) return false;" +
+                "button.click();" +
+                "if (save.hidden || !preview.textContent.includes('PencilA') || preview.textContent.includes('RulerA') || " +
+                "document.documentElement.scrollWidth > innerWidth) return false;" +
+                "pick('#teach-choices input').click();" +
+                "return save.hidden && !preview.textContent && !pick('#teach-slots fieldset');" +
+                "})()")) throw new AssertionError();
+    }
+
     private void portfolio() throws Exception {
         stage = "private by default";
         if (!check("(() => {" +
@@ -130,6 +181,9 @@ public final class ParentScreenTest extends Instrumentation {
         if (!check("(() => {" +
                 "document.querySelectorAll('#people button')[1].click();" +
                 "return document.querySelector('#heading').textContent === 'Lou' && " +
+                "document.querySelector('#teach-apply').hidden && !document.querySelector('#teach-preview').textContent && " +
+                "document.querySelector('#teach-choices').textContent.includes('SiblingB') && " +
+                "!document.querySelector('#teach-choices').textContent.includes('Practice') && " +
                 "!document.querySelector('#work-sharing input') && " +
                 "!document.querySelector('#work-preview').textContent.includes('FeedbackA');" +
                 "})()")) throw new AssertionError();
@@ -174,7 +228,9 @@ public final class ParentScreenTest extends Instrumentation {
             theme("olive", "223, 238, 227");
             paperwork();
             result.putString("paperwork_checks", "passed");
+            milestoneWeek();
             portfolio();
+            result.putString("milestone_checks", "passed");
             result.putString("portfolio_checks", "passed");
             stage = "sign out";
             runOnMainSync(() -> view.evaluateJavascript("document.getElementById('logout').click()", null));

@@ -136,6 +136,8 @@ tests/parent_device/run.sh
 
 The script checks the packaged planner against the checkout. It installs a separate test app with no permissions and a fictional reply, then removes it on exit. If interrupted, check for **Planner rehearsal** before trying again. Use `tests/parent_device/run.sh --build-only` to check the test package without a phone.
 
+Look for `milestone_checks=passed`. The rehearsal chooses an unfinished goal from the current teaching year, rules out dates after its review and previews a week with a start time and materials. Editing the supplies must clear the old preview. The test cancels the selection before switching learners. It does not save to a classroom or test a live connection.
+
 On 30 December 2026 a Pixel 6 Pro on Android 17 with WebView 159 kept the draft name and Dark theme in landscape and portrait. The paperwork guide showed the Victorian household choice and a separate note about optional NAPLAN. Previewing a Philippine school programme showed the source warning without opening a website. Undo brought back the Victorian choice.
 
 The planner preview left feedback, next steps, scores, references and private notes out by default. Choosing feedback added just that item. Switching learners cleared the choice and the preview. The test requests rotation only in the rehearsal app. Use a phone that supports both orientations.
