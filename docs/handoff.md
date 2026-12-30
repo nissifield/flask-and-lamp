@@ -4,7 +4,7 @@ For family instructions, [choose a guide](README.md). Use fictional records and 
 
 ## Review this development copy
 
-Check [new setup and returning classrooms](parent-setup.md) and [the offline Office guide](office-start.html) in the RC8 development build. Keep existing plans and personal files separate from the test account. For comparison, use the [published RC7 source and results](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc7). Keep test results tied to the exact revision.
+Check [new setup and returning classrooms](parent-setup.md) and [the offline Office guide](office-start.html) in the RC8 source preview. Keep existing plans and personal files separate from the test account. For comparison, use the [published RC7 source and results](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc7). Keep test results tied to the exact revision.
 
 - Check [the latest review priorities](issue-review.md), [tested devices and limits](pilot-support.md), [the review checklist](pilot-review.md) and [the release guide](release-candidate.md).
 - Keep [privacy review](review.md), [permissions](permissions.md), [package evidence](package-evidence.md) and independent trials open. The [optional workspace](workspace-validation.md) remains disabled.
