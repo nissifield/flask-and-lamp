@@ -100,7 +100,13 @@ def picnic(browser):
     page.goto(PAGE.as_uri())
     page.locator('a[href="#record"]').press("Enter")
     with page.expect_popup() as opened:
-        page.locator('#record a[target]').press("Enter")
+        page.get_by_role("link", name="check the restored records in a new tab").press("Enter")
+    checklist = opened.value
+    expect(checklist.get_by_role("status")).to_contain_text("16 of 16 unresolved")
+    assert checklist.evaluate("window.opener === null")
+    checklist.close()
+    with page.expect_popup() as opened:
+        page.get_by_role("link", name="offline organiser in a new tab").press("Enter")
     entry = opened.value
     entry.set_default_timeout(5000)
     entry.fill("#nickname", "Picnic practice")
