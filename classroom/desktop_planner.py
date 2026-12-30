@@ -19,7 +19,7 @@ def main():
     sys.argv[1:] = ["--port", "0"]
     threading.Thread(target=watch_launcher, daemon=True).start()
     try:
-        dashboard.main()
+        dashboard.main(desktop="family")
     except KeyboardInterrupt:
         pass
 

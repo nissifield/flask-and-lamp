@@ -52,7 +52,7 @@ def main():
 
         try:
             threading.Thread(target=watch_launcher, daemon=True).start()
-            dashboard.serve(0)
+            dashboard.serve(0, desktop="example")
         except KeyboardInterrupt:
             pass
 

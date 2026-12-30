@@ -1145,11 +1145,27 @@ function coachLink() {
   link.hidden = false;
   status.textContent = 'Confirm the class and learner in Coach. The planner does not read results or save this address.';
 }
-el('coach-link-panel').oninput = coachLink;
+function setupCoachLinks(desktop) {
+  // The installed planner cannot choose a classroom or establish Firefox trust.
+  // Return through the launcher (family) or the already trusted tab (example).
+  if (desktop) {
+    el('coach-local').textContent = desktop === 'example'
+      ? 'Switch to the fictional classroom tab. Choose Open classroom and sign in as parent. The quiz uses Sample Learner, a separate example from these planner profiles.'
+      : 'Save your work, sign out and close the planner window. Choose Reopen classroom in Flask and Lamp. Check the report privately, then close that window and choose Parent planner.';
+    el('coach-link-panel').remove();
+  } else {
+    el('coach-link-panel').hidden = !!window.LampNative;
+    el('coach-link-panel').oninput = coachLink;
+  }
+  el('coach-local').hidden = !!window.LampNative;
+}
+
 function clearComparison() {
-  el('coach-link-panel').open = false;
-  freshField(el('coach-address'));
-  coachLink();
+  if (el('coach-link-panel')) {
+    el('coach-link-panel').open = false;
+    freshField(el('coach-address'));
+    coachLink();
+  }
   resetComparison();
   el('coach-form').reset();
   for (const name of ['task', 'edition', 'attempt', 'score']) freshField(el('coach-' + name));
@@ -1916,9 +1932,8 @@ function showPortfolio(goals) {
   showMarking(goals);
   resetPractice(goals);
   el('portfolio').hidden = !goals.length;
-  el('coach-local').hidden = el('coach-link-panel').hidden = !!window.LampNative;
   el('coach-check').open = false;
-  el('coach-learner').textContent = goals.length ? 'Check the classroom record for ' + plan.people[selected].name + '.' : '';
+  el('coach-learner').textContent = goals.length ? 'You are viewing the planner for ' + plan.people[selected].name + '.' : '';
   el('coach-goal').replaceChildren(...goals.map((g, i) => new Option(g.task, i)));
   el('work-goal').replaceChildren(...goals.map((g, i) => new Option(g.task, i)));
   el('work-milestone').replaceChildren(new Option('All milestones', ''),
@@ -2640,6 +2655,7 @@ async function openPlanner() {
   const data = await api('open');
   key = data.key;
   plan = data.plan;
+  setupCoachLinks(data.desktop);
   paperwork.setup(data.paperwork, data.worksheets);
   pairings = data.pairings || {weekly: [data.weekly].filter(Boolean), sites: [data.sites].filter(Boolean)};
   el('nextdns-option').open = data.nextdns;

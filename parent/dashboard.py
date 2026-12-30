@@ -120,6 +120,8 @@ class Handler(BaseHTTPRequestHandler):
                                   worksheets=worksheets.available(), pairings=pairings, nextdns=srv.connected,
                                   **{kind: items[0] if len(items) == 1 else None
                                      for kind, items in pairings.items()})
+                    if srv.desktop:
+                        result["desktop"] = srv.desktop
                 elif not srv.opened:
                     return self.reply(401)
                 elif self.path == "/bundle":
@@ -186,11 +188,12 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200, output)
 
 
-def serve(port, dns_client=None):
+def serve(port, dns_client=None, *, desktop=None):
     path = DATA / "plan.json"
     plan = validate(json.loads(path.read_text())) if path.exists() else {"people": [], "lists": []}
     with (ThreadingHTTPServer(("127.0.0.1", port), Handler) as srv,
           tempfile.TemporaryDirectory(dir=DATA) as session):
+        srv.desktop = desktop
         srv.controls = Pairings(DATA, Path(session))
         srv.connected = dns_client is not None
         srv.dns = Publisher(DATA, dns_client)
@@ -216,7 +219,7 @@ def serve(port, dns_client=None):
                     print("Removal unconfirmed. The router timeout limits the pause to ten minutes.")
 
 
-def main():
+def main(*, desktop=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--leases", action="store_true", help="Read dnsmasq leases from stdin and exit")
     parser.add_argument("--exclude", action="append", default=[], help="Omit an IPv4 address from import")
@@ -249,7 +252,7 @@ def main():
                         client = Client(getpass("NextDNS API key (hidden, used only this session): ").strip())
                     except (EOFError, ValueError):
                         parser.error("Enter a valid NextDNS key or omit --nextdns for offline preview.")
-                serve(args.port, client)
+                serve(args.port, client, desktop=desktop)
             except OSError as error:
                 if error.errno != errno.EADDRINUSE:
                     raise
