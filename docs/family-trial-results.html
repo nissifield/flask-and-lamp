@@ -11,7 +11,8 @@ header{background:#304627;color:white}h1,h2{font:normal 2rem/1.1 Georgia;margin:
 p{margin:.6rem 0}label{display:block;font-weight:600}button,input,select{font:inherit;color:inherit;background:white;max-width:100%;border:1px solid #75886d;padding:.6rem;border-radius:.5rem;min-height:44px}
 select,input[type=text]{display:block;width:100%;margin-top:.35rem}
 button{cursor:pointer;font-weight:bold}button:disabled{opacity:.6;cursor:default}#print{background:#34582d;color:white}
-:focus-visible{outline:3px solid #ad4308;outline-offset:3px}
+:focus-visible,#removed:focus,#cleared:focus{outline:3px solid #ad4308;outline-offset:3px}
+fieldset{border:none;padding:0;margin:0}legend{font-weight:bold;padding:0;margin-bottom:.5rem}
 .grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
 .controls{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
 table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:.4rem;border-bottom:1px solid #cad6c6}
@@ -26,14 +27,17 @@ section{padding:0}tr{break-inside:avoid}body:not(.printable) #report{display:non
 <section id="entry">
 <h2>One build, one group</h2>
 <p>Keep the device details and observations on your private worksheets. Enter only result codes here. This tab keeps no saved copy. Leaving clears your entries.</p>
+<p id="cleared" role="status" tabindex="-1"></p>
 <label>Full commit from the review inventory
 <input type="text" spellcheck="false" autocomplete="off" id="build" aria-describedby="help"></label>
 <p id="help">Copy the 40 characters from the inventory. Clear the group before changing builds.</p>
+<p id="removed" role="status" tabindex="-1"></p>
 <div class="controls">
 <label>Adult worksheet <select id="which" autocomplete="off"></select></label>
 <button id="add">Add worksheet</button><button id="remove">Remove this worksheet</button>
 </div>
-<div class="grid" id="tasks"></div>
+<p>Write the number on the matching private worksheet. Removing a worksheet leaves the other numbers unchanged.</p>
+<fieldset><legend id="current"></legend><div class="grid" id="tasks"></div></fieldset>
 <label><input type="checkbox" id="stop" autocomplete="off">Stop for possible disclosure, loss or a live device</label>
 <p>Handle any concern privately before resuming. Remove a withdrawn adult’s worksheet and discard their notes.</p>
 <button id="clear">Clear group</button>
@@ -50,7 +54,8 @@ section{padding:0}tr{break-inside:avoid}body:not(.printable) #report{display:non
 const $=id=>document.getElementById(id);
 const tasks=['First activity','Setup and return','Two goals','Changed week','Actual learning','Selected pack','Backup and separate files','Fresh restore'];
 const results={X:'Untested',U:'Unaided',H:'Human help',B:'Blocked',F:'Incorrect result'};
-const blank=()=>tasks.map(()=>'X');
+let lastNumber=0;
+const blank=()=>({number:++lastNumber,scores:tasks.map(()=>'X')});
 let group=[blank()];
 const fields=tasks.map((name,i)=>{
   const label=document.createElement('label');
@@ -59,7 +64,7 @@ const fields=tasks.map((name,i)=>{
   field.autocomplete='off';
   for(const [code,text] of Object.entries(results))field.add(new Option(code+' · '+text,code));
   field.onchange=()=>{
-    group[$('which').selectedIndex][i]=field.value;
+    group[$('which').selectedIndex].scores[i]=field.value;
     render();
   };
   label.append(field);
@@ -68,9 +73,10 @@ const fields=tasks.map((name,i)=>{
 });
 function selectSheet(index){
   $('which').replaceChildren();
-  group.forEach((_,i)=>$('which').add(new Option(String(i+1),i)));
+  group.forEach(sheet=>$('which').add(new Option(String(sheet.number))));
   $('which').selectedIndex=index;
-  fields.forEach((field,i)=>field.value=group[index][i]);
+  $('current').textContent='Worksheet '+group[index].number;
+  fields.forEach((field,i)=>field.value=group[index].scores[i]);
   render();
 }
 function render(){
@@ -81,8 +87,8 @@ function render(){
   table.replaceChildren();
   let attempts=0,misses=0,untested=0;
   tasks.forEach((name,i)=>{
-    const tried=group.filter(s=>s[i]!=='X').length;
-    const unaided=group.filter(s=>s[i]==='U').length;
+    const tried=group.filter(s=>s.scores[i]!=='X').length;
+    const unaided=group.filter(s=>s.scores[i]==='U').length;
     attempts+=tried;
     const under=5*unaided<4*tried;
     if(!tried)untested++;
@@ -93,7 +99,7 @@ function render(){
     row.insertCell().textContent=tried?unaided+'/'+tried+(under?' · Needs work':''):'Untested';
     row.insertCell().textContent=group.length-tried;
   });
-  $('build').readOnly=valid && (attempts>0 || group.length>1);
+  $('build').readOnly=valid && ($('build').readOnly || attempts>0 || group.length>1);
   $('version').textContent=valid?'Build '+rev+' · Worksheets '+group.length:'Build required';
   $('notice').toggleAttribute('data-stop',stop);
   $('notice').textContent=stop?'Stop. Keep the report private and follow the safety procedure.':
@@ -105,25 +111,39 @@ function render(){
   $('print').disabled=stop||!valid||!attempts;
   document.body.classList.toggle('printable',!$('print').disabled);
 }
+function clearMessages(){
+  $('removed').textContent='';
+  $('cleared').textContent='';
+}
+$('entry').oninput=clearMessages;
 $('build').oninput=render;
 $('stop').onchange=render;
 $('which').onchange=()=>selectSheet($('which').selectedIndex);
-$('add').onclick=()=>{group.push(blank());selectSheet(group.length-1);fields[0].focus()};
+$('add').onclick=()=>{clearMessages();group.push(blank());selectSheet(group.length-1);fields[0].focus()};
 $('remove').onclick=()=>{
   const i=$('which').selectedIndex;
-  if(!confirm('Discard worksheet '+(i+1)+' from this tab? Later worksheets will be renumbered.'))return;
+  const number=group[i].number;
+  if(!confirm('Discard worksheet '+number+' from this tab?'))return;
   group.splice(i,1);
   if(!group.length)group.push(blank());
   selectSheet(Math.min(i,group.length-1));
-  $('which').focus();
+  $('removed').textContent='Worksheet '+number+' removed. Destroy earlier summaries and discard the withdrawn notes.';
+  $('removed').focus();
 };
 function clearGroup(){
+  lastNumber=0;
+  clearMessages();
   group=[blank()];
   $('build').value='';
   $('stop').checked=false;
   selectSheet(0);
 }
-$('clear').onclick=()=>{if(confirm('Discard all results from this tab?')){clearGroup();$('build').focus()}};
+$('clear').onclick=()=>{
+  if(!confirm('Discard all results from this tab?'))return;
+  clearGroup();
+  $('cleared').textContent='Group cleared. Check any printouts or saved copies separately.';
+  $('cleared').focus();
+};
 $('print').onclick=()=>{if(!$('print').disabled)window.print()};
 window.addEventListener('pagehide',clearGroup);
 window.addEventListener('pageshow',clearGroup);

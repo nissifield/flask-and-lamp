@@ -10,9 +10,9 @@ Use fictional profiles on a disposable test computer. For the second-device chec
 
 Agree on a deletion date before taking notes. Use a random session code. Never record names, contact details, device identifiers, personal photos, recordings, credentials or logs on this sheet. Use a fictional picture without people or location data.
 
-| Session code | Date | Branch and full commit | Host OS and build | Phone and browser versions | Printer and connection | Access method |
-| --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | |
+| Session code | Worksheet number | Date | Branch and full commit | Host OS and build | Phone and browser versions | Printer and connection | Access method |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | | |
 
 ## Task cards for the adult
 
@@ -55,9 +55,17 @@ Repeat critical selection and recovery choices using only the keyboard, a deskto
 
 ## Compare the group offline
 
-Open [Family trial results](family-trial-results.html) on the observer’s computer. Enter the full commit from the [inventory](pilot-review.md#check-the-candidate-files). Use one group per build and test setup. Select the eight results for each worksheet. Leave skipped tasks untested. Keep timing, help and equipment details on the private worksheets.
+Open [Family trial results](family-trial-results.html) on the observer’s computer. Use one group per build and test setup. Keep timing, help and equipment details on the private worksheets.
 
-Use **Stop** if there is a safety concern. This blocks scoring and printing while you investigate. **Remove this worksheet** discards a withdrawn adult’s scores. After a withdrawal, destroy earlier summaries and recalculate. Review the group totals privately, turn off browser headers and footers, then print only if authorised. Clear the group before leaving. Keep the approval decision separate.
+1. Enter the full commit from the [inventory](pilot-review.md#check-the-candidate-files).
+2. Write the number above the tasks on the matching private worksheet. Select that adult’s results. Leave skipped tasks untested.
+3. Choose **Add worksheet** for the next adult. Each new worksheet gets a fresh number.
+
+**Safety concern?** Choose **Stop** to block scoring and printing while you investigate.
+
+**Withdrawal?** Match the number on the private worksheet to **Adult worksheet**. Choose **Remove this worksheet** and check the number before confirming. The other numbers stay the same. Discard the withdrawn notes and destroy earlier summaries.
+
+Review the group totals privately. Turn off browser headers and footers and print only if authorised. Choose **Clear group** before leaving. Clearing or reloading the page discards all entries and restarts numbering at 1. Keep the approval decision separate.
 
 ## Decide what to fix
 
