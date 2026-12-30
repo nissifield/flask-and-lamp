@@ -3,7 +3,7 @@
 **Start with a copy.** Keep the current installation running while a helper compares [two Git checkouts](#compare-two-releases-without-stopping-the-classroom) or [two portable kits](#compare-two-portable-kits). These commands inspect the software. They do not install it or roll it back.
 
 1. [Check what an older planner can reopen](#know-the-one-way-step) before saving a new year, publisher collection, evidence transfer or paperwork preference.
-2. [Rehearse recovery](recovery-check.md) using fictional records. Agree on downtime and a time to turn back. Pausing the renewal worker can let temporary device rules expire.
+2. [Rehearse recovery](recovery-check.md) using fictional records. [Check the outage fits](#allow-time-to-turn-back) before asking to stop the classroom. Pausing the renewal worker can let temporary device rules expire.
 3. [Freeze the planner](#freeze-and-check-the-planner), then [check an isolated copy](#verify-on-the-copy-then-decide). Keep the earlier release and its matching records. [Stop and preserve both versions](#if-interrupted-or-reverting) if anything is missing.
 
 These steps cover the development preview. Use the software and restore instructions that match each backup.
@@ -41,13 +41,11 @@ python3 -B classroom/upgrade_check.py \
   --storage "/path/to/classroom/storage" --required-gib 20
 ```
 
-- **STOP** means leave the services running. Check the folder, recorded revision, free space or local changes. Preserve changes. Never reset a checkout to clear a warning.
+- **STOP** means leave the services running. Check the folder, recorded revision, free space, access, local changes or time budget. Preserve changes. Never reset a checkout to clear a warning. The disk check reads permissions and free space without writing a test file. It cannot check quotas or a separate backup drive.
 - **Source comparison complete** means both Git revisions matched and the selected disk met your budget. Compare the two image pins in each release with the review records. The summary compares all tracked files. It groups the planner, evidence organiser, classroom and HTTPS setup (including the launcher and portal), plan and portfolio forms, and other files. A difference in any group needs review. A file match alone cannot prove that two versions read the same records. Rehearse any change to the planner, evidence organiser or HTTPS setup on a copy. Even when the files match, check the actual running images, local settings, original certificate and separate backup drive.
 - **Pause here.** The check cannot verify signatures, ignored files, a running installation or backup contents. It never starts an update. For custom setups or ordinary source ZIP downloads, arrange a separate review.
 
 Use the original software version to [check that each copy opens](recovery.md#check-the-three-copies-before-restoring) and compare the frozen planner before staging the rehearsal.
-
-Record the time needed for a rehearsal and for returning to the earlier release. Agree on a stop time and a latest time to start rollback with the owner. If the restore is incomplete or the owner has not confirmed the outage, leave the installation unchanged.
 
 ## Compare two portable kits
 
@@ -73,6 +71,24 @@ an older version will open newer records. If anything differs unexpectedly,
 leave the current classroom running. Even after a successful check, rehearse
 the protected backups, certificate and separate records before agreeing
 on downtime. Keep the previous software with its matching recovery copies.
+
+## Allow time to turn back
+
+Both comparisons can check a time budget. First [rehearse the switch and return](#rehearse-a-host-update-with-fictional-records). **Image pins changed** means the two releases name different classroom or web server images. The standard host rehearsal requires matching images and Compose files. For a change, keep the original running until a separate trial verifies migration and recovery on copies. A successful source comparison alone cannot clear that warning.
+
+Time each direction separately on representative copies. Include stopping writers, checking the backup is current, restarting and checking the records. For the return, include preserving the failed copy and restoring the **previous software with its matching snapshot**. Round both times up to whole minutes and allow for delays.
+
+Add `--outage-minutes 60 25 20` to either comparison command, replacing the example values in order.
+
+| Minutes | What to enter |
+| --- | --- |
+| 60 | Longest time the family can be without the classroom |
+| 25 | Time to switch and check the proposed version |
+| 20 | Time to return and check the previous version |
+
+This leaves 15 minutes spare. If you stop at 3 pm, start the return by **3:40 pm** unless all checks have passed. Turn back sooner if a check fails. A short window stops the check. With no spare time, any delay could force an early return. Without the option the helper skips timing. It never starts a timer or changes the installation.
+
+Before stopping, show the owner the two versions, verified recovery point, any work saved since then and both deadlines. Wait for explicit confirmation. If records have changed, [preserve them and repeat the checks](#check-for-work-saved-after-the-backup). Keep the classroom running if there is any doubt.
 
 ## Rehearse a host update with fictional records
 
@@ -116,6 +132,8 @@ cp -a "$HOME/.local/share/flask-and-lamp/parent" "$snapshot/frozen"
 cp -a "$snapshot/frozen" "$snapshot/rehearsal"
 python3 -B parent/upgrade.py --same-as "$snapshot/frozen/plan.json" "$snapshot/rehearsal/plan.json"
 ```
+
+Run the last command from **each trusted version** that includes this helper. Each run checks that version’s planner reader against the same practice copy. If either version lacks the helper, check the copy with that release’s own reader in isolation. Do not switch if the proposed version cannot read it.
 
 Retain the frozen copy unchanged. Record its location privately. Make an independent, tested recovery backup of it. The check opens only explicitly supplied files. It rejects unreadable, non-owner or group/world-accessible files, final symlinks, ambiguous JSON, files over 8 MiB and plans rejected by this checkout’s validator. A stored plan may include escaped characters. The 1 MiB request limit still applies to edits. Use `python3 -B parent/plan_backup.py check --plan "$snapshot/frozen/plan.json"` to test the separate compact JSON limit for backups. A fresh installation may have no plan yet. Confirm the expected location before treating a missing file as a new installation.
 

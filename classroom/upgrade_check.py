@@ -79,7 +79,7 @@ def inspect(folder, label, expected):
         if entry:
             mode_and_object, name = entry.split(b"\t", 1)
             files[os.fsdecode(name)] = mode_and_object
-    return inventory(files)
+    return inventory(files), set(images)
 
 
 def inspect_kit(folder, label, expected, kit):
@@ -95,7 +95,22 @@ def inspect_kit(folder, label, expected, kit):
     for image in manifest["images"].values():
         print(" ", image["pin"], "· image ID", image["id"])
 
-    return inventory(manifest["files"], kit=True)
+    return inventory(manifest["files"], kit=True), {image["pin"] for image in manifest["images"].values()}
+
+
+def check_window(minutes):
+    if minutes is None:
+        print("Outage time not checked. Time a rehearsal in both directions before scheduling a stop.")
+        return
+    window, switch, rollback = minutes
+    if min(minutes) < 1:
+        raise ValueError("Use positive whole minutes for the outage, switch and rollback.")
+    spare = window - switch - rollback
+    print(f"Outage {window} min · switch and checks {switch} min · rollback and checks {rollback} min.")
+    if spare < 0:
+        raise ValueError(f"Window short by {-spare} min. Leave the classroom running and agree on more time.")
+    print(f"{spare} min spare. If the switch is unverified, start rollback by minute {window - rollback} "
+          "after stopping. Turn back sooner if a check fails.")
 
 
 def main(argv=None):
@@ -105,6 +120,8 @@ def main(argv=None):
     parser.add_argument("--target-id", required=True, help="independently reviewed candidate revision")
     parser.add_argument("--storage", required=True, type=Path, help="existing local classroom storage directory")
     parser.add_argument("--required-gib", required=True, type=int, help="your free space budget in whole GiB")
+    parser.add_argument("--outage-minutes", type=int, nargs=3, metavar=("WINDOW", "SWITCH", "ROLLBACK"),
+                        help="agreed outage and both rehearsed durations including checks, in whole minutes")
     for name in ("current", "target"):
         parser.add_argument("--" + name + "-kit", nargs=2, metavar=("ZIP", "SHA256"),
                             help="Original portable ZIP and independently recorded SHA-256")
@@ -131,13 +148,24 @@ def main(argv=None):
         if free < args.required_gib * 2**30:
             raise ValueError("Below the requested free space. Leave the classroom running.")
         step = "Current"
-        before = (inspect_kit(args.current, step, args.current_id, args.current_kit) if args.current_kit
-                  else inspect(args.current, step, args.current_id))
+        if args.current_kit:
+            before, current_pins = inspect_kit(args.current, step, args.current_id, args.current_kit)
+        else:
+            before, current_pins = inspect(args.current, step, args.current_id)
         step = "Target"
         if args.current.samefile(target):
             raise ValueError("Keep the current and proposed folders separate.")
-        after = (inspect_kit(target, step, args.target_id, args.target_kit) if args.target_kit
-                 else inspect(target, step, args.target_id))
+        if args.target_kit:
+            after, target_pins = inspect_kit(target, step, args.target_id, args.target_kit)
+        else:
+            after, target_pins = inspect(target, step, args.target_id)
+        if current_pins == target_pins:
+            print("Image pins match. Check the running images separately.")
+        else:
+            print("Image pins changed. The standard host rehearsal cannot test this change.")
+            print("Keep the classroom running until a separate migration and rollback trial succeeds.")
+        step = "Outage"
+        check_window(args.outage_minutes)
     except (OSError, subprocess.SubprocessError):
         print(f"STOP. {step} check unavailable. Check Git, folders and permissions privately.", file=sys.stderr)
         return 1
@@ -149,8 +177,11 @@ def main(argv=None):
     for title in before:
         print(title, "· changed, rehearse before switching" if before[title] != after[title] else unchanged)
     print("Source comparison complete. Compatibility, running images and backups remain unverified.")
-    print("Pause here. Rehearse a restore with the original certificate, plan, evidence and originals.")
-    print("Keep the previous release and matching data. Confirm the outage and rollback time with the owner.")
+    print("Pause here. Back up the classroom, certificate and planner. Rehearse an isolated restore.")
+    print("Check the original certificate, learner login and lesson result. Compare plan.json with the frozen copy.")
+    print("Keep .lamp, .lamp-plan, .lamp-state, .lamp-family, originals and settings separately. Try older files on copies.")
+    print("Older readers can reject newer records. Roll back with the previous release and matching data.")
+    print("Do not switch versions until recovery checks pass and the owner confirms the outage. See docs/upgrade.md.")
     return 0
 
 

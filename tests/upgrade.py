@@ -253,13 +253,14 @@ def check_host(work):
     (new / "unrelated file").write_text("private-marker")
     target = commit(new)
 
-    def run(message, *, current=old, revision=target, space="1", success=False):
+    def run(message, *, current=old, revision=target, space="1", outage=(), success=False):
         def contents():
             return {p: (p.stat().st_mtime_ns, p.read_bytes()) for d in (old, new)
                     for p in d.rglob("*") if p.is_file()}
         frozen = contents()
         result = subprocess.run([sys.executable, "-B", script, "--current", current, "--current-id", installed,
-                                 "--target-id", revision, "--storage", old, "--required-gib", space],
+                                 "--target-id", revision, "--storage", old, "--required-gib", space,
+                                 *(["--outage-minutes", *outage] if outage else [])],
                                 env=env, capture_output=True, text=True, timeout=15)
         assert result.returncode == (0 if success else 1), result.returncode
         log = result.stdout + result.stderr
@@ -275,6 +276,15 @@ def check_host(work):
     assert "Plans and portfolio forms · changed" in log
     assert "Classroom and HTTPS setup · changed" in log  # New upgrade helper only.
     assert "Other tracked files · changed" in log
+    assert "Image pins match" in log and "Outage time not checked" in log
+    assert "plan.json" in log and ".lamp-family" in log and "original certificate" in log
+    assert "owner confirms" in log and "matching data" in log
+    timed = run("start rollback by minute 40", outage=("60", "25", "20"), success=True)
+    assert "15 min spare" in timed and "Outage time not checked" not in timed
+    run("0 min spare", outage=("45", "25", "20"), success=True)
+    run("short by 1 min", outage=("44", "25", "20"))
+    for invalid in (("0", "25", "20"), ("60", "-1", "20"), ("60", "25", "0")):
+        run("positive whole minutes", outage=invalid)
     run("Below the requested", space="1000000000")
     old.chmod(0o500)
     try:
@@ -291,8 +301,14 @@ def check_host(work):
     (old / "private-marker").touch()
     run("clean, complete")
     (old / "private-marker").unlink()
-    (new / "compose.yaml").write_text("    image: latest\n")
-    run("clean, complete")
+    compose = new / "compose.yaml"
+    source = compose.read_text()
+    pin = source.split("@sha256:")[1][:64]
+    compose.write_text(source.replace(pin, "f" * 64))
+    changed = commit(new)
+    run("Image pins changed", revision=changed, success=True)
+    compose.write_text("    image: latest\n")
+    run("clean, complete", revision=changed)
     run("pinned classroom", revision=commit(new))
 
 
