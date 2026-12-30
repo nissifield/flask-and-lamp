@@ -13,8 +13,8 @@ BASE = 'http://' + os.getenv('PORTAL_IP', '127.0.0.1') + ':8080'
 URL = BASE + '/planning.html'
 SOURCES = {
     'sg': ['www.moe.gov.sg', 'sso.agc.gov.sg'],
-    'ph': ['www.deped.gov.ph'],
-    'vic': ['www2.vrqa.vic.gov.au'] * 2,
+    'ph': ['www.deped.gov.ph', 'ozamiz.deped.gov.ph'],
+    'vic': ['www2.vrqa.vic.gov.au'] * 3,
     'ny': ['www.nysed.gov'],
     'tx': ['tea.texas.gov'],
     'eng': ['www.gov.uk'],
@@ -158,10 +158,12 @@ def check(page):
     page.click('#settings summary')
     page.click('#custom summary')
     expect(page.locator('#compare-prompts')).to_be_hidden()
-    page.evaluate('Date.now = () => Date.UTC(2027,5,27)')
+    page.evaluate('Date.now = () => Date.UTC(2027,5,28)')
+    model.select_option('tx')
+    expect(page.locator('#source-date')).to_contain_text('Recheck this dated example')
     model.select_option('vic')
     expect(page.locator('#source-date')).not_to_contain_text('Recheck this dated example')
-    page.evaluate('Date.now = () => Date.UTC(2027,5,28)')
+    page.evaluate('Date.now = () => Date.UTC(2027,5,30)')
     for code, hosts in SOURCES.items():
         model.select_option(code)
         links = page.locator('#source-links a').evaluate_all('links => links.map(a => a.href)')
@@ -169,8 +171,14 @@ def check(page):
         assert all(link.startswith('https://') for link in links)
         expect(page.locator('#source-date')).to_contain_text('Local review pending')
         expect(page.locator('#source-date')).to_contain_text('Recheck this dated example')
-        if code in ('sg', 'ph'):
-            expect(page.locator('#source-date')).to_contain_text('could not be verified')
+        if code in ('sg', 'ph', 'vic'):
+            expect(page.locator('#source-date')).to_contain_text('30 December 2026')
+        if code == 'sg':
+            expect(page.locator('#source-date')).to_contain_text('MOE application steps unverified')
+        if code == 'ph':
+            expect(page.locator('#uncertainty')).to_contain_text('Ask your school which calendar')
+        if code == 'vic':
+            expect(page.locator('#source-date')).to_contain_text('planning templates are optional')
         if code == 'ny':
             expect(page.locator('#source-date')).to_contain_text('Only indexed text')
         expect(paper).to_contain_text('Compare bridges')

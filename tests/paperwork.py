@@ -39,34 +39,47 @@ def check_sources(page, picker):
     panel = page.locator('#paperwork-sources')
     links = panel.locator('a')
     kit = (ROOT / 'docs/australia.html').read_text()
+    refreshed = {
+        'au-vic': ('VRQA forms checked', 4),
+        'sg-primary': ('MOE application steps unverified', 2),
+        'ph-school': ('Ask your school', 2),
+    }
     seen = set()
+    page.evaluate('window.savedNow = Date.now; Date.now = () => Date.UTC(2027,5,28)')
     for code in PAPERWORK:
         picker.select_option(code)
-        expect(note).to_contain_text('28 December 2026')
+        status, count = refreshed.get(code, ('Offline kit', 2))
+        date = '30 December 2026' if code in refreshed else '28 December 2026'
+        expect(note).to_contain_text(date)
+        expect(note).to_contain_text(status)
+        expect(note).to_contain_text('Local review pending')
+        assert ('Recheck this dated example' in note.inner_text()) == (code not in refreshed)
         expect(links).to_have_count(0)
         expect(panel.locator('summary')).to_contain_text('internet required')
         panel.locator('summary').press('Enter')
+        expect(links).to_have_count(count)
         if code.startswith('au-'):
-            sheet = 'docs/victoria-plan.html' if code == 'au-vic' else 'docs/state-review.html'
             expect(note).to_contain_text('Optional NAPLAN')
-            expect(links).to_have_count(2)
             expect(links.last).to_contain_text('Optional')
             assert links.last.get_attribute('href') in kit
         else:
-            sheet = 'portal/planning.js'
-            expect(note).to_contain_text('Source text could not be verified')
-            expect(note).to_contain_text('Local review pending')
             expect(note).not_to_contain_text('NAPLAN')
-            expect(links).to_have_count(1)
-        source = (ROOT / sheet).read_text()
-        target = links.first.get_attribute('href')
-        assert target in source and '28 December 2026' in source and target not in seen
-        seen.add(target)
+        source = (ROOT / ('portal/planning.js' if code in refreshed else 'docs/state-review.html')).read_text()
+        targets = [link.get_attribute('href') for link in links.all()]
+        if code.startswith('au-'):
+            targets.pop()  # Optional NAPLAN is separate.
+        for target in targets:
+            assert target in source and target not in seen
+            seen.add(target)
         for link in links.all():
             expect(link).to_have_attribute('rel', 'noopener noreferrer')
             expect(link).to_have_attribute('target', '_blank')
             assert urlsplit(link.get_attribute('href')).scheme == 'https'
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.evaluate('Date.now = () => Date.UTC(2027,5,30)')
+    picker.select_option('sg-primary')
+    expect(note).to_contain_text('Recheck this dated example')
+    page.evaluate('Date.now = window.savedNow; delete window.savedNow')
     picker.select_option('')
     expect(panel).to_be_hidden()
     expect(note).to_be_empty()
@@ -142,7 +155,7 @@ def check(page, root):
         confirm()
         expect(active).to_contain_text('Ari · Philippines')
         page.press('#paperwork-sources summary', 'Enter')
-        expect(page.locator('#paperwork-links a')).to_contain_text('Philippines')
+        expect(page.locator('#paperwork-links a').first).to_contain_text('Philippines')
         expect(page.locator('.paperwork-current').first).to_contain_text('Philippines')
         with page.expect_download() as transfer:
             page.press('#progress-export', 'Enter')
@@ -182,7 +195,7 @@ def check(page, root):
         confirm()
         expect(active).to_contain_text('Household · Singapore')
         page.press('#paperwork-sources summary', 'Enter')
-        expect(page.locator('#paperwork-links a')).to_contain_text('Singapore')
+        expect(page.locator('#paperwork-links a').first).to_contain_text('Singapore')
 
     with session(page, home):
         expect(active).to_contain_text('Ari · Philippines')

@@ -101,7 +101,7 @@ public final class ParentScreenTest extends Instrumentation {
                 "const pick = document.querySelector('#paperwork-person');" +
                 "pick.value = 'ph-school'; pick.dispatchEvent(new Event('change'));" +
                 "return document.querySelector('#paperwork-preview').textContent.includes('Ari · Philippines') && " +
-                "document.querySelector('#paperwork-source-note').textContent.includes('could not be verified') && " +
+                "document.querySelector('#paperwork-source-note').textContent.includes('Ask your school') && " +
                 "!document.querySelector('#paperwork-links a');" +
                 "})()")) throw new AssertionError();
         stage = "undo programme preview";

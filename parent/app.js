@@ -315,7 +315,7 @@ const paperwork = (() => {
       individual.add(new Option(label, code));
     }
   }
-  // One entry point per existing worksheet. Only these fixed links may leave the planner.
+  // Only these fixed official links may leave the planner.
   // Keep the kit and classroom source notes in sync with tests/paperwork.py.
   const sources = {
     'au-act': ['ACT · Home education', 'https://www.act.gov.au/education-and-training/find-a-school-and-enrol/home-education-home-schooling'],
@@ -327,7 +327,7 @@ const paperwork = (() => {
     'au-vic': ['Victoria · Learning plan and templates', 'https://www2.vrqa.vic.gov.au/develop-home-education-learning-plan'],
     'au-wa': ['Western Australia · Registration', 'https://www.education.wa.edu.au/register-for-home-education'],
     'sg-primary': ['Singapore · MOE exemptions', 'https://www.moe.gov.sg/primary/compulsory-education/exemptions'],
-    'ph-school': ['Philippines · DepEd order (PDF)', 'https://www.deped.gov.ph/wp-content/uploads/2022/01/DO_s2022_001.pdf#page=11']
+    'ph-school': ['Philippines · DepEd planning and assessment, 2022 (PDF)', 'https://www.deped.gov.ph/wp-content/uploads/2022/01/DO_s2022_001.pdf#page=11']
   };
   function showSources(choice) {
     const note = el('paperwork-source-note'), panel = el('paperwork-sources'), links = el('paperwork-links');
@@ -340,9 +340,15 @@ const paperwork = (() => {
     panel.hidden = !entry || !!window.LampNative;
     if (!entry) return;
     const australian = choice.startsWith('au-');
-    note.textContent = australian ?
-      'Offline kit source check · 28 December 2026. Confirm current forms with your authority. Optional NAPLAN planning is separate in the kit.' :
-      'Planning example · 28 December 2026. Source text could not be verified. Local review pending. Check with the school or authority.';
+    const updates = {
+      'au-vic': 'Offline kit · VRQA forms checked. The planning templates are optional. Check registration and review instructions separately.',
+      'sg-primary': 'Exemption Order excerpt checked. MOE application steps unverified. Ask MOE which conditions and dates apply.',
+      'ph-school': 'DepEd order excerpts checked. Ask your school for its forms, assessment arrangements and portfolio dates.'
+    };
+    const day = updates[choice] ? 30 : 28;
+    note.textContent = day + ' December 2026 · ' + (updates[choice] || 'Offline kit source check. Confirm current forms with your authority.') +
+      ' Local review pending.' + (australian ? ' Optional NAPLAN planning is separate in the kit.' : '') +
+      (Date.now() >= Date.UTC(2027, 5, day) ? ' Recheck this dated example before use.' : '');
     if (panel.hidden) return;
     // No destination in the page until an adult asks for online sources.
     panel.ontoggle = () => {
@@ -356,6 +362,14 @@ const paperwork = (() => {
         links.append(link);
       }
       add(...entry);
+      if (choice === 'au-vic') {
+        add('VRQA · Registration', 'https://www2.vrqa.vic.gov.au/register-home-educate');
+        add('VRQA · Reviews', 'https://www2.vrqa.vic.gov.au/understand-home-education-reviews');
+      } else if (choice === 'sg-primary') {
+        add('Singapore Statutes Online · Exemption Order, paragraph 3', 'https://sso.agc.gov.sg/SL/CEA2000-OR1');
+      } else if (choice === 'ph-school') {
+        add('DepEd · Three-term calendar, 2026 (PDF)', 'https://ozamiz.deped.gov.ph/wp-content/uploads/2026/04/DM-208-S.-2026.pdf#page=3');
+      }
       if (australian) add('Optional · NAPLAN information', 'https://www.nap.edu.au/naplan');
     };
   }

@@ -8,7 +8,7 @@ const sheets = {
     'Subject or language and learning objective', 'Materials, curriculum and teaching arrangements',
     'Weekly rhythm and community activities', 'Selected work sample · private folder reference',
     'Family practice, gaps and next step', 'Individual arrangements to check · no medical details'],
-  ph: ['Choose a week, month or quarter to match the school’s plan. Agree with the adviser which tasks are for practice and which assessments the school will arrange.',
+  ph: ['Use the period agreed with your school. Agree with the adviser which tasks are for practice and which assessments the school will arrange.',
     'Learning area · Larangan ng pagkatuto', 'Task · Gawain, materials and allowed adult help',
     'Written work to keep', 'Performance task or demonstration', 'Observation during practice', 'Paper portfolio reference and next step'],
   vic: ['Use one project to describe learning across several areas. Include a selected sample from this learner.',
@@ -42,13 +42,15 @@ const portfolio = [
   'Adviser comment and follow-up', 'Revised work · retain the original'
 ];
 const sources = {
-  sg: ['Confirm the scope of your primary exemption, any earlier assessment and individual instructions. One project cannot establish curriculum coverage.',
+  sg: ['Ask MOE how to describe your teaching arrangements and curriculum. Confirm individual conditions and dates before adding an assessment.',
     ['MOE · Exemptions', 'https://www.moe.gov.sg/primary/compulsory-education/exemptions'],
     ['Singapore Statutes Online · Exemption Order, paragraph 3', 'https://sso.agc.gov.sg/SL/CEA2000-OR1']],
-  ph: ['Confirm current instructions, competencies, review cadence and school-arranged assessments with the participating school.',
-    ['DepEd Order 001, s. 2022 · Homeschooling Program (PDF)', 'https://www.deped.gov.ph/wp-content/uploads/2022/01/DO_s2022_001.pdf#page=11']],
+  ph: ['The 2022 order describes quarterly portfolios. Ask your school which calendar it uses, when work is due and who arranges assessments.',
+    ['DepEd Order 001, s. 2022 · Homeschooling Program (PDF)', 'https://www.deped.gov.ph/wp-content/uploads/2022/01/DO_s2022_001.pdf#page=11'],
+    ['DepEd Order 009, s. 2026 · Three-term calendar (PDF)', 'https://ozamiz.deped.gov.ph/wp-content/uploads/2026/04/DM-208-S.-2026.pdf#page=3']],
   vic: ['Check which learning areas and samples suit this Victorian plan and review.',
     ['VRQA · Learning plans', 'https://www2.vrqa.vic.gov.au/develop-home-education-learning-plan'],
+    ['VRQA · Registration', 'https://www2.vrqa.vic.gov.au/register-home-educate'],
     ['VRQA · Reviews', 'https://www2.vrqa.vic.gov.au/understand-home-education-reviews']],
   ny: ['Check the individual plan, reporting period and quarterly review details with the district.',
     ['NYSED · Home instruction questions and answers', 'https://www.nysed.gov/nonpublic-schools/home-instruction-questions-and-answers']],
@@ -90,12 +92,17 @@ function displaySources() {
     item.append(link);
     return item;
   }));
-  let status = 'Source reviewed for this example';
-  if (['sg', 'ph'].includes(model.value)) status = 'Source text could not be verified';
-  if (model.value === 'ny') status = 'Only indexed text from NYSED was available';
-  const stale = Date.now() >= Date.UTC(2027, 5, 28);
-  get('source-date').textContent = status
-    + ' · 28 December 2026. Local review pending.' + (stale ? ' Recheck this dated example before use.' : '');
+  const updates = {
+    sg: 'Exemption Order excerpt checked. MOE application steps unverified',
+    ph: 'DepEd order excerpts checked. Ask your school for its current forms',
+    vic: 'VRQA forms checked. The planning templates are optional'
+  };
+  const day = updates[model.value] ? 30 : 28;
+  const status = updates[model.value] || (model.value === 'ny' ?
+    'Only indexed text from NYSED was available' : 'Source reviewed for this example');
+  const stale = Date.now() >= Date.UTC(2027, 5, day);
+  get('source-date').textContent = status + ' · ' + day + ' December 2026. Local review pending.' +
+    (stale ? ' Recheck this dated example before use.' : '');
   get('uncertainty').textContent = question;
 }
 const maxPrompts = 10;
