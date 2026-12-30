@@ -92,10 +92,10 @@ const learningWeek = (() => {
         if (a.mode === 'Fixed' || b.mode === 'Fixed') {
           if (!a.name || !b.name || a.name === b.name)
             warnings.add('A fixed event overlaps another activity.');
+        } else if (!a.name || !b.name || a.name === b.name) {
+          warnings.add('Two activities overlap for the same learner. Change one of the times.');
         } else if ((needsAdult(a) || a.mode === 'Together') && (needsAdult(b) || b.mode === 'Together')) {
           warnings.add('Adult help overlaps. Change a time or arrange another adult.');
-        } else if (!a.name || !b.name || a.name === b.name) {
-          warnings.add('Two activities overlap for the same learner.');
         }
       }
     }
@@ -820,6 +820,7 @@ const learningWeek = (() => {
       const day = plan.week.days.find(d=>iso(plan.week.start,d) === today());
       if (day === undefined) return note('Today is outside the selected teaching days. Try Next unfinished activity.');
       get('view').value = day;
+      note('');
       draw();
       get('view').focus();
     };
@@ -838,7 +839,15 @@ const learningWeek = (() => {
         get('view').focus();
       });
     };
-    for (const id of ['view','person','short']) get(id).onchange = draw;
+    // Next unfinished activity names the task in the live region. Keep that
+    // announcement on the sheet where it was requested.
+    for (const id of ['view','person','short']) get(id).onchange = () => {
+      note('');
+      draw();
+    };
+    el('week-panel').ontoggle = event => {
+      if (event.target.isConnected && !event.target.open) note('');
+    };
     get('save').onclick = () => download('family-week.txt',
       [...get('output').querySelectorAll('h3,h4,p,b')].map(n=>n.textContent).join('\n'));
     get('print').hidden = !!window.LampNative;
@@ -864,6 +873,7 @@ const learningWeek = (() => {
   }
   function render() {
     if (!initialised) init();
+    note('');
     discardPractice();
     const names = plan.people.map(p=>p.name);
     get('week').hidden = !names.length;
