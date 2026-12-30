@@ -14,6 +14,9 @@ def check(page):
     page.on('request', lambda request: requests.append(request.url))
     page.goto(PAGE.as_uri())
     expect(page.locator('.dots span')).to_have_count(12)
+    checklist = page.get_by_role("link", name="check the restored records in a new tab")
+    expect(checklist).to_have_attribute("href", "recovery-check.html")
+    expect(checklist).to_have_attribute("rel", "noopener")
     # A returning USB-kit user must not leave bytecode behind in the verified folder.
     expect(page.locator('#return code')).to_have_text('python3 -B classroom/start.py')
     expect(page.locator('input, form, script, iframe, link')).to_have_count(0)

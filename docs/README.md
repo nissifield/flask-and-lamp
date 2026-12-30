@@ -1,6 +1,6 @@
 # Find the right Flask and Lamp guide
 
-**RC7 source preview.** Use invented records. For the quickest start, extract the whole source ZIP and open `docs/start-here.html` in your browser. GitHub shows the code for HTML pages. Open the local files to use them. [Match an earlier download to its guide](release-candidate.md).
+**RC8 development build.** Use invented records. For the quickest start, extract the whole source ZIP and open `docs/start-here.html` in your browser. GitHub shows the code for HTML pages. Open the local files to use them. [Match an earlier download to its guide](release-candidate.md).
 
 | What would you like to do? | Start here |
 | --- | --- |
@@ -19,7 +19,7 @@
 | Try an editable PDF | [Fill the A4 or US Letter practice record](pdf-practice.html). [Correct a saved copy](guides/parent.md#correct-a-practice-pdf). Use your school’s original for real paperwork. |
 | Teach with others | [Agree on boundaries](family-forms.md) or [rehearse a tutor handover](provider-pilot.md). |
 | Publish resources for families | [Design for paper and screen](provider-design.md) and [build a pack](provider-format.md). |
-| Protect work before a change | [Check the backup inventory](recovery.md), [practise recovering](recovery-check.md), [compare your separate files](recovery-files.html) and [read the upgrade limits](upgrade.md). |
+| Protect work before a change | [Check the backup inventory](recovery.md), [compare your separate files](recovery-files.html), [check the restored records offline](recovery-check.html) and [read the upgrade limits](upgrade.md). |
 
 **Keep the copies separate.** The planner runs in its own session. The classroom runs on the host. The evidence organiser keeps changes in the open tab. Reopen a private copy for each learner before leaving. A printed review or PDF cannot restore a plan or portfolio.
 
