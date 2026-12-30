@@ -41,9 +41,7 @@ def title_width(page, index):
     return box[2] - box[0] if box else 0
 
 
-def edit(pages, file):
-    # The editor paints on canvas. These points refer to the synthetic templates,
-    # 100% zoom and a fixed 1360 x 920 CSS viewport. Verify actual saved output below.
+def open_editors(pages, file):
     for page in pages:
         frame = page.frame_locator("iframe")
         expect(frame.locator(".btn-users")).to_have_text("2", timeout=60000)
@@ -51,54 +49,75 @@ def edit(pages, file):
             tip = frame.get_by_text("Got it", exact=True).first
             tip.click()
             expect(tip).to_be_hidden()
-    for index, page in enumerate(pages):
-        page.bring_to_front()
-        frame = page.frame_locator("iframe")
-        if file == FILES[2]:
-            if index:
-                # A peer update can repaint the thumbnails during selection.
-                # Reconfirm the page before typing into the second title.
-                counter = frame.locator("#status-label-pages")
-                for _ in range(3):
-                    page.mouse.click(160, 398, delay=100)
-                    if counter.inner_text() == "Slide 2 of 2":
-                        break
-                expect(counter).to_have_text("Slide 2 of 2")
-            initial = title_width(page, index)
-            require(initial > 0, "Missing original slide title")
-            page.mouse.dblclick(804, 270, delay=65)
-            page.keyboard.press("End")
-            page.keyboard.type(" edit", delay=75)
-            # Commit the title before saving the presentation. The editor can
-            # still show a peer's earlier save status during inline editing.
-            page.mouse.click(1020, 742)
-        else:
-            if file == FILES[0]:
-                page.mouse.click((469, 786)[index], 440)
-            else:
-                page.mouse.click((95, 243)[index], 312)
-            page.keyboard.type(MARKS[index], delay=40)
-            if file == FILES[1]:
-                page.keyboard.press("Enter")
-        page.keyboard.press("Control+s")
-        saved = frame.get_by_text("All changes saved", exact=True).filter(visible=True)
-        expect(saved.first).to_be_visible(timeout=20000)
-        if file == FILES[2]:
-            # Appending " edit" adds about 20 pixels in these thumbnails.
-            # Wait for both peers to see it, then check exact text on disk.
-            until = time.monotonic() + 20
-            while time.monotonic() < until:
-                widths = [title_width(peer, index) for peer in pages]
-                if min(widths) >= initial + 15 and abs(widths[0] - widths[1]) <= 1:
+
+
+def place_cursor(page, index, file):
+    # The editor paints on canvas. These points refer to the synthetic templates,
+    # 100% zoom and a fixed 1360 x 920 CSS viewport. Verify actual saved output below.
+    page.bring_to_front()
+    if file == FILES[0]:
+        page.mouse.click((469, 786)[index], 440)
+    elif file == FILES[1]:
+        page.mouse.click((95, 243)[index], 312)
+    else:
+        # A peer update can repaint the thumbnails during selection.
+        counter = page.frame_locator("iframe").locator("#status-label-pages")
+        label = f"Slide {index + 1} of 2"
+        if counter.inner_text() != label:
+            for _ in range(3):
+                page.mouse.click(160, (225, 398)[index], delay=100)
+                if counter.inner_text() == label:
                     break
-                page.wait_for_timeout(250)
-            else:
-                raise RuntimeError("The slide title did not update in both editors")
-    for page in pages:
-        page.close()
+        expect(counter).to_have_text(label)
+        initial = title_width(page, index)
+        require(initial > 0, "Missing original slide title")
+        page.mouse.dblclick(804, 270, delay=65)
+        page.keyboard.press("End")
+        return initial
 
 
-def exercise(session, client, work, name):
+def finish_mark(page, file):
+    if file == FILES[2]:
+        # Commit the title before saving the presentation. The editor can
+        # still show a peer's earlier save status during inline editing.
+        page.mouse.click(1020, 742)
+    elif file == FILES[1]:
+        page.keyboard.press("Enter")
+    page.keyboard.press("Control+s")
+
+
+def saved_label(page):
+    return page.frame_locator("iframe").get_by_text("All changes saved", exact=True).filter(visible=True)
+
+
+def write_mark(pages, index, file):
+    page = pages[index]
+    initial = place_cursor(page, index, file)
+    if file == FILES[2]:
+        page.keyboard.type(" edit", delay=75)
+    else:
+        page.keyboard.type(MARKS[index], delay=40)
+    finish_mark(page, file)
+    expect(saved_label(page).first).to_be_visible(timeout=20000)
+    if file == FILES[2]:
+        # Appending " edit" adds about 20 pixels in these thumbnails.
+        # Wait for both peers to see it, then check exact text on disk.
+        until = time.monotonic() + 20
+        while time.monotonic() < until:
+            widths = [title_width(peer, index) for peer in pages]
+            if min(widths) >= initial + 15 and abs(widths[0] - widths[1]) <= 1:
+                break
+            page.wait_for_timeout(250)
+        else:
+            raise RuntimeError("The slide title did not update in both editors")
+
+
+def edit(pages, file):
+    for index in range(len(pages)):
+        write_mark(pages, index, file)
+
+
+def exercise(session, client, work, name, *, before_open=None, editing=edit):
     original = (work / name).read_bytes()
     session.upload(name, original)
     require(session.dav("PUT", name, "river", b"duplicate")[0] == 412, "Duplicate upload accepted")
@@ -109,9 +128,14 @@ def exercise(session, client, work, name):
     pages = []
     for user in ADULTS:
         page = reader(client, session, user)
+        if before_open and user == ADULTS[0]:
+            before_open(page, session)
         editor(session, page, user, name)
         pages.append(page)
-    edit(pages, name)
+    open_editors(pages, name)
+    editing(pages, name)
+    for page in pages:
+        page.close()
     # The last client leaving triggers the final save callback.
     until = time.monotonic() + 60
     while time.monotonic() < until:
