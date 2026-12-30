@@ -46,10 +46,12 @@ class KitTest(unittest.TestCase):
             (self.source / name).write_text("private")
         self.host = patch.object(portable, "ROOT", self.source)
         self.store = patch.object(portable, "podman", side_effect=self.podman)
-        for context in [patch.object(portable, "architecture", return_value="amd64"),
-                        patch.dict(os.environ, CONTAINER_HOST="", CONTAINER_CONNECTION="")]:
-            context.start()
-            self.addCleanup(context.stop)
+        # The trusted verifier runs in a separate, isolated Python process.
+        # Build its sample for the actual runner, including on ARM64.
+        self.arch = portable.architecture()
+        environment = patch.dict(os.environ, CONTAINER_HOST="", CONTAINER_CONNECTION="")
+        environment.start()
+        self.addCleanup(environment.stop)
         self.receipt = StringIO()
         with self.host, self.store, redirect_stdout(self.receipt):
             portable.build(self.output)
@@ -65,7 +67,7 @@ class KitTest(unittest.TestCase):
         if args[:2] == ("image", "inspect"):
             ref = args[-1]
             return json.dumps([dict(Id=self.ids.get(ref.split("@")[0], ref),
-                                    RepoDigests=[ref], Architecture="amd64", Os="linux")])
+                                    RepoDigests=[ref], Architecture=self.arch, Os="linux")])
         if args[0] == "save":
             self.assertIn(args[-1], self.ids.values())
             Path(args[-2]).write_text(args[-1])
@@ -111,7 +113,8 @@ class KitTest(unittest.TestCase):
             helper = bundle.extract(portable.PREFIX + "classroom/portable.py", self.tmp / "helper")
         command = [sys.executable, "-I", "-B", helper, "verify", "--folder", self.installed,
                    "--kit", self.output, checksum]
-        result = subprocess.run(command, cwd=self.tmp, text=True, capture_output=True, check=True)
+        result = subprocess.run(command, cwd=self.tmp, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Original ZIP checksum, manifest and all files match", result.stdout)
         (self.installed / "classroom/portable.py").write_text("raise SystemExit(0)")
         result = subprocess.run(command, cwd=self.tmp, text=True, capture_output=True)
@@ -249,7 +252,9 @@ class KitTest(unittest.TestCase):
 
     def test_manifest(self):
         manifest = json.loads(self.manifest.read_text())
-        with patch.object(portable, "architecture", return_value="arm64"):
+        self.assertEqual(manifest["architecture"], self.arch)
+        other = "arm64" if self.arch == "amd64" else "amd64"
+        with patch.object(portable, "architecture", return_value=other):
             self.reject()
         manifest["images"]["portal"]["id"] = "0" * 64
         self.manifest.write_text(json.dumps(manifest))
@@ -264,7 +269,7 @@ class KitTest(unittest.TestCase):
                 portable.local_store()
         with patch.object(portable, "podman", return_value=self.podman("image", "inspect", "other")):
             with self.assertRaises(ValueError):
-                portable.image_id("x@sha256:" + "0" * 64, "amd64")
+                portable.image_id("x@sha256:" + "0" * 64, self.arch)
 
     def test_after_import_wrong_image_is_an_error(self):
         with self.store, patch.object(portable, "image_id", return_value="0" * 64):
