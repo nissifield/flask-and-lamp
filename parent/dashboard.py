@@ -13,6 +13,7 @@ import tempfile
 import threading
 import time
 
+import office
 import worksheets
 from pairings import Pairings
 from nextdns import Client, Publisher
@@ -54,7 +55,7 @@ class Handler(BaseHTTPRequestHandler):
         super().setup()
         self.connection.settimeout(10)
 
-    def reply(self, status, data=b"", mime="application/json", *, policy=None):
+    def reply(self, status, data=b"", mime="application/json", *, policy=None, attachment=None):
         self.send_response(status)
         self.send_header("Cache-Control", "no-store")
         self.send_header("Referrer-Policy", "no-referrer")
@@ -67,14 +68,20 @@ class Handler(BaseHTTPRequestHandler):
                 # worksheets against the embedding page's frame policy.
                 policy += "; frame-src 'self' blob:"
         self.send_header("Content-Security-Policy", policy)
-        self.send_header("Content-Type", mime + "; charset=utf-8")
+        if attachment:
+            self.send_header("Content-Disposition", f'attachment; filename="{attachment}"')
+        self.send_header("Content-Type", mime if attachment else mime + "; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
 
     def do_GET(self):
-        if self.headers.get("Host") != self.server.host:
+        if self.headers.get_all("Host") != [self.server.host]:
             return self.reply(404)
+        # BaseHTTPRequestHandler normalises a leading double slash. Match only the literal download URLs.
+        if self.path in office.DOWNLOADS and self.requestline.split()[1] == self.path:
+            name, mime, make = office.DOWNLOADS[self.path]
+            return self.reply(200, make(), mime, attachment=name)
         if self.path in BLANKS:
             try:
                 data, policy = worksheets.blank(BLANKS[self.path])
