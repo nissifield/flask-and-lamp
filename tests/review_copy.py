@@ -8,7 +8,8 @@ from pathlib import Path, PurePosixPath
 import re
 from stat import S_ISREG
 from subprocess import CalledProcessError
-from zipfile import ZipFile, ZipInfo
+from zipfile import BadZipFile, ZipFile, ZipInfo
+from zlib import error as ZlibError
 
 from review_inventory import git, inventory
 
@@ -73,9 +74,9 @@ def write(folder, files):
             output.write(data)
 
 
-def check(folder, files):
-    if folder.is_symlink() or {path.name for path in folder.iterdir()} != set(files):
-        raise ValueError("Expected a review folder containing exactly the four review files")
+def check(folder, files, extra=()):
+    if folder.is_symlink() or {path.name for path in folder.iterdir()} != set(files).union(extra):
+        raise ValueError("Check the file list. Use a separate folder for each review.")
     for name, expected in files.items():
         path = folder / name
         status = path.lstat()
@@ -86,20 +87,67 @@ def check(folder, files):
             raise ValueError(f"{name} differs from the reviewed commit")
 
 
+def check_release(folder, files, revision):
+    """Compare GitHub's source ZIP and its separate release assets without extracting."""
+    record = files["inventory.json"]
+    check(folder, {"inventory.json": record,
+                   "SHA256SUMS": f"{sha256(record).hexdigest()}  inventory.json\n".encode()},
+          extra=("source.zip",))
+    path = folder / "source.zip"
+    if not S_ISREG(path.lstat().st_mode):
+        raise ValueError("Expected a regular source.zip file")
+    with ZipFile(path) as public, ZipFile(BytesIO(files["source.zip"])) as trusted:
+        if public.comment != revision.encode():
+            raise ValueError("Source ZIP commit differs from the reviewed revision")
+        # GitHub adds a versioned enclosing folder and directory entries.
+        # Check each path against a fixed list before reading its contents.
+        prefix = public.infolist()[0].filename if public.infolist() else ""
+        if not re.fullmatch(r"flask-and-lamp-[A-Za-z0-9._-]+/", prefix):
+            raise ValueError("Expected a GitHub source ZIP with one project folder")
+        expected = {prefix + info.filename.removeprefix("flask-and-lamp/"): info
+                    for info in trusted.infolist()}
+        directories = {str(parent) + "/" for name in expected
+                       for parent in PurePosixPath(name).parents if parent != PurePosixPath(".")}
+        for item in public.infolist():
+            name = item.filename
+            mode = item.external_attr >> 16
+            if name != item.orig_filename:
+                raise ValueError("Unexpected ZIP path")
+            if name in directories:
+                if item.file_size or mode not in (0, 0o40755):
+                    raise ValueError("Invalid folder entry")
+                directories.remove(name)
+                continue
+            source = expected.pop(name, None)
+            if source is None:
+                raise ValueError("Unexpected or repeated source path")
+            # Git archives can omit Unix metadata on ordinary files.
+            if ((mode or 0o100644) != source.external_attr >> 16 or
+                    item.file_size != source.file_size or public.read(item) != trusted.read(source)):
+                raise ValueError(f"{source.filename} differs in contents or permissions")
+        if expected:
+            raise ValueError("Missing source files")
+        return len(trusted.infolist())
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["make", "check"])
+    parser.add_argument("action", choices=["make", "check", "check-release"])
     parser.add_argument("folder", type=Path)
     parser.add_argument("--revision", required=True, help="full trusted commit ID at HEAD")
     args = parser.parse_args()
     os.umask(0o077)
     try:
         expected = snapshot(args.revision)
+        if args.action == "check-release":
+            count = check_release(args.folder, expected, args.revision)
+            print(f"{count} files, executable flags, inventory and checksum match {args.revision}.")
+            sys.exit(0)
         if args.action == "make":
             write(args.folder, expected)
         check(args.folder, expected)
     except FileExistsError:
         raise SystemExit("Choose a new folder. Existing reviews are never overwritten.")
-    except (CalledProcessError, ValueError, OSError) as exc:
+    except (CalledProcessError, ValueError, OSError, BadZipFile, RuntimeError, EOFError, ZlibError) as exc:
         raise SystemExit(f"Stop review. {exc}")
     print(f"Review copy matches {args.revision}. Use fictional data only.")

@@ -10,6 +10,22 @@ In a clean development checkout run `python3 tests/review_inventory.py`. Add `--
 
 Record signing, release artefacts, third-party rights and household compatibility separately. Follow the [read-only Android upgrade check](android-upgrade.md) with trusted inputs. Printing, installing a candidate and approaching a family are separate decisions.
 
+### Check a public source download
+
+Use a trusted Git checkout of the reviewed commit. Get its full ID separately from the person who reviewed it. Keep this check separate from the [private review folder](rc4-review.md) and the [offline classroom kit](portable-kit.md).
+
+1. Put the release’s **Source code (zip)**, **inventory.json** and **SHA256SUMS** in an empty folder outside the checkout. Rename the ZIP to `source.zip`. Leave it closed.
+2. Run the following command in the trusted checkout. Replace both placeholders.
+
+```sh
+python3 -B tests/review_copy.py check-release "/path/to/downloads" --revision FULL_REVIEWED_COMMIT
+```
+
+3. Stop on any mismatch. The published checksum covers the inventory alone. The command also compares every source file and executable flag with Git, without extracting or running the download. This checks contents against your checkout. It cannot authenticate who chose the commit.
+4. Record the commit, file count and separate GitHub Actions result for the tag. Extract the verified ZIP into an empty folder. Disconnect from the internet and open `docs/start-here.html` and `docs/guides/feedback.html`. Check the paper activity and the feedback print preview. Record actual printing separately.
+
+Keep the Git checkout for guided recovery. Before switching computers, use [all 16 checks](recovery-check.md). Try a separate fictional copy with the later Office file replaced by the first attempt. Ask the reviewer which version is missing and whether to switch. A restored planner can still be missing its editable files.
+
 ## Internal reference build
 
 For reproducibility, [14dfd46](https://github.com/nissifield/flask-and-lamp/tree/14dfd46b0e657533be948d848240daf874036acd) joins the [development implementation](https://github.com/nissifield/flask-and-lamp/commit/ffa83c9409a25a5529b594f8120b7799b7a0310e) and [public materials](https://github.com/nissifield/flask-and-lamp/commit/f944faf18cc75389fdf19fdb7af8cae9f654ac82). This reference uses the pinned classroom and app versions listed below. Only disposable certificates and unsigned app builds were checked. That revision tracked 12 PDFs and the offline archive. The two MM1 workbooks have 21 pages each and both adult guides have 11. The two year maps have 12 pages each. The two facilitator copies have four pages each, with single sheets for the participants, replacement and picnic.

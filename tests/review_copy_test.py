@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 import warnings
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 import review_copy as review
 
@@ -27,6 +27,53 @@ class ReviewCopy(unittest.TestCase):
                 review.write(folder, {})
             with self.assertRaises(ValueError):
                 review.snapshot("0" * 40)
+
+    def test_release_files(self):
+        revision = "a" * 40
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            prefix = "flask-and-lamp-family-preview-rc7/"
+
+            def archive(path, folder, entries, comment=revision):
+                with warnings.catch_warnings(), ZipFile(path, "w") as z:
+                    warnings.simplefilter("ignore", UserWarning)
+                    z.comment = comment.encode()
+                    if folder == prefix:
+                        info = ZipInfo(folder)
+                        info.external_attr = 0o40755 << 16
+                        z.writestr(info, b"")
+                    for name, mode, data in entries:
+                        info = ZipInfo(folder + name)
+                        info.external_attr = mode << 16
+                        z.writestr(info, data)
+
+            page = ("page", 0o100644, b"example")
+            run = ("run", 0o100755, b"demo")
+            source = BytesIO()
+            archive(source, "flask-and-lamp/", [page, run])
+            files = {"source.zip": source.getvalue(), "inventory.json": b"test"}
+            record = root / "inventory.json"
+            record.write_bytes(files["inventory.json"])
+            checksum = root / "SHA256SUMS"
+            checksum.write_text(review.sha256(b"test").hexdigest() + "  inventory.json\n")
+            public = root / "source.zip"
+            archive(public, prefix, [run, page])
+            self.assertEqual(review.check_release(root, files, revision), 2)
+            for path in (record, checksum):
+                saved = path.read_bytes()
+                path.write_bytes(b"other")
+                with self.assertRaises(ValueError):
+                    review.check_release(root, files, revision)
+                path.write_bytes(saved)
+            archive(public, prefix, [run, page], comment="b" * 40)
+            with self.assertRaises(ValueError):
+                review.check_release(root, files, revision)
+            for entries in ([page], [page, run, run], [page, run, ("../extra", 0o100644, b"")],
+                            [page, ("run", 0o100644, b"demo")], [page, ("run", 0o120755, b"demo")],
+                            [page, ("run", 0o100755, b"edit")]):
+                with self.subTest(entries=entries), self.assertRaises(ValueError):
+                    archive(public, prefix, entries)
+                    review.check_release(root, files, revision)
 
     def test_mixed_or_changed_files(self):
         stream = BytesIO()
