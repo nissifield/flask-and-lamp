@@ -25,7 +25,7 @@ These records stay separate. You can [compare a classroom result with paper work
 
 - **Browser setup on this development build.** Follow [Open your first classroom](parent-setup.md). Choose **Try the demo** for the sample quiz or **Blank classroom** to add your own materials. A [portable USB kit](portable-kit.md) offers **Blank** only. Verify it before extraction.
 - **Terminal setup.** Use the menu below for the demo classroom. Choose just one setup method.
-- **Returning?** Use the original Linux account and project folder. [Reopen the wizard](parent-setup.md#come-back-tomorrow) or use menu option **3** for a guided demo. For a [manual blank installation](setup-reference.md#set-up-a-blank-classroom-manually-instead), follow its restart instructions. Confirm the classroom works here before [adding another device](classroom-https.md).
+- **Returning?** Use the original Linux account and project folder. [Reopen the wizard](parent-setup.md#come-back-tomorrow) or use menu option **3** for a guided demo or a configured blank classroom. For a [manual blank installation](setup-reference.md#set-up-a-blank-classroom-manually-instead), follow its restart instructions. Confirm the classroom works here before [adding another device](classroom-https.md).
 
 Open Terminal in the Git checkout containing `classroom` and `docs`. Run this without `sudo`.
 
@@ -74,7 +74,8 @@ Keep the original classroom volume, certificate volume and login file together t
 | What you see | Next safe step |
 | --- | --- |
 | Existing account file, occupied ports or existing storage | Use option 3 on the original computer, from the original folder and Linux account. If the owner or service is unclear, ask the original installer to identify it before proceeding. |
-| You deliberately paused this HTTPS installation | From the same directory, use `podman-compose -f compose.yaml -f compose.https.yaml start` to restart those existing containers. Wait for startup. For a demo use option 3. For a blank installation run `python3 -B classroom/start.py --check`. |
+| You deliberately paused this HTTPS installation | From the same directory, use `podman-compose -f compose.yaml -f compose.https.yaml start` to restart those existing containers. Wait for startup. Choose **Check this computer** or use menu option **3**. |
+| **Configured classroom found** | If you set up a blank classroom yourself, use the account you created in the browser. Keep the original certificate and School profile. If you expected demo logins, stop and check the original login file with the owner. |
 | Certificate missing, changed or unverified | Keep the saved certificate and existing trust settings. Have the original owner check both volumes and [certificate recovery](classroom-https.md#recovery). Never accept a replacement to clear a warning. |
 | Option 3 identifies an existing local HTTP preview | Use the printed loopback address only on that computer with fictional accounts. For earlier HTTP installations keep using the original start and stop commands. [Switch to HTTPS](classroom-https.md) before sharing. |
 | Classroom missing, stopped unexpectedly, or storage or addresses unclear | Leave it untouched. Ask the original owner to check `podman-compose ps`, the original configuration and `podman volume ls` privately. See [recovery](recovery.md). |

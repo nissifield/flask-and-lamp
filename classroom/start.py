@@ -19,6 +19,8 @@ COMPOSE = ("podman-compose", "-f", "compose.yaml", "-f", "compose.https.yaml", "
 ACCOUNT = "~/.local/share/flask-and-lamp/accounts.json"
 RECOVERY = ("Keep the classroom, certificates and login file together. Follow Return or recover in "
             "docs/first-run.md with the original owner.")
+STOPPED = ("The default classroom is not running. If you paused it, ask the owner to start the existing "
+           "containers. Never run setup again to restart. " + RECOVERY)
 # Inspect booleans only. Neither account names nor credentials leave the classroom.
 STATUS = """
 from kolibri.core.auth.models import Facility, FacilityUser
@@ -44,16 +46,34 @@ def login_file():
     return True
 
 
-def check_classroom(secure, *, require_saved=False):
+def classroom_state(secure):
+    compose = COMPOSE if secure else PREVIEW
+    reply = run(*compose, "exec", "-T", "kolibri", "kolibri", "manage", "shell",
+                data=STATUS, capture=True, timeout=90)
+    results = [line for line in reply.splitlines() if line.startswith("LAMP_")]
+    if len(results) != 1 or results[0] not in ("LAMP_READY", "LAMP_EMPTY"):
+        raise ValueError("Inconclusive classroom state")
+    return results[0]
+
+
+def check_classroom(secure, *, allow_first=False):
     # Never direct a parent to an unrelated service on these ports.
     users = run("podman", "ps", "-a", "--filter", "volume=" + PROJECT + "_classroom",
                 "--format", "{{.Names}}", capture=True)
     if users != PROJECT + "_kolibri_1":
         raise ValueError("Unconfirmed classroom volume")
     name = certificate.portal(PROJECT, "127.0.0.1")
+    state = None
     if secure:
         try:
-            certificate.verify(name, "localhost", certificate.default_output(), require_saved=require_saved or login_file())
+            output = certificate.default_output()
+            # A manually configured classroom has no starter login file. Only
+            # an empty classroom can still need its first public certificate.
+            if allow_first and not os.path.lexists(output) and not login_file():
+                state = classroom_state(True)
+                if state != "LAMP_EMPTY" or login_file():
+                    raise ValueError("Missing original certificate")
+            certificate.verify(name, "localhost", output, require_saved=state is None)
         except (OSError, ValueError, subprocess.SubprocessError):
             print("HTTPS verification failed. Stop before signing in. Keep existing trust settings.")
             print("Check both ports and the saved public certificate. See Recovery in docs/classroom-https.md.")
@@ -62,13 +82,7 @@ def check_classroom(secure, *, require_saved=False):
         if os.path.lexists(certificate.default_output()) or not certificate.legacy_preview(name):
             raise ValueError("Unexpected classroom mode")
         run("sh", "tests/smoke.sh", timeout=90)
-    compose = COMPOSE if secure else PREVIEW
-    reply = run(*compose, "exec", "-T", "kolibri", "kolibri", "manage", "shell",
-                data=STATUS, capture=True, timeout=90)
-    results = [line for line in reply.splitlines() if line.startswith("LAMP_")]
-    if len(results) != 1 or results[0] not in ("LAMP_READY", "LAMP_EMPTY"):
-        raise ValueError("Inconclusive classroom state")
-    return results[0]
+    return state if state is not None else classroom_state(secure)
 
 
 def browser_steps(secure):
@@ -94,6 +108,11 @@ def first_report(secure):
     print("3. Try the downloaded lesson offline while the classroom is running.")
     print("Sign out before pausing. See Return or recover in docs/first-run.md.")
     return 0
+
+
+def running_project():
+    return run("podman", "ps", "--filter", "label=io.podman.compose.project=" + PROJECT,
+               "--format", "{{.Names}}", capture=True)
 
 
 def new_project_available():
@@ -144,6 +163,13 @@ def recovery_advice(kit):
     print("Setup makes no backup. Keep a separate drive and test recovery with fictional records.")
 
 
+def configured_classroom():
+    print("Configured classroom found. Use your existing administrator account.")
+    print("If you expected demo logins, stop and review docs/first-run.md.")
+    print("After checking browser trust, open https://localhost:8080/ in your School profile.")
+    return 0
+
+
 def assisted_check():
     kit = portable.present(certificate.ROOT)
     if kit:
@@ -161,7 +187,9 @@ def assisted_check():
                     return 1
             except (OSError, ValueError, subprocess.SubprocessError):
                 return stop("Could not match both classroom images and volumes to this kit. " + RECOVERY)
-        state = check_classroom(True, require_saved=True)
+        elif not running_project():
+            return stop(STOPPED)
+        state = check_classroom(True)
         if state == "LAMP_EMPTY":
             if login_file():
                 return stop("The login file and classroom disagree. " + RECOVERY)
@@ -170,11 +198,9 @@ def assisted_check():
             if not kit:
                 print("For an interrupted demo, keep the files and see Return or recover in docs/first-run.md.")
             return 0
-        if login_file():
-            print("Existing local classroom verified. Keep your current logins private.")
-        else:
-            print("Configured classroom found. Use your existing administrator account.")
-            print("If you expected demo logins, stop and review docs/first-run.md.")
+        if not login_file():
+            return configured_classroom()
+        print("Existing local classroom verified. Keep your current logins private.")
         print("After checking browser trust, open https://localhost:8080/ on this computer.")
         return 0
     if preflight.main([], assisted=True):
@@ -235,15 +261,15 @@ def guide(returning, *, create=None):
     print("Checking the local classroom and account setup.", flush=True)
     if returning:
         # A stopped classroom needs the original configuration. Do not recreate containers here.
-        services = run("podman", "ps", "--filter", "label=io.podman.compose.project=" + PROJECT,
-                       "--format", "{{.Names}}", capture=True)
-        if not services:
-            return stop("The default classroom is not running. See Return or recover in docs/first-run.md.")
+        if not running_project():
+            return stop(STOPPED)
         secure = not certificate.legacy_preview(certificate.portal(PROJECT, "127.0.0.1"))
-    state = check_classroom(secure)
+    state = check_classroom(secure, allow_first=True)
     if state == "LAMP_READY":
         if returning and login_file():
             return first_report(secure)
+        if returning and secure:
+            return configured_classroom()
         return stop("A classroom already exists. " + RECOVERY)
     if login_file():
         return stop("A login file exists but setup is incomplete. " + RECOVERY)

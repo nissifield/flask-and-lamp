@@ -28,6 +28,8 @@ profile and logins. Leave an already trusted certificate in place. If setup
 opened in another browser, switch to your School profile and use your
 bookmark. Stop if a certificate changed or the browser displays a warning.
 
+If you originally chose **Blank classroom** and finished setup, use the account you created in the browser. **Configured classroom found** is the expected result. If you expected demo logins instead, check with the original owner before signing in.
+
 If you deliberately paused the classroom, have the owner [restart the existing containers](first-run.md#return-or-recover). Reopen the launcher and check a known lesson or result. If the stop was unexpected, keep both data volumes and ask the owner to investigate before restarting. The shortcut does not run at login.
 
 ### If the shortcut is unavailable

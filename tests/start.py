@@ -200,7 +200,10 @@ class Guide(unittest.TestCase):
         self.assertFalse(self.actions)
         self.ca = self.roots[0]
         self.service = ''
-        self.assistant('--check', expected=1)
+        paused = self.assistant('--check', expected=1)
+        self.assertIn("not running", paused)
+        self.assertIn("Never run setup again", paused)
+        self.assertNotIn("https://localhost:8080/", paused)
         self.assertFalse(self.actions)
         self.service = 'flask-and-lamp_kolibri_1'
         self.address = '0.0.0.0'
@@ -370,6 +373,38 @@ class Guide(unittest.TestCase):
         self.assertFalse(self.actions)
         self.assertEqual(self.file.read_bytes(), original)
 
+    def test_menu_return_to_configured_blank(self):
+        self.assistant("--create", "blank")
+        self.state = "LAMP_READY"  # The parent finished setup in the browser.
+        original = self.cert.read_bytes()
+        output = self.visit(["3"])
+        self.assertIn("existing administrator account", output)
+        self.assertIn("https://localhost:8080/", output)
+        self.assertIn("expected demo logins", output)
+        self.assertNotIn("RETRY", output)
+        self.assertNotIn("Sample Learner", output)
+        self.assertFalse(self.actions)
+        self.ca = self.roots[1]
+        mismatch = self.visit(["3"], 1)
+        self.assertIn("HTTPS verification failed", mismatch)
+        self.assertNotIn("https://localhost:8080/", mismatch)
+        self.assertEqual(self.cert.read_bytes(), original)
+        self.assertFalse(self.file.exists())
+        self.assertFalse(self.actions)
+
+    def test_menu_cannot_publish_a_replacement_for_manually_configured_accounts(self):
+        self.assistant("--create", "blank")
+        self.cert.unlink()
+        for self.state in ("LAMP_READY", "LAMP_PARTIAL", ""):
+            with self.subTest(state=self.state):
+                output = self.visit(["3"], 1)
+                self.assertIn("HTTPS verification failed", output)
+                self.assertNotIn("https://localhost:8080/", output)
+                self.assertNotIn("SHA-256 fingerprint:", output)
+                self.assertFalse(self.cert.exists())
+                self.assertFalse(self.file.exists())
+                self.assertFalse(self.actions)
+
     def test_missing_prerequisites_together(self):
         with patch("shutil.which", return_value=None):
             log = self.visit(["2"], 1)
@@ -515,6 +550,20 @@ class Guide(unittest.TestCase):
             self.state = 'LAMP_READY'
             yield 'RETRY'
         self.visit(another_adult_finishes(), 1)
+        self.assertFalse(self.actions)
+
+    def test_interrupted_demo_cannot_lose_the_certificate_during_retry(self):
+        self.interrupt = 'before'
+        self.visit(['2', 'START'], 1)
+        self.interrupt = None
+
+        def lost_while_waiting():
+            yield '3'
+            self.cert.unlink()
+            yield 'RETRY'
+
+        self.assertIn('HTTPS verification failed', self.visit(lost_while_waiting(), 1))
+        self.assertFalse(self.cert.exists())
         self.assertFalse(self.actions)
 
     def test_interrupted_before_credentials(self):
