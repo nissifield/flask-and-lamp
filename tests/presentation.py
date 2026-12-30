@@ -28,6 +28,14 @@ def test_kit(kit):
                 subprocess.run([*cmd, "-A", "-n", "Presentation test", "-t", "C,,", "-i", ca], check=True)
             env = dict(os.environ, HOME=t, XDG_DATA_HOME=str(home / ".local/share"), XDG_CONFIG_HOME=str(home / ".config"))
             users = demo.private(folder / "accounts.json")
+            # Losing the controller must leave the next presenter free to sign in.
+            plan_home = folder / "planner"
+            plan_home.mkdir(mode=0o700)
+            with subprocess.Popen([sys.executable, "-I", "-B", str(kit / "classroom/presentation_planner.py")],
+                                  cwd=plan_home, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
+                assert child.stdout.readline() and child.stdout.readline()
+                child.stdin.close()
+                assert child.wait(timeout=5) == 0
             for returning in (False, True):
                 with sync_playwright() as pw, planner(folder) as link:
                     browser = pw.chromium.launch()

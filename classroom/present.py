@@ -45,7 +45,8 @@ def planner(folder):
     home.mkdir(mode=0o700, exist_ok=True)
     demo.require(not home.is_symlink(), "Check the presentation folder.")
     cmd = [sys.executable, "-I", "-B", str(demo.ROOT / "classroom/presentation_planner.py")]
-    with subprocess.Popen(cmd, cwd=home, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) as proc:
+    with subprocess.Popen(cmd, cwd=home, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL, text=True) as proc:
         try:
             proc.stdout.readline()
             url = proc.stdout.readline().strip()
@@ -58,7 +59,10 @@ def planner(folder):
                 redirect.flush()
                 yield Path(redirect.name).as_uri()
         finally:
-            if proc.poll() is None:
+            proc.stdin.close()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
                 proc.terminate()
 
 

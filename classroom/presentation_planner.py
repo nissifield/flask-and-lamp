@@ -5,6 +5,8 @@ import json
 import os
 from pathlib import Path
 import sys
+import signal
+import threading
 
 
 def main():
@@ -42,7 +44,17 @@ def main():
                 super().do_POST()
 
         dashboard.Handler = Presentation
-        dashboard.serve(0)
+        # Only the launcher holds the writing end. If it crashes or the desktop
+        # session ends, close this listener and release the planner file lock.
+        def watch_launcher():
+            os.read(0, 1)
+            os.kill(os.getpid(), signal.SIGINT)
+
+        try:
+            threading.Thread(target=watch_launcher, daemon=True).start()
+            dashboard.serve(0)
+        except KeyboardInterrupt:
+            pass
 
 
 if __name__ == "__main__":
