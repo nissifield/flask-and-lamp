@@ -112,10 +112,24 @@ const learningWeek = (() => {
   function addingPractice() {
     return get('template').value === 'practice' && plan.week?.start === get('start').value;
   }
-  function showDays() {
+  function practiceSlot(task) {
+    const row = node('fieldset'), day = node('select'), at = node('input'), material = node('input');
+    row.append(node('legend',task));
+    at.type = 'time';
+    material.maxLength = 160;
+    for (const [title, field] of [['Practice day',day], ['Start time (optional)',at], ['Materials (optional)',material]]) {
+      const label = node('label',title);
+      label.append(field);
+      row.append(label);
+    }
+    get('slots').append(row);
+    return {task, day, at, material};
+  }
+  function showDays(event) {
     preview = null;
     get('apply').hidden = true;
     get('preview').replaceChildren();
+    if (event && get('slots').contains(event.target)) return;
     const valid = get('start').value && get('start').validity.valid;
     // On the saved week the day checkboxes choose slots for new practice.
     // Never change an existing teaching window, fixed event or review day.
@@ -140,6 +154,13 @@ const learningWeek = (() => {
     options(get('review'), valid ? reviewDays.map(i => [i, teachingDay(draft,i)]) : [], dates.at(-1));
     get('review').disabled = append;
     if (append) get('review').value = plan.week.review;
+    const schedule = valid && practice && get('template').value === 'practice';
+    const slots = schedule ? dates.filter(i => iso(draft.start,i) <= practice.target) : [];
+    get('practice').hidden = get('practice').disabled = !slots.length;
+    if (slots.length) {
+      const choices = slots.map(i => [i,teachingDay(draft,i)]);
+      practice.slots.forEach(({day},i) => options(day,choices,slots[i % slots.length]));
+    }
   }
   function readWindows(days) {
     return Object.fromEntries(days.map(i => [i,get('window-' + i).value]).filter(([,value]) => value));
@@ -175,13 +196,15 @@ const learningWeek = (() => {
     } else if (choice === 'practice') {
       if (!practice || practice.name !== plan.people[selected]?.name)
         return note('Return to the learner’s review to choose practice.');
-      if (append && plan.week.tasks.length + practice.tasks.length > 60)
+      if (append && plan.week.tasks.length + practice.slots.length > 60)
         return note('This week can hold 60 activities. Your new milestones are saved. Make room or schedule them later.');
-      const beforeReview = days.filter(day => iso(start, day) <= practice.target);
-      if (!beforeReview.length) return note('Choose a teaching day on or before the practice review date.');
-      for (const [i,task] of practice.tasks.entries()) {
-        tasks.push({name:practice.name, task, material:'', mode:'Adult help', minutes:practice.minutes,
-          day:beforeReview[i % beforeReview.length], optional:false, done:false});
+      if (get('practice').disabled) return note('Choose a teaching day on or before the practice review date.');
+      for (const {task, day, at, material} of practice.slots) {
+        if (!validTime(at,practice.minutes)) return;
+        const entry = {name:practice.name, task, material:material.value.trim(), mode:'Adult help',
+          minutes:practice.minutes, day:+day.value, optional:false, done:false};
+        if (at.value) entry.at = at.value;
+        tasks.push(entry);
       }
     } else if (choice !== 'blank') {
       const [label, , materials, activities] = templates[+choice];
@@ -204,8 +227,9 @@ const learningWeek = (() => {
     box.replaceChildren(node('p', 'Review on ' + teachingDay(preview,review) + ' · ' +
       preview.tasks.length + (preview.tasks.length === 1 ? ' activity' : ' activities')));
     if (append) {
-      box.append(node('p', 'Only new practice for ' + practice.name + ' is shown below. Review the milestone on ' +
-        practice.target + '. All saved activities stay in place.'));
+      box.append(node('p', 'New practice, saved and shared activities for ' + practice.name +
+        '. Review the milestones on ' + practice.target + '. All saved activities stay in place. ' +
+        'Daily totals and warnings include other learners without showing their details.'));
     } else if (choice === 'practice') {
       box.append(node('p', 'Practice only for ' + practice.name + ' · milestone review ' + practice.target +
         '. No earlier tasks or other learners are copied. Add other activities separately.'));
@@ -221,23 +245,36 @@ const learningWeek = (() => {
         }
       }
     }
-    for (const day of days) {
-      const entries = tasks.filter(t => t.day === day);
-      const scheduled = append ? preview.tasks.filter(t => t.day === day) : entries;
+    // Practice can join an existing family week. Show the whole learner sheet,
+    // even on days not chosen for practice. Other learners only affect warnings and totals.
+    const learner = choice === 'practice' ? practice.name : null;
+    const shown = preview.tasks.filter(t => !learner || !t.name || t.name === learner);
+    for (const day of preview.days) {
+      const scheduled = preview.tasks.filter(t => t.day === day);
+      const entries = shown.filter(t => t.day === day);
+      if (learner) entries.sort((a,b) => minute(a.at || '24:00') - minute(b.at || '24:00'));
       const minutes = scheduled.reduce((sum,t) => sum + t.minutes,0);
-      box.append(node('b', teachingDay(preview,day) + ' · ' + minutes + ' min across all activities'));
-      for (const t of entries) box.append(node('p', [t.name || 'Shared', t.task, t.mode, timing(t),
-        t.optional && 'Optional', guidance(t)].filter(Boolean).join(' · ')));
+      box.append(node(learner ? 'h4' : 'b', teachingDay(preview,day) + ' · ' + minutes + ' min across all activities'));
+      for (const t of entries) {
+        const status = append ? (tasks.includes(t) ? 'New practice' : t.done ? 'Done' : 'Saved') : '';
+        box.append(node('p', [status, t.name || 'Shared', t.task, t.mode, timing(t),
+          t.optional && 'Optional', !learner && guidance(t)].filter(Boolean).join(' · ')));
+      }
       checkTimes(box, scheduled, preview, day);
-      if (windows[day] && entries.some(t => t.mode === 'Fixed'))
+      if (preview.windows?.[day] && entries.some(t => t.mode === 'Fixed'))
         box.append(node('div','Check fixed times separately. Only flexible work follows the teaching window.'));
-      checkMaterials(box, entries, start, day, {all:true});
+      checkMaterials(box, scheduled, start, day, {all:true, learner});
     }
-    const preparation = supplyGroups(tasks);
-    if (preparation.length) box.append(node('div', 'Gather · ' +
+    const preparation = supplyGroups(shown.filter(t => !t.done));
+    if (append && preparation.length) {
+      box.append(node('h4','Check materials for unfinished activities'));
+      const statuses = new Map(preparationOptions);
+      for (const item of preparation) box.append(node('p', [item.name || 'Shared', item.label,
+        statuses.get(item.state) || 'Different choices · check each day'].join(' · ')));
+    } else if (preparation.length) box.append(node('div', 'Gather · ' +
       preparation.map(item => (item.name ? item.name + ' · ' : '') + item.label).join(' / ')));
     get('apply').hidden = false;
-    get('apply').focus();
+    (learner ? box : get('apply')).focus();
   }
   function save(next, message, after = () => {}) {
     const previous = plan.week;
@@ -364,7 +401,7 @@ const learningWeek = (() => {
   }
   // A repeated label is a reason to check quantities, not proof of a time clash.
   // Match across profiles for one day, showing only wording already on this sheet.
-  function checkMaterials(box, tasks, start, day, {all=false, jump=false} = {}) {
+  function checkMaterials(box, tasks, start, day, {all=false, jump=false, learner=get('person').value} = {}) {
     const active = tasks.filter(t => !t.done && (all || !get('short').checked || !t.optional));
     const needs = new Map();
     for (const group of supplyGroups(active)) {
@@ -375,7 +412,7 @@ const learningWeek = (() => {
       const item = needs.get(key);
       item.names.add(group.name);
       if (states.includes('gather')) item.unchecked = true;
-      if (all || !group.name || group.name === get('person').value) {
+      if (learner === null || !group.name || group.name === learner) {
         item.label = group.label;
         if (states.includes('later')) item.missing = true;
       }
@@ -819,6 +856,8 @@ const learningWeek = (() => {
   function discardPractice() {
     if (!practice) return;
     practice = null;
+    get('slots').replaceChildren();
+    get('practice').hidden = get('practice').disabled = true;
     const active = get('template').value === 'practice';
     get('template').querySelector('option[value="practice"]')?.remove();
     if (active) setDates();
@@ -876,7 +915,7 @@ const learningWeek = (() => {
     // Copy only the reviewed wording into the private planner. A change to
     // the learner or a save discards this suggestion with the other previews.
     const name = plan.people[selected].name;
-    practice = {name, tasks:goals.map(g => g.task), target:goals[0].target, minutes};
+    practice = {name, slots:goals.map(g => practiceSlot(g.task)), target:goals[0].target, minutes};
     get('template').add(new Option('Selected practice for ' + name, 'practice'));
     get('template').value = 'practice';
     el('week-panel').open = get('setup').open = true;

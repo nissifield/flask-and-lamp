@@ -55,8 +55,13 @@
 </select></label>
 <p id="teach-keep-week" hidden>Choose days for the new practice. Your saved week keeps its activities, teaching times and review day.</p>
 <p id="teach-new-week">New weeks replace this working sheet. Save a copy first. Milestones and reviews in profiles stay unchanged. Fixed events never move automatically.</p>
+<fieldset id="teach-practice" class="private-note" hidden disabled>
+<legend>Schedule new practice</legend>
+<p>Choose a day for each activity up to its review date. If you remove a day, check the suggested dates again. Separate materials with commas. These details go on the learner’s sheet after saving.</p>
+<div id="teach-slots"></div>
+</fieldset>
 <button>Preview week</button>
-<div id="teach-preview"></div>
+<div id="teach-preview" class="private-note" tabindex="-1" role="region" aria-label="Week preview"></div>
 <button type="button" id="teach-apply" class="primary" hidden>Save this week</button>
 </form></details>
 <p id="teach-note" role="status"></p>

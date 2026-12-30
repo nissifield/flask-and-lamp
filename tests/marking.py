@@ -315,6 +315,115 @@ def exercise(page, home, apply_week):
         server.wait()
 
 
+def practice_plan(page, home):
+    """Exercise proposed practice next to the private records on another learner's sheet."""
+    baseline = sample("Current project")
+    sheet = baseline["week"]
+    sheet.update(start="2028-04-08", windows={"2": "Afternoon"})
+    sheet["tasks"].extend([
+        dict(task="Library visit", name="", day=0, mode="Fixed", at="10:00", minutes=30,
+             material="Bag", supplies=["later"], done=False, optional=False),
+        dict(task="Measure the shelf", name="Ari", day=3, mode="Independent", minutes=30,
+             material="Tape", supplies=["ready"], alternative="Private adaptation", done=False, optional=True),
+        dict(task="First attempt", name="Ari", day=3, mode="Independent", minutes=10,
+             material="Used paper", done=True, optional=False),
+        dict(task="Sibling recording", name="Lou", day=2, mode="Adult help", at="14:30", minutes=30,
+             material="Recorder, Private supplies", supplies=["ready", "later"], done=False, optional=False)])
+    path = Path(home) / ".local/share/flask-and-lamp/parent/plan.json"
+    path.parent.mkdir(parents=True, mode=0o700)
+    path.write_text(json.dumps(validate(baseline)))
+    path.chmod(0o600)
+    server, link = start()
+    try:
+        page.goto(link)
+        page.press("#week-panel > summary", "Enter")
+        page.select_option("#teach-person", "Lou")
+        page.select_option("#jump-to", "practice-review")
+        page.press("#planner-jump button", "Enter")
+        page.press("#practice-previous", "Enter")
+        choices = page.locator("#practice-list select")
+        choices.nth(1).select_option("Practise")
+        choices.nth(3).select_option("Practise")
+        page.locator("#practice-list input").nth(3).fill("Check the graph")
+        page.fill("#practice-target", "2028-04-10")
+        page.check("#practice-week")
+        page.press("#practice-save", "Enter")
+        expect(page.locator("#practice-message")).to_contain_text("Added 2 practice milestones")
+        initial = json.loads(path.read_text())
+        assert initial["week"] == sheet
+        first, second = page.locator("#teach-slots fieldset").all()
+        preview = page.locator("#teach-preview")
+        apply = page.locator("#teach-apply")
+        submit = page.locator("#week-settings button:not(#teach-apply)")
+        expect(first.locator("option")).to_have_count(2)  # day 3 is after the deadline
+        expect(first.locator("select")).to_have_value("0")
+        expect(second.locator("select")).to_have_value("2")
+        first.get_by_label("Practice day").select_option("2")
+        expect(apply).to_be_hidden()
+        second.get_by_label("Practice day").select_option("0")
+        clock = first.get_by_label("Start time")
+        clock.fill("23:50")
+        submit.press("Enter")
+        expect(clock).to_be_focused()
+        expect(page.locator("#teach-note")).to_contain_text("past midnight")
+        expect(apply).to_be_hidden()
+        clock.fill("14:45")
+        first.get_by_label("Materials").fill("Recorder, Ruler")
+        second.get_by_label("Start time").fill("10:15")
+        submit.press("Enter")
+        expect(preview).to_be_focused()
+        for message in ("New practice · Ari · Try a stronger fold", "14:45 · 15 min",
+                        "Saved · Shared · Library visit", "Done · Ari · First attempt",
+                        "Saved · Ari · Measure the shelf", "Still missing · Bag",
+                        "Ari · Tape · Ready", "Used on separate sheets · Recorder",
+                        "Ari · Ruler · To gather", "A fixed event overlaps", "Adult help overlaps"):
+            expect(preview).to_contain_text(message)
+        private = ("Lou", "Sibling recording", "Private", "Used paper", "14:30", "Local quiz")
+        for secret in private:
+            expect(preview).not_to_contain_text(secret)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.emulate_media(media="print")
+        expect(preview).to_be_hidden()
+        expect(first).to_be_hidden()
+        page.emulate_media(media="screen")
+        # Changing the available days keeps the typed details and forces another preview.
+        page.locator("#teach-days input").nth(0).uncheck()
+        expect(second.locator("select")).to_have_value("2")
+        expect(first.get_by_label("Materials")).to_have_value("Recorder, Ruler")
+        expect(apply).to_be_hidden()
+        clock.fill("15:15")
+        second.get_by_label("Start time").fill("15:00")
+        submit.press("Enter")
+        expect(preview).not_to_contain_text("overlaps")
+        expect(preview.get_by_role("heading", name="2028-04-10")).to_be_visible()
+        text = preview.inner_text()
+        assert text.index("15:00") < text.index("15:15")
+        expect(preview).to_contain_text("Saved · Shared · Library visit")
+        assert json.loads(path.read_text()) == initial
+        page.once("dialog", lambda dialog: dialog.accept())
+        apply.press("Enter")
+        expect(page.locator("#teach-note")).to_contain_text("Week saved")
+        expect(page.locator("#teach-slots")).to_be_empty()
+        assert page.locator("#teach-practice").is_hidden()
+        saved = json.loads(path.read_text())
+        added = saved["week"]["tasks"][-2:]
+        assert [(t["task"], t["day"], t["at"], t["material"]) for t in added] == [
+            ("Try a stronger fold", 2, "15:15", "Recorder, Ruler"), ("Check the graph", 2, "15:00", "")]
+        del saved["week"]["tasks"][-2:]
+        assert saved == initial
+        with page.expect_download() as event:
+            page.press("#teach-save", "Enter")
+        copy = event.value.path().read_text()
+        assert "Ruler" in copy and "15:00" in copy
+        assert all(word not in copy for word in ("Lou", "Private", "Sibling recording", "Local quiz", "14:30"))
+        page.press("#teach-undo", "Enter")
+        expect(page.locator("#teach-note")).to_contain_text("Last change undone")
+        assert json.loads(path.read_text()) == initial
+    finally:
+        server.terminate()
+        server.wait()
+
+
 def saved_week(page, home, full):
     """One learner's new practice must not displace the rest of the household."""
     baseline = sample("Current project")
@@ -403,5 +512,10 @@ if __name__ == "__main__":
                 page.set_default_timeout(4500)
                 saved_week(page, home, full)
                 page.context.close()
+        with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, HOME=home):
+            page = browser.new_page(viewport={"width": 320, "height": 740})
+            page.set_default_timeout(4500)
+            practice_plan(page, home)
+            page.context.close()
         browser.close()
     print("Matched guides, private queue, Coach link, selected practice, save retry and isolation passed")
