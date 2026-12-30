@@ -238,7 +238,8 @@ body.print-report > :not(#report-printout) { display:none !important }
 #paperwork-links a { display:flex; align-items:center; min-height:44px }
 #worksheet-options button { margin:0 .4rem .5rem 0 }
 #worksheet { width:min(100%,76rem); max-width:100%; max-height:100%; padding:.6rem }
-#worksheet[open] { display:flex; flex-direction:column; height:96vh; height:96dvh }
+#worksheet[open] { display:flex; flex-direction:column; height:96vh; height:96dvh; overflow:auto }
 #worksheet-title { font-size:1.3rem }
-#worksheet-page { flex:1; min-height:0 }
-#worksheet-page iframe { width:100%; height:100%; border:1px solid var(--line, #b4c7b9) }
+/* Let long notes scroll with the dialog before they squeeze the form out of view. */
+#worksheet-page { flex:1; min-height:12rem }
+#worksheet-page iframe { display:block; width:100%; height:100%; border:1px solid var(--line, #b4c7b9) }

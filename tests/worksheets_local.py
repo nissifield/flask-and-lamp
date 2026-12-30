@@ -40,6 +40,40 @@ def boundary(base):
         raise AssertionError('wrong host')
 
 
+def zoomed_portfolio(page, frame):
+    """A long saved choice plus the unsaved one must leave a usable worksheet."""
+    dialog = page.locator('#worksheet')
+    context = page.locator('#worksheet-context')
+    expect(context).to_contain_text('Victoria')
+    expect(context).to_contain_text('Unsaved preview · Philippines')
+    for width, height, zoom in ((320, 568, 100), (740, 320, 100), (640, 480, 200),
+                                (320, 180, 100), (1280, 720, 400), (1280, 720, 100)):
+        page.set_viewport_size(dict(width=width, height=height))
+        page.evaluate('z => document.documentElement.style.zoom = z + "%"', zoom)
+        assert dialog.evaluate('d => d.scrollWidth <= d.clientWidth + 1')
+        assert frame.locator('body').evaluate('() => innerHeight >= 140'), (width, height, zoom)
+        page.press('#worksheet-close', 'Tab')
+        expect(frame.locator('#files summary')).to_be_focused()
+        page.keyboard.press('Shift+Tab')
+        expect(page.locator('#worksheet-close')).to_be_focused()
+        expect(page.locator('#worksheet-close')).to_be_in_viewport()
+        expect(frame.locator('#sheet-name')).to_have_value('Private local heading')
+        if zoom == 400:
+            frame.locator('#ph-copy').select_option('index')
+            frame.locator('#custom > summary').press('Enter')
+            answer = frame.get_by_label('Entry 1', exact=True)
+            answer.press_sequentially('Fictional sample')
+            expect(frame.locator('#paper')).to_contain_text('Fictional sample')
+            frame.get_by_label('Include prompt 1', exact=True).press('Space')
+            expect(frame.locator('#blanks p').first).to_be_hidden()
+            expect(frame.locator('#paper')).not_to_contain_text('Fictional sample')
+            page.once('dialog', lambda dialog: dialog.dismiss())
+            page.press('#worksheet-close', 'Escape')
+            expect(answer).to_have_value('Fictional sample')
+    page.set_viewport_size(dict(width=320, height=760))
+    expect(page.locator('#paperwork-saved')).to_contain_text('Victoria')
+
+
 def check(page, root):
     file = root / '.local/share/flask-and-lamp/parent/plan.json'
     file.parent.mkdir(mode=0o700, parents=True)
@@ -138,8 +172,11 @@ def check(page, root):
             opener = open_sheet(label)
             expect(frame.locator('#model')).to_have_value(preset)
             expect(frame.locator('#editor')).to_be_visible()
+            expect(frame.locator('#sheet-name')).to_have_value('')
             frame.locator('#sheet-name').fill('Private local heading')
             expect(frame.locator('#paper-name')).to_have_text('Private local heading')
+            if preset == 'ph':
+                zoomed_portfolio(page, frame)
             close_sheet(opener)
 
         for code, preset in [('ph-school', 'ph'), ('au-nsw', 'nsw')]:

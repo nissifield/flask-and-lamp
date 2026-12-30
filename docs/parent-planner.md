@@ -54,10 +54,13 @@ In the browser planner, open **Where do you need to prepare paperwork?** and che
 - For Australia or the Philippines, **Learning plan and portfolio** opens a blank family draft. Choose **Save or reopen a private family draft** to save an encrypted `.lamp-family` file. Keep its passphrase separately. It cannot be reset. Changing steps clears the passphrase fields and file choice. Wait for a save or open action to finish before changing steps. Check that the new file reached Downloads before confirming it. If the browser blocked the download, leave the tab open and try again.
 - For Victoria, choose **Victorian subject plan** to plan ahead or **Evidence and review** to record completed work.
 - For other Australian locations, **State or territory worksheet** opens the selected location. Keep your application and review notes separate.
-- Choose the Singapore primary example or Philippine school portfolio to start with those prompts. Check school instructions separately.
+- Choose **Singapore primary example** for a planning sheet.
+- Choose **Philippine school portfolio**. Under **Copy to prepare**, choose **Take-home checklist** or **Portfolio index**. Check the format and dates with your school.
 - Use **Family week · all examples** for a blank family sheet or to browse other examples. You can leave the regional preference empty.
 
 Keep the private planner running. Its browser worksheets work without the classroom or internet. Official links need internet. The Android app and older installations may show directions only. In that case use [the downloaded Australian folder](australian-home-education.md) or [the classroom planning page](planning.md).
+
+On a small screen or at high zoom, scroll past the notes to reach the form. From **Close worksheet**, press **Tab** to enter the worksheet. Scroll back to the top to close it. Choose **Cancel** if you need to keep working.
 
 Save or print with the worksheet’s own buttons before closing, signing out or letting the planner session expire. **Save preferences** keeps your choice only. Keep downloaded answers private. If you move, keep the old file and start a new copy. Check current forms with your school or authority before using any example.
 
