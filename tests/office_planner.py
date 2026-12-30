@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 from playwright.sync_api import expect, sync_playwright
 
+from evidence_review import print_copy
 from parent import ROOT, start, validate, validate_records
 
 
@@ -162,8 +163,9 @@ def exercise(page, home):
             page.press("#transfer-save", "Enter")
         text = event.value.path().read_text()
         assert "Try 2" in text and "Office file" in text
-        for secret in ("Try 1", "Casey", "Private location", "do-not-share", "sha256", *[
-                x["office"]["sha256"] for x in saved]):
+        private = ["Try 1", "Casey", "Private location", "do-not-share", "sha256",
+                   *(x["office"]["sha256"] for x in saved)]
+        for secret in private:
             assert secret not in text
         page.locator("#people button").last.press("Enter")
         expect(state).to_be_empty()
@@ -174,6 +176,35 @@ def exercise(page, home):
     finally:
         server.terminate()
         server.wait()
+
+    # Use the actual download offline, with no editor or planner running.
+    page.context.set_offline(True)
+    page.goto((ROOT / "docs/evidence-review.html").as_uri())
+    page.press("#adult > summary", "Enter")
+    page.set_input_files("#adultFile", dict(name="adult.json", mimeType="application/json", buffer=text.encode()))
+    page.select_option("#adultRecord", "0")
+    expect(page.locator("#adultPreview")).to_contain_text("Office file")
+    expect(page.locator("#adultPreview")).to_contain_text("Try 2")
+    page.once("dialog", lambda d: d.accept())
+    page.click("#adultUse")
+    expect(page.locator("#kind")).to_have_value("App extract")
+    page.get_by_label("Mathematics", exact=True).check()
+    expect(page.locator("#observation")).to_have_value("")
+    page.fill("#observation", "New detail in this revision")
+    page.fill("#note", "Personal observation")
+    page.click("#add")
+    expect(page.locator("#cards article")).to_have_count(1)
+    page.press("#adult > summary", "Enter")
+    page.select_option("#adultRecord", "0")
+    expect(page.locator("#adultMessage")).to_contain_text("Already linked")
+    expect(page.locator("#adultUse")).to_be_disabled()
+    page.fill("#from", "2026-09-01")
+    page.fill("#through", "2026-09-01")
+    page.locator("#cards article input").first.check()
+    page.check("#ack")
+    print_copy(page, os.getenv("LAMP_BROWSER", "chromium"), ["Try 2", "1 September 2026", "Mathematics"],
+               [*private, "Robin", "Personal observation", "New detail in this revision", json.loads(text)["learnerId"]])
+    assert not errors and all(url.startswith("file:") for url in outside), (errors, len(outside))
 
 
 if __name__ == "__main__":
