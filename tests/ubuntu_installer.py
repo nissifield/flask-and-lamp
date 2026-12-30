@@ -1,14 +1,17 @@
 """Desktop bootstrap tests using disposable, fictional files without any host package installs."""
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import io
 import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 from threading import Event
+import time
 import unittest
 from unittest.mock import patch
 import zipfile
@@ -113,6 +116,46 @@ class DesktopPackage(unittest.TestCase):
             self.assertEqual(self.install(), root)
             self.assertFalse((root / "portable-images").exists())
             self.assertEqual(fetch.call_count, 3)
+
+    def test_cancel_active_pull_reaps_process_and_allows_retry(self):
+        source = self.home / "source.zip"
+        portable.registry_kit(self.zip, source)
+        source.replace(self.zip)
+        self.config = ubuntu.metadata(self.zip, None, "1", image_bytes=1000)
+        marker = self.home / "pull-started"
+        # A real process that ignores normal termination exercises the fallback.
+        # It also exits on its own if cancellation regresses.
+        slow = ("import pathlib,signal,sys,time; signal.signal(signal.SIGTERM,signal.SIG_IGN); "
+                "pathlib.Path(sys.argv[1]).touch(); time.sleep(8)")
+        children = []
+        spawn = subprocess.Popen
+
+        def pull(command, **options):
+            self.assertIn("pull", command)
+            self.assertTrue(options["start_new_session"])
+            child = spawn([sys.executable, "-I", "-c", slow if not children else "pass", str(marker)], **options)
+            children.append(child)
+            return child
+
+        with patch.object(portable, "local_store"), patch.object(portable, "image_id", return_value="a" * 64), \
+                patch("subprocess.run", return_value=subprocess.CompletedProcess([], 1)), \
+                patch("subprocess.Popen", side_effect=pull), ThreadPoolExecutor(max_workers=1) as pool:
+            pending = pool.submit(self.install)
+            deadline = time.monotonic() + 5
+            while not marker.exists() and not pending.done() and time.monotonic() < deadline:
+                time.sleep(0.02)
+            self.assertTrue(marker.exists())
+            self.stop.set()
+            with self.assertRaisesRegex(ValueError, "cancelled"):
+                pending.result(timeout=3)
+            self.assertEqual(len(children), 1)
+            self.assertEqual(children[0].returncode, -signal.SIGKILL)
+            with self.assertRaises(ChildProcessError):
+                os.waitpid(children[0].pid, os.WNOHANG)
+            self.stop.clear()
+            self.zip.unlink()
+            self.assertTrue(self.install().is_dir())
+            self.assertEqual([child.returncode for child in children[1:]], [0, 0])
 
     def test_online_reconnect_and_reopen_offline(self):
         self.config["url"] = URL

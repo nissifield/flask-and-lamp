@@ -164,10 +164,7 @@ def install(config, progress, cancelled, base=BASE):
 
 def open_ready(root, config, progress, cancelled):
     if config["upstream"]:
-        def notice(text):
-            require(not cancelled.is_set(), "Setup cancelled. Open Flask and Lamp to resume.")
-            progress(text)
-        portable.fetch_images(root, notice)
+        portable.fetch_images(root, progress, cancelled=cancelled)
     return root
 
 

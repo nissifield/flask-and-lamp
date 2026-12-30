@@ -7,10 +7,12 @@ import os
 from pathlib import Path
 import platform
 import re
+import signal
 import stat
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 import zlib
 
@@ -282,7 +284,35 @@ def registry_kit(kit, dest):
             target.writestr(PREFIX + "portable.json", json.dumps(manifest, indent=2, sort_keys=True))
 
 
-def fetch_images(root, notify=print):
+def pull_image(pin, cancelled):
+    command = ["podman", "--remote=false", "pull", "--quiet", "--tls-verify=true", pin]
+    if cancelled is None:
+        subprocess.run(command, check=True, capture_output=True, timeout=1800)
+        return
+
+    message = "Setup cancelled. Open Flask and Lamp to resume."
+    require(not cancelled.is_set(), message)
+    deadline = time.monotonic() + 1800
+    with subprocess.Popen(command, start_new_session=True, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as process:
+        while process.poll() is None:
+            if cancelled.wait(0.2) or time.monotonic() >= deadline:
+                # Signal only this pull and its helpers. Keep the leader unreaped
+                # until both signals are sent so its group ID cannot be reused.
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                    time.sleep(0.5)
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                require(not cancelled.is_set(), message)
+                raise subprocess.TimeoutExpired(command, 1800)
+        require(not cancelled.is_set(), message)
+        if process.returncode:
+            raise subprocess.CalledProcessError(process.returncode, command)
+
+
+def fetch_images(root, notify=print, *, cancelled=None):
     manifest = verify(root=root, quiet=True)
     if manifest["format"] != REGISTRY_FORMAT:
         return
@@ -294,8 +324,7 @@ def fetch_images(root, notify=print):
         if result.returncode == 1:
             notify("Downloading the classroom…" if service == "kolibri" else "Downloading the local web server…")
             try:
-                subprocess.run(["podman", "--remote=false", "pull", "--quiet", "--tls-verify=true", image["pin"]],
-                               check=True, capture_output=True, timeout=1800)
+                pull_image(image["pin"], cancelled)
             except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
                 raise ValueError("Could not download the classroom. Check your connection and free space, then reopen.") from None
             require(image_id(image["pin"], manifest["architecture"]) == identity,
