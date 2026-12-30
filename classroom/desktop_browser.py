@@ -91,15 +91,24 @@ def family_planner(notify):
         launch(command, [link], notify, "Private parent planner · Sign out and close Firefox before sharing the computer.")
 
 
+def example_pages(home):
+    """Keep the educator pages and their offline links together inside the browser session."""
+    pages = {}
+    for name in ("educator-demo", "mixed-age", "evidence-review", "victoria-plan",
+                 "state-review", "guides/feedback"):
+        relative = Path(name + ".html")
+        target = home / relative
+        target.parent.mkdir(exist_ok=True, mode=0o700)
+        shutil.copyfile(demo.ROOT / "docs" / relative, target)
+        pages[name] = target.as_uri()
+    return pages
+
+
 def example(folder, notify):
     """Reuse the RC9 fictional content in an independent browser and planner."""
     demo.start(notify, folder)
     with demo.exclusive(folder), session() as home, profile(folder, home_dir=home) as command, \
             planner(folder, redirect_home=home) as link:
-        docs = {}
-        for name in ("educator-demo", "mixed-age", "evidence-review"):
-            target = home / (name + ".html")
-            shutil.copyfile(demo.ROOT / "docs" / target.name, target)
-            docs[name] = target.as_uri()
+        docs = example_pages(home)
         launch(command, [demo.BASE + "/", link, docs["educator-demo"], docs["mixed-age"],
                          demo.BASE + "/coop.html", docs["evidence-review"]], notify, demo.accounts(folder))

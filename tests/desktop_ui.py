@@ -112,6 +112,16 @@ class DesktopTest(unittest.TestCase):
                 self.assertEqual(args, [sys.executable, "-E", "-s", "-B",
                                         str(d.family.ROOT / "classroom/recovery_ui.py"), action])
 
+    def test_example_keeps_local_worksheet_and_feedback_links(self):
+        pages = self.d.browser.example_pages(self.home)
+        source = (self.home / "educator-demo.html").read_text()
+        self.assertIn("Mention RC9.1", source)
+        for name in ("guides/feedback", "victoria-plan", "state-review", "evidence-review"):
+            path = name + ".html"
+            self.assertIn(path, source)
+            self.assertTrue((self.home / path).is_file())
+            self.assertEqual(pages[name], (self.home / path).as_uri())
+
     def test_profile_isolation_and_abandoned_session_cleanup(self):
         browser = self.d.browser
         fake = self.home / "firefox"
