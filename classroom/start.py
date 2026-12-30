@@ -23,8 +23,19 @@ COMPOSE = ("podman-compose", "-f", "compose.yaml", "-f", "compose.https.yaml", "
 ACCOUNT = "~/.local/share/flask-and-lamp/accounts.json"
 RECOVERY = ("Keep the classroom, certificates and login file together. Follow Return or recover in "
             "docs/first-run.md with the original owner.")
-STOPPED = ("The default classroom is not running. If you paused it, ask the owner to start the existing "
-           "containers. Never run setup again to restart. " + RECOVERY)
+STOPPED = ("The default classroom is not running. We could not confirm both services are present. "
+           "Never run setup again to restart. " + RECOVERY)
+STOPPED_KIT = """Both classroom containers are stopped. Nothing was started.
+Unexpected stop or unsure why? Leave them stopped. Ask the original owner to check Return or recover in docs/first-run.md.
+
+Only if you deliberately paused this classroom
+1. Use the original Linux account. In Files, open the original kit folder containing Start Flask and Lamp.sh. Choose Open in Terminal.
+2. Run this one line to start the existing pair. Allow up to three minutes.
+
+timeout 180s podman-compose -f compose.yaml -f compose.https.yaml start --wait
+
+3. If it succeeds, check again before signing in. We still need to verify your certificate and classroom.
+If it fails or times out, stop and keep your files. Never run setup again to restart."""
 # Inspect booleans only. Neither account names nor credentials leave the classroom.
 STATUS = """
 from kolibri.core.auth.constants import role_kinds
@@ -159,8 +170,23 @@ def checked_kit():
         return False
 
 
+def stopped_kit():
+    """Offer manual steps only for the local HTTPS pair from this folder."""
+    template = ('{{index .Config.Labels "com.docker.compose.project.working_dir"}}\n'
+                '{{index .Config.Labels "com.docker.compose.project.config_files"}}\n'
+                '{{json .HostConfig.PortBindings}}')
+    local = {f"{port}/tcp": [{"HostIp": "127.0.0.1", "HostPort": port}] for port in ("8080", "8081")}
+    for service, allowed in (("kolibri", (None, {})), ("portal", (local,))):
+        folder, files, ports = run("podman", "container", "inspect", "--format", template,
+                                   f"{PROJECT}_{service}_1", capture=True).splitlines()
+        if (folder != str(certificate.ROOT) or files != "compose.yaml,compose.https.yaml"
+                or json.loads(ports) not in allowed):
+            return stop("Cannot confirm the original folder and local HTTPS settings. " + RECOVERY)
+    return stop(STOPPED_KIT)
+
+
 def kit_services(manifest):
-    """Read only the kit image IDs, states and named mounts. Never recreate containers."""
+    """Match kit image IDs, states and named mounts. Never recreate containers."""
     states = set()
     for service, directory, suffix in (("kolibri", "/kolibri", "classroom"), ("portal", "/data", "classroom_tls")):
         volume = f"{PROJECT}_{suffix}"
@@ -173,8 +199,7 @@ def kit_services(manifest):
         run("podman", "volume", "exists", volume)
         states.add(details[1])
     if states <= {"stopped", "exited"}:
-        return stop("Both classroom containers are stopped. If you paused them, follow Return or recover "
-                    "in docs/first-run.md to start the existing pair. Never run setup again to restart.")
+        return stopped_kit()
     if states != {"running"}:
         return stop("The classroom is only partly available. " + RECOVERY)
     return 0

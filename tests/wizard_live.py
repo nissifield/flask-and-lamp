@@ -146,10 +146,12 @@ def result(page, data, stage, classroom=None):
     assert link.is_hidden() and link.get_attribute("href") is None
 
 
-def return_check(browser, classroom, *, shortcut=True):
+def return_check(browser, classroom, *, shortcut=True, stopped=False):
     before = tuple(path.read_bytes() if path.exists() else None for path in (CA, LOGINS, ENTRY))
     with launch(browser, shortcut) as (page, reply):
         result(page, reply, "ready" if classroom else "paused", classroom)
+        command = " ".join(("timeout", "180s", *COMPOSE, "start", "--wait"))
+        assert (command in page.locator("#report").text_content()) == stopped
     assert before == tuple(path.read_bytes() if path.exists() else None for path in (CA, LOGINS, ENTRY))
 
 
@@ -188,7 +190,7 @@ def exercise(browser):
     return_check(browser, "empty", shortcut=False)
     print("Stopped services stay stopped, then manual start", flush=True)
     run(*COMPOSE, "stop")
-    return_check(browser, None)
+    return_check(browser, None, stopped=True)
     assert not run("podman", "ps", "-q")
     run("timeout", "180s", *COMPOSE, "start", "--wait")
     print("Missing certificate and unrelated certificate", flush=True)
