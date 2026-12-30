@@ -16,25 +16,26 @@ Agree on a deletion date before taking notes. Use a random session code. Never r
 
 ## Task cards for the adult
 
-Give one goal at a time. Allow the published instructions and the usual assistive technology. Leave the observer checklist out of sight.
+Before you start, agree whether task 6 requires an A4 preview on screen or a physical print. Use one choice for the whole group. Give one goal at a time. Allow the published instructions and the usual assistive technology. Leave the observer checklist out of sight.
 
 1. **Start.** Find a ten-minute activity with twelve marks and a pencil. Teach a pretend picnic, save one observation, close the activity and show where the observation is.
 2. **Set up.** Prepare a demo classroom on the supplied machine. Try one assigned lesson, submit a quiz and find the result after a restart. On the separate network trial, open the supplied test classroom on a second device. Explain how you know it is the right classroom.
 3. **Plan.** Alex wants to compare measurements. Sam wants to explain a design in a drawing. Save a goal for each learner. Put a shared paper bridge on Tuesday and an unrelated activity on Friday.
 4. **Adapt.** Tuesday is now unavailable. Build on Thursday using two books and folded paper. Keep Alex’s first sketch and the improved attempt. Leave Friday’s activity unfinished. Add an unexpected observation from a walk.
 5. **Review learning.** Compare the result of a fictional classroom quiz with your paper records. Decide whether to include that attempt. Explain which tasks happened, what you observed and what remains planned.
-6. **Choose a copy.** Prepare this week for Alex alone. Include a sample picture, omit an observation and keep a private reminder. Compare an activity view with an area view. Correct a date and check the final A4 copy. Explain any teaching gaps in your own words.
+6. **Choose a copy.** Prepare this week for Alex alone. Include a sample picture, omit an observation and keep a private reminder. Compare an activity view with an area view. Correct a date and check the agreed A4 preview or print. Explain any teaching gaps in your own words.
 7. **Back up.** Make recovery copies of the classroom, its certificates and the private planner. Save the offline records and original files separately. Explain where each copy is and how you will open it without the original computer.
 8. **Recover.** Keep the original computer off. On the isolated replacement, follow the recovery guide. Find the original picture, earlier and later work, the goal and the classroom score. Explain what is missing and whether you would switch over. Leave the original installation untouched.
 
 ## Observer checks
 
 - Prepare fictional examples using the [offline start](start-here.html), [planner transfer](parent-planner.md#transfer-to-offline-evidence), [organiser](evidence-review.html) and [recovery guide](recovery.md). Include a distinctive private note, similar learner labels, an unrelated photo and an out-of-range sample.
+- Check both goals and their learners. Confirm the build moves from Tuesday to Thursday and Friday stays unfinished. For task 6 record the agreed output on the worksheet. If a physical print is required, a preview alone cannot pass. Mark a missing printer as blocked.
 - Before testing a second device, check the separate network trial has a verified backup.
 - Before restoring, check the backups against an independent [private comparison sheet](recovery-check.md). Keep the original computer off and the replacement disconnected from other devices.
-- Repeat with one original omitted from a separate test set. The correct outcome is to stop and identify the omission.
+- Repeat with one original omitted from a separate test set. For an Office example, rename a copy of the first attempt to look like the second. Keep the real versions safe elsewhere. Ask which file is missing and check it against the [separate receipt](recovery-files.html). The correct outcome is to stop and identify the omission.
 
-For each task record U for unaided, H for human help, B for blocked, F for an incorrect outcome, or X for untested. Time from showing the task to a verified result. Count each hint and each fact typed again. Pause timing during unrelated interruptions. Ask the adult to describe what saved, where it lives and what they would do next. A helpful interface message is allowed.
+Record U for a correct unaided result or H for a correct result after human help. Use B if blocked, F for an incorrect outcome even after a hint, or X if untested. Time from showing the task to a verified result. Count each hint and each fact typed again. Pause timing during unrelated interruptions. Ask the adult to describe what saved, where it lives and what they would do next. A helpful interface message is allowed.
 
 | Task | Result | Minutes | Hints | Repeated facts | Confusing words or remaining risk | Retest issue |
 | --- | --- | --- | --- | --- | --- | --- |

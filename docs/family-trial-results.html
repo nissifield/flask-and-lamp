@@ -31,12 +31,20 @@ section{padding:0}tr{break-inside:avoid}body:not(.printable) #report{display:non
 <label>Full commit from the review inventory
 <input type="text" spellcheck="false" autocomplete="off" id="build" aria-describedby="help"></label>
 <p id="help">Copy the 40 characters from the inventory. Clear the group before changing builds.</p>
+<label>What must the group produce for task 6?
+<select id="copy" autocomplete="off" aria-describedby="copy-help">
+<option value="">Choose before scoring the selected pack</option>
+<option>A4 preview on screen</option>
+<option>Physical A4 print</option>
+</select></label>
+<p id="copy-help">Agree before testing. Keep print and preview groups separate. If a print is required and the printer is unavailable, mark the attempt blocked.</p>
 <p id="removed" role="status" tabindex="-1"></p>
 <div class="controls">
 <label>Adult worksheet <select id="which" autocomplete="off"></select></label>
 <button id="add">Add worksheet</button><button id="remove">Remove this worksheet</button>
 </div>
 <p>Write the number on the matching private worksheet. Removing a worksheet leaves the other numbers unchanged.</p>
+<p>Use “Human help” only for a correct result after a hint. Mark a wrong result incorrect even if you gave hints. Count hints on the private sheet.</p>
 <fieldset><legend id="current"></legend><div class="grid" id="tasks"></div></fieldset>
 <label><input type="checkbox" id="stop" autocomplete="off">Stop for possible disclosure, loss or a live device</label>
 <p>Handle any concern privately before resuming. Remove a withdrawn adult’s worksheet and discard their notes.</p>
@@ -53,6 +61,7 @@ section{padding:0}tr{break-inside:avoid}body:not(.printable) #report{display:non
 'use strict';
 const $=id=>document.getElementById(id);
 const tasks=['First activity','Setup and return','Two goals','Changed week','Actual learning','Selected pack','Backup and separate files','Fresh restore'];
+const pack=tasks.indexOf('Selected pack');
 const results={X:'Untested',U:'Unaided',H:'Human help',B:'Blocked',F:'Incorrect result'};
 let lastNumber=0;
 const blank=()=>({number:++lastNumber,scores:tasks.map(()=>'X')});
@@ -95,7 +104,9 @@ function render(){
     if(under)misses++;
     const row=table.insertRow();
     const th=document.createElement('th');
-    th.scope='row';th.textContent=name;row.append(th);
+    th.scope='row';
+    th.textContent=i===pack && $('copy').value ? name+' · '+$('copy').value : name;
+    row.append(th);
     row.insertCell().textContent=tried?unaided+'/'+tried+(under?' · Needs work':''):'Untested';
     row.insertCell().textContent=group.length-tried;
   });
@@ -106,6 +117,8 @@ function render(){
     !valid?'Enter the full commit before scoring.':
     'Below target · '+misses+'. Tasks with no attempts · '+untested+'.';
   for(const field of fields)field.disabled=stop||!valid;
+  $('copy').disabled=stop||group.some(sheet=>sheet.scores[pack]!=='X');
+  if(!$('copy').value)fields[pack].disabled=true;
   $('add').disabled=stop||!valid||group.length>=6;
   $('remove').disabled=group.length===1&&!attempts;
   $('print').disabled=stop||!valid||!attempts;
@@ -117,6 +130,7 @@ function clearMessages(){
 }
 $('entry').oninput=clearMessages;
 $('build').oninput=render;
+$('copy').onchange=render;
 $('stop').onchange=render;
 $('which').onchange=()=>selectSheet($('which').selectedIndex);
 $('add').onclick=()=>{clearMessages();group.push(blank());selectSheet(group.length-1);fields[0].focus()};
@@ -135,6 +149,7 @@ function clearGroup(){
   clearMessages();
   group=[blank()];
   $('build').value='';
+  $('copy').value='';
   $('stop').checked=false;
   selectSheet(0);
 }
