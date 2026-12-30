@@ -8,13 +8,13 @@ What made a lesson easier or harder? One example from home, a group or the demo 
 - I noticed …
 - It would help if …
 
-> “I printed a lesson for our group. The instructions were clear, but I had to look up the supplies on my phone. A materials list on the first page would help.”
+> “I printed a lesson for our group. The instructions were clear, but I had to look up the supplies on my phone. A materials list on page one would help.”
 
 ## Share your feedback
 
-**GitHub posts are public.** Use made-up details. Leave out names, photos, children’s work, screenshots and passwords. If private information was exposed, stop and [follow the private reporting steps](https://github.com/nissifield/flask-and-lamp/security/policy).
+**GitHub posts are public.** Use made-up details. Leave out names, photos, children’s work, screenshots and passwords. If someone may have seen private information, stop and [follow the private reporting steps](https://github.com/nissifield/flask-and-lamp/security/policy).
 
-Children, ask a trusted adult to help. No GitHub account? A parent or educator can post with your permission.
+Children, ask a trusted adult to post for you. No account? A parent or educator can post with your permission.
 
 Sign in to GitHub and choose a form.
 

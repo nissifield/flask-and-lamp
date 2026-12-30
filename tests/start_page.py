@@ -1,5 +1,6 @@
 """Open the downloaded page directly. No classroom, web server or network needed."""
 import os
+import re
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -44,6 +45,44 @@ def check(page):
             assert (PAGE.parent / link).is_file()
 
 
+def feedback(browser):
+    page = browser.new_page(offline=True, viewport={"width": 320, "height": 740})
+    requests = []
+    page.on("request", lambda request: requests.append(request.url))
+    page.goto(PAGE.as_uri())
+    page.locator('a[href="guides/feedback.html"]').press("Enter")
+    expect(page.get_by_role("heading", name="Help improve Flask and Lamp")).to_be_visible()
+    expect(page.locator("script, input, form, iframe")).to_have_count(0)
+    expect(page.locator("ol li")).to_have_count(3)
+
+    # The printable and GitHub guides should offer the same words and destinations.
+    folder = PAGE.parent / "guides"
+    source = (folder / "feedback.md").read_text()
+    text = re.sub(r"\[(.*?)\]\(https://[^)]+\)", r"\1", source)
+    text = re.sub(r"^(?:#+|>|-) |\*\*", "", text, flags=re.M)
+    assert page.locator("main").inner_text().split() == text.split()
+    links = page.locator("main a").evaluate_all("links => links.map(a => a.href)")
+    assert links == re.findall(r"\]\((https://[^)]+)\)", source)
+    expect(page.locator("main")).to_contain_text("GitHub posts are public")
+    assert links[0].endswith("/security/policy")
+    for link in links[1:]:
+        form = link.split("?template=")[1]
+        assert (PAGE.parents[1] / ".github/ISSUE_TEMPLATE" / form).is_file()
+    # Browser engines differ in whether they emit events for local file navigation.
+    assert page.url == (folder / "feedback.html").as_uri()
+    assert set(requests) <= {PAGE.as_uri(), page.url}, requests
+    for zoom in ("100%", "200%", "400%"):
+        page.evaluate("z => document.documentElement.style.zoom = z", zoom)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), zoom
+    page.evaluate("document.documentElement.style.zoom = '100%'")
+    page.emulate_media(media="print")
+    expect(page.locator("footer")).to_contain_text("issues/new/choose")
+    if os.environ.get("LAMP_BROWSER", "chromium") == "chromium":
+        pdf = page.pdf(prefer_css_page_size=True, tagged=True)
+        assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == 1
+    page.close()
+
+
 def picnic(browser):
     page = browser.new_page(offline=True, viewport={"width": 320, "height": 740})
     page.set_default_timeout(5000)
@@ -85,6 +124,7 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw[os.getenv('LAMP_BROWSER', 'chromium')].launch()
         check(browser.new_page(offline=True))
+        feedback(browser)
         picnic(browser)
         browser.close()
     print('Offline starter page, keyboard, zoom and private print checks passed')
