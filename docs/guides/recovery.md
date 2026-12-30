@@ -26,6 +26,7 @@ Keep another protected copy away from the computer. To [check a group of files](
 | Evidence JSON | In the organiser, use **Save or reopen a private working file**. Anyone with this file can read private notes. It omits pictures. |
 | Review PDF | Read the selected pages in a PDF reader. Recover the editable record from a working file or backup. |
 | Editable practice PDF | [Reopen an unchanged practice download](parent.md#correct-a-practice-pdf). |
+| Office document, spreadsheet or slides | Protect the original and every edit separately. Reopen each in your desktop app. A planner fingerprint cannot restore the file. |
 
 ## Back up a classroom and planner
 
@@ -43,4 +44,6 @@ Keep the four-line receipt apart from the backup drive. It is different from the
 
 Practise with fictional records first. [Stage a restore](../recovery.md#stage-on-a-replacement-host) and [compare the records in isolation](../recovery.md#isolated-comparison). Keep the original classroom off while its copy runs.
 
-Use the [before-and-after checklist](../recovery-check.md). Open a book, check lesson completion and compare the quiz score, moved activity and both attempts at a task. Reopen each learner’s separate backups, drafts and original photos. If anything is missing, keep both copies and stop before switching computers.
+Use the [before-and-after checklist](../recovery-check.md). Open a book, check lesson completion and compare the quiz score, moved activity and both attempts at a task. Reopen each learner’s separate backups, drafts and original photos.
+
+For Office files, [match each version to the right learner and attempt](../recovery.md#check-office-files). Check the contents privately. If a file is missing or only an older version opens, keep every copy and stop before switching computers.

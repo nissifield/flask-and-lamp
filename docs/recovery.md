@@ -26,6 +26,7 @@ The guide below covers the default local HTTPS installation, rootless Podman, on
 | Parent | Encrypted application and progress drafts (`.lamp-state`) | Keep a separate file for each learner and location. Save open work first. Use a fresh [worksheet](state-review.html) to check the saved location and both sets of answers. Opening replaces both drafts and clears reminders and print choices. Keep private reminders separately. |
 | Parent | Protected evidence file (`.lamp`) for **each** learner | Save all entries for that learner, including private notes. Choose whether to include resized pictures. Reopen on a second device before resetting anything. Check learner, dates and pictures. Print choices should be clear. |
 | Parent | Original photos, scans, work samples, purchased resources and referenced documents | Copy the originals separately. Open each from the second copy. A reference, thumbnail or file name cannot replace it. |
+| Parent | Editable Office files (DOCX, XLSX, PPTX) | Protect the original and every attempt separately. Include each in the private file receipt. A planner fingerprint cannot restore a file. [Check each version](#check-office-files). |
 | Host owner | Login file, settings, signing keys and optional phone, router or service state | Protect independently following [the upgrade guide](upgrade.md). Review revoked access. Be ready to set up optional equipment again. |
 | Recovery key holder | Independent recovery keys, passphrases and trusted receipts | Test access away from the original host. Keep each passphrase independently available. Losing a key or passphrase may make a copy unusable. Never include these in support messages. |
 
@@ -49,9 +50,19 @@ Use [Check separate files](recovery-files.html) offline in a current browser. It
 
 Use a separate receipt for each group of up to 100 non-empty files, 32 MiB each and 256 MiB in total. Check larger files separately. The receipt stores the file count and a SHA-256 checksum per file. Each checksum covers the file name in UTF-8, a zero byte and the original bytes. It omits folder paths, dates and readable file names.
 
+### Check Office files
+
+On the isolated copy, check each learner and attempt against your private list. Reopen each file in the original desktop app without saving. Check the actual text, charts or slides.
+
+For a saved fingerprint, choose the learner in the desktop planner. Under **Review saved work**, find the attempt and choose **Edit record**. Select the file under **Check a copy against the saved version (up to 16 MiB)**. Look for **This copy matches the saved version.** Choose **Clear form** when done. For a reference alone, use the separate receipt and check the contents yourself.
+
+A missing file or **Different version** means recovery is incomplete. Keep older copies. Look for the right version on another protected drive before switching computers.
+
 ### Check backup dates
 
-Keep a private dated checklist, on paper if preferred. Record where each copy lives, the last successful check, who checked it and the next action. For a parent summary without locations or names, optionally maintain a private text file outside the project with mode 0600. Use one row per item with its last successful check date in UTC, or `partial`, `missing`, `unknown` or `unused`. Use the oldest check across learners. A picture missing for one learner makes that row partial. Use `unused` only when no one uses that file type. Earlier lists without `subjects`, `worksheets` or `portfolios` show those rows as unknown. Here is an example with fictional dates.
+Keep a private dated checklist, on paper if preferred. Record where each copy lives, the last successful check, who checked it and the next action. For a parent summary without locations or names, optionally maintain a private text file outside the project with mode 0600. Use one row per item with its last successful check date in UTC, or `partial`, `missing`, `unknown` or `unused`. Use the oldest check across learners. Use `unused` only when no one uses that file type.
+
+Use `office partial` if only some editable versions came back. Missing rows for `subjects`, `worksheets`, `portfolios` or `office` show as unknown. RC6 and earlier reject the new `office` row. Keep the older list separately if you still use those versions. Here is an example with fictional dates.
 
 ```text
 classroom 2026-05-04
@@ -62,6 +73,7 @@ worksheets partial
 portfolios unknown
 evidence partial
 originals missing
+office partial
 tls 2026-05-04
 settings unknown
 controls unused
@@ -195,7 +207,7 @@ Stop on any failed check, a browser warning or an unexpected first-time setup pa
 
 1. On the replacement computer, create a fresh [School profile](first-run.md#trust-this-classroom). Leave the old browser profile and its trust database behind. Import the saved public certificate only after matching its entire fingerprint with your original record.
 2. Sign in as the fictional learner and open a completed lesson and book. Sign out, then check the saved score as the coach.
-3. Use [the planner rehearsal](upgrade.md#verify-on-the-copy-then-decide) with a copy in a clean, separate account. Reopen offline files and originals separately. Compare each item with your private list. The checklist takes yes or no answers only.
+3. Use [the planner rehearsal](upgrade.md#verify-on-the-copy-then-decide) with a copy in a clean, separate account. Reopen offline files and originals separately. [Check each Office attempt](#check-office-files). Compare each item with your private list. The checklist takes yes or no answers only.
 
 ```sh
 python3 -B classroom/family_restore.py compare

@@ -27,6 +27,7 @@ SEPARATE = {
     "worksheets": "Encrypted worksheet drafts (.lamp-state)",
     "evidence": "Protected evidence for every learner",
     "originals": "Original pictures and referenced files",
+    "office": "Editable Office files for every attempt",
     "tls": "Private classroom certificates",
     "settings": "Logins and settings",
     "controls": "Optional device settings",
