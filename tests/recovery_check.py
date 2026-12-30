@@ -43,12 +43,17 @@ def check(page, file, engine):
     for field in fields.all():
         field.select_option("Matched")
     expect(status).to_contain_text("reported all 16")
+    expect(page.locator("#print")).to_have_accessible_description(
+        re.compile(r"reported all 16.*unencrypted"))
     expect(page.locator("#next")).to_be_hidden()
 
     # A planner entry or an embedded thumbnail cannot stand in for a missing file.
     for answer in ("Unchecked", "Different", "Missing"):
         fields.last.select_option(answer)
         expect(status).to_contain_text("Stop. Recovery is incomplete. 1 of 16 unresolved. Check row 16")
+        expect(page.locator("#next")).to_have_accessible_description(status.inner_text())
+        expect(page.locator("#print")).to_have_accessible_description(
+            re.compile(r"Stop.*Check row 16 first.*unencrypted"))
     fields.nth(9).select_option("Different")
     page.press("#next", "Enter")
     expect(fields.nth(9)).to_be_focused()

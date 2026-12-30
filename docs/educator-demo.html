@@ -30,7 +30,7 @@ label,summary{font-weight:650}summary{cursor:pointer}
 input,select,textarea{display:block;max-width:100%;width:100%;padding:10px;border:1px solid #78988d;color:#163e39;background:#fff;border-radius:7px;font:normal 1rem/1.4 system-ui;margin-top:4px}
 textarea{resize:vertical;min-height:82px}input[type=checkbox]{display:inline;width:1.15em;height:1.15em;vertical-align:middle;accent-color:#10564b}
 small,.hint{font-size:.9em;color:#405f5a}.spaced{margin:1em 0}.copy{white-space:pre-wrap}
-#status{font-weight:650;color:#713407;margin:.4em 0}fieldset{border:0;min-width:0;padding:0;margin:0}
+#status,#lessonProblem{font-weight:650;color:#713407;margin:.4em 0}fieldset{border:0;min-width:0;padding:0;margin:0}
 .draft-heading{justify-content:space-between;gap:0 1rem}
 #draftShortcut{margin:.35em 0}
 #lessonPreview{scroll-margin-top:1rem}
@@ -42,7 +42,7 @@ main,#review,#paper{display:block!important;margin:0;padding:0;border:0}h2{font-
 </style>
 </head>
 <body>
-<header><div><b>Flask and Lamp</b><small>Educator preview &nbsp; / &nbsp; Offline • Fictional records only</small></div></header>
+<header><div><b>Flask and Lamp</b><small>RC8 educator preview &nbsp; / &nbsp; Offline • Fictional records only</small></div></header>
 <main>
 <noscript>Enable JavaScript to use this local preview.</noscript>
 <nav aria-label="Demonstration steps">
@@ -94,7 +94,7 @@ main,#review,#paper{display:block!important;margin:0;padding:0;border:0}h2{font-
 <div><h2>For a parent</h2><label>Open a trusted single-lesson pack<input id="import" type="file" accept=".json"></label><small>Preview the publisher and rights yourself. No files are uploaded.</small></div>
 </div>
 <details id="editor"><summary>Prepare or edit a lesson</summary>
-<p>Only use material you have permission to share. Use plain text without contact details or web links.</p>
+<p>Only use material you have permission to share. Use plain text without contact details or web links. The learning goal and instructions each save as one paragraph.</p>
 <div id="publicFields" class="grid"></div>
 </details>
 <article id="lessonPreview"></article>
@@ -146,6 +146,7 @@ main,#review,#paper{display:block!important;margin:0;padding:0;border:0}h2{font-
 <button id="save">Save encrypted draft</button>
 <label class="spaced">Existing .lamp-family file<input type="file" id="file" accept=".lamp-family"></label>
 <button id="open">Open draft</button></fieldset></details>
+<p class="screen">Finished testing? Save your files and choose <b>End session</b> before handing over the device. <a href="guides/feedback.html" target="_blank" rel="noopener noreferrer">Give feedback in a new tab</a>. Mention RC8 and use invented details only.</p>
 <p class="screen hint">Christian-inspired • Families choose their materials • No account required • No automatic uploads</p>
 </main>
 <script>
@@ -192,42 +193,67 @@ function saveFile(name,body,type='text/plain;charset=utf-8') {
 }
 function fields(box,rows) {
   for (const [id,label,max,multi] of rows) {
-    const wrap=node('label',label,$(box));
+    const wrap=node('label',label,box==='publicFields'?node('div','',$(box)):$(box));
     const el=node(multi?'textarea':'input','',wrap);
     el.id=id;
     el.maxLength=max;
     el.autocomplete='off';
   }
 }
-const publicRows=[['publisher','Publisher',100],['unit','Pack ID · lowercase letters, numbers or hyphens',64],
+const publicRows=[['publisher','Publisher',100],['unit','Pack ID · start with a lowercase letter',64],
  ['edition','Edition · e.g. 1.0.0',20],['title','Lesson title',160],['objective','Learning goal',400,true],
  ['instructions','Activity instructions',4000,true],['materials','Materials · one per line',6030,true],
  ['assessment','Questions · one per line',15025,true],['rights','Credit and permission to share',500,true]];
 fields('publicFields',publicRows);
 function lines(id){return $(id).value.split('\n').map(x=>x.trim()).filter(Boolean)}
+function paragraph(id){return $(id).value.trim().replace(/\s*\n\s*/g,' ')}
 function pack(){
   const title=$('title').value.trim();
   return {schema:1,id:$('unit').value.trim(),version:$('edition').value.trim(),publisher:$('publisher').value.trim(),
-    title,rights:$('rights').value.trim(),tutoring:[],lessons:[{id:lessonId,title,objective:$('objective').value.trim(),
-    instructions:$('instructions').value.trim().replace(/\s*\n\s*/g,' '),materials:lines('materials'),assessment:lines('assessment')}]};
+    title,rights:$('rights').value.trim(),tutoring:[],lessons:[{id:lessonId,title,objective:paragraph('objective'),
+    instructions:paragraph('instructions'),materials:lines('materials'),assessment:lines('assessment')}]};
 }
 function exact(o,names){
   const keys=names.split(' ');
   return o && typeof o==='object' && !Array.isArray(o) &&
     Object.keys(o).length===keys.length && keys.every(key=>Object.hasOwn(o,key));
 }
-function validPack(p){
+function packProblem(p){
   const id=x=>typeof x==='string' && /^[a-z][a-z0-9-]{0,63}$/.test(x);
   const clean=(x,n)=>typeof x==='string' && x.trim() && x.length<=n &&
     !/[<>@]|:\/\/|\b(?:mailto|javascript|data|file|tel|sms):|\bwww\.|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b|\b(?:\d[ .()-]*){9}|\b(?:bearer\s+|password|secret|token|api[ _-]?key|private[ _-]?key)\b|\b(?:learner|student|child|name|address|phone|dob|grade|score|answer|correct|solution)(?:[ _-]?(?:name|id|key))?\s*[:=]|\b(?:gh[pousr]_|github_pat_|sk-)[a-z0-9_-]{12,}|(?:\d{1,3}\.){3}\d{1,3}|[\p{C}\p{Zl}\p{Zp}]/iu.test(x.normalize('NFKC'));
-  const list=(xs,n,max)=>Array.isArray(xs) && xs.length<=n && xs.every(x=>clean(x,max));
-  if(!exact(p,'schema id version publisher title rights lessons tutoring') || p.schema!==1 || !id(p.id) ||
-    typeof p.version!=='string'|| !/^(0|[1-9]\d{0,5})(\.(0|[1-9]\d{0,5})){2}$/.test(p.version) ||
-    !clean(p.publisher,100)|| !clean(p.rights,500)||!clean(p.title,160)|| !list(p.tutoring,0,0)||
-    !Array.isArray(p.lessons)||p.lessons.length!==1)return false;
+  // Only imported files supply the envelope and the lesson ID.
+  if(!exact(p,'schema id version publisher title rights lessons tutoring') || p.schema!==1 ||
+    !Array.isArray(p.tutoring)||p.tutoring.length || !Array.isArray(p.lessons)||p.lessons.length!==1 ||
+    !exact(p.lessons[0],'id title objective instructions materials assessment') ||
+    !id(p.lessons[0].id)||p.lessons[0].title!==p.title)return ['import','Choose a single lesson exported by this tool.'];
   const l=p.lessons[0];
-  return exact(l,'id title objective instructions materials assessment') && id(l.id) && l.title===p.title &&
-    clean(l.objective,400)&&clean(l.instructions,4000)&&list(l.materials,30,200)&&list(l.assessment,25,600);
+  const values={publisher:p.publisher,unit:p.id,edition:p.version,title:p.title,objective:l.objective,
+    instructions:l.instructions,materials:l.materials,assessment:l.assessment,rights:p.rights};
+  for(const [field,label,max] of publicRows){
+    const value=values[field];
+    if(field==='unit'){
+      if(!id(value))return [field,'Start with a lowercase letter. Use only lowercase letters, numbers and hyphens.'];
+    }else if(field==='edition'){
+      if(typeof value!=='string'|| !/^(0|[1-9]\d{0,5})(\.(0|[1-9]\d{0,5})){2}$/.test(value))
+        return [field,'Use three numbers separated by dots, such as 1.0.0.'];
+    }else if(field==='materials'||field==='assessment'){
+      const [count,length]=field==='materials'?[30,200]:[25,600];
+      if(!Array.isArray(value)||value.length>count)return [field,'Use at most '+count+' lines.'];
+      const line=value.findIndex(x=>!clean(x,length));
+      if(line>=0)return [field,'Check item '+(line+1)+'. Use up to '+length+' characters of plain text without links or private details.'];
+    }else if(!clean(value,max)){
+      return [field,value?'Use plain text without links, contact details or private information.':'Enter the '+label.toLowerCase()+'.'];
+    }
+  }
+  return null;
+}
+function clearLessonProblem(){
+  const field=$('publicFields').querySelector('[aria-invalid]');
+  if(!field)return;
+  field.removeAttribute('aria-invalid');
+  field.removeAttribute('aria-describedby');
+  $('lessonProblem').remove();
 }
 let lessonId='activity',revision=0,edited=false;
 function showLesson(target){
@@ -242,6 +268,7 @@ function showLesson(target){
 }
 function fillLesson(p){
   if(edited && !confirm('Replace the current lesson? Save any changes first. Family records stay separate.'))return;
+  clearLessonProblem();
   const l=p?.lessons[0];
   lessonId=l?.id||'activity';
   const data={...p,...l,edition:p?.version||'1.0.0',unit:p?.id};
@@ -260,7 +287,8 @@ function openLesson(lesson){
   $('lessonPreview').querySelector('h2').focus({preventScroll:true});
   $('lessonPreview').scrollIntoView({block:'start'});
 }
-$('publicFields').oninput=()=>{
+$('publicFields').oninput=e=>{
+  if(e.target.hasAttribute('aria-invalid'))clearLessonProblem();
   revision++;edited=true;
   $('lessonChecked').hidden=true;
   $('lessonDownload').textContent='';
@@ -276,15 +304,27 @@ $('import').onchange=async e=>{
     if(f.size>131072)throw Error();
     const p=JSON.parse(await f.text());
     if(before!==revision)return;
-    if(!validPack(p))throw Error();
+    if(packProblem(p))throw Error();
     openLesson(p);
   }catch{if(before===revision)message('Could not open this file. Choose a single lesson exported by this tool. Check the file and try again.')}
 };
 function message(s){$('status').textContent=s;$('status').scrollIntoView({block:'center'})}
 function ready(){
-  if(validPack(pack()) && new Blob([JSON.stringify(pack())]).size<=131072)return true;
-  message('Check each lesson field, ID, edition and rights. Use plain text without links, personal details or keys.');
+  clearLessonProblem();
+  const lesson=pack(),problem=packProblem(lesson);
+  if(!problem){
+    if(new Blob([JSON.stringify(lesson)]).size<=131072)return true;
+    message('The lesson is too large. Shorten it to fit 128 KiB before sharing.');
+    return false;
+  }
   $('editor').open=true;
+  $('status').textContent='';
+  const field=$(problem[0]);
+  node('p',problem[1],field.closest('label').parentElement).id='lessonProblem';
+  field.setAttribute('aria-invalid','true');
+  field.setAttribute('aria-describedby','lessonProblem');
+  field.focus();
+  field.scrollIntoView({block:'center'});
   return false;
 }
 $('export').onclick=()=>{
@@ -403,7 +443,7 @@ function lessonData(p){
   return {goal:l.objective,task:[l.title,l.instructions,...l.materials].join('\n'),measure:l.assessment.join('\n')};
 }
 $('copy').onclick=()=>{
-  if(!validPack(pack())){go('lesson');ready();return}
+  if(packProblem(pack())){go('lesson');ready();return}
   if(hasWork()&&!confirm('Start a new family draft from this lesson? This clears earlier observations.'))return;
   const data=lessonData(pack());
   replaceFamily(locationCode,data);
