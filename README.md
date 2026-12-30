@@ -155,6 +155,8 @@ With a compatible setup, the [parent app](docs/android.md) and [My Lamp](docs/my
 
 ## Get involved
 
+**Tried Flask and Lamp at home or with a group?** [Tell us what worked and what got in the way](docs/guides/feedback.md). One example from your day can help us decide what to improve next.
+
 Parents, educators and developers are welcome. Help us check a local form, test a printout, try a screen reader or improve a guide. To suggest support for another country, [open an issue](https://github.com/nissifield/flask-and-lamp/issues/new) with the country, the task a parent needs to complete and a public link to the official guidance. Leave out children’s information.
 
 [Contributing guide](CONTRIBUTING.md) · [Report a security or privacy concern privately](SECURITY.md)

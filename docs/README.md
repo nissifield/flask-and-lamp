@@ -5,6 +5,7 @@
 | What would you like to do? | Start here |
 | --- | --- |
 | Try a first lesson together | Use the [parent guide](guides/parent.md) and [learner guide](guides/learner.md). [Browse all family guides](guides/README.md). |
+| Give feedback after trying the demo | [Share feedback in three sentences](guides/feedback.md) using a made-up example. |
 | Show an educator one lesson and a family portfolio | [Open the demo](educator-demo.html) or [follow the meeting guide](educator-demo.md). |
 | Keep a private sample without a classroom | Open [Start here](start-here.html) in your extracted folder. [Save and reopen one learner’s backup](guides/recovery.md#keep-each-learners-work) before closing the tab. |
 | Use your own books or worksheets | [Start with your materials](own-materials.md) or [browse the printable examples](../materials/README.md). |

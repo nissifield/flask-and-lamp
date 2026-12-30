@@ -4,6 +4,8 @@ Welcome. Parents, educators, designers and developers all have a place here. A c
 
 ## Pick a first task
 
+For feedback from home or a teaching group, use the [three-sentence guide](docs/guides/feedback.md).
+
 | If you have… | Try this | Tell us |
 | --- | --- | --- |
 | Five minutes | Open [A picnic for everyone](materials/practice/picnic-for-everyone.pdf) in A4 print preview. | Can you read the instructions and write an answer without clipping? Give the page, paper size and whether you used preview or a printer. See [#40](https://github.com/nissifield/flask-and-lamp/issues/40). |

@@ -9,6 +9,7 @@
 | I want to… | Open |
 | --- | --- |
 | Try a lesson, keep a record or share selected work | [Parent guide](parent.md) |
+| Suggest an improvement from everyday teaching | [Share feedback in three sentences](feedback.md) |
 | Prepare a document, spreadsheet or slides | [Try Office files in the desktop planner](../workspace.md#try-the-rc5-office-preview) with your own editor |
 | Follow simple instructions on paper or on screen | [Learner guide](learner.md) |
 | Show the software to another adult | [Five-minute demonstration](../educator-demo.md) |

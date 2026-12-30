@@ -1,0 +1,24 @@
+# Help improve Flask and Lamp
+
+What made a lesson easier or harder? One example from home, a group or the demo helps us decide what to improve next.
+
+## Try three sentences
+
+- I was trying to …
+- I noticed …
+- It would help if …
+
+> “I printed a lesson for our group. The instructions were clear, but I had to look up the supplies on my phone. A materials list on the first page would help.”
+
+## Share your feedback
+
+**GitHub posts are public.** Use made-up details. Leave out names, photos, children’s work, screenshots and passwords. If private information was exposed, stop and [follow the private reporting steps](https://github.com/nissifield/flask-and-lamp/security/policy).
+
+Children, ask a trusted adult to help. No GitHub account? A parent or educator can post with your permission.
+
+Sign in to GitHub and choose a form.
+
+- [Suggest an improvement](https://github.com/nissifield/flask-and-lamp/issues/new?template=suggestion.yml) by describing the task and what would make it easier.
+- [Report a bug](https://github.com/nissifield/flask-and-lamp/issues/new?template=bug.yml) if something broke. Tell us where, what you tried, what you expected and what happened.
+
+Add a short title, check your details and submit.
