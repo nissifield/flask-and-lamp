@@ -4,7 +4,7 @@ For family instructions, [choose a guide](README.md). Use fictional records and 
 
 ## What this branch covers
 
-The [first run](first-run.md) covers the local classroom. The [private planner](parent-planner.md) controls network schedules. Use the [published RC3 preview](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc3) to evaluate teaching weeks and imported packs. Keep earlier releases away from newer planner data.
+The [first run](first-run.md) covers the local classroom. The [private planner](parent-planner.md) controls network schedules. Use the [published RC7 preview](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc7) to evaluate teaching weeks and imported packs. Keep earlier releases away from newer planner data.
 
 **Documentation check at `d775286`.** On a disposable HTTPS classroom, a fictional learner opened a book and submitted the quiz. The coach saw the same 100% result after restoring both volumes into a fresh Podman project on the same computer. Both ports verified against the original certificate. The original classroom restarted after the trial stopped.
 
