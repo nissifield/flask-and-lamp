@@ -124,6 +124,8 @@ def main(argv=None):
             raise ValueError("Check the host requirements.")
         if not args.storage.is_dir():
             raise ValueError("Check the classroom storage directory.")
+        if not os.access(args.storage, os.R_OK | os.W_OK | os.X_OK):
+            raise ValueError("Classroom storage needs read and write access. Check the drive and folder permissions.")
         free = shutil.disk_usage(args.storage).free
         print(f"Selected storage · {free / 2**30:.2f} GiB free. Requested {args.required_gib} GiB.")
         if free < args.required_gib * 2**30:

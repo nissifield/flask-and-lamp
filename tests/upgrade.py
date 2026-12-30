@@ -276,6 +276,12 @@ def check_host(work):
     assert "Classroom and HTTPS setup · changed" in log  # New upgrade helper only.
     assert "Other tracked files · changed" in log
     run("Below the requested", space="1000000000")
+    old.chmod(0o500)
+    try:
+        if not os.access(old, os.W_OK):  # Root can write despite the mode.
+            run("Classroom storage needs")
+    finally:
+        old.chmod(0o700)
     run("recorded revision", revision=installed)
     run("full 40-character", revision="main")
     run("root of a Git checkout", current=old / "parent")

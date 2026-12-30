@@ -93,10 +93,20 @@ def check_mount(folder, mount, label):
         raise ValueError
 
 
+def check_access(folder, label):
+    # Creating files needs write and search. Listing and syncing folders also need read.
+    if not os.access(folder, os.R_OK | os.W_OK | os.X_OK):
+        print(f"{label} needs read and write access. Check the drive and folder permissions.")
+        raise ValueError
+
+
 def checked_folder(args, *, check_space=True):
     check_mount(args.folder, args.mount, "Backup")
     folder = backup.private(args.folder)
-    if check_space and args.action in ("check", "save") and args.required_gib is not None:
+    if args.action in ("verify", "stage"):
+        return folder  # Existing copies can be on read-only storage.
+    check_access(folder, "Backup folder")
+    if check_space and args.required_gib is not None:
         if args.required_gib < 1 or shutil.disk_usage(folder).free < args.required_gib * 2**30:
             print("Check backup space. Choose a positive GiB target and a drive with at least that much free.")
             raise ValueError
@@ -106,6 +116,7 @@ def checked_folder(args, *, check_space=True):
 def receipt_target(path, folder, mount):
     check_mount(path.parent, mount, "Receipt")
     parent = backup.private(path.parent)
+    check_access(parent, "Receipt folder")
     if parent.is_relative_to(folder) or os.path.lexists(path):
         raise ValueError
     if shutil.disk_usage(parent).free < 4096:
@@ -205,6 +216,7 @@ def check_target(args, volume):
         raise ValueError
     while not storage.exists():
         storage = storage.parent
+    check_access(storage, "Classroom storage")
     if shutil.disk_usage(storage).free < args.required_gib * 2**30:
         raise ValueError
     for name in (volume, volume + "_tls"):
@@ -234,6 +246,14 @@ def check_planner(planner, same_as, destination=None):
         print("Recovery is still unconfirmed. Rehearse a restore and compare offline evidence and originals separately.")
 
 
+def checked_workspace(args):
+    work = backup.private(args.work)
+    check_access(work, "Workspace")
+    if any(work.iterdir()) or shutil.disk_usage(work).free < args.required_gib * 2**30:
+        raise ValueError
+    return work
+
+
 def check_or_stage(args, folder):
     checking = args.action == "verify"
     print("Checking the recorded software revision, private files and original public certificate.")
@@ -243,9 +263,7 @@ def check_or_stage(args, folder):
         raise ValueError
     root = args.root.read_bytes()
     certificate.public_root(root.decode("ascii"))
-    work = backup.private(args.work)
-    if any(work.iterdir()) or shutil.disk_usage(work).free < args.required_gib * 2**30:
-        raise ValueError
+    work = checked_workspace(args)
     destination = work.stat()
     if checking:
         print("Open the three copies in temporary space on this private drive. Podman is not needed.")
@@ -262,8 +280,7 @@ def check_or_stage(args, folder):
             return 1
         check_target(args, volume)
     # Recheck removable storage after the adult has considered the prompt.
-    if (not os.path.samestat(destination, backup.private(args.work).stat()) or any(work.iterdir())
-            or shutil.disk_usage(work).free < args.required_gib * 2**30 or checked_folder(args) != folder):
+    if not os.path.samestat(destination, checked_workspace(args).stat()) or checked_folder(args) != folder:
         raise ValueError
     # Explicit storage is required. Do not fall back to the system temporary folder.
     os.environ["TMPDIR"] = str(work)
@@ -357,7 +374,8 @@ def main():
                 except (OSError, ValueError):
                     print("Check both private folders and choose a new receipt name outside the backup folder.")
                     return 1
-                print("Receipt name available. No files written. Check drive separation and writing permissions yourself.")
+                print("Receipt name available. Folder access checked. No files written.")
+                print("Confirm the drives are separate and can save files before stopping the classroom.")
             print("GnuPG found. Compare this revision with your independent installation record:", commit)
             print("No backup made. Still check your recovery key, drives and saved planner.")
             return 0

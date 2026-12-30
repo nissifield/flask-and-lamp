@@ -95,6 +95,8 @@ def wrap_export(*args, **kwargs):
     if scenario.endswith('-unmounted'):
         # The empty folder is still there, but the chosen drive disappeared.
         Path.is_mount = lambda path: False
+    if scenario == 'receipt-read-only':
+        Path(sys.argv[sys.argv.index('--write-receipt') + 1]).parent.chmod(0o500)
     if scenario == 'edited':
         plan = Path(sys.argv[sys.argv.index('--plan') + 1])
         plan.write_bytes(plan.read_bytes() + b' ')
@@ -111,7 +113,8 @@ helper.backup.backup = wrap_export
 helper.backup.receipt = wrap_write
 raise SystemExit(helper.main())
 """
-    for scenario in ("interrupted", "edited", "damaged", "existing", "backup-unmounted", "receipt-unmounted"):
+    for scenario in ("interrupted", "edited", "damaged", "existing", "backup-unmounted",
+                     "receipt-unmounted", "receipt-read-only"):
         base = folder / scenario
         copies = base / "backups"
         copies.mkdir(parents=True)
@@ -123,6 +126,9 @@ raise SystemExit(helper.main())
         result = run(sys.executable, "-B", "-c", script, ROOT / "classroom", scenario, "save",
                      copies, key, "--project", project, "--required-gib", "1", "--plan", work,
                      "--write-receipt", receipt, option, mount, data=b"SAVE\n", success=False)
+        if scenario == "receipt-read-only":
+            base.chmod(0o700)
+            assert b"Receipt folder needs" in result
         assert b"revision " not in result and b"Private receipt saved" not in result
         assert b"private-marker" not in result and b"Alex" not in result
         if scenario == "edited":
@@ -135,7 +141,7 @@ raise SystemExit(helper.main())
             assert b"Receipt drive unconfirmed" in result
         if scenario == "backup-unmounted":
             assert b"Backup drive unconfirmed" in result
-        stopped_early = scenario == "interrupted" or scenario.endswith("-unmounted")
+        stopped_early = scenario in ("interrupted", "receipt-read-only") or scenario.endswith("-unmounted")
         assert len(list(copies.iterdir())) == (1 if stopped_early else 3)
 
 
@@ -281,6 +287,18 @@ def check(folder):
         preview = subprocess.run([*locations, private / "new", *expected, "--required-gib", "1"],
                                  env=dict(os.environ, PATH=str(folder)), check=True, capture_output=True)
         assert b"Receipt name available" in preview.stdout
+        # Reject unavailable destinations before inviting a parent to stop the classroom.
+        for output, message in ((copies, b"Backup folder needs"), (private, b"Receipt folder needs")):
+            for mode in (0o500, 0o600, 0o300):
+                output.chmod(mode)
+                try:
+                    result = run(*locations, private / "new", success=False)
+                    assert message in result and b"Receipt name available" not in result
+                    result = run(*save, "--write-receipt", private / "new", data=b"SAVE\n", success=False)
+                    assert message in result and b"type SAVE" not in result
+                finally:
+                    output.chmod(0o700)
+                assert not list(copies.iterdir()) and not (private / "new").exists()
         for option, value, message in (
                 ("--mount", copies, b"Backup drive unconfirmed"),
                 ("--receipt-mount", private, b"Receipt drive unconfirmed"),
@@ -346,13 +364,25 @@ def check(folder):
         run(*stage, data=confirm, success=False)
         check_copies()
         use_keyring(folder, "custodian")
-        result = run(*CLI, "verify", separate, "--required-gib", "1", "--work", work,
-                     "--root", root, "--receipt", automatic, "--same-as", planner, data=b"CHECK\n")
+        # Keep existing backup sets readable even when the drive is write-protected.
+        separate.chmod(0o500)
+        try:
+            result = run(*CLI, "verify", separate, "--required-gib", "1", "--work", work,
+                         "--root", root, "--receipt", automatic, "--same-as", planner, data=b"CHECK\n")
+        finally:
+            separate.chmod(0o700)
         assert b"Three copies opened" in result and not list(work.iterdir())
         check_copies(data=b"\n")
         check_copies("--required-gib", "99999999")
         check_copies("--mount", copies)
         check_copies("--root", bad / "link")
+        work.chmod(0o500)
+        try:
+            for result in (check_copies(), run(*stage, data=confirm, success=False)):
+                assert b"Workspace needs" in result and b"Type " not in result
+                assert b"Checking the classroom receipt" not in result and not list(work.iterdir())
+        finally:
+            work.chmod(0o700)
         work.chmod(0o755)
         check_copies()
         work.chmod(0o700)
