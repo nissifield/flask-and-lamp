@@ -138,12 +138,72 @@ def portfolio(browser, before, after):
     page.close()
 
 
+def save_worksheets(browser, folder):
+    page = open_page(browser, "victoria-plan.html")
+    page.fill("#where", "Library on Thursday")
+    page.check("#identify")
+    page.fill("#child", "Leave this out")
+    page.press("#draft summary", "Enter")
+    for field in ("#draft-secret", "#draft-repeat"):
+        page.fill(field, "fictional subject draft")
+    with page.expect_download() as saved:
+        page.press("#draft-save", "Enter")
+    saved.value.save_as(folder / "Thursday.lamp-plan")
+    page.close()
+
+    page = open_page(browser, "state-review.html")
+    page.select_option("#region", "qld")
+    page.fill("#note0", "Compare lengths")
+    page.check("#progress")
+    page.fill("#note2", "Sketch B")
+    page.fill("#alias", "Separate private alias")
+    page.press("#draft summary", "Enter")
+    for field in ("#secret", "#repeat"):
+        page.fill(field, "fictional progress draft")
+    with page.expect_download() as saved:
+        page.press("#save-draft", "Enter")
+    saved.value.save_as(folder / "Review.lamp-state")
+    page.close()
+
+
+def compare_worksheets(browser, folder):
+    page = open_page(browser, "victoria-plan.html")
+    page.press("#draft summary", "Enter")
+    page.fill("#draft-secret", "fictional subject draft")
+    page.set_input_files("#draft-file", folder / "Thursday.lamp-plan")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.press("#draft-open", "Enter")
+    expect(page.locator("#draft-status")).to_contain_text("Draft opened")
+    expect(page.locator("#where")).to_have_value("Library on Thursday")
+    expect(page.locator("#child")).to_have_value("")
+    expect(page.locator("#draft-secret")).to_have_value("")
+    page.close()
+
+    page = open_page(browser, "state-review.html")
+    page.select_option("#region", "tas")
+    page.press("#draft summary", "Enter")
+    page.fill("#secret", "fictional progress draft")
+    page.set_input_files("#draft-file", folder / "Review.lamp-state")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.press("#open-draft", "Enter")
+    expect(page.locator("#draft-status")).to_contain_text("Opened")
+    expect(page.locator("#region")).to_have_value("qld")
+    expect(page.locator("#progress")).to_be_checked()
+    expect(page.locator("#note2")).to_have_value("Sketch B")
+    expect(page.locator("#alias")).to_have_value("")
+    expect(page.locator("#print")).to_be_disabled()
+    page.check("#plan")
+    expect(page.locator("#note0")).to_have_value("Compare lengths")
+    page.close()
+
+
 def file_check(browser, before, after, home):
     page = open_page(browser, "recovery-files.html")
     page.set_viewport_size(dict(width=320, height=680))
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     originals = [before / name for name in
-                 ("Alex.lamp", "Sam.lamp", "span.png", "Alex.lamp-family", "original-week.txt")]
+                 ("Alex.lamp", "Sam.lamp", "span.png", "Alex.lamp-family", "original-week.txt",
+                  "Thursday.lamp-plan", "Review.lamp-state")]
     page.select_option("#mode", "record")
     page.set_input_files("#files", originals)
     page.press("#run", "Enter")
@@ -184,9 +244,10 @@ def file_check(browser, before, after, home):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
     copied = [after / name for name in reversed(names)]
-    check([p for p in copied if p.name != "span.png"])
-    expect(status).to_contain_text("rows · " + str(names.index("span.png") + 1))
     (after / "span.png").write_bytes((before / "span.png").read_bytes())
+    for missing in ("span.png", "Thursday.lamp-plan", "Review.lamp-state", "Alex.lamp-family"):
+        check([path for path in copied if path.name != missing])
+        expect(status).to_contain_text("rows · " + str(names.index(missing) + 1))
     check(copied, "All selected files match")
     # An unrelated item, an earlier copy and swapped names all fail.
     extra = after / "other.txt"
@@ -224,12 +285,14 @@ def rehearse(browser, home):
     after.mkdir()
     portfolio(browser, before / "Alex.lamp-family", after / "Alex.lamp-family")
     save_samples(open_page(browser, "evidence-review.html"), before)
+    save_worksheets(browser, before)
     fixture(home / "planner")
     (before / "original-week.txt").write_bytes((home / "planner/original-week.txt").read_bytes())
     frozen = {p.name: p.read_bytes() for p in before.iterdir()}
-    for name in ("Alex.lamp", "Sam.lamp", "original-week.txt"):
+    for name in ("Alex.lamp", "Sam.lamp", "original-week.txt", "Thursday.lamp-plan", "Review.lamp-state"):
         (after / name).write_bytes(frozen[name])
     compare_samples(open_page(browser, "evidence-review.html"), after)
+    compare_worksheets(browser, after)
     drawing = after / "span.png"
     file_check(browser, before, after, home)
     page = browser.new_page(offline=True)
@@ -244,4 +307,4 @@ if __name__ == "__main__":
         browser = getattr(driver, os.environ.get("LAMP_BROWSER", "chromium")).launch()
         rehearse(browser, Path(work))
         browser.close()
-    print("Two private learner copies, portfolio, observations, picture, original and file receipt checked offline")
+    print("Two learner copies, portfolio, plan, worksheets, picture, original and file receipt checked offline")

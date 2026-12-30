@@ -113,6 +113,8 @@ networks:
                 print("All three encrypted copies match the private receipt", flush=True)
                 invoke(*provider, "exec", "-T", "kolibri", "python", "-c",
                        "assert all(r.split()[1]!='00000000' for r in open('/proc/net/route').readlines()[1:])")
+                browser_test(accounts, revisit=True, base=f"https://{HOST}:8080", env=private_browser)
+                print("Restored learner reopened the completed activity and downloaded book", flush=True)
             browser_test(accounts, coach=project == target, base=f"https://{HOST}:8080",
                          env=private_browser, score=50)
             print("HTTPS browser and saved issuer checks passed", flush=True)

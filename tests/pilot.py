@@ -39,7 +39,26 @@ def sign_out(page):
     expect(page.locator("input[type=text]")).to_be_visible()
 
 
-def browser_test(accounts, coach=False, *, base=BASE, env=None, score=100):
+def submit_quiz(page, score):
+    page.locator("a").filter(has_text=QUIZ).first.click()
+    answers = ["The Samaritan", "He paid the innkeeper to care for him.",
+               "He stepped forward, then back.", "She cleared the chair and waved.", "4", "3"]
+    # Supply intentional mistakes only in this disposable classroom.
+    alternatives = ["The priest", "He took the man back to the road.", "The bell rang.",
+                    "She rang the bell.", "6", "2"]
+    correct = {0: 0, 50: 3, 100: 6}[score]
+    answers[correct:] = alternatives[correct:]
+    for index, answer in enumerate(answers, 1):
+        expect(page.locator("body")).to_contain_text(f"Question {index} of 6")
+        page.get_by_text(answer, exact=True).last.click()
+        expect(page.get_by_role("radio", checked=True)).to_have_count(1)
+        if index != len(answers):
+            page.get_by_role("button", name="Next", exact=True).click()
+    page.get_by_role("button", name="Submit quiz").click()
+    expect(page.locator("body")).to_contain_text(f"Score: {score}%")
+
+
+def browser_test(accounts, coach=False, *, base=BASE, env=None, score=100, revisit=False):
     origin = urlsplit(base)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(env=env)
@@ -69,7 +88,11 @@ def browser_test(accounts, coach=False, *, base=BASE, env=None, score=100):
             page.get_by_role("button", name="Continue").click()
             home = page.url
             page.locator("a").filter(has_text="Good Samaritan").first.click()
-            if origin.scheme == "https":
+            activity_link = page.locator("a").filter(has_text="The Good Samaritan").last
+            if revisit:
+                # A restored lesson must already be complete before any interaction.
+                expect(activity_link).to_contain_text("Completed")
+            elif origin.scheme == "https":
                 lesson = page.url
                 page.get_by_text("The Good Samaritan", exact=True).last.click()
                 activity = page.frame_locator("iframe").frame_locator("iframe")
@@ -78,7 +101,7 @@ def browser_test(accounts, coach=False, *, base=BASE, env=None, score=100):
                 assert any(urlsplit(frame.url).port == 8081 for frame in page.frames)
                 page.wait_for_load_state("networkidle")
                 page.goto(lesson)
-                expect(page.locator("body")).to_contain_text("Completed")
+                expect(activity_link).to_contain_text("Completed")
             page.get_by_text("Zenande’s helping hands", exact=True).last.click()
             expect(page.locator("body")).to_contain_text("Sibusiso Khumalo", timeout=15000)
             # Kolibri creates hidden canvases in advance. Wait for each PDF.js
@@ -92,22 +115,8 @@ def browser_test(accounts, coach=False, *, base=BASE, env=None, score=100):
             page.wait_for_timeout(1000)
             page.wait_for_load_state("networkidle")
             page.goto(home)
-            page.locator("a").filter(has_text=QUIZ).first.click()
-            answers = ["The Samaritan", "He paid the innkeeper to care for him.",
-                       "He stepped forward, then back.", "She cleared the chair and waved.", "4", "3"]
-            # Supply intentional mistakes only in this disposable classroom.
-            alternatives = ["The priest", "He took the man back to the road.", "The bell rang.",
-                            "She rang the bell.", "6", "2"]
-            correct = {0: 0, 50: 3, 100: 6}[score]
-            answers[correct:] = alternatives[correct:]
-            for index, answer in enumerate(answers, 1):
-                expect(page.locator("body")).to_contain_text(f"Question {index} of 6")
-                page.get_by_text(answer, exact=True).last.click()
-                expect(page.get_by_role("radio", checked=True)).to_have_count(1)
-                if index != len(answers):
-                    page.get_by_role("button", name="Next", exact=True).click()
-            page.get_by_role("button", name="Submit quiz").click()
-            expect(page.locator("body")).to_contain_text(f"Score: {score}%")
+            if not revisit:
+                submit_quiz(page, score)
         if origin.scheme == "https":
             cookies = page.context.cookies()
             assert any(c["name"] == "kolibri" and c["httpOnly"] for c in cookies)
