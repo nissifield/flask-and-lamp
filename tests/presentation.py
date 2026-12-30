@@ -1,6 +1,10 @@
 """Validate an extracted, trusted local kit with disposable records and real Podman."""
 import argparse
 from pathlib import Path
+from unittest.mock import patch
+from datetime import date
+
+from playwright.sync_api import expect
 import os
 import subprocess
 import sys
@@ -11,14 +15,32 @@ def test_kit(kit):
     sys.path.insert(0, str(kit / "classroom"))
     import live_demo as demo
     from present import planner, profile
-    from pilot import browser_test, sync_playwright
+    from pilot import browser_test, sync_playwright, sign_in, sign_out
 
     assert demo.ROOT == kit and (kit / "portable.json").is_file()
     with tempfile.TemporaryDirectory(prefix="lamp-presentation-") as t:
         home = Path(t)
         folder = home / "test"
+        # Interrupt a real import before it can expose a sign-in page.
+        with patch.object(demo.install, "import_local", side_effect=InterruptedError):
+            try:
+                demo.start(folder=folder)
+            except InterruptedError:
+                pass
+            else:
+                raise AssertionError("Import was not interrupted")
+        draft = demo.private(folder / "pending.json")
+        name = draft["name"]
+        draft["class"] = demo.find_service(name + "-class")
+        assert not demo.find_service(name + "-web")
         data = demo.start(folder=folder)
         try:
+            assert name != data["name"] and demo.inspect_pair(draft, only_class=True) == ["exited"]
+            assert (folder / ("unfinished-" + name) / "pending.json").is_file()
+            demo.pod("rm", draft["class"])
+            demo.pod("volume", "rm", name + "-records", name + "-tls")
+            demo.pod("network", "rm", name)
+            print("Interrupted import retained, stopped and retried.")
             ca = folder / "classroom.crt"
             original = ca.read_bytes()
             for db in (home / ".pki/nssdb", home / ".local/share/pki/nssdb"):
@@ -44,6 +66,26 @@ def test_kit(kit):
                         page.goto(link)
                     assert page.evaluate("location.hash === ''")
                     assert page.evaluate('async()=> (await fetch("/trial/start",{method:"POST"})).status') == 403
+                    expect(page.locator("#heading")).to_have_text("Alex")
+                    page.press("#learning > summary", "Enter")
+                    task = "Review the first attempt"
+                    if not returning:
+                        page.fill("#task", task)
+                        page.fill("#target", date.today().isoformat())
+                        with page.expect_response(lambda r: r.url.endswith("/save") and r.status == 200):
+                            page.press("#add-goal button", "Enter")
+                    expect(page.locator("#learning")).to_contain_text(task)
+                    page.locator("#people button").filter(has_text="Sam").click()
+                    expect(page.locator("#heading")).to_have_text("Sam")
+                    expect(page.locator("#learning")).not_to_contain_text(task)
+                    browser.close()
+                    browser = pw.chromium.launch(env=env)
+                    page = browser.new_page()
+                    sign_in(page, "admin", users, demo.BASE)
+                    page.get_by_role("button", name="Open site navigation").click()
+                    expect(page.get_by_text("Device", exact=True).filter(visible=True).first).to_be_visible()
+                    page.keyboard.press("Escape")
+                    sign_out(page)
                     browser.close()
                 for coach in (False, True):
                     browser_test(users, coach, base=demo.BASE, env=env, score=50, revisit=returning, books=False)
@@ -51,6 +93,12 @@ def test_kit(kit):
                 if not returning:
                     demo.stop(folder)
                     assert all(s in ("exited", "stopped") for s in demo.inspect_pair(data))
+                    # Simulate losing the launcher between creating the web service
+                    # and recording its ID. Only this disposable pair is eligible.
+                    (folder / "session.json").unlink()
+                    demo.save(folder / "pending.json", {k: v for k, v in data.items() if k != "web"})
+                    assert demo.start(folder=folder) == data and ca.read_bytes() == original
+                    demo.stop(folder)
                     assert demo.start(folder=folder) == data and ca.read_bytes() == original
             with profile(folder) as command:
                 subprocess.run([*command, "--headless", "--screenshot", str(home / "firefox.png"), demo.BASE + "/"],

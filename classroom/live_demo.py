@@ -4,6 +4,7 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import socket
 import shutil
@@ -86,20 +87,42 @@ def check_ports():
                 raise ValueError(f"Presentation port {port} is busy. Close the earlier demo and try again.") from None
 
 
-def inspect_pair(data):
+def project(data):
+    require(isinstance(data, dict) and isinstance(data.get("name"), str)
+            and re.fullmatch(r"lamp-rc9-[a-f0-9]{16}", data["name"]),
+            "Unrecognised presentation record. Check with the owner.")
+    return data["name"]
+
+
+def accounts(folder):
+    users = private(folder / "accounts.json")
+    require(isinstance(users, dict) and set(users) == set(ROLES)
+            and all(isinstance(p, str) and re.fullmatch(r"[A-Za-z0-9_-]{16}", p) for p in users.values()),
+            "Check the original private sign-in file with the owner.")
+    return users
+
+
+def inspect_pair(data, *, only_class=False):
     """Refuse replacement containers, different images and changed bindings before start or stop."""
-    items = json.loads(pod("inspect", "--type", "container", data["class"], data["web"]))
-    require(len(items) == 2, "Missing presentation services.")
+    name = project(data)
+    services = {"class": "kolibri"}
+    if not only_class:
+        services["web"] = "portal"
+    ids = [data[key] for key in services]
+    require(all(re.fullmatch("[a-f0-9]{64}", i) for i in ids), "Check the saved classroom identifiers.")
+    items = json.loads(pod("inspect", "--type", "container", *ids))
+    require(len(items) == len(ids), "Missing presentation services.")
     network, = json.loads(pod("network", "inspect", data["name"]))
     require(network.get("internal") is True and network["labels"].get(LABEL) == data["name"],
             "The demonstration network has changed. Check with the owner.")
     states = []
-    for obj, key, service in zip(items, ("class", "web"), ("kolibri", "portal"), strict=True):
+    for obj, (key, service) in zip(items, services.items(), strict=True):
         expected = {f"{p}/tcp": [{"HostIp": HOST, "HostPort": str(p)}] for p in (8080, 8081)}
         ports = obj["HostConfig"]["PortBindings"] or {}
         mount, suffix = ("/kolibri", "-records") if key == "class" else ("/data", "-tls")
         volumes = [m.get("Name") for m in obj["Mounts"] if m["Destination"] == mount]
-        require(volumes == [data["name"] + suffix] and obj["Id"] == data[key] and obj["Image"] == data["images"][service]
+        require(obj["Name"] == name + "-" + key and set(obj["NetworkSettings"]["Networks"]) == {name}
+                and volumes == [data["name"] + suffix] and obj["Id"] == data[key] and obj["Image"] == data["images"][service]
                 and obj["Config"]["Labels"].get(LABEL) == data["name"]
                 and ports == (expected if key == "web" else {}),
                 "The saved classroom has changed. Leave it stopped and check with the owner.")
@@ -159,6 +182,38 @@ def verify_ready(data, folder, first=False):
     certificate.verify(data["web"], HOST, folder / "classroom.crt", require_saved=not first)
 
 
+def find_service(name):
+    result = subprocess.run(["podman", "--remote=false", "container", "exists", name], timeout=30)
+    if result.returncode == 1:
+        return None
+    result.check_returncode()
+    return pod("inspect", "--type", "container", "--format", "{{.Id}}", name)
+
+
+def retry_import(folder, data, progress):
+    """Retain an interrupted import. Never reset a classroom that reached the web step."""
+    name = project(data)
+    require(set(data) == {"name", "folder", "images"} and not find_service(name + "-web")
+            and not any((folder / filename).exists() for filename in ("classroom.crt", "planner")),
+            "Unexpected presentation records. Keep the files and check with the owner.")
+    identity = find_service(name + "-class")
+    if identity:
+        status, = inspect_pair(dict(data, **{"class": identity}), only_class=True)
+        if status == "running":
+            pod("stop", identity)
+    check_ports()
+    progress("Keeping the unfinished import and retrying with a fresh example…")
+    archive = folder / ("unfinished-" + name)
+    archive.mkdir(mode=0o700, exist_ok=True)
+    require(not archive.is_symlink(), "Check the private presentation folder.")
+    login = folder / "accounts.json"
+    if login.exists():
+        accounts(folder)
+        require(not (archive / login.name).exists(), "Check the unfinished sign-in files.")
+        login.rename(archive / login.name)
+    save(archive / "pending.json", data)
+
+
 def start(progress=print, folder=DATA):
     with exclusive(folder):
         progress("Checking this computer and the offline kit…")
@@ -167,27 +222,44 @@ def start(progress=print, folder=DATA):
         images = {k: v["id"] for k, v in manifest["images"].items()}
         state = folder / "session.json"
         pending = folder / "pending.json"
+        require(not (state.exists() and pending.exists()), "Conflicting presentation records. Check with the owner.")
         if state.exists() or pending.exists():
             initial = not state.exists()
             data = private(pending if initial else state)
-            require("web" in data and "class" in data, "The first setup stopped. Keep the files and see docs/live-demo.md.")
+            name = project(data)
             require(data["folder"] == str(ROOT) and data["images"] == images,
                     "Open the original presentation folder. This one is different.")
-            states = inspect_pair(data)
-            require((initial or (folder / "classroom.crt").is_file()) and set(private(folder / "accounts.json")) == set(ROLES),
-                    "Keep the original sign-in files and classroom certificate together.")
-            progress("Reopening your saved presentation and checking HTTPS…")
-            if all(s in ("exited", "stopped") for s in states):
-                check_ports()
-                pod("start", data["class"], data["web"])
+            if initial and "class" not in data:
+                retry_import(folder, data, progress)
             else:
-                require(states == ["running", "running"], "Only part of the classroom is running. Check with the owner.")
-            verify_ready(data, folder, first=initial)
-            if initial:
-                pending.rename(state)
-            return data
-        require(not any(x.name != "lock" for x in folder.iterdir()),
-                "Unfinished setup found. Keep the files and check docs/live-demo.md.")
+                accounts(folder)
+                require(initial or (folder / "classroom.crt").is_file(),
+                        "Keep the original sign-in files and classroom certificate together.")
+                if initial and "web" not in data:
+                    status, = inspect_pair(data, only_class=True)
+                    web = find_service(name + "-web")
+                    if not web:
+                        check_ports()
+                        if status in ("exited", "stopped"):
+                            pod("start", data["class"])
+                        web = prepare_web(name, images["portal"])
+                    data["web"] = web
+                    inspect_pair(data)
+                    save(pending, data)
+                states = inspect_pair(data)
+                progress("Reopening your saved presentation and checking HTTPS…")
+                if all(s in ("exited", "stopped", "created", "configured") for s in states):
+                    check_ports()
+                    pod("start", data["class"], data["web"])
+                else:
+                    require(states == ["running", "running"], "Choose Stop classroom, then open it again.")
+                verify_ready(data, folder, first=initial)
+                if initial:
+                    pending.rename(state)
+                return data
+        else:
+            require(not any(x.name != "lock" for x in folder.iterdir()),
+                    "Unfinished setup found. Keep the files and check docs/live-demo.md.")
         check_ports()
         require(shutil.disk_usage(folder).free >= 2**31, "Free at least 2 GiB for the presentation.")
         progress("Checking the two classroom images…")
@@ -215,7 +287,10 @@ def start(progress=print, folder=DATA):
 
 def stop(folder=DATA):
     with exclusive(folder):
-        verify_host()
-        data = private(folder / "session.json")
+        portable.local_store()
+        state, pending = folder / "session.json", folder / "pending.json"
+        require(state.exists() != pending.exists(), "Check the original presentation records.")
+        data = private(state if state.exists() else pending)
+        require("web" in data, "Open live classroom to retry the unfinished import.")
         inspect_pair(data)
         pod("stop", data["web"], data["class"])

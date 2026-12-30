@@ -86,9 +86,9 @@ def check_details(output, returning):
     return data
 
 
-def install_shortcut():
+def install_shortcut(*, presentation=False):
     """Create one user menu entry. Never replace an existing shortcut or change trust."""
-    script = ROOT / "Start Flask and Lamp.sh"
+    script = ROOT / ("Open Live Classroom.sh" if presentation else "Start Flask and Lamp.sh")
     # Desktop Entry Exec has its own quoting and percent field codes. Refuse
     # ambiguous names instead of relying on a shell to parse them.
     if (not script.is_file() or script.is_symlink() or not str(script).isprintable()
@@ -109,14 +109,21 @@ def install_shortcut():
         info = current.lstat()
         if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o022:
             raise ValueError
-    target = folder / "flask-and-lamp-classroom.desktop"
+    if presentation:
+        target = folder / "flask-and-lamp-rc9-live.desktop"
+        title, comment = "RC9 Live", "Present a local classroom with fictional records"
+        option, terminal = "", "false"
+    else:
+        target = folder / "flask-and-lamp-classroom.desktop"
+        title, comment = "Classroom", "Check and reopen my existing local classroom"
+        option, terminal = " --return", "true"
     content = f"""[Desktop Entry]
 Type=Application
-Name=Flask and Lamp Classroom
-Comment=Check and reopen my existing local classroom
-Exec=/bin/sh "{script}" --return
+Name=Flask and Lamp {title}
+Comment={comment}
+Exec=/bin/sh "{script}"{option}
 Icon=applications-education
-Terminal=true
+Terminal={terminal}
 Categories=Education;
 """.encode()
     with tempfile.NamedTemporaryFile(dir=folder) as pending:

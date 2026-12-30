@@ -13,6 +13,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 
 import live_demo as demo
+import wizard
 
 
 @contextmanager
@@ -68,7 +69,7 @@ def planner(folder):
 
 def present(folder, notify):
     demo.start(notify, folder)
-    users = demo.private(folder / "accounts.json")
+    users = demo.accounts(folder)
     with demo.exclusive(folder), profile(folder) as command, planner(folder) as plan:
         # No account data, sign-in links or tokens on the command line.
         pages = [demo.BASE + "/", plan, (demo.ROOT / "docs/educator-demo.html").as_uri(),
@@ -110,6 +111,8 @@ class Panel:
         self.launch.pack(side="left", padx=(0, 10), ipady=6)
         self.stop = ttk.Button(bar, text="Stop classroom", command=lambda: self.run(True))
         self.stop.pack(side="left", ipady=6)
+        self.shortcut = ttk.Button(bar, text="Add to applications", command=self.add_shortcut)
+        self.shortcut.pack(side="left", padx=(10, 0), ipady=6)
         self.status = label("First setup may take a few minutes. Keep this window open.", 11, True)
         label("Private sign-in details", 13, True)
         label("Pause screen sharing first. Type the selected username and its password. Sign out before switching roles.", 11)
@@ -131,13 +134,27 @@ class Panel:
         self.launch.focus_set()
         root.after(120, self.poll)
 
+    def add_shortcut(self):
+        self.hide()
+        try:
+            wizard.install_shortcut(presentation=True)
+        except (OSError, ValueError):
+            messagebox.showinfo("Live classroom", "Could not add this shortcut. Keep using the original launcher. "
+                               "An existing shortcut will stay unchanged.")
+        else:
+            messagebox.showinfo("Live classroom", "Look for Flask and Lamp RC9 Live in your applications. "
+                               "Keep the extracted folder in place.")
+
     def idle(self):
         self.hide()
         self.users = {}
         self.busy = False
         self.launch.configure(state="normal")
         self.reveal.configure(state="disabled")
-        self.stop.configure(state="normal" if (self.folder / "session.json").exists() else "disabled")
+        ready = (self.folder / "session.json").exists()
+        pending = (self.folder / "pending.json").exists()
+        self.stop.configure(state="normal" if ready or pending else "disabled")
+        self.shortcut.configure(state="normal" if ready else "disabled")
 
     def hide(self, event=None):
         if self.hide_after:
@@ -165,6 +182,7 @@ class Panel:
         self.busy = True
         self.launch.configure(state="disabled")
         self.stop.configure(state="disabled")
+        self.shortcut.configure(state="disabled")
         self.status.configure(text="Stopping the two presentation services…" if stop else "Checking the kit…")
 
         def work():
@@ -192,6 +210,7 @@ class Panel:
                 elif isinstance(msg, dict):
                     self.users = msg
                     self.reveal.configure(state="normal")
+                    self.shortcut.configure(state="normal")
                     self.status.configure(text="Ready. Share just the Firefox window. Press Escape here to hide the password.")
                 else:
                     self.status.configure(text=msg)
