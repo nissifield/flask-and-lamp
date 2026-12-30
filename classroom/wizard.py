@@ -196,29 +196,38 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if session.stage == "done" or time.monotonic() - session.last >= IDLE:
                 return self.respond(410)
-            try:
-                message = session.perform(self.path[1:])
-            except ValueError:
-                return self.respond(409)
-            except (OSError, subprocess.SubprocessError):
-                session.stage = "paused"
-                message = "Setup stopped. Keep existing files and check docs/first-run.md with the owner."
-            session.last = time.monotonic()
-            public = None
-            if session.stage == "ready" and self.path in ("/check", "/blank", "/demo"):
-                try:
-                    public = public_copy(message)
-                except (OSError, ValueError):
-                    session.stage = "paused"
-                    session.return_only = True
-                    message = ("The public certificate could not be matched to this check. "
-                               "Keep your original files and trust settings. Check again before signing in.")
-            payload = dict(stage=session.stage, message=message, idle=IDLE, certificate=public,
-                           portable=session.portable, returning=session.return_only)
-            self.respond(200, json.dumps(payload).encode(), "application/json")
+            response = self.action_response(session)
+            # The server can exit as soon as the final response is unlocked.
+            if session.stage == "done":
+                return self.respond(*response)
         finally:
             session.progress = ""
             session.lock.release()
+        # The browser can act on a complete reply before this thread returns.
+        # Release the completed step before sending the next choice.
+        self.respond(*response)
+
+    def action_response(self, session):
+        try:
+            message = session.perform(self.path[1:])
+        except ValueError:
+            return (409,)
+        except (OSError, subprocess.SubprocessError):
+            session.stage = "paused"
+            message = "Setup stopped. Keep existing files and check docs/first-run.md with the owner."
+        session.last = time.monotonic()
+        public = None
+        if session.stage == "ready" and self.path in ("/check", "/blank", "/demo"):
+            try:
+                public = public_copy(message)
+            except (OSError, ValueError):
+                session.stage = "paused"
+                session.return_only = True
+                message = ("The public certificate could not be matched to this check. "
+                           "Keep your original files and trust settings. Check again before signing in.")
+        payload = dict(stage=session.stage, message=message, idle=IDLE, certificate=public,
+                       portable=session.portable, returning=session.return_only)
+        return 200, json.dumps(payload).encode(), "application/json"
 
 
 def serve(server):

@@ -227,6 +227,33 @@ class Wizard(unittest.TestCase):
         self.assertEqual([item.args for item in self.run_setup.call_args_list][-2:],
                          [("classroom/portable.py", "load"), ("classroom/start.py", "--create", "blank")])
 
+    def test_next_step_after_completed_reply(self):
+        # The browser can read the entire response before its handler returns.
+        # Keep that thread alive while the next authorised choice arrives.
+        self.session.portable = True
+        respond = wizard.Handler.respond
+        release = threading.Event()
+        sent = {path: threading.Event() for path in ("/check", "/demo")}
+
+        def slow_return(handler, *args):
+            respond(handler, *args)
+            if handler.path in sent:
+                sent[handler.path].set()
+                release.wait(5)
+
+        with patch.object(wizard.Handler, "respond", slow_return):
+            try:
+                self.assertEqual(self.request("check"), "choose")
+                self.assertTrue(sent["/check"].wait(2))
+                self.request("demo", 409)
+                self.assertTrue(sent["/demo"].wait(2))
+                self.assertEqual(self.request("blank"), "ready")
+                self.request("blank", 409)
+            finally:
+                release.set()
+        creates = [call for call in self.run_setup.call_args_list if "--create" in call.args]
+        self.assertEqual([item.args for item in creates], [("classroom/start.py", "--create", "blank")])
+
     def test_corrupt_source_never_offers_install(self):
         self.session.portable = True
         self.run_setup.return_value = subprocess.CompletedProcess([], 1, "Kit check failed")
