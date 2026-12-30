@@ -17,6 +17,19 @@ ROOT = Path(__file__).resolve().parents[1]
 CLI = (sys.executable, "-B", ROOT / "classroom/family_restore.py")
 HOST = "127.0.0.43"
 
+# Read the disposable database without starting Kolibri management commands.
+# Return only a per-run comparison value, never the stored identifiers.
+IDENTITY = """
+from hashlib import sha256
+from pathlib import Path
+import sqlite3, sys
+with sqlite3.connect('file:/kolibri/db.sqlite3?mode=ro', uri=True) as db:
+    rows = db.execute('SELECT id, current FROM morango_instanceidmodel').fetchall()
+assert len(rows) == 1 and rows[0][1] == 1, 'Expected one current instance in a fresh classroom'
+node = Path('/kolibri/.node_id').read_bytes()
+print(sha256(sys.argv[1].encode() + node + rows[0][0].encode()).hexdigest())
+"""
+
 
 def release_test_agents(home):
     # Free the test keyrings’ file watchers before Podman starts its DNS service.
@@ -27,6 +40,7 @@ def release_test_agents(home):
 
 def rehearse(home, source):
     os.umask(0o077)
+    nonce = secrets.token_hex(16)
     target = source + "-trial"
     work = home / "project"
     work.mkdir()
@@ -66,6 +80,12 @@ networks:
             return subprocess.run(cmd, cwd=work, env=env, check=True, stdout=subprocess.PIPE).stdout
 
         provider = ["podman-compose", "-p", project]
+
+        def identity():
+            value = invoke(*provider, "exec", "-T", "kolibri", "python", "-IB", "-c", IDENTITY, nonce).strip()
+            assert len(value) == 64
+            return value
+
         try:
             if project == target:
                 use_keyring(home, "custodian")
@@ -85,6 +105,10 @@ networks:
                 compare_planner(stage / "planner/plan.json", home / "profiles/original-week.txt")
                 release_test_agents(home)
             invoke(*provider, "up", "-d", "--wait", "--wait-timeout", "180")
+            if project == source:
+                original_identity = identity()
+            else:
+                assert identity() == original_identity, "Restored classroom identity changed"
             verify = (sys.executable, "-B", "classroom/certificate.py", "--project", project,
                       "--host", HOST, "--output", str(ca))
             invoke(*verify)
@@ -116,6 +140,13 @@ networks:
                        "assert all(r.split()[1]!='00000000' for r in open('/proc/net/route').readlines()[1:])")
                 browser_test(accounts, revisit=True, base=f"https://{HOST}:8080", env=private_browser)
                 print("Restored learner reopened the completed activity and downloaded book", flush=True)
+            assert identity() == original_identity, "Classroom identity changed during setup or sign-in"
+            # Exercise the guided setup's state check only on this disposable project.
+            invoke(sys.executable, "-B", "-c",
+                   "import sys; sys.path.insert(0, 'classroom'); import start; "
+                   "start.COMPOSE = tuple(sys.argv[1:]); "
+                   "assert start.classroom_state(True) == 'LAMP_READY'", *provider)
+            assert identity() == original_identity, "Status check changed the current classroom instance"
             browser_test(accounts, coach=project == target, base=f"https://{HOST}:8080",
                          env=private_browser, score=50)
             print("HTTPS browser and saved issuer checks passed", flush=True)
@@ -126,6 +157,7 @@ networks:
                 invoke("timeout", "180s", *provider, "start", "--wait")
                 invoke(*verify)
                 assert ca.read_bytes() == issuer
+                assert identity() == original_identity, "Restart changed the current classroom instance"
                 print("Both services ready after restart with the original issuer", flush=True)
         finally:
             invoke(*provider, "down")

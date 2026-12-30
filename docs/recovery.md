@@ -205,7 +205,11 @@ Switching to replacement hardware is a separate owner decision. Review existing 
 
 Run `python3 -B tests/family_status.py` for the read-only checks and `python3 -B tests/family_restore.py` for an isolated Podman and GnuPG rehearsal. The latter uses a fictional database and test certificate material.
 
-For an optional full rehearsal, run `python3 -B tests/family_https_restore.py` on a supported Linux test host with Podman Compose, the pinned images, Git, GnuPG, OpenSSL, NSS `certutil` and Playwright Chromium. Reserve ports 8080 and 8081 on 127.0.0.43. The test downloads the starter books for a disposable classroom. It uses a temporary browser profile, records a fictional learner result and checks the recovered coach view with the original certificate and an isolated Kolibri network. The trial covers a new project on the same host. An independent parent and replacement hardware still need their own rehearsals.
+For an optional full rehearsal, run `python3 -B tests/family_https_restore.py` on a supported Linux test host with Podman Compose, the pinned images, Git, GnuPG, OpenSSL, NSS `certutil` and Playwright Chromium. Reserve ports 8080 and 8081 on 127.0.0.43.
+
+The test downloads the starter books for a disposable classroom. It uses a temporary browser profile, records a fictional learner result and checks the recovered coach view with the original certificate and an isolated Kolibri network. It compares the saved classroom identity before and after setup, a status check, restart and recovery. Keep the identity private.
+
+This rehearsal uses a fresh project on the same host. It cannot establish whether an older classroom will synchronise with other devices. An independent parent and replacement hardware still need their own trials.
 
 ## What to keep
 
