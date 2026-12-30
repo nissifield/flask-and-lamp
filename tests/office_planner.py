@@ -37,7 +37,7 @@ def check_reader(path, current):
         raise AssertionError("Invalid office details accepted")
 
 
-def exercise(page, home):
+def exercise(page, home, edited=None):
     path = Path(home) / ".local/share/flask-and-lamp/parent/plan.json"
     path.parent.mkdir(mode=0o700, parents=True)
     path.write_text(json.dumps(household()))
@@ -81,6 +81,9 @@ def exercise(page, home):
             file = event.value
             assert file.suggested_filename == "blank." + suffix
             versions[suffix] = file.path().read_bytes()
+            if edited is not None:
+                assert versions[suffix] != edited[suffix]
+                versions[suffix] = edited[suffix]
 
         choose(b"Invalid", "docx")
         expect(state).to_contain_text("Choose another")
@@ -158,7 +161,8 @@ def exercise(page, home):
             expect(page.locator("#work-message")).to_have_text("Saved Try " + str(i))
             saved = records()
             assert len(saved) == i + 1 and saved[0] == first
-            assert saved[-1]["office"]["format"] == suffix and saved[-1]["status"] == "Attempted"
+            assert saved[-1]["office"] == {"format": suffix, "sha256": sha256(versions[suffix]).hexdigest()}
+            assert saved[-1]["status"] == "Attempted"
             assert not saved[-1]["note"] and saved[-1]["score"] is None
 
         page.select_option("#work-kind", "Reviewer comment")
@@ -191,6 +195,7 @@ def exercise(page, home):
         text = event.value.path().read_text()
         assert "Try 2" in text and "Office file" in text
         private = ["Try 1", "Casey", "Private location", "do-not-share", "sha256", "Reviewer feedback", "Adult note",
+                   "River edit", "Garden edit", "Presenter only", "Bridge study",
                    *(x["office"]["sha256"] for x in saved)]
         for secret in private:
             assert secret not in text
@@ -234,13 +239,17 @@ def exercise(page, home):
     assert not errors and all(url.startswith("file:") for url in outside), (errors, len(outside))
 
 
-if __name__ == "__main__":
+def run(edited=None):
     engine = os.environ.get("LAMP_BROWSER", "chromium")
     with sync_playwright() as pw:
         browser = getattr(pw, engine).launch()
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, HOME=directory):
             page = browser.new_page(viewport={"width": 320, "height": 740})
             page.set_default_timeout(5000)
-            exercise(page, directory)
+            exercise(page, directory, edited)
         browser.close()
     print("Office files, version checks, repeated attempts and selective handoff passed")
+
+
+if __name__ == "__main__":
+    run()
