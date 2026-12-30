@@ -1746,7 +1746,10 @@ function previewPractice() {
   const unique = new Set(person.goals.map(g => workKey(g.task)));
   const before = unique.size;
   for (const task of tasks) unique.add(workKey(task));
-  const problem = !tasks.length ? 'Choose Practise to add a milestone.' :
+  const noPractice = preview.childElementCount ?
+    'Review only. These choices are temporary. No milestones or activities will change.' :
+    'Choose Practise to add a milestone.';
+  const problem = !tasks.length ? noPractice :
     tasks.includes('') ? 'Enter a milestone for each practice item.' :
     unique.size !== before + tasks.length ? 'Choose distinct wording for each new milestone or use the existing goal.' :
     person.goals.length + tasks.length > milestoneLimit ? 'Too many milestones for this teaching year.' :
@@ -2312,6 +2315,7 @@ function refreshWeekViews(person, period) {
 function showGoals(person) {
   showPeriod(person);
   previewTerm();
+  learningWeek.currentMilestones(earlierPeriod ? null : person);
   const period = learningPeriod(person);
   const goals = period?.goals || [];
   refreshWeekViews(person, period);

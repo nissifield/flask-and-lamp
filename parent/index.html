@@ -52,11 +52,18 @@
 <option value="blank">Empty week</option>
 <option value="repeat">Repeat this routine without completion marks</option>
 <option value="carry">Carry unfinished flexible activities forward</option>
+<option id="teach-current" value="milestones" disabled hidden>Current milestones</option>
 </select></label>
-<p id="teach-keep-week" hidden>Choose days for the new practice. Your saved week keeps its activities, teaching times and review day.</p>
+<p id="teach-keep-week" hidden>Choose days for the new activities. Your saved week keeps its activities, teaching times and review day.</p>
 <p id="teach-new-week">New weeks replace this working sheet. Save a copy first. Milestones and reviews in profiles stay unchanged. Fixed events never move automatically.</p>
+<fieldset id="teach-milestones" class="private-note" hidden disabled>
+<legend id="teach-for"></legend>
+<p>Choose unfinished milestones from the current year. Titles appear on this learner’s sheet. Check the wording before sharing.</p>
+<label>Minutes per activity<input id="teach-duration" type="number" min="1" max="480" required value="20"></label>
+<div id="teach-choices"></div>
+</fieldset>
 <fieldset id="teach-practice" class="private-note" hidden disabled>
-<legend>Schedule new practice</legend>
+<legend id="teach-schedule">Schedule new practice</legend>
 <p>Choose a day for each activity up to its review date. If you remove a day, check the suggested dates again. Separate materials with commas. These details go on the learner’s sheet after saving.</p>
 <div id="teach-slots"></div>
 </fieldset>
@@ -377,6 +384,7 @@
 <p id="goal-spaces"></p>
 <p id="progress-note" role="status"></p>
 <p id="progress-review" hidden></p>
+<button type="button" id="teach-from-goals" hidden>Plan from current milestones</button>
 <details id="period-report" hidden>
 <summary>Dated progress report</summary>
 <p id="report-context"></p>

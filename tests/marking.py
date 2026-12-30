@@ -221,6 +221,9 @@ def exercise(page, home, apply_week):
         for i, action in enumerate(("Keep", "Practise", "Defer", "Drop")):
             actions.nth(i).select_option(action)
             expect(summary).to_contain_text(action)
+            if i == 0:
+                expect(page.locator("#practice-message")).to_contain_text("Review only")
+                expect(save).to_be_disabled()
         for secret in ("Private drawer", "Archived work", "Sibling model", "Paper reply", "New challenge"):
             expect(summary).not_to_contain_text(secret)
         page.once("dialog", lambda dialog: dialog.dismiss())
@@ -518,9 +521,109 @@ def saved_week(page, home, full):
         server.wait()
 
 
+def current_goals(page, home):
+    """Plan two same-title milestones around a saved family week."""
+    original = sample("Compare lengths")
+    first, second = original["people"][0]["goals"]
+    first["target"] = "2028-04-01"
+    second.update(task=first["task"], target="2028-04-04")
+    original["people"][0]["goals"] += [
+        dict(task="Done already", target="2028-04-03", stage="Complete"),
+        dict(task="Earlier review", target="2028-03-31", stage="Planned")]
+    original["week"]["windows"] = {"3": "Afternoon"}
+    path = Path(home) / ".local/share/flask-and-lamp/parent/plan.json"
+    path.parent.mkdir(parents=True, mode=0o700)
+    path.write_text(json.dumps(validate(original)))
+    path.chmod(0o600)
+    server, link = start()
+    try:
+        page.goto(link)
+        page.select_option("#jump-to", "work-ref")
+        page.press("#planner-jump button", "Enter")
+        page.fill("#work-note", "Private draft")
+        page.press("#teach-from-goals", "Enter")
+        expect(page.locator("#teach-start")).to_be_focused()
+        expect(page.locator("#teach-for")).to_contain_text("Ari")
+        choices = page.locator("#teach-choices")
+        expect(choices.locator("input")).to_have_count(3)
+        expect(choices.locator("input:checked")).to_have_count(0)
+        expect(choices).not_to_contain_text("Done already")
+        submit = page.get_by_role("button", name="Preview week", exact=True)
+        apply = page.locator("#teach-apply")
+        preview = page.locator("#teach-preview")
+        submit.press("Enter")
+        expect(apply).to_be_hidden()
+        for check in choices.locator("input").all():
+            check.press("Space")
+        slots = page.locator("#teach-slots fieldset")
+        expect(slots.first).to_contain_text("on or before 2028-03-31")
+        submit.press("Enter")
+        expect(apply).to_be_hidden()
+        choices.locator("input").first.uncheck()
+        expect(slots.first.locator("option")).to_have_count(1)
+        expect(slots.last.locator("option")).to_have_count(3)
+        slots.last.locator("select").select_option("3")
+        slots.last.get_by_label("Start time").fill("10:00")
+        submit.press("Enter")
+        expect(preview).to_contain_text("outside the teaching window")
+        slots.last.get_by_label("Start time").fill("13:00")
+        expect(apply).to_be_hidden()
+        submit.press("Enter")
+        expect(preview).to_be_focused()
+        expect(preview).not_to_contain_text("outside the teaching window")
+        expect(preview).to_contain_text("Afternoon only")
+        for text in ("Lou", "Count books", "Sibling model", "Private", "Archived work"):
+            expect(preview).not_to_contain_text(text)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.keyboard.press("Tab")
+        expect(apply).to_be_focused()
+        expect(apply).to_have_text("Add activities to saved week")
+        page.once("dialog", lambda dialog: dialog.dismiss())
+        apply.press("Enter")
+        assert json.loads(path.read_text()) == original
+        page.once("dialog", lambda dialog: dialog.accept())
+        apply.press("Enter")
+        expect(page.locator("#teach-note")).to_contain_text("Week saved")
+        expect(page.locator("#teach-person")).to_have_value("Ari")
+        expect(page.locator("#work-note")).to_have_value("Private draft")
+        saved = json.loads(path.read_text())
+        added = saved["week"]["tasks"][-2:]
+        del saved["week"]["tasks"][-2:]
+        assert saved == original
+        activity = dict(name="Ari", task="Compare lengths", day=0, minutes=20, mode="Adult help",
+                        material="", done=False, optional=False)
+        assert added == [activity, dict(activity, day=3, at="13:00")]
+        page.press("#teach-undo", "Enter")
+        expect(page.locator("#teach-note")).to_contain_text("Last change undone")
+        assert json.loads(path.read_text()) == original
+        page.press("#teach-setup summary", "Enter")
+        page.select_option("#teach-template", "milestones")
+        page.fill("#teach-start", "2028-03-28")
+        choices.locator("input").first.check()
+        submit.press("Enter")
+        expect(apply).to_have_text("Replace family week")
+        expect(preview).not_to_contain_text("Count books")
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.select_option("#period-view", "2027-01-01")
+        expect(preview).to_be_empty()
+        expect(choices).to_be_empty()
+        expect(apply).to_be_hidden()
+        expect(page.locator("#teach-from-goals")).to_be_hidden()
+        assert json.loads(path.read_text()) == original
+        page.press("#logout", "Enter")
+    finally:
+        server.terminate()
+        server.wait()
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw[os.getenv("LAMP_BROWSER", "chromium")].launch()
+        with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, HOME=home):
+            page = browser.new_page(viewport={"width": 320, "height": 740})
+            page.set_default_timeout(4500)
+            current_goals(page, home)
+            page.context.close()
         for apply_week in (False, True):
             with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, HOME=home):
                 page = browser.new_page(viewport={"width": 320, "height": 740})
