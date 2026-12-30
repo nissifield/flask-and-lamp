@@ -116,10 +116,13 @@ def browser_test(accounts, coach=False, *, base=BASE, env=None, score=100, revis
                 expect(canvas).to_be_visible(timeout=15000)
                 expect(canvas).to_be_in_viewport(timeout=15000)
             if not revisit:
-                # Leave the fictional learner partway through the book for recovery.
-                reader.hover()
-                page.mouse.wheel(0, 1250)
-                expect(reader.locator("#pdf-page-8 canvas")).to_be_in_viewport(timeout=15000)
+                # Leave the fictional learner halfway through this 18-page book.
+                # Scale varies with the reader. Wait for layout before scrolling.
+                page.wait_for_load_state("networkidle")
+                reader.evaluate("el => el.scrollTo(0, (el.scrollHeight - el.clientHeight) / 2)")
+                middle = reader.locator("#pdf-page-9 canvas")
+                expect(middle).to_be_visible(timeout=15000)
+                expect(middle).to_be_in_viewport(timeout=15000)
             # The virtual scroller debounces the final page update by 300 ms.
             page.wait_for_timeout(1000)
             page.wait_for_load_state("networkidle")
