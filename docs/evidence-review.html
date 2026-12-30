@@ -630,6 +630,14 @@ function forgetTransfer() {
   by('adultPick').hidden = true;
   by('adultUse').disabled = true;
 }
+function checkTransferLearner() {
+  // The first link can still be in an unfinished form. Even the picker reveals titles and dates.
+  const owner = link?.learnerId || child.samples.find(s=>s.link?.learnerId)?.link.learnerId;
+  if (!owner || !transfer.learnerId || owner === transfer.learnerId) return true;
+  forgetTransfer();
+  by('adultMessage').textContent = 'This file belongs to a different planner learner. Your form and saved work are unchanged. Check the file and current learner before trying again.';
+  return false;
+}
 function previewTransfer() {
   const r = transfer?.records[by('adultRecord').value];
   by('adultUse').textContent = 'Review in form';
@@ -637,12 +645,7 @@ function previewTransfer() {
   preview.replaceChildren();
   by('adultMessage').textContent = '';
   by('adultUse').disabled = true;
-  if (!r) return;
-  const owner = child.samples.find(s=>s.link?.learnerId)?.link.learnerId;
-  if (owner && transfer.learnerId && owner!==transfer.learnerId) {
-    by('adultMessage').textContent = 'This file belongs to a different planner learner. Switch learner or start a separate workspace.';
-    return;
-  }
+  if (!r || !checkTransferLearner()) return;
   const existing = child.samples.find(s=>s.link?.id===r.id);
   const related = child.samples.find(s=>s.link?.activityId===r.activityId);
   preview.append(node('strong', transfer.learner+' → '+child.label),
@@ -676,6 +679,7 @@ by('adultFile').onchange = async () => {
     const text = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
     if (token!==transferToken) return;
     transfer = parseTransfer(text);
+    if (!checkTransferLearner()) return;
     const picker = by('adultRecord');
     picker.add(new Option('Choose a record',''));
     transfer.records.forEach((r,i)=>picker.add(new Option(

@@ -276,8 +276,14 @@ def office_transfer(page, path, engine):
     assert download(page)["samples"] == saved["samples"]
     page.press("#adult summary", "Enter")
     choose(record, dict(transfer, learnerId="OtherSibling01"))
-    page.select_option("#adultRecord", "0")
     expect(page.locator("#adultMessage")).to_contain_text("different planner learner")
+    expect(page.locator("#adultRecord option")).to_have_count(0)
+    expect(page.locator("#adultUse")).to_be_disabled()
+    # Removing the last linked sample must not resurrect a rejected Office transfer.
+    page.once("dialog", lambda d: d.accept())
+    page.locator("#cards article").last.get_by_role("button", name="Remove").click()
+    expect(page.locator("#adultPick")).to_be_hidden()
+    expect(page.locator("#adultPreview")).to_be_empty()
     expect(page.locator("#adultUse")).to_be_disabled()
     page.close()
 
