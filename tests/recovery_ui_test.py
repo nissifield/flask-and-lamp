@@ -173,7 +173,10 @@ class Recovery(unittest.TestCase):
     def test_rc911_desktop_backup(self):
         self.round_trip("LAMP_READY", "052fa1d411307a9ed02bfcecdd3d542bedc7ee77")
 
-    def round_trip(self, classroom, earlier=None):
+    def test_interrupted_after_record_copy(self):
+        self.round_trip("LAMP_EMPTY", interrupt=True)
+
+    def round_trip(self, classroom, earlier=None, interrupt=False):
         actions.portable.local_store()
         self.assertFalse(actions.preflight.custom_config())
         keydrive = tempfile.TemporaryDirectory(dir="/dev/shm")
@@ -270,6 +273,7 @@ class Recovery(unittest.TestCase):
                 protected.write_bytes(data + b"changed")
                 with self.assertRaises(ValueError):
                     run("restore", folder, key)
+                self.assertFalse(actions.family.restore_pending())
                 protected.write_bytes(data)
                 with self.assertRaises(actions.Notice):
                     run("restore", folder, key)
@@ -278,7 +282,21 @@ class Recovery(unittest.TestCase):
                 stop.assert_not_called()
                 os.environ["HOME"] = str(self.home / "replacement")
                 state.return_value = "missing"
+                if interrupt:
+                    with patch.object(actions.portable, "load", side_effect=OSError("interrupted")), self.assertRaises(OSError):
+                        run("restore", folder, key)
+                    self.assertTrue(actions.family.restore_pending())
+                    restored = actions.certificate.default_output()
+                    self.assertEqual(restored.read_bytes(), issuer)
+                    self.assertEqual((restored.parent / "parent/plan.json").read_bytes(), original)
+                    with self.assertRaisesRegex(actions.Notice, "restore did not finish"):
+                        run("restore", folder, key)
+                    self.assertIn("three encrypted", run("verify", folder, key))
+                    self.assertTrue(actions.family.restore_pending())
+                    remember.assert_not_called()
+                    return
                 report = run("restore", folder, key)
+                self.assertFalse(actions.family.restore_pending())
                 self.assertIn("Restored", report)
                 if earlier:
                     self.assertIn("Backup from " + actions.family_restore.EARLIER_DESKTOP[earlier], report)

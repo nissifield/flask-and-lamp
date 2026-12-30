@@ -24,6 +24,11 @@ CHANGED = ("The original classroom could not be confirmed. Keep its records and 
            "original installation. Do not replace the classroom or its certificate.")
 
 
+RESTORE_WARNING = ("A restore did not finish. Keep this computer private and both backup folders intact. "
+                   "Choose Check backup to verify the copies. Use a fresh, isolated computer for another attempt. "
+                   "Do not delete or replace the partial records.")
+
+
 def record_path():
     return certificate.default_output().with_name("desktop.json")
 
@@ -32,8 +37,17 @@ def pending_path():
     return record_path().with_name("desktop-setup.json")
 
 
+def restore_path():
+    return record_path().with_name("desktop-restore.pending")
+
+
+def restore_pending():
+    # A damaged marker or a dangling link must still block adoption.
+    return os.path.lexists(restore_path())
+
+
 def has_records():
-    return any(os.path.lexists(p) for p in (record_path(), pending_path(), certificate.default_output(),
+    return any(os.path.lexists(p) for p in (record_path(), pending_path(), restore_path(), certificate.default_output(),
                                             preflight.account_file(), record_path().parent / "parent/plan.json"))
 
 
@@ -128,6 +142,7 @@ def current(kit):
 
 def state():
     """Only 'missing' permits a fresh install. Reading status never creates a household."""
+    require(not restore_pending(), RESTORE_WARNING)
     kit = verified_kit()
     if os.path.lexists(record_path()):
         _, states = current(kit)
@@ -209,6 +224,7 @@ def open_pair(kit, ids, states, notify):
 def start(notify=print, *, existing=False, locked=False):
     """Only an explicit new family choice may create a blank classroom."""
     with nullcontext() if locked else exclusive():
+        require(not restore_pending(), RESTORE_WARNING)
         notify("Checking the installation and saved classroom…")
         kit = verified_kit()
         saved = os.path.lexists(record_path())

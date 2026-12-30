@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 import backup
+import desktop_import
 import certificate
 import desktop_family as family
 import family_restore
@@ -147,6 +148,7 @@ def save(copies, recovery, gib, phrase, notify):
 
 
 def clean_target():
+    need(not family.restore_pending(), family.RESTORE_WARNING)
     need(family.state() == "missing" and not os.path.lexists(family.record_path().parent / "parent")
          and not preflight.main([], assisted=True),
          "Restore requires a fresh computer with empty family storage and free classroom ports. "
@@ -204,6 +206,7 @@ def check_set(copies, recovery, gib, restore, notify, *, earlier_kit=None):
                          project=certificate.PROJECT, same_as=None)
         notify("Checking the database, original certificate and planner with your key…")
         need(family_restore.check_or_stage(args, folder, confirmed=True,
+                                          before_import=desktop_import.begin if restore else None,
                                           earlier_desktop=earlier_desktop,
                                           replacement_check=clean_target if restore else None) == 0,
              "Recovery incomplete. Keep your original files and any partial volumes isolated.")
@@ -218,7 +221,9 @@ def check_set(copies, recovery, gib, restore, notify, *, earlier_kit=None):
     notify("Opening the restored classroom and verifying both HTTPS addresses…")
     portable.load()
     certificate.run(*start.COMPOSE, "up", "-d", "--wait", "--wait-timeout", "180", timeout=1200)
-    return notice + finish_restore()
+    result = finish_restore()
+    desktop_import.complete()
+    return notice + result
 
 
 def finish_restore():

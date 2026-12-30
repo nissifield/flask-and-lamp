@@ -24,6 +24,8 @@ EXAMPLE_HELP = ("Fictional example · Pause sharing before showing a password. I
 
 
 def perform(action, notify):
+    if action in ("new", "retry", "open", "backup", "repair", "planner"):
+        demo.require(not family.restore_pending(), family.RESTORE_WARNING)
     if action in ("backup", "restore", "update"):
         family.verified_kit()
         subprocess.run([sys.executable, "-E", "-s", "-B", str(family.ROOT / "classroom/recovery_ui.py"), action],
@@ -104,7 +106,7 @@ class Window(Gtk.Window):
         self.add(view)
         panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=9, margin=20)
         view.add(panel)
-        panel.add(label("FLASK AND LAMP     /     RC9.1.1", title=True))
+        panel.add(label("FLASK AND LAMP     /     RC9.2", title=True))
         self.status = label(GUIDANCE)
         self.status.get_accessible().set_role(Atk.Role.STATUSBAR)
         self.status.set_can_focus(True)
@@ -188,6 +190,15 @@ class Window(Gtk.Window):
         for action in ("stop", "planner", "backup"):
             self.actions[action].set_sensitive(saved)
         self.actions["restore"].set_sensitive(not known)
+        interrupted = family.restore_pending()
+        self.actions["restore"].set_label("Check backup" if interrupted else "Restore my classroom")
+        if interrupted:
+            self.status.set_text(family.RESTORE_WARNING)
+            self.actions["restore"].set_sensitive(True)
+            for action in ("new", "retry", "open", "backup", "repair", "planner"):
+                self.actions[action].set_sensitive(False)
+            self.actions["open"].hide()
+            self.actions["retry"].hide()
         example = os.path.lexists(EXAMPLE / "session.json")
         self.actions["example"].set_label("Reopen fictional example" if example else "Try a fictional example")
         self.actions["stop-example"].set_sensitive(example or os.path.lexists(EXAMPLE / "pending.json"))

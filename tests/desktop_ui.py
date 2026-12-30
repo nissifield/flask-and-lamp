@@ -45,6 +45,21 @@ class DesktopTest(unittest.TestCase):
             self.assertLessEqual(height, bounds.height)
             self.assertEqual(w.get_child().get_policy()[1], self.d.Gtk.PolicyType.AUTOMATIC)
 
+    def test_partial_import_protects_target_on_reopen(self):
+        family = self.d.family
+        with family.exclusive():
+            family.restore_path().touch()
+        window = self.d.Window()
+        self.addCleanup(window.destroy)
+        self.assertIn("restore did not finish", window.status.get_text())
+        self.assertTrue(window.actions["restore"].get_sensitive())
+        self.assertEqual(window.actions["restore"].get_label(), "Check backup")
+        for action in ("new", "retry", "open", "repair", "planner", "backup"):
+            self.assertFalse(window.actions[action].get_sensitive())
+            with self.assertRaisesRegex(ValueError, "restore did not finish"):
+                self.d.perform(action, print)
+        self.assertTrue(family.restore_path().is_file())
+
     def test_blank_and_return_options(self):
         w = self.window
         self.assertTrue(w.actions["new"].get_visible())
@@ -115,7 +130,7 @@ class DesktopTest(unittest.TestCase):
     def test_example_keeps_local_worksheet_and_feedback_links(self):
         pages = self.d.browser.example_pages(self.home)
         source = (self.home / "educator-demo.html").read_text()
-        self.assertIn("Mention RC9.1.1", source)
+        self.assertIn("Mention RC9.2", source)
         for name in ("guides/feedback", "victoria-plan", "state-review", "evidence-review"):
             path = name + ".html"
             self.assertIn(path, source)
