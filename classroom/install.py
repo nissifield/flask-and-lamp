@@ -61,7 +61,7 @@ def manage(*args, stdin=None):
     return execute(*MANAGE, *args, stdin=stdin)
 
 
-def copy_resources(work):
+def copy_resources(work, execute=execute):
     # podman-compose has no cp command. Both providers support binary stdin with -T.
     data = io.BytesIO()
     with tarfile.open(fileobj=data, mode="w") as archive:
@@ -87,6 +87,21 @@ def save_accounts(credentials, passwords):
             os.close(directory)
 
 
+def import_local(execute, manage):
+    """Install the bundled activities and quiz without fetching any books."""
+    work = execute("mktemp", "-d", "/tmp/lamp.XXXXXXXX")
+    try:
+        copy_resources(work, execute)
+        execute("python", work + "/scripts/resources.py", work + "/portal", work + "/input")
+        channel = execute("python", work + "/scripts/channel.py", work + "/input", work + "/stage")
+        manage("importchannel", "disk", channel, work + "/stage")
+        manage("importcontent", "--fail-on-error", "disk", channel, work + "/stage")
+    finally:
+        if work.startswith("/tmp/lamp.") and "/" not in work[5:]:
+            execute("rm", "-r", "--", work)
+    return channel
+
+
 def install(destination):
     provision = (HERE / "provision.py").read_text()
     manage("shell", stdin=provision + "\ncheck_empty()\n")
@@ -95,16 +110,7 @@ def install(destination):
     if credentials.exists() or credentials.is_symlink():
         raise FileExistsError(f"Refusing to replace {credentials}")
 
-    work = execute("mktemp", "-d", "/tmp/lamp.XXXXXXXX")
-    try:
-        copy_resources(work)
-        execute("python", work + "/scripts/resources.py", work + "/portal", work + "/input")
-        channel = execute("python", work + "/scripts/channel.py", work + "/input", work + "/stage")
-        manage("importchannel", "disk", channel, work + "/stage")
-        manage("importcontent", "--fail-on-error", "disk", channel, work + "/stage")
-    finally:
-        if work.startswith("/tmp/lamp.") and "/" not in work[5:]:
-            execute("rm", "-r", "--", work)
+    channel = import_local(execute, manage)
     manage("importchannel", "network", BOOKS)
     manage("importcontent", "--fail-on-error", "--node_ids", ",".join(READINGS), "network", BOOKS)
     passwords = {user: secrets.token_urlsafe(15) for user in ("admin", "parent", "learner")}
