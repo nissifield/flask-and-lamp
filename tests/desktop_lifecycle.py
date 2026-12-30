@@ -2,6 +2,7 @@
 import copy
 import json
 import os
+import socket
 from pathlib import Path
 import subprocess
 import sys
@@ -11,6 +12,30 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "classroom"))
 import desktop_family as family
+
+
+class ReturnPorts(unittest.TestCase):
+    def test_reuse_after_close_but_refuse_an_active_listener(self):
+        with socket.socket() as listener:
+            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            listener.bind(("127.0.0.1", 0))
+            port = listener.getsockname()[1]
+            listener.listen(1)
+            self.assertFalse(family.port_available(port))
+            with socket.create_connection(listener.getsockname(), timeout=2) as client:
+                connection, _ = listener.accept()
+                connection.close()
+                self.assertEqual(client.recv(1), b"")
+        self.assertTrue(family.port_available(port))
+
+    def test_retry_brief_shutdown_and_refuse_continuing_conflict(self):
+        with patch.object(family.time, "sleep") as pause, \
+                patch.object(family, "port_available", side_effect=[False, True, True]):
+            family.wait_for_ports()
+            pause.assert_called_once()
+        with patch.object(family.time, "sleep"), patch.object(family, "port_available", return_value=False):
+            with self.assertRaisesRegex(ValueError, "busy"):
+                family.wait_for_ports()
 
 
 class Household(unittest.TestCase):
@@ -30,7 +55,7 @@ class Household(unittest.TestCase):
         self.replace(family, "verified_kit", return_value=self.kit)
         self.replace(family, "issuer", return_value="4" * 64)
         self.replace(family.certificate, "run")
-        self.replace(family.preflight, "free", return_value=True)
+        self.replace(family, "wait_for_ports")
         self.replace(family.subprocess, "run", return_value=subprocess.CompletedProcess([], 1))
         self.replace(family.wizard, "public_copy")
         details = dict(classroom="configured", recovery=None, gpg=None, message="Verified")
@@ -125,7 +150,7 @@ class Household(unittest.TestCase):
     def test_busy_port_fails_before_any_start(self):
         self.install()
         family.stop()
-        family.preflight.free.return_value = False
+        family.wait_for_ports.side_effect = ValueError("busy")
         with self.assertRaisesRegex(ValueError, "busy"):
             family.start(notify=lambda _: None)
         self.assertEqual(family.state(), "stopped")

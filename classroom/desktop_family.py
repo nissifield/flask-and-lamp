@@ -4,8 +4,10 @@ import fcntl
 import hashlib
 import json
 import os
+import socket
 import stat
 import subprocess
+import time
 
 import certificate
 from live_demo import pod, private, require, save
@@ -167,13 +169,34 @@ def ensure_plan():
                 save(path, {"people": [], "lists": []})
 
 
+def port_available(port):
+    # Recently closed HTTPS connections can remain in TIME_WAIT. A real
+    # listener still prevents listen(), even if both sockets allow reuse.
+    with socket.socket() as probe:
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind(("127.0.0.1", port))
+            probe.listen(1)
+        except OSError:
+            return False
+        return True
+
+
+def wait_for_ports():
+    for attempt in range(11):
+        if all(port_available(port) for port in (8080, 8081)):
+            return
+        if attempt < 10:
+            time.sleep(0.2)
+    raise ValueError("The local classroom address is busy. Close the other server and try again.")
+
+
 def open_pair(kit, ids, states, notify):
     require(all(status in STOPPED or status == "running" for status in states), CHANGED)
     if states != ["running", "running"]:
         notify("Starting the saved classroom. This may take a few minutes…")
         if states[1] != "running":
-            require(all(preflight.free(port) for port in (8080, 8081)),
-                    "The local classroom address is busy. Close the other server and try again.")
+            wait_for_ports()
         for service, status in zip(ids, states, strict=True):
             if status != "running":
                 pod("start", service)
