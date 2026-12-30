@@ -2,6 +2,8 @@
 
 Use the [open issues](https://github.com/nissifield/flask-and-lamp/issues?q=is%3Aissue+is%3Aopen) for current decisions. This guide groups the checks for the development preview. The [RC3 review](release-candidate.md) covers the published prerelease.
 
+[Check the RC4 review copy](rc4-review.md) before using it. Record independent results for the exact revision on [#213](https://github.com/nissifield/flask-and-lamp/issues/213).
+
 ## What to try in the combined build
 
 Check a fresh copy with invented learners. Use the [published downloads](demo/README.md) to demonstrate RC3. Use this checkout to repeat the later checks below.

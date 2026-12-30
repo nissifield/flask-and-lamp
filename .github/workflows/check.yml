@@ -75,6 +75,7 @@ jobs:
       - run: python3 tests/classroom_names.py --podman
       - run: python3 tests/assessment.py
       - run: python3 tests/review_inventory.py
+      - run: python3 -B tests/review_copy_test.py
       - run: python3 tests/rights_register.py
       - run: python3 tests/provider.py
       - run: python3 tests/backup.py
