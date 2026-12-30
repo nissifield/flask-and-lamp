@@ -6,6 +6,8 @@ This optional preview uses fictional accounts and files. It starts a temporary N
 
 **If a window disconnects, stop the trial.** After reconnecting, the editor showed “All changes saved” even though part of one person’s edit was missing in all three formats. For work you need to keep, use a separate copy in your desktop app.
 
+Wait for the terminal to confirm both writers before typing. The guided trial watches both local editor connections. A detected close or error ends the trial for both writers, even if the editor reconnects. Check the terminal for the result. This cannot detect every stalled connection or recover lost work. Start again with a blank file.
+
 ## Prepare the lab once
 
 An administrator needs Linux on AMD64, local rootless Podman with memory and CPU limits, OpenSSL, NSS `certutil`, Python with venv, curl and a working sandboxed Chromium desktop. The automated print check also needs LibreOffice and Poppler's `pdftotext`. The three cached container images total about 4.6 GB on the test machine. Leave extra space for downloads, Chromium and temporary data. The editor and Files containers have 2400 MiB and 1200 MiB limits respectively. Allow additional memory for the browser, proxy and host. These figures describe the test, not a supported hardware minimum.
@@ -89,7 +91,9 @@ This checks file transfers on the pinned server. A live editor handles keystroke
 
 ### Test an interruption during typing
 
-Use the prepared, isolated lab above. Run the normal two-writer check first. After it exits, run this separate test.
+First check the guided trial with `python3 -B tests/workspace_trial.py`. This simulates a connection error or close from either writer, including a quick reconnect. In a separate disposable lab, we stopped just the test editor while both writers were connected. Both windows closed, the file share was revoked and the guest still had no access. This check concerns the end of a trial. It cannot confirm the contents of a saved file.
+
+Use the prepared, isolated lab above. Run the normal two-writer check first. After it exits, run this separate test. It deliberately keeps the editors open after a disconnect to measure the underlying behaviour outside the guided trial.
 
 ```sh
 python3 -B tests/workspace_interruption.py
