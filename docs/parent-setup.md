@@ -8,11 +8,11 @@
 
 1. Keep the project folder on your computer. For a USB kit, have your helper [check the ZIP before extraction and the folder before opening it](portable-kit.md#helper--check-the-copy-before-anyone-opens-it). Never run the classroom from the removable drive.
 2. In Files, open **Start Flask and Lamp.sh** and choose **Run as a program**. If necessary, allow running it in Properties → Permissions. If your desktop opens a text editor instead, open Terminal in the folder and run `sh "Start Flask and Lamp.sh"`. Keep that window open.
-3. If the page did not open, use the private link in the launcher window on this computer. Keep it out of messages and screenshots. Choose **Check this computer**. Read the report on existing services, tools and space. If you see **Temporary trial only**, see [Setup warnings](#setup-warnings) before choosing a classroom.
-4. If you already have a classroom, stop here and [check the return instructions](#come-back-tomorrow). On a new installation choose **Blank classroom** to add your own resources or **Try the demo** for fictional accounts and three books. A Git installation needs internet. The verified USB kit offers Blank only.
-5. Read the summary, then choose **Set up blank classroom** or **Set up demo classroom**. Keep the tab and launcher window open. The page shows the current task and elapsed time. Downloads can take several minutes.
-6. On your first visit, choose **Save public certificate**. [Check the saved copy](first-run.md#trust-this-classroom) in a separate Firefox School profile. Compare the full fingerprint with setup before trusting it. Stop on any warning or mismatch. Keep setup open during this check.
-7. In School, open [https://localhost:8080/](https://localhost:8080/) and bookmark it. If setup opened in a different browser, type the address in School yourself. [Finish privately](assisted-setup.md#finish-privately). For Blank, the first person to finish becomes administrator. For Demo, try a learner quiz, sign out and check the result as a parent.
+3. If the page did not open, use the private link in the launcher window on this computer. Keep it out of messages and screenshots. Choose **Check this computer**. For details, open **Setup report for you or a helper**.
+4. If you already have a classroom, [check the return instructions](#come-back-tomorrow). On a new installation, **Choose your classroom** offers **Blank classroom** for your own resources or **Try the demo** for fictional accounts and three books. A Git installation needs internet. The verified USB kit offers Blank only.
+5. Check the choice and any warning beside the setup button. **Temporary trial only** means [guided recovery is unavailable](#setup-warnings). Choose **Set up blank classroom** or **Set up demo classroom**. Keep the tab and launcher window open. Downloads can take several minutes.
+6. When the classroom is ready, choose **Save public certificate**. [Check the saved copy](first-run.md#trust-this-classroom) in a separate Firefox **School** profile. Compare every pair of characters in the fingerprint beside the checkbox before trusting it. Stop on any warning or mismatch.
+7. Once you trust the matching certificate in School, tick the confirmation. Choose **Open my classroom** in School. If setup opened in a different browser or profile, type `https://localhost:8080/` in School instead. Bookmark it. [Finish privately](assisted-setup.md#finish-privately). For Blank, the first person to finish becomes administrator. For Demo, try a learner quiz, sign out and check the result as a parent.
 8. To reopen from Applications next time, choose **Add classroom shortcut**. You can also skip this and use **Start Flask and Lamp.sh** again.
 9. Choose **Close setup**. The classroom stays running. The setup page expires after 15 minutes of inactivity. Refreshing the page discards the private setup link. Wait for any installation to finish before reopening the launcher.
 
@@ -24,12 +24,13 @@ its saved certificate. It cannot create a new classroom or restart a stopped
 one. Leave the original folder in place. Keep this Linux account signed in
 and the computer awake during lessons.
 
-When you see **Welcome back**, read the report. Use your existing School
-profile and logins. Leave an already trusted certificate in place. If setup
-opened in another browser, switch to your School profile and use your
-bookmark. Stop if a certificate changed or the browser displays a warning.
+Check the result before you sign in.
 
-If you originally chose **Blank classroom** and finished setup, use the account you created in the browser. **Configured classroom found** is the expected result. If you expected demo logins instead, check with the original owner before signing in.
+- **Welcome back** means the classroom already has accounts. Use the account you created. If you expected demo logins, stop and check with the original owner.
+- **Demo classroom ready** means the starter logins were saved. Use your current passwords.
+- **Finish setting up** means there are no accounts. Only choose **Continue with a blank classroom** if you intended a blank setup. If you expected demo logins or are unsure, stop. Keep the files and [check with the owner](first-run.md#return-or-recover).
+
+[Compare the fingerprint](first-run.md#trust-this-classroom) in the original School profile. A matching trusted certificate needs no new import. Confirm the match before opening the classroom. Stop if the certificate changed or the browser warns you. Sign in only through School, even if setup opened elsewhere.
 
 If you deliberately paused the classroom, have the owner [restart the existing containers](first-run.md#return-or-recover). Reopen the launcher and check a known lesson or result. If the stop was unexpected, keep both data volumes and ask the owner to investigate before restarting. The shortcut does not run at login.
 
@@ -54,6 +55,7 @@ to locate the entry. Keep your classroom, certificates and project folder.
 
 ## If setup pauses
 
+- If the account check pauses, keep all records. A changed demo username or missing account can stop setup. Ask the original owner to [check the classroom and accounts](first-run.md#return-or-recover). Never rename accounts or reinstall to clear a warning.
 - Wait for any ongoing installation to finish. Keep all files and volumes. For a stopped classroom, interrupted demo or missing certificate, [return with the original owner](first-run.md#return-or-recover).
 - For a move to another computer, follow [backup and recovery](recovery.md). A kit carries software only. Protect both volumes and separately saved family records.
 - You can still open [the picnic demonstration](../materials/practice/picnic-for-everyone.pdf) offline.
@@ -68,9 +70,9 @@ The wizard does not install system packages, set up a browser profile, change tr
 
 ### Try a local copy
 
-After **Check this computer**, look below the classroom setup button for **Try the office preview with a copy**. Choose **Read the guide** to open the local text in another tab, or go straight to [Try the RC5 office preview](workspace.md#try-the-rc5-office-preview) in the project folder. You can read the guide without setting up a classroom.
+When setting up a new classroom, choose **Check this computer**, then expand **Try the office preview with a copy** and choose **Read the guide (new tab)**. Leave setup open. You can also open [docs/office-start.html](office-start.html) from the extracted folder without starting setup.
 
-Use an adult account and fictional records. Open a copy in your desktop office app, make a change, save and reopen it. Check the change and keep the original. This does not put your file in the classroom or planner.
+Use a separate test account, a fictional learner and your own editor. Record two attempts and match a saved copy. Back up the plan and files separately. Close the guide tab to return to setup without refreshing.
 
 Live editing has a separate test for adults on a disposable system. Leave learners out of the trial. Chat and video are unavailable.
 

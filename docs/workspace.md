@@ -1,14 +1,14 @@
 # Optional collaboration trial
 
-## Try the RC5 office preview
+## Try Office files offline
 
-Use invented records. For the desktop file check, keep the private planner running. You need no shared workspace, internet connection or subscription. Live editing is a separate trial for adults. Chat, video and learner access remain unavailable. No minimum or recommended hardware for the complete suite has been established.
+Start with [the short family guide](office-start.html) in your extracted folder. Use invented records and keep the private planner running. You need no shared workspace, internet connection or subscription. Live editing is a separate trial for adults. Chat, video and learner access remain unavailable. No minimum or recommended hardware for the complete suite has been established.
 
-1. Back up the plan before trying RC5. Earlier versions cannot open plans with Office records. Open the [private planner](parent-planner.md) in a desktop browser. Choose one fictional learner and a milestone.
+1. Use a separate test account. Back up existing plans first. RC4 and earlier cannot open plans with Office records. Open the [private planner](parent-planner.md) in a desktop browser. Choose one fictional learner and a milestone.
 2. Go to **Record work → Work with a document, spreadsheet or presentation**. Choose a blank file or use a copy of an existing DOCX, XLSX or PPTX. Use your usual editor. Save a new copy for each attempt. Print from the editor for a paper lesson.
 3. Choose the saved copy in the planner. The browser calculates a fingerprint on this device. Check the work date, the task reference and the status. Choose **Assigned** for planned work. Review what the learner actually did before recording an attempt or mark. Select **Save record**.
 4. Choose **Edit record** and select a copy to compare it. Even resaving the same words can change the file. A match identifies identical bytes only. Use **Record submission** or **Record another attempt** for revisions.
-5. Keep the original and each edited file in your private backup. The plan stores the format and fingerprint only. If a workspace goes offline you can still match local copies, teach, print and record work.
+5. Keep the original and each edited file in your private backup. The planner saves your entry, the file format and a fingerprint. It cannot recover the file. If a workspace goes offline you can still match local copies, teach, print and record work.
 
 For a report, use a short reference and reviewed wording. Keep names of other learners, private comments and document links out. The organiser receives only the selected record data. Check the exact preview before export. A shared Office file might include speaker notes, hidden cells and revision history. Do not attach the group original to a learner’s report.
 

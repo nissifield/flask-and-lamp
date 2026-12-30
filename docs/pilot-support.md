@@ -2,7 +2,7 @@
 
 For a first lesson, use the [offline activity](start-here.html). For saved progress, follow [first run](first-run.md). The classroom works independently of the phone apps and router controls. Keep a paper copy ready if a device is unavailable.
 
-[Match your download to its guide](release-candidate.md). The [RC4 review](https://github.com/nissifield/flask-and-lamp/pull/206) and [support checks](https://github.com/nissifield/flask-and-lamp/issues/66) cover the versions named below. New [RC5 Office checks](https://github.com/nissifield/flask-and-lamp/issues/225) need separate results.
+[Match your download to its guide](release-candidate.md). The [RC4 review](https://github.com/nissifield/flask-and-lamp/pull/206) and [support checks](https://github.com/nissifield/flask-and-lamp/issues/66) cover the versions named below. See [RC5 Office results](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc5) and [RC6 setup checks](https://github.com/nissifield/flask-and-lamp/issues/226) separately.
 
 ## Will my computer work?
 

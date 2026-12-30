@@ -1,6 +1,6 @@
 # Back up or move a classroom
 
-**Choose the task that matches your records.** Use fictional data for this preview. Follow the recovery guide from the version that made the backups. Earlier guides include [RC4](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc4/docs/recovery.md), [RC3](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/recovery.md) and [RC2](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/recovery.md). Commands can differ.
+**Choose the task that matches your records.** Use fictional data for this preview. Follow the recovery guide from the version that made the backups. Earlier guides include [RC5](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc5/docs/recovery.md), [RC4](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc4/docs/recovery.md), [RC3](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/recovery.md) and [RC2](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/recovery.md). Commands can differ.
 
 - **I use paper or offline tools.** [Find the parent rows](#where-are-our-records). Save a private copy. [Check separate files](#check-separate-files) and reopen them on another device. No server commands are needed.
 - **I run the classroom and planner.** [Make three encrypted copies](#make-the-three-copies), then [check that each opens](#check-the-three-copies-before-restoring). Keep your separate files too.

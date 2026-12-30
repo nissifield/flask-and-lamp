@@ -46,6 +46,7 @@ For paper planning, open `materials/planning/family-week.pdf`. For a saved week,
 Check **Saved at** and the changed entry. **Finish** marks a task done for the week. It does not create evidence. For a shared activity, record each learner’s response separately.
 
 - **Keeping progress in the planner?** [Add a goal](../parent-planner.md#review-learning-with-one-learner), then [record the attempt](../parent-planner.md#return-paper-review-and-hand-over). Use **Record another attempt** for later work. **Save correction** changes the earlier entry.
+- **Writing a document or making slides?** In your extracted folder, open [Try Office files offline](../office-start.html). Use a separate test account and your own editor. Back up the plan and each file separately. RC4 and earlier cannot open a plan with Office records.
 - **Preparing a review with pictures?** [Transfer selected plans and attempts to the organiser](../parent-planner.md#transfer-to-offline-evidence). Check the learner before adding each sample. The readable adult file can contain names and feedback. Keep it private.
 - **Planning more practice?** [Preview it alongside the saved week](../parent-planner.md#choose-what-to-practise-next-week). Check times and materials. **Add practice to saved week** keeps the household’s other activities. If you see **Save this week**, check the start date. Saving will replace the household sheet.
 
