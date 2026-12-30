@@ -7,7 +7,7 @@ Flask and Lamp is a free, open-source platform for home education. Run it on you
 [Try it offline](#try-it-offline) · [Try Office files](#try-office-files) · [See the educator demo](#the-paper-bridge-challenge) · [Find your guide](docs/README.md)
 
 > [!IMPORTANT]
-> **RC7 development build · Use fictional records only.** The included lessons, activities, PDFs, quizzes, assessments and answer guides demonstrate the software. They do not form a complete curriculum. Use your own materials for teaching and grading. Keep test work separate from household records.
+> **RC7 source preview · Use fictional records only.** The included lessons, activities, PDFs, quizzes, assessments and answer guides demonstrate the software. They do not form a complete curriculum. Use your own materials for teaching and grading. Keep test work separate from household records.
 
 ![An earthen flask and an oil lamp resting on books](docs/images/flask-and-lamp-family-banner.png)
 
@@ -15,7 +15,9 @@ Flask and Lamp is a free, open-source platform for home education. Run it on you
 
 Use the downloaded tools offline. Run the classroom on your home network or connect through a [private Tailscale network](docs/classroom-https.md#optional-private-tailscale-access). Local use requires no subscription, cloud account or AI service.
 
-**Which version do I have?** These instructions match this folder. For the published preview, use [Family Preview RC6](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc6). This [RC7 development build](https://github.com/nissifield/flask-and-lamp/issues/240) adds checks for missing Office files, returning to an older version and sharing selected work. [Match your download to its guide](docs/release-candidate.md) or [check what has been tested](docs/pilot-support.md).
+**What changed in RC7?** While you edit a work sample, its earlier wording stays out of print and sibling copies. Check the saved version before selecting it again. [Check each editable Office file](docs/recovery-check.md) after a restore. Keep your original RC6 checklist if you may [switch back](docs/upgrade.md#keep-a-way-back-to-rc6).
+
+[Match your download to its guide](docs/release-candidate.md) · [See the RC7 checks and limits](https://github.com/nissifield/flask-and-lamp/issues/240)
 
 ## How it helps your family
 
