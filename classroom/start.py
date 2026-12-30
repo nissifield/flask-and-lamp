@@ -32,9 +32,19 @@ from kolibri.core.auth.models import Facility, FacilityUser, Role
 from kolibri.core.device.models import DevicePermissions
 from kolibri.core.device.utils import device_provisioned
 active = FacilityUser.get_is_active_q()
-admin = DevicePermissions.objects.filter(active, is_superuser=True).exists() or Role.objects.filter(active, kind=role_kinds.ADMIN).exists()
+superusers = DevicePermissions.objects.filter(active, is_superuser=True)
+admin = superusers.exists() or Role.objects.filter(active, kind=role_kinds.ADMIN).exists()
 flags = (device_provisioned(), Facility.objects.exists(), FacilityUser.objects.exists(), admin)
-print('LAMP_READY' if all(flags) else 'LAMP_PARTIAL' if any(flags) else 'LAMP_EMPTY')
+state = 'LAMP_READY' if all(flags) else 'LAMP_PARTIAL' if any(flags) else 'LAMP_EMPTY'
+"""
+# A private file can be left over from a different classroom. Do not open it or
+# attempt a login. Check the original three accounts together in one facility.
+STARTER = """
+users = FacilityUser.objects
+homes = superusers.filter(user__username="admin").values_list("user__facility_id", flat=True)
+coaches = users.filter(username="parent", facility_id__in=homes).values_list("facility_id", flat=True)
+matches = users.filter(username="learner", facility_id__in=coaches).exists()
+state = 'LAMP_CHANGED' if state == 'LAMP_READY' and not matches else state
 """
 
 
@@ -54,14 +64,18 @@ def login_file():
     return True
 
 
-def classroom_state(secure):
+def classroom_state(secure, *, starter=False):
     compose = COMPOSE if secure else PREVIEW
+    query = STATUS + (STARTER if starter else "") + "print(state)\n"
     reply = run(*compose, "exec", "-T", "kolibri", *MANAGE, "shell",
-                data=STATUS, capture=True, timeout=90)
+                data=query, capture=True, timeout=90)
     results = [line for line in reply.splitlines() if line.startswith("LAMP_")]
     if len(results) != 1 or results[0] not in ("LAMP_READY", "LAMP_EMPTY"):
         if results == ["LAMP_PARTIAL"]:
             print("Could not confirm a complete classroom with an administrator. Keep your files and ask the owner for help.")
+        elif results == ["LAMP_CHANGED"]:
+            print("Could not match the original demo accounts to this classroom. They may have changed.")
+            print("Keep your current passwords and ask the owner to check the original installation. Do not reinstall.")
         raise ValueError("Inconclusive classroom state")
     return results[0]
 
@@ -92,7 +106,13 @@ def check_classroom(secure, *, allow_first=False):
         if os.path.lexists(certificate.default_output()) or not certificate.legacy_preview(name):
             raise ValueError("Unexpected classroom mode")
         run("sh", "tests/smoke.sh", timeout=90)
-    return state if state is not None else classroom_state(secure)
+    if state is not None:
+        return state
+    starter = login_file()
+    state = classroom_state(secure, starter=starter)
+    if starter != login_file():
+        raise ValueError("Login file changed during the classroom check")
+    return state
 
 
 def browser_steps(secure):

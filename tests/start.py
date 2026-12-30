@@ -174,7 +174,8 @@ class Guide(unittest.TestCase):
             if self.interrupt == 'smoke':
                 raise subprocess.CalledProcessError(1, command, stderr='secret-fixture')
         elif command == (*(start.COMPOSE if self.https else start.PREVIEW), 'exec', '-T', 'kolibri', *install.MANAGE, 'shell'):
-            self.assertEqual(kwargs['input'], start.STATUS)
+            expected = start.STATUS + (start.STARTER if self.file.exists() else "") + "print(state)\n"
+            self.assertEqual(kwargs['input'], expected)
             value = 'secret-fixture\n' + self.state
         elif command == (sys.executable, 'classroom/install.py'):
             self.assertEqual(kwargs['stdout'], subprocess.DEVNULL)
@@ -284,6 +285,16 @@ class Guide(unittest.TestCase):
         self.assertFalse(self.file.exists())
         self.assistant('--create', 'demo', expected=1)
         self.assertFalse(self.actions)
+
+    def test_changed_starter_never_gives_sign_in_or_provisions_accounts(self):
+        self.assistant("--create", "demo")
+        original = self.file.read_bytes(), self.cert.read_bytes()
+        self.state = "LAMP_CHANGED"
+        report = self.assistant("--wizard-check", expected=1)
+        self.assertIn("Could not match the original demo accounts", report)
+        self.assertNotIn("Existing local classroom verified", report)
+        self.assertFalse(self.actions)
+        self.assertEqual((self.file.read_bytes(), self.cert.read_bytes()), original)
 
     def test_assisted_interruption_never_retries(self):
         self.interrupt = 'before'

@@ -133,7 +133,7 @@ networks:
             invoke(sys.executable, "-B", "-c",
                    "import sys; sys.path.insert(0, 'classroom'); import start; "
                    "start.COMPOSE = tuple(sys.argv[1:]); "
-                   "assert start.classroom_state(True) == 'LAMP_READY'", *provider)
+                   "assert start.classroom_state(True, starter=True) == 'LAMP_READY'", *provider)
             assert identity() == original_identity, "Status check changed the current classroom instance"
             browser_test(accounts, coach=project == target, base=f"https://{HOST}:8080",
                          env=private_browser, score=50)
