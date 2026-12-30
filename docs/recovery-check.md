@@ -2,7 +2,7 @@
 
 **Fictional recovery rehearsal only.** Use a separate test installation. Keep this sheet private. Never write passwords, personal details, network addresses or key material here. [Pilot approval and consent](family-trial.md#before-inviting-anyone) are required before involving another family.
 
-Start with the [backup inventory](recovery.md#where-are-our-records). Use the same software revision for the copy and restore. This preview’s checklist has 16 questions. Keep all answers on private paper.
+Start with the [backup inventory](recovery.md#where-are-our-records). Use the same software revision for the copy and restore. Keep the expected and actual values on private paper. You can also [mark the 16 results offline](recovery-check.html) in your downloaded copy. Print before leaving the page if you need a record. The page saves no answers.
 
 ## Before copying
 

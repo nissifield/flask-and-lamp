@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Did the records come back? · Flask and Lamp</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:auto;padding:1rem;max-width:51rem;font:1rem/1.5 system-ui,sans-serif;color:#22371e;background:#dfeee3;overflow-wrap:anywhere}
+header,section,footer{padding:clamp(.9rem,4vw,1.5rem);margin-bottom:1rem;border-radius:1rem;background:#fbfcf4}
+header,#print{background:#344c2b;color:#fffdf3}
+h1,h2{font:700 2rem/1.15 Georgia,serif;margin:.4rem 0}
+h2{font-size:1.5rem}p{margin:.6rem 0}
+label,.actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+label{padding:.7rem 0;border-top:1px solid #c0cdbd}
+label span{flex:1 1 21rem}
+button,select{max-width:100%;font:inherit;color:inherit;background:white;border:1px solid #63775d;border-radius:.5rem;padding:.55rem;min-height:44px}
+select{flex:1 1 13rem}button{font-weight:650;cursor:pointer}
+:focus-visible{outline:3px solid #a84314;outline-offset:3px}
+#status{font-weight:650}
+.result,[hidden]{display:none}
+@page{margin:14mm}
+@media print{
+ body{padding:0;max-width:none;font:10.5pt/1.25 Arial,sans-serif}
+ body,header,section,footer{color:black;background:white;margin:0;padding:0}
+ h1{font-size:18pt}h2{font-size:13pt}
+ .screen,select,button{display:none}
+ label{flex-wrap:nowrap;padding:1.4mm 0;break-inside:avoid}
+ .result{display:block;flex:0 0 34mm;font-weight:bold}
+}
+</style>
+</head>
+<body>
+<header>
+<b>Flask and Lamp · Private recovery rehearsal</b>
+<h1>Did the records come back?</h1>
+<p class="screen">Practise with fictional records on an isolated replacement. Keep the original computer off. Compare what opens against the private list you made before copying.</p>
+<p>This offline page only records your choices while open. It cannot check files or approve a switch. Keep any printout private.</p>
+</header>
+<main>
+<section>
+<h2>Compare each item</h2>
+<p>Stop if a key, certificate or setup check fails. Leave anything you cannot check as <strong>Unchecked</strong>. For rows 14–16, check every version. Choose <strong>Confirmed unused</strong> only if nobody used that type.</p>
+<noscript>Print this page and mark each row as matched, missing, different or unchecked. Stop if anything is unresolved.</noscript>
+<form id="checks" autocomplete="off">
+<label><span>1. Recovery key and passphrases worked away from the original host</span></label>
+<label><span>2. Both HTTPS ports verified with the original public certificate</span></label>
+<label><span>3. Both learners and their separate goals</span></label>
+<label><span>4. Original plan opened from its separate copy</span></label>
+<label><span>5. Latest planner change, new date and unfinished activity</span></label>
+<label><span>6. First and later attempts with their dates</span></label>
+<label><span>7. Adult observation and private note in the right learner’s records</span></label>
+<label><span>8. Each learner’s protected evidence reopened separately with no print choices</span></label>
+<label><span>9. Saved picture and description in the right learner’s evidence</span></label>
+<label><span>10. Full originals and referenced files opened from separate storage</span></label>
+<label><span>11. Learner enrolment, completed lesson and book</span></label>
+<label><span>12. Coach report shows the expected quiz result for that learner</span></label>
+<label><span>13. Login, session, device and settings review complete</span></label>
+<label><span>14. Separate .lamp-plan and .lamp-state drafts reopened</span></label>
+<label><span>15. Each .lamp-family portfolio reopened with the right learner, location and notes</span></label>
+<label><span>16. Each editable Office file opened separately and matched the right learner and attempt</span></label>
+</form>
+</section>
+<footer id="review" hidden>
+<h2>Before switching computers</h2>
+<p id="status" role="status" aria-atomic="true"></p>
+<p>Keep the original and all copies. Resolve any differences and repeat on a fresh test installation. The owner decides separately whether to switch.</p>
+<p class="screen">Turn off browser headers and footers to keep the local file path private. Printed and saved copies are unencrypted.</p>
+<div class="actions">
+<button id="next">Go to first unresolved item</button>
+<button id="print">Print checklist</button>
+<button id="clear">Clear answers</button>
+</div>
+</footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const checks = Array.from(document.querySelectorAll('label'), (label, index) => {
+  const field = document.createElement('select');
+  for (const answer of ['Unchecked','Matched','Missing','Different']) field.add(new Option(answer));
+  if (index >= 13) field.add(new Option('Confirmed unused'));
+  const result = document.createElement('span');
+  result.className = 'result';
+  label.append(field, result);
+  return field;
+});
+function update() {
+  const pending = [];
+  checks.forEach((field, i) => {
+    field.nextElementSibling.textContent = field.value;
+    if (field.value !== 'Matched' && !(i >= 13 && field.value === 'Confirmed unused')) pending.push(i + 1);
+  });
+  $('status').textContent = pending.length
+    ? 'Stop. Recovery is incomplete. ' + pending.length + ' of 16 unresolved. Check row ' + pending[0] + ' first.'
+    : 'You reported all 16 comparisons. Record the date on your private list.';
+  $('next').hidden = !pending.length;
+  $('next').onclick = () => checks[pending[0] - 1].focus();
+}
+function reset() {
+  $('checks').reset();
+  update();
+}
+$('checks').onchange = update;
+$('print').onclick = () => window.print();
+$('clear').onclick = () => {
+  if (confirm('Clear all 16 answers on this page?')) {
+    reset();
+    checks[0].focus();
+  }
+};
+window.onbeforeprint = update;
+window.onpagehide = window.onpageshow = reset;
+reset();
+$('review').hidden = false;
+</script>
+</body>
+</html>

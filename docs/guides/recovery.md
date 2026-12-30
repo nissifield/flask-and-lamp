@@ -44,6 +44,6 @@ Keep the four-line receipt apart from the backup drive. It is different from the
 
 Practise with fictional records first. [Stage a restore](../recovery.md#stage-on-a-replacement-host) and [compare the records in isolation](../recovery.md#isolated-comparison). Keep the original classroom off while its copy runs.
 
-Use the [before-and-after checklist](../recovery-check.md). Open a book, check lesson completion and compare the quiz score, moved activity and both attempts at a task. Reopen each learner’s separate backups, drafts and original photos.
+Use the [before-and-after checklist](../recovery-check.md). In the downloaded folder, open [the offline results page](../recovery-check.html) to mark each check and print a private copy. Open a book, check lesson completion and compare the quiz score, moved activity and both attempts at a task. Reopen each learner’s separate backups, drafts and original photos.
 
 For Office files, [match each version to the right learner and attempt](../recovery.md#check-office-files). Check the contents privately. If a file is missing or only an older version opens, keep every copy and stop before switching computers.
