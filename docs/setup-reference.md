@@ -1,16 +1,32 @@
-# Classroom setup and reference
+# Detailed setup and reference
+
+[Prepare Linux](ubuntu-setup.md) · [Start on one computer](#start-on-one-computer) · [Reopen or recover](first-run.md#return-or-recover) · [Add another device](#other-devices-and-families) · [Back up or update](#data-and-maintenance)
+
+## Flask and Lamp
+
+This reference covers the development preview. Use fictional accounts. For the published [Family Preview RC3](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/first-run.md), use the instructions in that release.
+
+## Learning together
+
+The optional Demo uses [Kolibri](https://learningequality.org/kolibri/about-kolibri/) for digital lessons, quizzes and reports. Sample lessons, activities and PDFs demonstrate the software. To use your own resources, [start with an empty classroom](#set-up-a-blank-classroom-manually-instead) or [plan a week](own-materials.md). Downloaded lessons work without internet while the classroom is running. Another device also needs a connection to the classroom computer.
+
+[Watch the family demo](demo/flask-and-lamp.mp4) · [Transcript and captions](demo/README.md) · [Preview the learner dashboard](../portal/preview/learner.png) · [Preview the parent report](../portal/preview/report.png)
 
 ## Start on one computer
 
-Use this guide with the **main branch**. [Prepare Ubuntu](ubuntu-setup.md) first. Work in the extracted project folder under your regular Linux account. On other Linux systems, check that you have Python 3.10+, rootless Podman, podman-compose 1.6.0 and curl. Keep ports 8080 and 8081 free.
+- **Paper only.** Open [the offline start page](start-here.html) in the extracted folder. No installation is needed.
+- **New Linux classroom.** [Prepare Ubuntu](ubuntu-setup.md), then [open the wizard](parent-setup.md). For the [portable kit](portable-kit.md), verify the ZIP and extracted folder first. Use the kit wizard to load the software and create a blank classroom.
+- **Existing classroom.** Stay in the same Linux account, folder and installation. [Return or recover](first-run.md#return-or-recover) before attempting setup.
 
-**Returning?** Use the original computer, project folder and account. Follow [Return or recover](first-run.md#return-or-recover) for a guided installation. For a manual classroom use the restart steps below. A missing password file can be normal for a blank classroom.
+For other Linux hosts, use [rootless Podman](https://podman.io/docs/installation), [podman-compose](https://pypi.org/project/podman-compose/) 1.6.0, Python 3.10 or later, a shell and curl. Leave ports 8080 and 8081 free. Install Git for a source checkout and GnuPG for recovery. On Fedora an administrator can install Podman and pipx with `sudo dnf install podman pipx`. As the regular user run `pipx install podman-compose==1.6.0` and confirm `~/.local/bin` is on your PATH.
 
 ### Install the starter classroom
 
-To see a lesson and a parent report, [start the guided setup](first-run.md#choose-a-classroom-path). Choose **2** and confirm **START** only on a fresh installation. Stay online for the downloads. Follow [Trust this classroom](first-run.md#trust-this-classroom) before you sign in.
+For a new Git installation, open Terminal in the reviewed checkout. Run `python3 -B classroom/start.py` and choose **2**. This creates the sample accounts, imports a local unit and downloads three English picture books. It needs internet during setup. Keep both ports on this computer. Do not run this after using the wizard.
 
-The sample passwords are in `~/.local/share/flask-and-lamp/accounts.json` on the server. Keep this file private. It holds only the initial passwords.
+[Verify the certificate](first-run.md#trust-this-classroom) before opening any classroom link. The [guided tour](https://localhost:8080/preview/) shows the learner, parent and administrator screens before sign-in.
+
+Open [the portal](https://localhost:8080/) and select **Open classroom**. The installer saves three randomly generated passwords in `~/.local/share/flask-and-lamp/accounts.json` on the server, readable only by its owner. Open this file privately. It contains only the initial values. Save later password changes separately.
 
 | Username | First task |
 | --- | --- |
@@ -18,38 +34,41 @@ The sample passwords are in `~/.local/share/flask-and-lamp/accounts.json` on the
 | `parent` | Open **Coach → Lessons** or **Coach → Quizzes** to see the Family class reports. |
 | `admin` | Open **Facility** to manage classes and accounts, or **Device** to import more materials. |
 
-Use these fictional accounts to [check a quiz result](first-run.md#see-a-first-result). Public practice pages save no classroom progress.
+The four lessons cover Bible study with an optional prayer, reading comprehension, equal sharing and plant growth. The six-question quiz covers the first three lessons. The public **Practice together** pages and home activities work without sign-in and save no progress. Classroom sign-in requires passwords. Registration and guest access are off, and learners see assigned resources only.
 
 ### Set up a blank classroom manually instead
 
-Choose this route to use your own materials. It creates no sample accounts or lessons. Leave the starter installer alone, even if it offers a retry.
+Use this route on a **fresh computer or isolated test installation** to skip the starter accounts, lessons and books. It leaves the public demo pages available. It does not clear an existing classroom. If you already have a classroom, keep its storage and use **Device → Channels → Import** to add resources.
 
-1. Use a fresh installation with no existing accounts, volumes, certificate or custom settings. Keep the computer private. The first person to finish setup becomes the administrator.
-2. Connect to the internet for the images. Run one command at a time. Stop on any error or unexpected existing data.
+[Install the prerequisites](ubuntu-setup.md) and stop before launching the wizard or numbered menu. In the reviewed Git checkout, run the following as the regular Linux user. Use this only for a new local classroom. Read the check result before creating anything.
 
-   ```sh
-   python3 classroom/preflight.py
-   podman-compose -p flask-and-lamp -f compose.yaml -f compose.https.yaml up -d --wait --wait-timeout 180
-   python3 classroom/certificate.py
-   ```
+```sh
+python3 -B classroom/start.py --check
+```
 
-3. Look for **Verified both HTTPS ports**. [Verify and trust the certificate](first-run.md#trust-this-classroom). On the same computer, open [the portal](https://localhost:8080/) and select **Open classroom**. If you see an existing sign-in page, stop and identify the installation.
-4. Follow the [parent guide](../portal/guide.html). Choose **Group learning**, **Full device** and **Create a new learning facility**. Disable guest access and self-registration. Require learner passwords. Save your administrator login privately.
-5. Try a fictional learner, create a class and import one resource. Check what the learner can see before inviting anyone else.
+Continue only with **Ready for a new local classroom** and the owner’s approval. This next command starts setup immediately. It checks both HTTPS ports and exports the public certificate.
 
-**Pause and return.** Sign out. To pause, run `podman-compose -p flask-and-lamp -f compose.yaml -f compose.https.yaml stop`. To resume, use the same command with `start` in place of `stop`. Wait for startup and run `python3 classroom/certificate.py` again. Verify the original certificate before signing in. Return directly to the portal with your own account.
+```sh
+python3 -B classroom/start.py --create blank
+```
+
+[Verify the certificate and finish privately](assisted-setup.md#finish-privately). The first person to finish becomes administrator. Import classroom resources through **Device → Channels → Import**. The [planner’s lesson packs](own-materials.md#import-a-lesson-pack) are separate.
+
+To pause, sign out and run `podman-compose -f compose.yaml -f compose.https.yaml stop`. To resume, use the same Linux account and folder. Stay signed in to Linux. Run `timeout 180s podman-compose -f compose.yaml -f compose.https.yaml start --wait`. Only after that succeeds, run `python3 -B classroom/start.py --check` again. Stop on any warning. Never run the Demo installer or its retry on a blank classroom.
 
 ## Family hub
 
-Open the [Family hub](https://localhost:8080/family/) to prepare a draft rule for OpenWrt, AdGuard Home or Firefox. The browser builds a file without changing the router. Review it privately.
+The [Family hub](https://localhost:8080/family/) links to classroom reports and settings. Its public rule builder prepares draft schedules and website lists in your browser. Review each file before installing it. The hub cannot change your network.
 
-- [Private planner](parent-planner.md) manages device schedules and website rules. Try a fictional profile first. Applying a rule to a router is a separate step.
-- [Android parent app](android.md) and [My Lamp](my-lamp.md) are optional. Set up each device separately.
-- [Hardware pilot](family-appliance.md) explains the limits of router rules and lists book credits. Check [permissions](permissions.md) before distributing files.
+The [private planner](parent-planner.md#open-a-private-session) runs separately on a trusted Linux account. A classroom login cannot open it. Phone apps and network controls are optional.
+
+- [Pair an Android parent phone](android.md) or [open My Lamp](my-lamp.md).
+- [Manage several devices](parent-planner.md#manage-several-devices), [review weekly hours](parent-planner.md#run-a-weekly-schedule-on-one-device) or [filter websites locally](parent-planner.md#filter-websites-locally). Test only on a spare device. Internet pauses cover new IPv4 connections through the managed router. Other connections may continue.
+- [Review a disposable family trial](handoff.md#reproduce-the-family-pilot), the [equipment pilot](family-appliance.md) and [project licences and exclusions](permissions.md).
 
 ## Other devices and families
 
-For home devices, follow [Encrypted classroom on the home LAN](classroom-https.md) to protect sign-in and embedded activities on both ports. A dedicated browser profile can trust the classroom certificate without changing system trust.
+For home devices, follow [Encrypted classroom on the home LAN](../docs/classroom-https.md) to protect sign-in and embedded activities on both ports. A dedicated browser profile can trust the classroom certificate without changing system trust.
 
 The [HTTPS guide](classroom-https.md#switch-an-existing-classroom) explains how to set the private LAN address and verify both ports. The base file alone permits only a local HTTP preview with fictional data. Keep all services off public Wi-Fi and the public internet. Never forward these ports from your router.
 
@@ -61,10 +80,10 @@ With sign-in required, learners may still browse the shared library. For assigne
 
 ## Data and maintenance
 
-Keep the original Linux user, engine, Compose files and project name. Follow the [backup and recovery guide](recovery.md) before changing versions. Preserve the classroom volume and the separate HTTPS signing keys together. A database copy alone leaves out resources. Never delete a volume to fix a startup problem.
+[Inventory your records](recovery.md#where-are-our-records) before changing anything. Keep both the `classroom` volume with accounts, progress, resources and identity and the `classroom_tls` volume with private signing keys. **Never remove either volume to fix a problem.** A database copy alone omits resources. Keep the planner, offline evidence, downloads and originals separately. [Rehearse recovery](recovery-check.md) before [updating](upgrade.md).
 
-**Already running Docker?** Stay with the original Docker setup until you have verified a [migration plan](recovery.md#move-from-docker-to-podman). Podman and Docker have separate storage. Switching commands can open an empty classroom.
+**Already running Docker?** Keep using `docker compose` with the current volumes until you [migrate the classroom](recovery.md#move-from-docker-to-podman). Podman and Docker have separate storage. Changing commands alone can start an empty classroom.
 
-The [official Kolibri container](https://github.com/learningequality/kolibri/tree/v0.19.5/docker) and [Caddy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy) are pinned by digest. Caddy serves the home page and routes requests to Kolibri. Kolibri handles all accounts. Statistics pingback and Zeroconf discovery are disabled. This also disables Kolibri update notices, so check upstream releases manually. Online imports still contact external services.
+In a Git checkout the [official Kolibri container](https://github.com/learningequality/kolibri/tree/v0.19.5/docker) and [Caddy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy) are pinned by digest. The portable kit uses local image IDs. Caddy serves the home page and routes requests to Kolibri. Kolibri handles all accounts. Statistics pingback and Zeroconf discovery are disabled. This also disables Kolibri update notices, so check upstream releases manually. Online imports still contact external services.
 
-[Platform comparison](research.md) · [Resume development](handoff.md) · [Team roles](../AGENTS.md)
+[Platform comparison](../docs/research.md) · [Resume development](../docs/handoff.md) · [Ponytail team](../AGENTS.md)

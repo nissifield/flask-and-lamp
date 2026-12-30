@@ -53,9 +53,11 @@ class Client:
 
 
 def selected_lists(person, groups):
+    from plans import groups_for
+    groups = groups_for(person, groups)
     result = {}
     for key, kind in zip(KINDS, ("allow", "block")):
-        result[key] = sorted({s for g in groups if g["name"] in person["lists"] and g["kind"] == kind
+        result[key] = sorted({s for g in groups if g["kind"] == kind
                               for s in g["sites"]})
         require(len(result[key]) <= 5000, "NextDNS accepts 5,000 distinct domains per list.")
     return result

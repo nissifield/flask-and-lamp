@@ -25,10 +25,19 @@ jobs:
           java -cp "$RUNNER_TEMP" org.flaskandlamp.parent.ParentPinTest
           javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/{UsageDay,SuspensionPlan}.java tests/UsageDayTest.java
           java -cp "$RUNNER_TEMP" org.flaskandlamp.child.UsageDayTest
+          javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/RequestClock.java tests/RequestClockTest.java
+          java -cp "$RUNNER_TEMP" org.flaskandlamp.child.RequestClockTest
+          javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/LearningDay.java tests/LearningDayTest.java
+          java -cp "$RUNNER_TEMP" org.flaskandlamp.child.LearningDayTest
+          tests/child_device/run.sh --build-only
+          python3 -B tests/android_upgrade.py
           javac -d "$RUNNER_TEMP" child/src/org/flaskandlamp/child/ChildRoutes.java tests/ChildRoutesTest.java
           java -cp "$RUNNER_TEMP" org.flaskandlamp.child.ChildRoutesTest
+          javac -d "$RUNNER_TEMP" android/src/org/flaskandlamp/parent/RequestAlerts.java tests/RequestAlertsTest.java
+          java -cp "$RUNNER_TEMP" org.flaskandlamp.parent.RequestAlertsTest
           python3 -B tests/android_download.py
           android/build.sh --unsigned
+          tests/parent_device/run.sh --build-only
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 android/build/Flask-and-Lamp-unsigned.apk
       - name: Build My Lamp with disposable certificates
         run: |
@@ -42,6 +51,7 @@ jobs:
           android/build.sh --unsigned --routes 192.168.4.30 "$RUNNER_TEMP/test.crt" 100.64.1.2 "$RUNNER_TEMP/tail.crt"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 child/build/My-Lamp-unsigned.apk
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 android/build/household/Flask-and-Lamp-unsigned.apk
+          python3 tests/parent_package.py --household --child
   podman:
     strategy:
       fail-fast: false
@@ -56,17 +66,32 @@ jobs:
       - name: Prepare rootless Podman
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y podman aardvark-dns uidmap slirp4netns
+          sudo apt-get install -y podman aardvark-dns uidmap slirp4netns gnupg poppler-utils
           pipx install podman-compose==1.6.0
           podman info --format '{{.Host.Security.Rootless}}' | grep -x true
       - run: podman-compose up -d --wait --wait-timeout 180
       - run: sh tests/smoke.sh
       - run: python3 tests/https_guard.py
       - run: python3 tests/classroom_names.py --podman
+      - run: python3 tests/assessment.py
       - run: python3 tests/review_inventory.py
+      - run: python3 -B tests/review_copy_test.py
+      - run: python3 tests/rights_register.py
+      - run: python3 tests/provider.py
+      - run: python3 tests/backup.py
+      - run: python3 tests/plan_backup.py
+      - run: python3 tests/family_status.py
+      - run: python3 tests/family_restore.py
+      - run: python3 -B tests/workspace_safety.py
+      - run: python3 -B tests/workspace_capacity.py
+      - run: python3 tests/upgrade.py
+      - run: python3 tests/setup_recovery.py
       - run: python3 tests/preflight.py
       - run: python3 tests/start.py
-      - run: python3 tests/setup_recovery.py
+      - run: python3 classroom/week_templates.py
+      - run: python3 -B tests/wizard.py
+      - run: python3 -B tests/portable.py
+      - run: python3 -B tests/portable_rights_test.py
       - run: python3 tests/weekly.py
       - run: python3 tests/filters.py
       - run: python3 tests/hagezi.py
@@ -79,7 +104,7 @@ jobs:
         if: runner.arch == 'X64'
         run: |
           # The matching browser image includes Linux libraries and all three engines.
-          # Only the family hub test connects to the runner's loopback classroom.
+          # The classroom page tests connect to the runner's loopback classroom.
           podman run --rm --network=host --shm-size=1g -v "$PWD:/project:ro" -w /project \
             mcr.microsoft.com/playwright/python@sha256:1d5f6a9023d01cfbde83df74ac04bd7993bdde2ca3533ae78d1d06db8a2bc9f2 \
             bash tests/browsers.sh
@@ -97,16 +122,7 @@ jobs:
           podman volume import lamp-rehearsal_classroom "$RUNNER_TEMP/classroom.tar"
           podman-compose -p lamp-rehearsal up -d --wait --wait-timeout 180
           test "$(curl -fsSL -o /dev/null -w '%{url_effective}' http://127.0.0.1:8080/redirectuser/)" = http://127.0.0.1:8080/en/auth/
-          podman-compose -p lamp-rehearsal exec -T kolibri kolibri manage shell <<'PY'
-          from kolibri.core.auth.models import FacilityUser
-          from kolibri.core.content.models import ContentNode
-          from kolibri.core.exams.models import Exam
-          from kolibri.core.lessons.models import Lesson
-          assert FacilityUser.objects.count() == 3
-          assert ContentNode.objects.filter(available=True).exclude(kind="topic").count() == 7
-          assert Exam.objects.get(active=True).question_count == 6
-          assert Lesson.objects.filter(is_active=True).count() == 4
-          PY
+          python3 -B tests/restored_classroom.py
       - name: Check encrypted classroom and resource origins after restore
         run: |
           umask 077
@@ -115,6 +131,24 @@ jobs:
           PORTAL_SCHEME=https CURL_CA_BUNDLE="$RUNNER_TEMP/classroom.crt" sh tests/smoke.sh
           python3 classroom/certificate.py --project lamp-rehearsal --output "$RUNNER_TEMP/verified.crt"
           cmp "$RUNNER_TEMP/classroom.crt" "$RUNNER_TEMP/verified.crt"
+      - name: Rehearse the portable kit with this runner's pinned images
+        run: |
+          umask 077
+          kit=$(mktemp -d "$RUNNER_TEMP/kit.XXXXXXXX")
+          python3 -B classroom/portable.py build "$kit/classroom.zip" > "$kit/receipt"
+          cat "$kit/receipt"
+          python3 -B tests/portable_rights.py "$kit/classroom.zip" "$(awk 'END {print $1}' "$kit/receipt")"
+          unzip -q "$kit/classroom.zip" -d "$kit"
+          cd "$kit/Flask-and-Lamp"
+          test -x "Start Flask and Lamp.sh"
+          test ! -e .git
+          python3 -B classroom/family_restore.py check | grep -F "$GITHUB_SHA"
+          python3 -B classroom/portable.py load
+          printf 'damaged' >> portable-images/portal.tar
+          if python3 -B classroom/family_restore.py check; then
+            echo "Recovery accepted an altered kit"
+            exit 1
+          fi
       - if: failure()
         run: |
           podman ps -a

@@ -1,29 +1,19 @@
 package org.flaskandlamp.child;
 
-import android.app.Activity;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.RippleDrawable;
-import android.graphics.drawable.StateListDrawable;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
-import android.view.WindowInsets;
-import android.view.WindowManager;
 import android.widget.Button;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.concurrent.ExecutorService;
@@ -32,11 +22,7 @@ import java.util.concurrent.Executors;
 import org.json.JSONObject;
 
 /** A child's view of this device. The server decides when time and requests change. */
-public final class MainActivity extends Activity {
-    private static final int CREAM = 0xfffffdf6, INK = 0xff203e35, GREEN = 0xff194d40;
-    private static final int GOLD = 0xffffdc88, MINT = 0xffdfede3, NIGHT = 0xff233f50;
-    private static final int FULL = LinearLayout.LayoutParams.MATCH_PARENT;
-    private static final int WRAP = LinearLayout.LayoutParams.WRAP_CONTENT;
+public final class MainActivity extends LampPage {
     private static final long POLL_MS = 15000L;
 
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -45,40 +31,18 @@ public final class MainActivity extends Activity {
     private final Runnable tick = this::updateClock;
 
     private LinearLayout hero, more, budget, notice;
-    private TextView headline, time, requestTitle, reply, allowance, message;
+    private TextView headline, time, requestTitle, reply, requestTime, allowance, message, sharing;
     private Button refresh, ask, retry;
     private Hills hills;
     private boolean foreground, busy, canAsk, paused;
     private int generation;
     private long deadline;
+    private RequestClock requestClock;
+    private boolean requestUnconfirmed;
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(CREAM);
-        // Earlier releases fit this non-fullscreen activity inside the bars automatically.
-        if (Build.VERSION.SDK_INT >= 35) {
-            root.setOnApplyWindowInsetsListener((view, insets) -> {
-                android.graphics.Insets i = insets.getInsets(
-                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                view.setPadding(i.left, i.top, i.right, i.bottom);
-                return WindowInsets.CONSUMED;
-            });
-        }
-
-        ScrollView scroll = new ScrollView(this);
-        root.addView(scroll, FULL, FULL);
-        LinearLayout page = new LinearLayout(this) {
-            @Override protected void onMeasure(int width, int height) {
-                int limit = Math.min(MeasureSpec.getSize(width), dp(600));
-                super.onMeasure(MeasureSpec.makeMeasureSpec(limit, MeasureSpec.EXACTLY), height);
-            }
-        };
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(18), dp(14), dp(18), dp(32));
-        scroll.addView(page, new FrameLayout.LayoutParams(FULL, WRAP, Gravity.CENTER_HORIZONTAL));
-
+        LinearLayout page = makePage();
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
         page.addView(header, FULL, WRAP);
@@ -120,10 +84,15 @@ public final class MainActivity extends Activity {
         button(page, "Open classroom", GREEN, 15, () ->
             startActivity(new Intent(this, ClassroomActivity.class)));
 
+        button(page, "Today’s learning", MINT, 10, () ->
+            startActivity(new Intent(this, TodayActivity.class)));
+
         more = panel(page, 0xffffefc8, 18, 18);
         requestTitle = label(more, 22, true, 0);
         requestTitle.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         reply = label(more, 17, false, 5);
+        requestTime = label(more, 17, false, 6);
+        requestTime.setTypeface(Typeface.DEFAULT_BOLD);
         ask = button(more, "Ask for more time", GOLD, 14, () -> {
             if (canAsk && (deadline == 0 || SystemClock.elapsedRealtime() < deadline)) {
                 fetch(true);
@@ -135,78 +104,22 @@ public final class MainActivity extends Activity {
         budget = panel(page, MINT, 14, 18);
         label(budget, 22, true, 0).setText("Today’s screen time");
         allowance = label(budget, 17, false, 5);
-        button(page, "Screen time settings", MINT, 14, () -> Wellbeing.settings(this));
-        setContentView(root);
+        sharing = label(page, 16, false, 18);
+        sharing.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        button(page, "Screen time settings", MINT, 8, () ->
+            Wellbeing.settings(this, this::showSharing));
         loading();
     }
 
-    private int dp(int n) {
-        return Math.round(n * getResources().getDisplayMetrics().density);
-    }
-
-    private GradientDrawable shape(int fill, int radius) {
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(fill);
-        bg.setCornerRadius(dp(radius));
-        return bg;
-    }
-
-    private LinearLayout.LayoutParams row(int gap) {
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(FULL, WRAP);
-        params.topMargin = dp(gap);
-        return params;
-    }
-
-    private LinearLayout panel(LinearLayout parent, int fill, int gap, int padding) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setBackground(shape(fill, 24));
-        box.setClipToOutline(true);
-        int pad = dp(padding);
-        box.setPadding(pad, pad, pad, pad);
-        parent.addView(box, row(gap));
-        return box;
-    }
-
-    private TextView label(LinearLayout parent, int size, boolean heading, int gap) {
-        TextView view = new TextView(this);
-        view.setTextSize(size);
-        view.setTextColor(INK);
-        view.setLineSpacing(dp(2), 1);
-        if (heading) {
-            view.setTypeface(Typeface.SERIF, Typeface.BOLD);
-            view.setAccessibilityHeading(true);
-        }
-        parent.addView(view, row(gap));
-        return view;
-    }
-
-    private Button button(LinearLayout parent, String text, int fill, int gap, Runnable click) {
-        Button b = new Button(this);
-        b.setText(text);
-        b.setTextSize(17);
-        b.setTextColor(fill == GREEN ? CREAM : INK);
-        b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setAllCaps(false);
-        b.setSingleLine(false);
-        b.setMinHeight(dp(52));
-        GradientDrawable focused = shape(fill, 18);
-        focused.setStroke(dp(3), fill == GREEN ? GOLD : INK);
-        StateListDrawable states = new StateListDrawable();
-        states.addState(new int[]{android.R.attr.state_focused}, focused);
-        states.addState(new int[]{}, shape(fill, 18));
-        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x3380b7a0), states, null));
-        b.setStateListAnimator(null);
-        b.setPadding(dp(14), dp(11), dp(14), dp(11));
-        b.setOnClickListener(v -> click.run());
-        parent.addView(b, row(gap));
-        return b;
+    private void showSharing() {
+        announce(sharing, Wellbeing.summary(this));
     }
 
     @Override protected void onResume() {
         super.onResume();
         foreground = true;
         Wellbeing.schedule(this);
+        showSharing();
         loading();
         fetch(false);
     }
@@ -233,7 +146,10 @@ public final class MainActivity extends Activity {
         retry.setEnabled(false);
         ask.setEnabled(false);
         refresh.setText("Checking…");
-        if (request) ask.setText("Sending…");
+        if (request) {
+            requestUnconfirmed = true;
+            ask.setText("Sending…");
+        }
         network.execute(() -> {
             JSONObject response = null;
             boolean unpaired = false;
@@ -250,20 +166,25 @@ public final class MainActivity extends Activity {
             main.post(() -> {
                 if (!foreground || run != generation) return;
                 busy = false;
+                showSharing();
                 refresh.setEnabled(true);
                 refresh.setText("Refresh");
                 retry.setEnabled(true);
                 ask.setText("Ask for more time");
                 main.removeCallbacks(tick);
-                if (result == null) problem(needsSetup, request);
-                else display(result, received);
-                if (!needsSetup) main.postDelayed(poll, POLL_MS);
+                if (result == null) problem(needsSetup, requestUnconfirmed);
+                else {
+                    requestUnconfirmed = false;
+                    display(result, received);
+                }
+                if (!needsSetup && !busy) main.postDelayed(poll, POLL_MS);
             });
         });
     }
 
     private void clearStatus() {
         deadline = 0;
+        requestClock = null;
         canAsk = false;
         more.setVisibility(View.GONE);
         budget.setVisibility(View.GONE);
@@ -315,17 +236,13 @@ public final class MainActivity extends Activity {
         } else {
             // Only the server clock determines the remaining time. Phone clock changes have no effect.
             deadline = received + (next - now) * 1000L;
-            if (deadline <= SystemClock.elapsedRealtime()) {
-                loading();
-                return;
-            }
-            updateClock();
         }
 
         more.setVisibility(View.VISIBLE);
         String request = status.optString("request");
         boolean pending = "pending".equals(request);
-        canAsk = status.optBoolean("can_request") && !pending;
+        requestClock = new RequestClock(request, status.optLong("request_seconds", 0), received);
+        canAsk = known && "none".equals(request) && status.optBoolean("can_request");
         announce(requestTitle, pending ? "Request sent" : "approved".equals(request) ? "Request approved"
             : "declined".equals(request) ? "Request declined" : "More time");
         String result = pending ? "Waiting for your parent to answer."
@@ -348,23 +265,39 @@ public final class MainActivity extends Activity {
         allowance.setText(left < 0 ? "Your limit is " + daily + " min. Check screen time sharing to see how much is left."
             : left == 0 ? "You’ve used today’s screen time. Extra time can still be approved."
             : (left <= 10 ? "Nearly there. " : "") + left + " of " + daily + " min left before home internet pauses.");
+        updateClock();
     }
 
     private void updateClock() {
-        long ms = deadline - SystemClock.elapsedRealtime();
-        if (ms <= 0) {
+        long now = SystemClock.elapsedRealtime();
+        long ms = deadline - now;
+        long requestLeft = requestClock.until - now;
+        if ((deadline != 0 && ms <= 0) || (requestClock.until != 0 && requestLeft <= 0)) {
             // A boundary can move while offline. Wait for confirmation before changing state.
             loading();
             fetch(false);
             return;
         }
         // Minute-level changes keep the countdown quiet for screen readers.
+        long delay = Long.MAX_VALUE;
+        if (requestLeft > 0) {
+            announce(requestTime, requestClock.text(now));
+            delay = (requestLeft - 1) % 60000 + 1;
+        }
+        requestTime.setVisibility(requestLeft > 0 ? View.VISIBLE : View.GONE);
+        if (ms > 0) {
+            showTime(ms);
+            delay = Math.min(delay, (ms - 1) % 60000 + 1);
+        }
+        if (delay != Long.MAX_VALUE) main.postDelayed(tick, delay);
+    }
+
+    private void showTime(long ms) {
         long minutes = (ms - 1) / 60000 + 1;
         long hours = minutes / 60;
         String value = hours > 0 ? hours + " hr " + minutes % 60 + " min" : minutes + " min";
         if (minutes == 1) value = "a minute or less";
         time.setText((paused ? "Back in " : "Pause in ") + value);
-        main.postDelayed(tick, (ms - 1) % 60000 + 1);
     }
 
     private void setSky(boolean night) {

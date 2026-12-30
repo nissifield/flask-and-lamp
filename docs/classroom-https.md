@@ -8,8 +8,7 @@ The classroom uses port 8080. Embedded activities use a separate origin on port 
 
 ## Choose the right setup
 
-- **New demo on one computer** · In a prepared project folder, run `python3 -B classroom/start.py` and choose **2**. This starts both HTTPS ports on loopback, checks the classroom and exports the public certificate. [Trust this classroom](first-run.md#trust-this-classroom) before signing in.
-- **New blank classroom** · Use the [manual blank setup](setup-reference.md#set-up-a-blank-classroom-manually-instead) to skip the demo.
+- **New demo on one computer** · In a prepared Git checkout, run `python3 -B classroom/start.py` and choose **2**. This starts both HTTPS ports on loopback, checks the classroom and exports the public certificate. [Trust this classroom](first-run.md#trust-this-classroom) before signing in.
 - **Another household device** · Set up the accounts locally first. Follow the steps below to enable a specific home address. Changing the address is a separate decision.
 - **Optional name** · After HTTPS works, use [a name such as lamp.home.arpa or your own certificate](classroom-names.md). The guide explains private DNS and renewing certificates you supply.
 
@@ -19,7 +18,9 @@ The base Compose file alone supports a disposable HTTP preview on IPv4 loopback.
 
 Use the steps below only if another device needs access or you are upgrading an existing HTTP preview. Have everyone sign out. Keep a verified classroom backup, the original Compose settings and an independent way to reach the server. Keep the same project directory, engine, Linux user and project name. Before changing an existing HTTPS setup, check that the original `classroom.crt` and fingerprint are available. A different project creates empty storage.
 
-For a standard installation on home Wi-Fi, set `PORTAL_IP` in the project’s `.env` to the computer’s reserved private IPv4 address, for example `PORTAL_IP=192.168.1.42`. Preserve any other settings. Check that your shell has no conflicting overrides. After you set this address, the local start guide will detect a custom configuration. Use the commands below with your actual address for the shared classroom. Leave the address unset to stay on this computer only. Keep both ports private and disable port forwarding. Use the same Compose files on future starts. Preserve any existing LAN override before the HTTPS file.
+A portable kit expects an unchanged folder. Adding `.env` there will break verification. Keep that trial local.
+
+For a standard Git installation on home Wi-Fi, set `PORTAL_IP` in the project’s `.env` to the computer’s reserved private IPv4 address, for example `PORTAL_IP=192.168.1.42`. Preserve any other settings. Check that your shell has no conflicting overrides. After you set this address, the local start guide will detect a custom configuration. Use the commands below with your actual address for the shared classroom. Leave the address unset to stay on this computer only. Keep both ports private and disable port forwarding. Use the same Compose files on future starts. Preserve any existing LAN override before the HTTPS file.
 
 ### Rootless Podman
 
@@ -81,6 +82,8 @@ On a second computer connected to the home network, bookmark `https://192.168.1.
 [Caddy local HTTPS](https://caddyserver.com/docs/automatic-https#local-https) renews server certificates using the private authority in the `classroom_tls` volume. The configuration [skips automatic trust installation](https://caddyserver.com/docs/caddyfile/options#skip-install-trust). Protect a backup of the **entire** volume alongside the classroom database backup. Keep it off public repositories, shared drives and client devices. Preserve both volumes when recreating containers. Never use `down -v` on a household installation.
 
 For recovery, restore the matching volumes and Compose settings before starting the services. Test with the previously exported public certificate. A changed issuer warrants investigation. If an override is missing, restart with the original HTTPS files. If the root changed unexpectedly, stop and recover the matching certificate volume from trusted storage. Never delete the marker or reset trust to bypass the check.
+
+For the default local HTTPS classroom with a saved private planner, [make all three encrypted copies](recovery.md#make-the-three-copies). Keep browser downloads and original work separately.
 
 For a manual rootless Podman backup, stop the whole project before exporting either volume. Alongside the [classroom backup](recovery.md), export `flask-and-lamp_classroom_tls` with `podman volume export` to private encrypted storage. Use the correct project prefix if you changed the name. The exported archive is **unencrypted** and contains signing keys. Keep it separate from the public certificate. Restore with `podman volume import` into a newly created empty volume named for the recovery project, before starting its portal. Verify the restored service with the saved public root and check a known classroom result. Keep the original offline during a restore. A saved public `classroom.crt` alone cannot rebuild the authority. The database archive alone cannot recover trust.
 

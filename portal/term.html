@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en" data-edition="WB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Willow Bend · A ten-week family term</title>
+<link rel="stylesheet" href="/theme.css">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/term.css">
+<link rel="icon" href="/lamp.svg">
+<script src="/term.js" defer></script>
+</head>
+<body class="learner">
+<header><a class="brand" href="/"><img width="40" height="40" src="/lamp.svg" alt="">Flask and Lamp</a>
+<a href="/guide.html">Parent guide</a></header>
+<main>
+<div class="introduction">
+<strong>Family learning · Ages 7–10 · Term one</strong>
+<h1>Willow Bend</h1>
+<p>Can a sheet of paper carry a load? Why did a tiny bird cast a giant shadow? Join Mara and Kit as they prepare a riverside exhibition for their neighbours.</p>
+<svg class="river" viewBox="0 0 800 129" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<path fill="#aac9ac" d="M0 88Q134 8 296 69T617 56T800 63V129H0Z"/>
+<path fill="#719f82" d="M0 95Q160 52 334 90T606 86T800 78V129H0Z"/>
+<path fill="#e9f7f6" d="M0 96Q130 69 262 97T531 94T800 91V119Q668 92 533 115T246 114T0 117Z"/>
+<path fill="none" stroke="#47737b" stroke-width="3" stroke-linecap="round" d="M35 102q48-9 97-5m156 13q57 8 116 4m154-11 55-6m65 3 75 4"/>
+<circle fill="#f2c273" cx="525" cy="31" r="23"/>
+<path fill="#fcf1dc" d="M582 83V38h104v45Z"/>
+<path fill="#a65030" d="M568 42l46-32h50l38 32Z"/>
+<path fill="#244e40" d="M599 83V54h19v29Zm35-29h14v15h-14Zm24 0h14v15h-14Z"/>
+<path stroke="#6b472e" stroke-width="10" d="M110 81V30"/>
+<path fill="#36674e" d="M48 64Q54 4 110 4T173 70L143 42 150 76 115 34 91 70 83 42Z"/>
+<path fill="none" stroke="#714832" stroke-linecap="round" d="M200 93Q252 47 305 97" stroke-width="10"/>
+<path fill="none" stroke="#714832" d="M200 94V73Q252 29 305 76V98M232 75V55M272 76V55" stroke-width="4"/>
+</svg>
+</div>
+<div class="start">
+<h2>Make a family exhibition</h2>
+<p>Keep a folder for ten weeks. Each week, save one piece of work and one change you made. In week ten, use three pieces to give someone a tour. Willow Bend, its records and all measurements supplied here are fictional.</p>
+<p>Plan one session of 20–35 minutes each weekday. Spend five minutes remembering yesterday’s idea, fifteen to twenty minutes trying today’s task and five minutes explaining the result. Use a notebook or the answer sheets. Speak, sign, dictate, write or draw.</p>
+<p>Gather paper, a pencil, a ruler, two books and twenty counters or paper marks. Each Monday opens with a Bible passage retold in brief. Read the full passage in your family Bible if you wish. On Fridays, show how you know your answer.</p>
+<p class="online">Open the teaching notes after trying a task. They are visible to everyone. Print the term for offline use. This page saves no names, answers or scores.</p>
+<p class="forprint" id="edition">Each week includes five activities, an answer sheet and teaching notes. Keep completed sheets in a private folder.</p>
+</div>
+<div class="print-options online" id="print-options" hidden>
+<h2>Print for home or class</h2>
+<p>Start with learner copies. Teaching notes include answers to public practice tasks. Print them separately for adults.</p>
+<div class="print-grid">
+<label>Print edition
+<select id="pack">
+<option value="learner">Learner pack</option>
+<option value="parent">Teaching notes</option>
+<option value="family">Full family pack</option>
+<option value="feedback">Blank feedback slips</option>
+</select></label>
+<label>Include
+<select id="scope">
+<option value="all">Whole term</option>
+<option value="week">One week</option>
+<option value="day">One activity</option>
+<option value="custom">Custom activities</option>
+</select></label>
+<label id="week-label" hidden>Week
+<select id="week-choice"></select></label>
+<label id="day-label" hidden>Activity
+<select id="day-choice"></select></label>
+</div>
+<div id="custom" hidden>
+<button type="button" id="add-day">Add this activity</button>
+<ol id="selection" aria-label="Activities in print order"></ol>
+</div>
+<fieldset>
+<legend>Page options</legend>
+<label>Paper <select id="paper"><option value="a4">A4</option><option value="letter">US Letter</option></select></label>
+<label><input type="checkbox" id="low-ink"> Low ink</label>
+<label><input type="checkbox" id="large"> Large text</label>
+<label><input type="checkbox" id="compact"> Use a notebook instead of answer sheets</label>
+</fieldset>
+<p role="status" id="print-status"></p>
+<button class="button" id="print-pack" type="button">Print or save PDF</button>
+<p>Preview the pages and set copies in the print dialog. Match the paper size and turn off browser headers and footers. Check for private web addresses before sharing. If your app cannot print, open this page in a browser. Printing saves no scores.</p>
+</div>
+<nav class="online" aria-label="Choose a week" id="weeks"><h2>Choose a week</h2><ol class="weeks">
+<li><a href="#week-1">A place at the bend</a></li>
+<li><a href="#week-2">The basket on the step</a></li>
+<li><a href="#week-3">A bridge made of paper</a></li>
+<li><a href="#week-4">The willow nursery</a></li>
+<li><a href="#week-5">The halfway picnic</a></li>
+<li><a href="#week-6">The market purse</a></li>
+<li><a href="#week-7">A tale of two notices</a></li>
+<li><a href="#week-8">A quiet corner</a></li>
+<li><a href="#week-9">A lantern for the hall</a></li>
+<li><a href="#week-10">Welcome to Willow Bend</a></li>
+</ol></nav>
+<div class="parent-intro">
+<h2>For the parent</h2>
+<p>Ask for an explanation before offering the worked example. Use one of four notes for each skill in a private notebook or planner. “Unseen” means there is no sample yet. “With help” records a useful prompt. “Independent” means the learner explained a new example alone. “Revisit” marks an idea to teach again.</p>
+<p>Record the date, evidence and next step. Review at weeks five and ten. Assess the reasoning behind faith discussions and welcome honest questions. This is a project-based term to use alongside the family’s regular reading and number practice.</p>
+</div>
+<section id="week-1" aria-labelledby="title-1">
+<div class="lesson">
+<div class="topline"><strong>Week 01 / 10</strong><span>Draw a map that someone else can use.</span></div>
+<h2 id="title-1">A place at the bend</h2>
+<p><b>Gather</b> · Grid paper, pencil, counters.</p>
+<div class="day"><strong>Monday</strong><div><h3>Notice a place</h3>
+<p class="story">Genesis 2:8–9, 15 describes a garden with trees that are beautiful and good for food. God gives the man work in the garden, to tend it and care for it.</p>
+<p>Make two columns headed “Enjoy” and “Care for”. Draw something in both columns and explain why it belongs in each.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Read for direction</h3>
+<p class="story">Mara unfolded a letter. “Meet me at the willow. From the gate take two steps east, then one north. Look for the branch that brushes the ground.” There were two trees. One had a bare trunk. The other looked like a green tent.</p>
+<p>Which tree should Mara try first? Underline a clue in the directions and a matching clue in the description. Write a new clue without naming the tree.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Count the spaces</h3>
+<p>Make a square grid four spaces wide and four high. North is up. Start at the bottom left corner and trace the letter’s instructions along the lines. From the willow go two spaces north and one east to the hall. How many steps in all? Draw a different route to the hall that takes the same number of steps.</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Invent map symbols</h3>
+<p>Give the gate, willow and hall different symbols. Put copies and their meanings in a key beside your grid. Add a river along the right edge. Ask someone to point to the hall using only the key. Which symbols could be confused? Change one and retest.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Guide a visitor</h3>
+<p>Hide the letter. Explain how to travel from the hall back to the gate by way of the willow. Give the directions to a partner who cannot see your finger. Keep the map and one correction for your final exhibition.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 01</strong>
+<h2>A place at the bend</h2>
+<p><b>Monday</b> · Draw one thing you enjoy and how you can care for it.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Which words helped you find the right tree?</p><div class="lines"></div>
+<p><b>Wednesday</b> · Show where your steps took you.</p><div class="lines"></div>
+<p><b>Thursday</b> · Sketch your symbol before and after testing.</p><div class="lines"></div>
+<p><b>Friday</b> · Write the return route and one correction.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 1</summary>
+<div class="guidebody">
+<h3>A place at the bend</h3><p>Draw a map that someone else can use.</p>
+<p><b>Model together</b> · Draw a step between two dots. Count the space crossed, then count the dots. Ask which count measures the walk. Model east and west with your hands before starting.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · A fruit tree can give pleasure and need care. Accept a different example when both ideas are explained. Ask which detail came from the passage and which came from the learner.</li>
+<li><b>Tuesday</b> · Try the green tent. A branch touching the ground could make a tent shape. A possible clue is “Look for the leafy roof with space to crouch underneath.”</li>
+<li><b>Wednesday</b> · Willow at (2, 1), hall at (3, 3) from the gate. The two walks take 3 + 3 = 6 steps. Three east then three north also reach the hall in six steps.</li>
+<li><b>Thursday</b> · The key should explain three different marks. Cover the labels on the map to test it. A wavy line is easy to distinguish from a dot even without colour.</li>
+<li><b>Friday</b> · Reverse the route and the directions. Travel one west and two south to the willow, then one south and two west. Check each turn against the map.</li>
+</ol>
+<p><b>Extra support</b> · Trace a large grid with a finger while an adult says each direction.</p>
+<p><b>Stretch</b> · Find another six-step route that avoids the willow and explain why five steps cannot reach the hall.</p>
+<p><b>Worked example</b> · The route needs three eastward moves and three northward moves. Starting with three north and then going east avoids the willow. Five moves cannot cover all six spaces.</p>
+<h3>Review and record</h3><p>Look for a matching map key, accurate step count and a route another person can follow. If turns are reversed, walk back one segment at a time and try again tomorrow.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 1" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-2">Week 2 →</a></nav></section>
+<section id="week-2" aria-labelledby="title-2">
+<div class="lesson">
+<div class="topline"><strong>Week 02 / 10</strong><span>Use clues and equal groups to plan a welcome.</span></div>
+<h2 id="title-2">The basket on the step</h2>
+<p><b>Gather</b> · Eighteen counters, three paper circles.</p>
+<div class="day"><strong>Monday</strong><div><h3>Who stopped to help?</h3>
+<p class="story">In Luke 10:30–37 a traveller is hurt. Two people pass by. A Samaritan stops, cares for the traveller and arranges a place for him to recover.</p>
+<p>Retell three actions in order. What might the traveller need tomorrow? Explain how your idea follows the Samaritan’s example.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Find the missing guest</h3>
+<p class="story">Mara set three cups by the hall door. Kit brought four stools. “My brother will come after his lesson,” he said. Mara slid the basket along the bench and reached for the cupboard.</p>
+<p>What will Mara probably take out? Give two clues. Write the next two lines as dialogue. Give each speaker a new line.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Make equal packs</h3>
+<p>Give each of three guests an equal share of 15 counters. Arrange them in rows and write an addition and a multiplication sentence. A fourth guest arrives. Share the same 15 counters again. How many does each get and what is left?</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Design for everyone</h3>
+<p>Draw a welcome sign that someone learning to read could use. Combine a picture with a two-word instruction. Show it for five seconds, hide it and ask a viewer what to do. Record their words, change one detail and test again.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Host a small gathering</h3>
+<p>Now plan for three guests with 17 paper fruit tokens. Explain your fair share and name a use for any extras. Present your sign and describe one change you made because of a visitor’s answer.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 02</strong>
+<h2>The basket on the step</h2>
+<p><b>Monday</b> · Draw the traveller’s story in order.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Write two lines of dialogue.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Draw four shares and circle the leftovers.</p><div class="lines"></div>
+<p><b>Thursday</b> · Sketch your sign and note the response.</p><div class="lines"></div>
+<p><b>Friday</b> · Explain your fair share of 17.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 2</summary>
+<div class="guidebody">
+<h3>The basket on the step</h3><p>Use clues and equal groups to plan a welcome.</p>
+<p><b>Model together</b> · Put one counter on each circle before starting another round. Say “each” when pointing to one circle and “altogether” while circling the whole group. Invite the learner to choose kindness without needing to share a personal experience.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · The Samaritan stopped, cared for wounds and arranged further help. An offer to bring a meal tomorrow connects to the continuing care in the story.</li>
+<li><b>Tuesday</b> · A fourth cup is likely because there are four stools and another guest is expected. For example, “Will he want water?” Mara asked. “Yes, please,” said Kit.</li>
+<li><b>Wednesday</b> · Five each. 5 + 5 + 5 = 15 and 3 × 5 = 15. Four groups get three each, with three left. Check 4 × 3 + 3 = 15.</li>
+<li><b>Thursday</b> · “Sit here” with a chair could work. Look for an actual viewer response and one visible revision. If working alone, compare two signs after a break.</li>
+<li><b>Friday</b> · Five each, two left. Three groups of five use 15. Two could be saved for later or shared again if the objects can be divided. Check the learner accounts for all 17.</li>
+</ol>
+<p><b>Extra support</b> · Start with six counters and two guests before returning to three.</p>
+<p><b>Stretch</b> · How many more tokens would give four guests exactly five each if you start with 17? Explain the difference between adding guests and adding tokens.</p>
+<p><b>Worked example</b> · Four groups of five need twenty. The extra amount is 20 − 17 = 3.</p>
+<h3>Review and record</h3><p>Look for two story clues, equal groups with an explained remainder and a change based on feedback. Revisit any missing step with twelve tokens and a new group size.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 2" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-3">Week 3 →</a></nav></section>
+<section id="week-3" aria-labelledby="title-3">
+<div class="lesson">
+<div class="topline"><strong>Week 03 / 10</strong><span>Compare two designs using a fair test.</span></div>
+<h2 id="title-3">A bridge made of paper</h2>
+<p><b>Gather</b> · Two identical paper sheets, two books of equal height, pencils.</p>
+<div class="day"><strong>Monday</strong><div><h3>A strong foundation</h3>
+<p class="story">In Matthew 7:24–27 Jesus compares listening and acting on his words to building on rock. Two houses meet a storm. Only the one built on rock remains standing.</p>
+<p>Draw the houses before and after. Which part of the comparison is about a person’s choices? Give one example of putting a teaching into practice.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Choose precise verbs</h3>
+<p class="story">Kit put a page across two books. The middle dipped. A pencil rolled, paused and slipped into the gap. “Try a fold,” said Mara. The next page stood in sharp little hills.</p>
+<p>Mime three verbs that tell what happened. Replace “put” with a more precise verb. Write instructions using first, next and finally.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Measure a span</h3>
+<p>A span is the gap between supports. Sketch spans of six, eight and ten centimetres with a ruler, starting at zero. How much longer is the longest than the shortest? A 14 cm strip covers the 10 cm gap. If both ends overlap the books equally, how much rests on each book?</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Test a fold</h3>
+<p>On a table put two books a hand-width apart. Lay one sheet flat across them. Add pencils one at a time in the middle until the sheet touches the table or holds six. Record the last successful count. Repeat with a second sheet folded like a fan along the span. Keep the gap and pencil positions the same.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Report the result</h3>
+<p>Use these fictional repeat trials. Flat paper held 1, 2 and 1 pencils. Folded paper held 4, 3 and 4. Draw two rows of marks for each trial. Which design would you test again? Give one comparison with numbers and one limitation.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 03</strong>
+<h2>A bridge made of paper</h2>
+<p><b>Monday</b> · Draw the two houses after the storm.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Write three ordered steps.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Label both overlaps and the gap.</p><div class="lines"></div>
+<p><b>Thursday</b> · Record the two designs and successful counts.</p><div class="lines"></div>
+<p><b>Friday</b> · Which design do you recommend? Give evidence.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 3</summary>
+<div class="guidebody">
+<h3>A bridge made of paper</h3><p>Compare two designs using a fair test.</p>
+<p><b>Model together</b> · Demonstrate a fair comparison by changing both the gap and the shape. Ask why the result would be hard to explain. Return the gap to its original width. Use the supplied results if materials are unavailable.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · Both houses face a storm. The foundation differs. Jesus links hearing and doing with the strong foundation. A learner might connect hearing about kindness with helping a newcomer.</li>
+<li><b>Tuesday</b> · Dipped, rolled, paused and slipped are all precise verbs. “Kit laid a page across two books” gives the manner of placing it. Instructions should tell a partner how to repeat the setup.</li>
+<li><b>Wednesday</b> · 10 − 6 = 4 cm. The strip has 14 − 10 = 4 cm left for overlaps. Half of 4 cm is 2 cm at each end. Check 2 + 10 + 2 = 14.</li>
+<li><b>Thursday</b> · Check the same paper size, span, placement and stopping rule. If six pencils are held, record “at least six”. A different result from the sample is fine.</li>
+<li><b>Friday</b> · The folded bridge held three more pencils in trial one, one more in trial two and three more in trial three. All three favour the fold. This small trial cannot establish the strongest possible design.</li>
+</ol>
+<p><b>Extra support</b> · Use counters to show the two overlaps and point to a picture for each step.</p>
+<p><b>Stretch</b> · Add the successful counts across trials for each design and explain why the total is different from the largest load held at once.</p>
+<p><b>Worked example</b> · Flat trials total four. Folded trials total eleven. The largest single load was four pencils.</p>
+<h3>Review and record</h3><p>Look for an ordered method, a measurement with units and a claim tied to one trial. If the claim is too broad, ask the learner to start again with “In our test…”.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 3" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-4">Week 4 →</a></nav></section>
+<section id="week-4" aria-labelledby="title-4">
+<div class="lesson">
+<div class="topline"><strong>Week 04 / 10</strong><span>Use a table to explain changes over time.</span></div>
+<h2 id="title-4">The willow nursery</h2>
+<p><b>Gather</b> · Grid paper, pencil, two colours or patterns.</p>
+<div class="day"><strong>Monday</strong><div><h3>A tiny beginning</h3>
+<p class="story">In Mark 4:30–32 Jesus describes a mustard seed sown in the ground. The plant grows large enough for birds to shelter in its branches. He uses this picture to talk about God’s kingdom.</p>
+<p>Make a two-frame picture. Give each frame a caption. What contrast helps the listener remember the comparison?</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Read a field notebook</h3>
+<p class="story">Monday. Two new leaves curled towards the window. Thursday. A pale line crossed one leaf. Friday. I think a beetle visited. I found no beetle, only a small hole.</p>
+<p>Copy two observations and one idea that needs more evidence. Write a question that could help the gardener check that idea. Use a question mark.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Track growth</h3>
+<p>Two seedlings were measured in centimetres. On days 1, 4 and 7 plant A measured 4, 6 and 9. Plant B measured 5, 6 and 8. Make a table with a column for each plant. Which started taller? When did they match? Which gained more height?</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Turn numbers into a picture</h3>
+<p>Make a paired bar chart of the same measurements. Label the days along the bottom and centimetres up the side, beginning at zero. Use stripes for A and dots for B. Cover the table. Ask a partner to read two measurements back to you.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Write to the gardener</h3>
+<p>The gardener says, “B grew more because it was taller at the start.” Write three sentences in reply. Include both changes in height, one reason we cannot yet explain the difference and one suggestion for a repeat.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 04</strong>
+<h2>The willow nursery</h2>
+<p><b>Monday</b> · Caption the beginning and the outcome.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Record what you saw and what you wonder.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Draw a table with days, A and B.</p><div class="lines"></div>
+<p><b>Thursday</b> · Sketch the bars and key or attach a larger chart.</p><div class="lines"></div>
+<p><b>Friday</b> · Write your reply to the gardener.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 4</summary>
+<div class="guidebody">
+<h3>The willow nursery</h3><p>Use a table to explain changes over time.</p>
+<p><b>Model together</b> · Show a growth comparison with two pencil marks on paper. Point first to the latest mark, then to the distance between the marks. Ask which represents a change. The table describes invented plants.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · Seed and shelter show a striking change of scale. Look for captions that distinguish the beginning from the outcome and a connection to the kingdom comparison.</li>
+<li><b>Tuesday</b> · Curled leaves, a pale line and a hole are observations. A beetle is a possible explanation. “What do we see on the leaf at different times of day?” can lead to another observation.</li>
+<li><b>Wednesday</b> · B starts 1 cm taller. Both measure 6 cm on day 4. A gains 9 − 4 = 5 cm. B gains 8 − 5 = 3 cm. A gains 2 cm more.</li>
+<li><b>Thursday</b> · Three pairs of bars should show 4 and 5, 6 and 6, then 9 and 8. A key should work in black and white. Ask what a bar twice as tall would mean on this scale.</li>
+<li><b>Friday</b> · A sample reply is “A grew 5 cm while B grew 3 cm. We do not know if they had the same amount of water. Next time we could measure the water for each plant.”</li>
+</ol>
+<p><b>Extra support</b> · Use stacked blocks for each height and remove the starting blocks to find the gain.</p>
+<p><b>Stretch</b> · Compare the gains in the first and second intervals. Which plant gained the same number of centimetres in each interval? Check rather than guessing.</p>
+<p><b>Worked example</b> · A gains 2 cm then 3 cm. B gains 1 cm then 2 cm. Neither has equal gains.</p>
+<h3>Review and record</h3><p>Look for a readable chart, accurate changes and a distinction between an observation and a possible cause. If needed, compare only days 1 and 7 with blocks.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 4" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-5">Week 5 →</a></nav></section>
+<section id="week-5" aria-labelledby="title-5">
+<div class="lesson">
+<div class="topline"><strong>Week 05 / 10</strong><span>Explain equal fractions and review the first four weeks.</span></div>
+<h2 id="title-5">The halfway picnic</h2>
+<p><b>Gather</b> · Two equal paper rectangles, twelve counters, previous work.</p>
+<div class="day"><strong>Monday</strong><div><h3>Share a meal</h3>
+<p class="story">In John 6:1–13 a boy has five barley loaves and two fish. Jesus gives thanks and the food is shared with a large crowd. The disciples gather what is left.</p>
+<p>Retell the beginning, middle and end. Draw a speech bubble for someone in the crowd. Explain which words you imagined. How might a family avoid wasting food?</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Edit a muddled note</h3>
+<p class="story">Mara wrote, “Bring a cup to the green tent after lunch before you eat. We will share the basket near the tree.” Kit put the note down. “When do we meet? Which tree?”</p>
+<p>Find two problems in the note. Write a clearer invitation using a time, the willow, a reason to meet and something to bring. Read it aloud and check the punctuation.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Compare shares</h3>
+<p>Fold one paper rectangle into two equal parts. Fold the other into four equal parts. Shade one half on the first and two quarters on the second. Lay them together. What do you notice? Use twelve counters to find one half, one quarter and three quarters of twelve.</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Check a claim</h3>
+<p>Kit says, “A quarter is always smaller than a half.” Compare a quarter of twelve counters with half of four counters. Draw both sets and label the original amounts. How could you change Kit’s sentence to make it true?</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Take stock</h3>
+<p>Make a miniature picnic display. Show the route from the gate to the hall, one reason for choosing a paper bridge, the change in plant A’s height and three quarters of twelve fruit tokens. Ask your visitor to challenge one answer. Explain or correct it.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 05</strong>
+<h2>The halfway picnic</h2>
+<p><b>Monday</b> · Order the events and add an imagined comment.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Write your clearer invitation.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Show each fraction of twelve.</p><div class="lines"></div>
+<p><b>Thursday</b> · Compare a quarter of twelve with half of four.</p><div class="lines"></div>
+<p><b>Friday</b> · Record a challenge and your response.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 5</summary>
+<div class="guidebody">
+<h3>The halfway picnic</h3><p>Explain equal fractions and review the first four weeks.</p>
+<p><b>Model together</b> · Start with the same-sized rectangles and keep the whole visible during each fold. Compare the two shaded areas before naming equivalent fractions. Set aside your own answer for the halfway review until the learner has tried each part.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · The small supply, Jesus giving thanks and sharing, and the gathering of leftovers form a sequence. A speech bubble is imagined. A practical application might be taking a small portion first.</li>
+<li><b>Tuesday</b> · The time contradicts itself and the location is vague. “Please meet us under the willow at noon for our picnic. Bring a cup.” Accept other clear invitations.</li>
+<li><b>Wednesday</b> · One half covers the same area as two quarters. One half of twelve is six. Four equal groups of three make twelve, so one quarter is three and three quarters is nine.</li>
+<li><b>Thursday</b> · One quarter of twelve is three while one half of four is two. Three is greater than two. For equal positive wholes, a quarter is smaller than a half.</li>
+<li><b>Friday</b> · From the gate take three steps east and three north in any valid order. In week three the folded bridge held more pencils in each sample trial. Plant A gained 5 cm. Nine fruit tokens show three quarters of twelve.</li>
+</ol>
+<p><b>Extra support</b> · Start with four tokens and fold paper together. Use a spoken invitation.</p>
+<p><b>Stretch</b> · Find two different amounts for which a quarter of one equals half of the other. Draw both wholes and explain your choice.</p>
+<p><b>Worked example</b> · For example, one quarter of sixteen and one half of eight both equal four.</p>
+<h3>Review and record</h3><p>Record separately how the learner used a map, evidence, change in height and fractions. Select one item to revisit in week six. Keep the first attempt and the revision together.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 5" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-6">Week 6 →</a></nav></section>
+<section id="week-6" aria-labelledby="title-6">
+<div class="lesson">
+<div class="topline"><strong>Week 06 / 10</strong><span>Plan within a budget and check change.</span></div>
+<h2 id="title-6">The market purse</h2>
+<p><b>Gather</b> · Paper coins worth one dollar each, pencil, scrap paper.</p>
+<div class="day"><strong>Monday</strong><div><h3>Count the cost</h3>
+<p class="story">In Luke 14:28–30 Jesus asks listeners to imagine someone preparing to build a tower. The builder first works out whether there is enough to finish. Jesus is teaching about the commitment involved in following him.</p>
+<p>Sketch an unfinished tower. What should the builder consider before beginning? Name a commitment that would take time as well as money.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Read a persuasive sign</h3>
+<p class="story">“Best bargain at the bend! Three seed packets for seven dollars. Single packets two dollars each. Come quickly!” Mara reached for the bundle. Kit asked for a pencil.</p>
+<p>What words hurry a buyer? Why might Kit need a pencil? Check the offer and rewrite the sign so that a family can compare the two choices easily.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Budget for supplies</h3>
+<p>The club has $20. A pot costs $3, a seed packet $2 and a label $1. Buy three pots, two packets and four labels. Show a subtotal for each item. How much change should you receive? Can you afford one more packet?</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Write a checking routine</h3>
+<p>On four slips write one action each for checking a purchase. Include a decision about what to do when there is too little money. Shuffle the slips and ask a partner to put them in order. Test your steps on a $6 purse with two pots and one label.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Open a pretend stall</h3>
+<p>Make an itemised receipt for a different order costing exactly $14. Include at least one of each item. A customer gives you $20. Explain the change two ways, then show a revised answer from last week’s picnic.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 06</strong>
+<h2>The market purse</h2>
+<p><b>Monday</b> · Sketch a tower and list two things to plan.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Write a fair sign for the stall.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Show the three subtotals and change.</p><div class="lines"></div>
+<p><b>Thursday</b> · Order the four checks and test the shortfall.</p><div class="lines"></div>
+<p><b>Friday</b> · Write a new receipt and verify the change.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 6</summary>
+<div class="guidebody">
+<h3>The market purse</h3><p>Plan within a budget and check change.</p>
+<p><b>Model together</b> · Model a receipt with item, number, price each and subtotal. Use one coin per dollar and say when you add groups and when you subtract a cost. All prices in this activity are fictional.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · The builder considers the resources needed to finish. Link a real commitment, such as practising a skill, with the time required. Leave room for different faith responses.</li>
+<li><b>Tuesday</b> · “Best bargain” and “Come quickly” try to hurry a decision. Three singles cost 3 × $2 = $6. The bundle costs $1 more. A clear sign shows both totals for three packets.</li>
+<li><b>Wednesday</b> · Three pots cost $9, two packets $4 and four labels $4. Total $17. Change $3. A further packet costs $2 and leaves $1.</li>
+<li><b>Thursday</b> · One routine is to count the money, total the order, compare the two amounts, then either pay or change the order and check again. Two pots and a label cost $7. The purse is $1 short.</li>
+<li><b>Friday</b> · For example, two pots, three packets and two labels cost $6 + $6 + $2 = $14. Change is $20 − $14 = $6. Count up $1 to $15 and $5 to $20.</li>
+</ol>
+<p><b>Extra support</b> · Use just pots and labels and lay coins beside each item.</p>
+<p><b>Stretch</b> · Find two other $14 orders containing all three items. Look for a swap that preserves the total.</p>
+<p><b>Worked example</b> · Three pots, two packets and one label cost $14. One pot, four packets and three labels also cost $14. One pot can replace a packet and a label.</p>
+<h3>Review and record</h3><p>Check that each subtotal is labelled, the total stays within budget and the learner can explain the decision when funds run short. Retry one shortfall using physical coins.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 6" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-7">Week 7 →</a></nav></section>
+<section id="week-7" aria-labelledby="title-7">
+<div class="lesson">
+<div class="topline"><strong>Week 07 / 10</strong><span>Compare sources and build a timeline.</span></div>
+<h2 id="title-7">A tale of two notices</h2>
+<p><b>Gather</b> · Paper strips, pencil, coloured pencils.</p>
+<div class="day"><strong>Monday</strong><div><h3>Remember the crossing</h3>
+<p class="story">Joshua 4:1–7 tells of stones taken from the Jordan and set up as a reminder. When children ask about them, the people can tell the story of crossing the river.</p>
+<p>Draw an object that could remind the club of its first picnic. Write a question a future visitor might ask. Explain how the object would help you tell the story.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Compare two sources</h3>
+<p class="story">Notice printed in 1998. “Our first timber footbridge opens on 3 May. Come and celebrate!” Diary dated 6 May 1998. “At last we crossed today. The rain kept us waiting for three days.”</p>
+<p>Underline the planned opening and circle the recorded crossing. Does the diary prove that nobody crossed earlier? Write one question for a third source.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Make a timeline</h3>
+<p>The club’s fictional archive records a ferry in 1988, the bridge notice in 1998, repairs in 2003 and a new path in 2018. Draw a line with one equal interval for every five years. Place all four events. How many years passed between the notice and the path?</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Curate an object</h3>
+<p>Sketch a worn ticket marked “Willow ferry • one ride”. Write a museum label with one fact you can see, one possible explanation and one uncertainty. Use the words “shows”, “might” and “unknown”. Ask a partner to point out each kind of statement.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Record an interview</h3>
+<p>Pretend you are the diary writer. Have a partner ask two questions about the crossing. Answer one from the diary. For the other, say what you cannot know. Write a caption comparing the notice with the diary. Label invented details as fiction.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 07</strong>
+<h2>A tale of two notices</h2>
+<p><b>Monday</b> · Draw an object and a visitor’s question.</p><div class="lines"></div>
+<p><b>Tuesday</b> · List what each source tells you.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Mark the dates on a timeline.</p><div class="lines"></div>
+<p><b>Thursday</b> · Write a three-part museum label.</p><div class="lines"></div>
+<p><b>Friday</b> · Compare the two sources in a caption.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 7</summary>
+<div class="guidebody">
+<h3>A tale of two notices</h3><p>Compare sources and build a timeline.</p>
+<p><b>Model together</b> · Place “planned” and “recorded” on two cards. Read the notice and diary in different voices. Emphasise that this town and its archive are invented. A date on a notice can describe a plan.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · The stones prompt questions and help tell a shared story. A basket or an invitation could prompt a question about who came and what was shared.</li>
+<li><b>Tuesday</b> · The notice gives 3 May. The diary records the writer’s group crossing on 6 May. It cannot establish the first crossing by anyone. A dated opening report could help.</li>
+<li><b>Wednesday</b> · Start at 1988. The remaining marks are 1993, 1998, 2003, 2008, 2013 and 2018. Twenty years, or four five-year intervals, separate 1998 and 2018.</li>
+<li><b>Thursday</b> · “The ticket shows one ride. It might have belonged to a worker. The owner’s name is unknown.” An occupation is speculation. Avoid adding it to the fact line.</li>
+<li><b>Friday</b> · An answer supported by the diary is “Rain delayed us.” The number of other people who crossed is unknown. The planned and recorded dates differ by three days.</li>
+</ol>
+<p><b>Extra support</b> · Use four date cards and put them in order before drawing the line.</p>
+<p><b>Stretch</b> · Design a calendar for 1–7 May and show the planned and recorded dates. Suggest another explanation consistent with both sources.</p>
+<p><b>Worked example</b> · The writer’s group may have chosen to wait for better weather even if others used the bridge earlier.</p>
+<h3>Review and record</h3><p>Look for a correctly spaced timeline and words showing uncertainty. If a guess appears as fact, ask the learner to mark the evidence that supports it or rewrite it as a possibility.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 7" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-8">Week 8 →</a></nav></section>
+<section id="week-8" aria-labelledby="title-8">
+<div class="lesson">
+<div class="topline"><strong>Week 08 / 10</strong><span>Use a survey to make a decision that includes others.</span></div>
+<h2 id="title-8">A quiet corner</h2>
+<p><b>Gather</b> · Grid paper, sixteen paper squares, pencil.</p>
+<div class="day"><strong>Monday</strong><div><h3>Make room to listen</h3>
+<p class="story">James 1:19 encourages people to be ready to listen and slow to speak or become angry. Imagine two friends who both want to use the same part of the hall.</p>
+<p>Take turns explaining a choice for the hall. Before giving your view, repeat what you heard. Ask the speaker if you understood. Which words helped the conversation?</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Hear two voices</h3>
+<p class="story">“I want the story near the door so I can find it,” said Lin. “But the door bangs each time someone arrives,” replied Kit. “I lose my place.” Lin studied the empty wall opposite the door.</p>
+<p>Write what each speaker needs. Suggest a plan that meets both needs. Join two contrasting ideas in one sentence with “but”.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Read a survey</h3>
+<p>Sixteen fictional visitors each chose one favourite activity. Seven picked drawing, five reading and four games. Make a bar chart with one square per vote. Which choice has the most votes? Is it more than half of all the votes? How many more chose drawing than games?</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Design the room</h3>
+<p>Arrange sixteen squares in a four-by-four grid. Set aside four connected squares for a quiet corner, six for drawing, four for games and two for the entrance. Keep the quiet corner away from the entrance. Mark each area with a symbol and add a key. Can you move the entrance and still satisfy the rules?</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Hold a council</h3>
+<p>Present your room plan. Give one reason based on the vote and one based on a visitor’s needs. A visitor asks for a larger reading area. Move two squares from drawing to reading and check the total again. What did you give up?</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 08</strong>
+<h2>A quiet corner</h2>
+<p><b>Monday</b> · Record what you heard and how you checked.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Write your sentence with “but”.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Show each vote and mark halfway.</p><div class="lines"></div>
+<p><b>Thursday</b> · Draw the grid and its key.</p><div class="lines"></div>
+<p><b>Friday</b> · Show the new totals and explain the trade-off.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 8</summary>
+<div class="guidebody">
+<h3>A quiet corner</h3><p>Use a survey to make a decision that includes others.</p>
+<p><b>Model together</b> · Demonstrate listening with “I heard you say … Did I get that right?” A learner can choose between fictional characters instead of discussing a personal conflict. Make one grid square stand for one unit of floor space.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · A listener should give the speaker a turn, paraphrase the idea and invite a correction. The learner can point to a picture of the proposed change.</li>
+<li><b>Tuesday</b> · Lin needs an easy-to-find space. Kit wants less noise. “We can put a sign by the door, but keep the reading seat against the far wall.” Accept other workable solutions.</li>
+<li><b>Wednesday</b> · Drawing has the most votes. Half of sixteen is eight, so seven is less than half. The difference from games is 7 − 4 = 3. The bars should total sixteen.</li>
+<li><b>Thursday</b> · For example, from the top row down use QQDD, QQDD, GGDD, GGEE. Q means quiet, D drawing, G games and E entrance. Mirroring every row moves the entrance and preserves the plan.</li>
+<li><b>Friday</b> · After the change the counts are quiet 6, drawing 4, games 4 and entrance 2. They still total 16. More quiet space now leaves less space for the most popular activity.</li>
+</ol>
+<p><b>Extra support</b> · Use eight squares, with two for each area. Make a chart together using strips of different lengths.</p>
+<p><b>Stretch</b> · How many visitors would have to switch to drawing for it to have more than half of the original sixteen votes? Explain why a tie is insufficient.</p>
+<p><b>Worked example</b> · Nine votes are needed for more than half. Two people must switch to drawing.</p>
+<h3>Review and record</h3><p>Check that the learner distinguishes the most votes from more than half, accounts for every square and hears more than one viewpoint. Repeat the vote with eight pretend visitors if needed.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 8" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-9">Week 9 →</a></nav></section>
+<section id="week-9" aria-labelledby="title-9">
+<div class="lesson">
+<div class="topline"><strong>Week 09 / 10</strong><span>Describe a repeating pattern and test a shadow prediction.</span></div>
+<h2 id="title-9">A lantern for the hall</h2>
+<p><b>Gather</b> · Paper, pencil, a card, desk lamp or supplied observations.</p>
+<div class="day"><strong>Monday</strong><div><h3>Where does light go?</h3>
+<p class="story">In Matthew 5:14–16 Jesus describes a lamp placed where it can give light to people in a house. He connects this image with good deeds that point people towards God.</p>
+<p>Draw two positions for a lamp. Which would help someone find a seat? Give an example of a helpful act that another person could learn from.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Paint with words</h3>
+<p class="story">Evening settled over Willow Bend. The windows became squares of honey. Kit held a paper bird near the light. Its huge shadow crossed the wall like a slow cloud. He giggled. “My tiny bird has grown!”</p>
+<p>Find the comparison that uses “like”. Did the bird actually grow? Write a two-sentence description of the hall, including a comparison of your own.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Make a border</h3>
+<p>A border repeats leaf, leaf, star, wave. Draw three complete repeats. What is the smallest repeating unit? How many leaves appear in twenty shapes? Work out the seventeenth shape without drawing all twenty.</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Test a shadow</h3>
+<p>An adult can hold a card between a stationary desk lamp and a wall. Keep lamp and wall still. Predict what changes as the card moves closer to the lamp. Or analyse these sample widths. Near the wall the shadow was 5 cm wide, halfway it was 9 cm, near the lamp it was 15 cm. Sketch the three results.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Make an exhibition panel</h3>
+<p>Draw a paper bird and two different shadows. Add a border of sixteen shapes from your pattern. Write a caption explaining the change using the sample measurements and another caption using imaginative language. Invite a reader to sort them.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 09</strong>
+<h2>A lantern for the hall</h2>
+<p><b>Monday</b> · Draw the lamp and record an act of service.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Write your own comparison.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Draw the pattern and predict shape 17.</p><div class="lines"></div>
+<p><b>Thursday</b> · Sketch and label three shadow widths.</p><div class="lines"></div>
+<p><b>Friday</b> · Write one measured and one imaginative caption.</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 9</summary>
+<div class="guidebody">
+<h3>A lantern for the hall</h3><p>Describe a repeating pattern and test a shadow prediction.</p>
+<p><b>Model together</b> · Use the supplied data instead of equipment if preferred. Trace one four-shape unit with a finger and draw a loop around it. For the shadow, change only the position of the card and hold it facing the same way.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · A lamp placed where its light can reach the seats serves the group. Examples of helpful actions could include showing a visitor to a seat or explaining the signs.</li>
+<li><b>Tuesday</b> · “Like a slow cloud” compares the shadow with a cloud. The shadow grew while the card stayed the same size. “The room glowed like a jar of fireflies” is one possible comparison.</li>
+<li><b>Wednesday</b> · The shortest unit has four shapes. Twenty shapes make five repeats with two leaves each, or ten leaves. Sixteen shapes make four repeats, so shape seventeen starts again with a leaf.</li>
+<li><b>Thursday</b> · The sample shadow widened as the card approached the lamp. The width changed by 15 − 5 = 10 cm from one end of the test to the other. Ask what stayed the same.</li>
+<li><b>Friday</b> · Sixteen shapes contain eight leaves, four stars and four waves. A measured caption might read “Our shadow grew from 5 cm to 15 cm.” An imaginative one could read “A giant bird sailed across the hall.”</li>
+</ol>
+<p><b>Extra support</b> · Use a repeating pair of symbols before trying four. Point to the widest and narrowest shadow.</p>
+<p><b>Stretch</b> · Invent a different four-shape unit with exactly two leaves that cannot be reduced to a two-shape pattern. Predict shape thirty.</p>
+<p><b>Worked example</b> · One option is leaf, star, wave, leaf. Seven repeats use 28 shapes. Shape 30 is the second shape, a star.</p>
+<h3>Review and record</h3><p>Look for a complete repeat, an accurate numerical comparison and a distinction between description and measured evidence. Keep the panel for the exhibition.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 9" class="weeklinks"><a href="#weeks">All weeks</a><a href="#week-10">Week 10 →</a></nav></section>
+<section id="week-10" aria-labelledby="title-10">
+<div class="lesson">
+<div class="topline"><strong>Week 10 / 10</strong><span>Present evidence, respond to questions and revise a design.</span></div>
+<h2 id="title-10">Welcome to Willow Bend</h2>
+<p><b>Gather</b> · Earlier work, three sheets of paper, counters.</p>
+<div class="day"><strong>Monday</strong><div><h3>Many parts, one exhibition</h3>
+<p class="story">In 1 Corinthians 12:12–27 Paul compares a community to a body with many parts. A hand, an ear and an eye have different roles and belong together.</p>
+<p>Name three jobs that make an exhibition possible. What might happen if one job were forgotten? Write or dictate a thank-you message that names a specific contribution.</p></div></div>
+<div class="day"><strong>Tuesday</strong><div><h3>Write the opening speech</h3>
+<p class="story">Mara looked from the map to the paper bridge. “What should we tell them first?” Kit carried in a chair. “Start with a question. Give them a reason to walk through that door.”</p>
+<p>Choose three pieces of work from different weeks. Begin with a question. Write one sentence per piece explaining what changed or what you learned. Finish with an invitation to try an activity.</p></div></div>
+<div class="day"><strong>Wednesday</strong><div><h3>Solve the last order</h3>
+<p>The club has $24 for three tables. Each table needs one $4 display board and two $1 labels. How much remains? Spend the rest on $2 packets of cards. How many can you buy? Show how to share the packets equally between the tables.</p></div></div>
+<div class="day"><strong>Thursday</strong><div><h3>Check your evidence</h3>
+<p>A visitor claims the widest shadow must come from the biggest bird. Use last week’s test to give another explanation. Choose one earlier chart or model and place a question beside it. Ask someone to answer using the display alone. Improve a label that could help.</p></div></div>
+<div class="day"><strong>Friday</strong><div><h3>Open the doors</h3>
+<p>Give your tour to one person or an imaginary audience. Include a Christian idea that shaped one choice, a reading clue, a calculation and a claim supported by a result. Ask for a question. Revise one item and record what you changed and why. Choose one skill to practise next term.</p></div></div>
+</div>
+<div class="sheet"><strong>Field notes · Week 10</strong>
+<h2>Welcome to Willow Bend</h2>
+<p><b>Monday</b> · Thank someone for a specific contribution.</p><div class="lines"></div>
+<p><b>Tuesday</b> · Draft the opening and closing lines.</p><div class="lines"></div>
+<p><b>Wednesday</b> · Check the display budget two ways.</p><div class="lines"></div>
+<p><b>Thursday</b> · Record a visitor’s question and a useful change.</p><div class="lines"></div>
+<p><b>Friday</b> · What did you improve? What will you practise next?</p><div class="lines"></div>
+</div>
+<details><summary>Teaching notes and answers · Week 10</summary>
+<div class="guidebody">
+<h3>Welcome to Willow Bend</h3><p>Present evidence, respond to questions and revise a design.</p>
+<p><b>Model together</b> · Set out three stations on a table. Allow a spoken, signed, drawn or written presentation. A learner starting here can use the supplied bridge trials, nursery measurements and shadow data. Save the first attempt alongside the revision.</p>
+<h3>Check each day</h3><ol>
+<li><b>Monday</b> · Possible roles include a guide, sign maker and someone arranging seats. Look for an explanation of why each contribution matters. Evaluate the explanation without grading belief.</li>
+<li><b>Tuesday</b> · An example opening is “How could one sheet of paper hold four pencils?” Check that the learner gives a reason to visit each exhibit and offers an activity the audience can try.</li>
+<li><b>Wednesday</b> · Each table costs $4 + 2 × $1 = $6. Three cost $18, leaving $6. At $2 per packet that buys three packets, one per table. Check $18 + $6 = $24.</li>
+<li><b>Thursday</b> · The same bird made shadows 5 cm and 15 cm wide in different positions. A change in position is another explanation. A helpful display revision might add centimetres to a chart axis.</li>
+<li><b>Friday</b> · Ask the learner to point to each piece of evidence. A strong revision names a problem, a change and an effect, such as “My visitor confused the river with the path, so I gave the river a wavy line.”</li>
+</ol>
+<p><b>Extra support</b> · Present one piece at a time with an adult reading the questions aloud. Use coins or drawings for costs.</p>
+<p><b>Stretch</b> · A fourth table needs the same board, labels and one packet. Find the new total and the extra money required. Explain a possible saving.</p>
+<p><b>Worked example</b> · Four tables with packets cost 4 × $8 = $32. Another $8 is needed. Reusing four boards would save $16.</p>
+<h3>Review and record</h3><p>Review four areas separately. Look for a text clue, a checked calculation, a claim supported by data and a revision that helps a visitor. Compare one early and one recent attempt. Write a specific goal and review date.</p>
+<p class="forprint">Date ____________________  Evidence __________________________________</p>
+<p class="forprint">Next step __________________________________________________________</p>
+</div></details>
+<nav aria-label="After week 10" class="weeklinks"><a href="#weeks">All weeks</a><a href="/guide.html">Review progress →</a></nav></section>
+</main>
+<div id="handouts"></div>
+<template id="slip">
+<div class="slip">
+<strong>Willow Bend · Feedback</strong>
+<p>Name _________________________ &nbsp; Date _____________</p>
+<p>Week _____ &nbsp; Activity __________________________________</p>
+<h3>What you showed</h3><div class="lines"></div>
+<h3>What to practise next</h3><div class="lines"></div>
+<p>Review on ________________________</p>
+</div>
+</template><footer><a href="/">Back to the classroom</a></footer>
+</body></html>

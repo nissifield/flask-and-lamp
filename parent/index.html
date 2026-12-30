@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="/theme.css">
 <script src="/theme.js"></script>
 <link rel="stylesheet" href="/app.css">
+<script src="/learning.js" defer></script>
+<script src="/providers.js" defer></script>
 <script src="/app.js" defer></script>
 </head>
 <body>
@@ -14,14 +16,159 @@
 <button id="logout" hidden>Sign out</button></header>
 <main>
 <div id="locked">
-<h1 tabindex="-1">Planner locked</h1>
+<h1 tabindex="-1" aria-describedby="lock-reminder">Planner locked</h1>
+<p id="lock-reminder">Signing out leaves saved copies in place. Before handing over this device, save any offline work and close private tabs. Sign out of the classroom separately. Check Downloads and the printer.</p>
 <p>Use the private link from the server terminal. If you have already used it, restart the planner for a fresh link.</p>
 </div>
 <div id="workspace" hidden>
 <div class="intro"><div><strong>Parent workspace</strong><h1>Family planner</h1>
-<p>Edits save as drafts. Review and confirm each control before it affects a device.</p></div>
+<p>Plan lessons and keep track of progress. Device rules stay as drafts until you confirm them.</p></div>
 <div><span id="mode-badge" class="badge">Drafts only</span><p id="saved" role="status"></p></div></div>
 <div id="message" role="status" tabindex="-1"></div>
+<dialog id="worksheet" aria-labelledby="worksheet-title" aria-describedby="worksheet-context worksheet-note">
+<div class="spread"><h2 id="worksheet-title"></h2>
+<button type="button" id="worksheet-close" autofocus>Close worksheet</button></div>
+<p id="worksheet-context"></p>
+<p id="worksheet-note">Save or print before closing or signing out. Your planner does not save these answers.</p>
+<div id="worksheet-page"></div>
+</dialog>
+<form id="planner-jump" aria-label="Planner shortcuts" class="line" hidden autocomplete="off">
+<label class="grow"><span id="jump-context"></span><select id="jump-to"></select></label>
+<button class="primary">Go</button>
+</form>
+<section id="teach-week" hidden>
+<details id="week-panel">
+<summary>Plan my week</summary>
+<p>Keep one working week here. Shared tasks appear on every learner’s sheet. Keep personal feedback in each learner’s profile.</p>
+<details id="teach-setup">
+<summary>Set dates and choose a starting plan</summary>
+<form id="week-settings" autocomplete="off">
+<label>First day of the week<input id="teach-start" type="date" required min="0001-01-01" max="9999-12-25"></label>
+<fieldset><legend>Days available</legend>
+<p>Choose when flexible work can happen. For a co-op morning, choose Afternoon only. Add start times to check for overlaps. Morning ends at noon. These choices follow the day positions when the start date changes.</p>
+<div id="teach-days" class="line"></div></fieldset>
+<label>Review together on<select id="teach-review" required></select></label>
+<label>Starting plan<select id="teach-template">
+<option value="blank">Empty week</option>
+<option value="repeat">Repeat this routine without completion marks</option>
+<option value="carry">Carry unfinished flexible activities forward</option>
+<option id="teach-current" value="milestones" disabled hidden>Current milestones</option>
+</select></label>
+<p id="teach-keep-week" hidden>Choose days for the new activities. Your saved week keeps its activities, teaching times and review day.</p>
+<p id="teach-new-week">New weeks replace this working sheet. Save a copy first. Milestones and reviews in profiles stay unchanged. Fixed events never move automatically.</p>
+<fieldset id="teach-milestones" class="private-note" hidden disabled>
+<legend id="teach-for"></legend>
+<p>Choose unfinished milestones saved for this teaching year. Save any edits first to use them here. Titles appear on this learner’s sheet. Check the wording before sharing.</p>
+<label>Minutes per activity<input id="teach-duration" type="number" min="1" max="480" required value="20"></label>
+<div id="teach-choices"></div>
+</fieldset>
+<fieldset id="teach-practice" class="private-note" hidden disabled>
+<legend id="teach-schedule">Schedule new practice</legend>
+<p>Choose a day for each activity up to its review date. If you remove a day, check the suggested dates again. Separate materials with commas. These details go on the learner’s sheet after saving.</p>
+<div id="teach-slots"></div>
+</fieldset>
+<button>Preview week</button>
+<div id="teach-preview" class="private-note" tabindex="-1" role="region" aria-label="Week preview"></div>
+<button type="button" id="teach-apply" class="primary" hidden>Save this week</button>
+</form></details>
+<p id="teach-note" role="status"></p>
+<div id="teach-live" hidden>
+<details id="teach-add"><summary>Add an activity or record a new experience</summary>
+<form id="teach-task" autocomplete="off">
+<label>For whom?<select id="teach-who"></select></label>
+<label>Use a saved goal<select id="teach-goal"></select></label>
+<label>Activity or objective<input id="teach-name" maxlength="120" required></label>
+<fieldset id="teach-adapt" hidden disabled><legend>Private planning for this learner</legend>
+<p>Use recent work to choose support for this activity. These choices stay in the adult planner and follow the activity into a repeated week.</p>
+<label>Readiness for this task<select id="teach-support">
+<option value="">Leave open</option><option>Model together</option><option>Try with prompts</option><option>Try alone</option>
+</select></label>
+<label>Independent alternative (optional)<input id="teach-alternative" maxlength="120"></label>
+</fieldset>
+<label>Materials or resource reference<input id="teach-material" maxlength="160" aria-describedby="teach-tip"></label>
+<p id="teach-tip">Separate items with commas, for example “two sheets of paper, Kolibri quiz Q7”. Use a short lesson or quiz label the learner knows. Shared items print on every learner’s sheet. Leave out coach links, report links and login details.</p>
+<div class="line">
+<label>Day<select id="teach-day"></select></label>
+<label>Activity type<select id="teach-mode"><option>Together</option><option>Independent</option><option>Adult help</option><option>Outing</option><option>Fixed</option></select></label>
+<label>Start time (optional)<input id="teach-at" type="time"></label>
+<label>Minutes<input id="teach-minutes" type="number" min="1" max="480" required value="25"></label>
+</div>
+<label class="check"><input id="teach-optional" type="checkbox">Optional</label>
+<label class="check"><input id="teach-done" type="checkbox">Already finished</label>
+<button class="primary">Add to week</button>
+</form></details>
+<div class="line">
+<label>Show<select id="teach-view"></select></label>
+<label>Sheet for<select id="teach-person"></select></label>
+</div>
+<label class="check"><input type="checkbox" id="teach-short">Essentials only</label>
+<div class="line">
+<button id="teach-today" type="button">Today</button>
+<button id="teach-next" type="button">Next unfinished activity</button>
+</div>
+<details id="teach-shift">
+<summary>Reschedule a learner’s day</summary>
+<p>Choose a learner and a single day above. Move their unfinished, flexible activities to another teaching day. Shared work, fixed events, completed work and other learners stay in place. Essentials only leaves optional work where it is.</p>
+<label>Move to<select id="teach-target"></select></label>
+<div id="teach-changes" role="status"></div>
+<button id="teach-move-day" type="button" disabled>Move these activities</button>
+</details>
+<details id="teach-swap">
+<summary>Swap two activities</summary>
+<p>Choose one learner’s unfinished activities on different teaching days. Shared tasks, fixed events and other learners stay in place. Review both days including optional activities before saving.</p>
+<label>First activity<select id="teach-swap-first"></select></label>
+<label>Exchange with<select id="teach-swap-second"></select></label>
+<div id="teach-swap-preview" role="status"></div>
+<button type="button" id="teach-swap-apply" disabled>Save swap</button>
+</details>
+<details id="teach-prep">
+<summary>Gather materials and choose alternatives</summary>
+<p>Choose what is ready or what to do if an item is missing. Each choice saves for matching items on the days and activities shown. Shared items change for everyone. Nothing moves automatically.</p>
+<p>Check quantities and take turns with shared equipment. Ask before substituting anything for a fixed appointment.</p>
+<div id="teach-items"></div>
+<fieldset id="teach-capacity" hidden>
+<legend>Check shared equipment</legend>
+<p>Count one reusable item per unfinished activity with the same label, across all sheets for these days. For group activities, check how many each person needs separately. Paper, spoken and worked alternatives are left out.</p>
+<label>Equipment to check<select id="teach-equipment"></select></label>
+<label>How many are available?<input id="teach-units" type="number" min="0" max="60" step="1" inputmode="numeric" autocomplete="off"></label>
+<p id="teach-demand" role="status"></p>
+<p>This check clears when you change the sheet. It stays off printed and saved copies.</p>
+</fieldset>
+</details>
+<details id="teach-copy">
+<summary>Prepare a day for My Lamp</summary>
+<p id="teach-copy-help">Choose a single day under Show and a learner under Sheet for. Include at least one unfinished activity.</p>
+<div id="teach-copy-form" hidden>
+<p id="teach-copy-heading"></p>
+<p>Choose what the child may see. Names, materials, scores and private records are left out unless you include them in your wording. Changing the sheet clears this draft.</p>
+<fieldset><legend>Activities to send</legend><div id="teach-pick"></div></fieldset>
+<label>Upcoming assessment or reminder (optional)<input id="teach-assessment" autocomplete="off" maxlength="400"></label>
+<label>Feedback for this learner (optional)<input id="teach-feedback" autocomplete="off" maxlength="400"></label>
+<h3>What the child will see</h3>
+<div id="teach-copy-preview" role="status"></div>
+<label class="check"><input type="checkbox" id="teach-copy-checked" autocomplete="off">I checked the learner, date and every line for private details.</label>
+<button id="teach-copy-save" type="button" disabled>Save My Lamp day</button>
+<p>Anyone with this file can read it. Transfer it privately. Open it in My Lamp 0.2.3 or later under Today’s learning. Remove the file after use. Ticks on the phone stay separate from this planner.</p>
+</div>
+</details>
+<details id="teach-paper" hidden>
+<summary>Print a short day sheet</summary>
+<p>Choose up to three activities for one page. The copy includes material notes. Check the text for private details before printing. Printing does not change progress.</p>
+<fieldset><legend>Activities to print</legend><div id="teach-paper-pick"></div></fieldset>
+<div id="teach-paper-preview" role="status"></div>
+<label class="check"><input id="teach-paper-checked" type="checkbox">I checked the date, activities and materials.</label>
+<button id="teach-paper-print" type="button" disabled>Print short day sheet</button>
+</details>
+<p id="teach-stock" role="status"></p>
+<p>Check the selected sheet before sharing it. Only the activities shown below are included.</p>
+<button id="teach-save" type="button">Save sheet as text</button>
+<button id="teach-print" type="button">Print this sheet</button>
+<button id="teach-undo" type="button" hidden>Undo last week change</button>
+<p id="teach-conflict" role="status"></p>
+<div id="teach-output"></div>
+</div>
+</details>
+</section>
 <section id="time-requests" hidden aria-labelledby="time-heading">
 <div class="spread"><h2 id="time-heading">Extra time requests</h2>
 <strong id="time-count" role="status"></strong></div>
@@ -89,11 +236,54 @@
 <section>
 <h2>Household</h2>
 <nav id="people" aria-label="Profiles"></nav>
+<p id="profile-hint">Start with a nickname for each learner. You can plan without connecting a device.</p>
 <form id="add-person">
 <label for="person">New profile</label>
-<input id="person" required maxlength="48" placeholder="E.g. Shared tablet">
+<input id="person" required maxlength="48" placeholder="e.g. Alex or Shared tablet">
 <button class="primary">Add profile</button>
 </form>
+</section>
+<section class="private-note">
+<details id="paperwork">
+<summary>Where do you need to prepare paperwork?</summary>
+<p>Optional. No location is detected. If your location is missing, use general planning.</p>
+<button id="paperwork-skip" type="button">Skip without saving</button>
+<form id="paperwork-form" autocomplete="off">
+<label>Household default<select id="paperwork-home"><option value="">No preference · other location</option></select></label>
+<label id="paperwork-override"><span id="paperwork-profile"></span><select id="paperwork-person">
+<option value="">Use household choice</option>
+<option value="general">General planning only</option>
+</select></label>
+<p id="paperwork-preview" role="status"></p>
+<p>Browse without saving. Everyone with planner access can see choices saved in the private plan and its backups. Back up and update older readers first.</p>
+<div class="paperwork-buttons">
+<button id="paperwork-save" class="primary" disabled>Save preferences</button>
+<button id="paperwork-reset" type="button">Undo changes</button>
+</div>
+<p id="paperwork-status" role="status"></p>
+<p>To clear, select <b>No preference</b> or <b>Use household choice</b> and save. Earlier plans, drafts, reports and other learners’ overrides stay as they are.</p>
+<p id="paperwork-guide"></p>
+<p id="paperwork-source-note" hidden></p>
+<details id="paperwork-sources" hidden>
+<summary>Official links · internet required</summary>
+<p>Links open in a new tab. Close it separately before sharing this device.</p>
+<div id="paperwork-links"></div>
+</details>
+<p id="paperwork-suggest" hidden>Missing a location? <a href="https://github.com/nissifield/flask-and-lamp/issues/151" target="_blank" rel="noopener noreferrer">Suggest a public source</a> (internet and GitHub sign-in needed to comment). Keep names, personal details and family files out of public posts.</p>
+<div id="worksheet-options" hidden>
+<p>Open a blank worksheet here without starting the classroom. No learner details are copied. Official links need internet.</p>
+<div id="worksheet-actions"></div>
+<p id="worksheet-help"></p>
+<details id="earlier-worksheets">
+<summary>Open an earlier worksheet after a move</summary>
+<p>Choose the tool you used before. Open your file inside it and check the location and edition. This leaves your saved preferences alone.</p>
+<label>Earlier worksheet<select id="earlier-tool"></select></label>
+<button id="earlier-open" type="button" aria-haspopup="dialog">Open earlier tool</button>
+</details>
+</div>
+</form>
+</details>
+<p id="paperwork-saved"></p>
 </section>
 <section>
 <h2>Shared lists</h2>
@@ -103,19 +293,380 @@
 </section>
 </aside>
 <div>
+<section id="provider-panel" class="private-note">
+<details id="provider-library"><summary>Provider library</summary>
+<p>Preview one lesson pack or a collection. The file goes only to this private planner. Everyone with planner access can use saved units. Keep marking guides separate. Back up the planner and update all devices before saving a collection. Older versions cannot open the updated plan.</p>
+<form id="provider-form" autocomplete="off">
+<label>Choose a JSON file (up to 128 KiB)<input id="provider-file" type="file" accept=".json,application/json,text/plain"></label>
+<label>Or paste the JSON here<textarea rows="3" id="provider-text" spellcheck="false" required></textarea></label>
+<button id="provider-check">Preview pack</button>
+<button type="button" id="provider-clear">Clear</button>
+</form>
+<p id="provider-status" role="status" tabindex="-1"></p>
+<div id="provider-review" hidden>
+<p>Verify the publisher, unit IDs, edition codes and rights using a contact you already trust. The name in a file cannot prove who supplied it. Check every lesson before sharing it.</p>
+<div id="provider-candidate"></div>
+<p id="provider-selection" role="status"></p>
+<p>Keep original files and matching guides for reprints. Changes leave scheduled references, saved work and marks untouched. Undo restores the last library change in this session.</p>
+<label class="check"><input id="provider-agree" type="checkbox">I checked the source, permission and content, including any replacement.</label>
+<button type="button" id="provider-accept" class="primary" disabled>Save pack locally</button>
+</div>
+<button type="button" id="provider-undo" hidden>Undo last library change</button>
+<h3>Saved packs</h3>
+<div id="provider-saved"></div>
+</details>
+</section>
 <section id="empty">
-<h2>Start with one device</h2>
-<ol><li>Add a profile for a person or a shared device.</li>
-<li>Match a device to its address in Wi-Fi settings.</li>
-<li>Try a schedule or a list and check the result below.</li></ol>
+<h2>Your first week</h2>
+<ol class="first-week">
+<li><b>Add a profile</b> for a learner under Household.</li>
+<li>Open <b>Plan my week</b> to choose the days and add an activity.</li>
+<li>Use <b>Learning plan and progress</b> to set a goal and record what happened.</li>
+</ol>
+<details>
+<summary>Optional device controls</summary>
+<p>For internet rules, add a profile for a person or a shared device. Match the device address in Wi-Fi settings, then preview a schedule or list.</p>
 <p id="count"></p>
 <button type="button" id="refresh-empty">Refresh devices</button>
 <p id="empty-status" role="status"></p>
+</details>
 </section>
 <div id="profile" hidden>
 <section>
 <div class="spread"><h2 id="heading" tabindex="-1"></h2>
 <div><button id="rename">Rename</button> <button class="quiet" id="remove">Remove</button></div></div>
+<p class="paperwork-current private-note" hidden></p>
+<details id="learning"><summary>Learning plan and progress</summary>
+<p>Anyone with planner access can read these milestones. Save each change before editing another milestone. Choose one profile per learner. Record classroom work by hand after reviewing it together.</p>
+<label id="period-choice" hidden>Teaching period<select id="period-view"></select></label>
+<p id="period-current" tabindex="-1" role="status"></p>
+<details id="period-start" hidden>
+<summary>Start a new teaching year</summary>
+<form id="period-form" autocomplete="off">
+<p>Save your edits and back up the private plan first. Update the planner on every device. Earlier versions cannot open a plan with multiple years.</p>
+<div class="pair">
+<label>Current year started<input id="period-first" type="date" required min="0001-01-01" max="9999-12-30"></label>
+<label>New year starts<input id="period-next" type="date" required min="0001-01-02" max="9999-12-31"></label>
+</div>
+<p>Dates label the years. All saved milestones and work stay in the earlier year, even if a review date falls later. Your working week stays unchanged.</p>
+<fieldset id="period-pending"><legend>Unfinished milestones to repeat</legend>
+<p>Choose only the tasks you want to start again. For a whole project, leave its weeks unchecked and plan the term again in the new year.</p>
+<div id="period-options"></div></fieldset>
+<p role="status" id="period-preview"></p>
+<button class="primary" id="period-commit" disabled>Keep this year and start the next</button>
+<button type="button" id="period-cancel">Cancel</button>
+</form>
+</details>
+<details id="term-plan">
+<summary>Plan a term</summary>
+<p>Choose the first review date. Each week gets one editable milestone. Set any holidays before saving. Existing review dates stay as they are.</p>
+<form id="add-term" autocomplete="off">
+<label for="review-term">Ten-week project</label>
+<select id="review-term"></select>
+<label for="first-review">Week one review date</label>
+<input id="first-review" required type="date" min="0001-01-01" max="9999-10-29">
+<details id="term-holidays"><summary>Allow for breaks</summary>
+<p>Enter the number of extra weeks off before a review. Later reviews move too. Leave zero for an ordinary week.</p>
+<div class="pair" id="term-breaks"></div>
+</details>
+<p role="status" id="term-status"></p>
+<ol id="term-preview"></ol>
+<button class="primary" disabled>Add ten milestones</button>
+</form>
+</details>
+<form id="add-goal" autocomplete="off">
+<label for="task">What will you practise?</label>
+<input id="task" required maxlength="120" placeholder="Explain why seeds need water">
+<label for="target">Review date</label>
+<input id="target" required type="date" max="9999-12-31">
+<button class="primary">Add milestone</button>
+</form>
+<p id="goal-spaces"></p>
+<p id="progress-note" role="status"></p>
+<p id="progress-review" hidden></p>
+<button type="button" id="teach-from-goals" hidden>Plan from current milestones</button>
+<details id="period-report" hidden>
+<summary>Dated progress report</summary>
+<p id="report-context"></p>
+<form id="report-form" autocomplete="off">
+<label>Report period<select id="report-kind"><option>Week</option><option>Term</option><option>Year</option></select></label>
+<p>Both dates count. A week runs seven days. A term starts at ten weeks. Adjust term and year dates for breaks or a partial report.</p>
+<div class="pair">
+<label>First date<input id="report-from" type="date" min="0001-01-01" max="9999-12-31" required></label>
+<label>Last date<input id="report-through" type="date" min="0001-01-01" max="9999-12-31" required></label>
+</div>
+<p>Use saved milestone review dates and work dates. Portfolio filters do not change this report. Save any corrections before you begin.</p>
+<button class="primary">Preview dated report</button>
+</form>
+<p id="report-message" role="status" tabindex="-1"></p>
+<div id="report-review" hidden>
+<fieldset id="report-extras">
+<legend>Choose a copy</legend>
+<label>Copy format<select id="report-format">
+<option value="full">Detailed report with profile name and scores</option>
+<option value="summary">Family summary</option>
+<option value="index">Evidence index</option>
+</select></label>
+<p>Changing format clears the label and optional entries. The summary and index omit the profile name and individual scores.</p>
+<label>Subject for this copy (optional)<input id="report-subject" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Mathematics and design"></label>
+<p>A label does not filter the records. Check that it fits your selection.</p>
+<div id="report-samples" hidden>
+<p>Choose only the samples to list. Use their references to find the original or revised work in your folder. Leave names and private details out.</p>
+<div id="report-pick"></div>
+<label>Paper folder reference (optional)<input id="report-folder" maxlength="80" autocomplete="off" spellcheck="false"></label>
+<label>Learner reflection (optional)<input id="report-reflection" maxlength="240" autocomplete="off" spellcheck="false"></label>
+<label>Support received (optional)<input id="report-support" maxlength="160" autocomplete="off" spellcheck="false"></label>
+<label class="check"><input id="report-next" type="checkbox">Include recorded next steps for the selected samples</label>
+</div>
+<div id="report-details">
+<label class="check"><input id="report-feedback" type="checkbox">Include feedback on the dated records</label>
+<div id="report-activities"></div>
+<div id="report-carry"></div>
+</div>
+<p>These choices affect this copy only. Use <b>Start a new teaching year</b> separately to repeat any unfinished milestones.</p>
+</fieldset>
+<p class="paperwork-current private-note" hidden></p>
+<h3>Check the exact copy</h3>
+<div id="report-preview" class="report-copy" role="region" aria-label="Dated report preview" tabindex="0"></div>
+<p>The detailed report includes the profile name, milestone text, work references and recorded scores. Check every line for personal details. Keep the file or printout private.</p>
+<label class="check"><input type="checkbox" id="report-checked">I checked the learner, dates and contents.</label>
+<div class="line">
+<button type="button" id="report-save" class="primary" disabled>Save dated report</button>
+<button type="button" id="report-print" hidden disabled>Print dated report</button>
+</div>
+</div>
+<button type="button" id="report-clear">Clear report</button>
+</details>
+<details id="adult-transfer" class="private-note" hidden>
+<summary>Transfer to offline evidence</summary>
+<p id="transfer-context"></p>
+<p>Choose saved work for one learner. The offline organiser opens this adult file without a connection. A planned activity starts a draft, even if ticked. Save any edits first.</p>
+<form id="transfer-form" autocomplete="off">
+<div class="pair">
+<label>From<input type="date" id="transfer-from" min="0001-01-01" max="9999-12-31" required></label>
+<label>Through<input type="date" id="transfer-through" min="0001-01-01" max="9999-12-31" required></label>
+</div>
+<button type="submit">Find activities and attempts</button>
+</form>
+<p id="transfer-message" tabindex="-1" role="status"></p>
+<div id="transfer-results" hidden>
+<div id="transfer-options"></div>
+<p class="paperwork-current private-note" hidden></p>
+<h3>Check the adult copy</h3>
+<p id="transfer-state" role="status"></p>
+<div id="transfer-preview" class="report-copy" role="region" aria-label="Adult transfer preview" tabindex="0"></div>
+<details id="transfer-exact"><summary>Exact file including private links</summary><pre id="transfer-file" tabindex="0"></pre></details>
+<p>This unencrypted JSON file includes the learner’s name. Check free text for other people, addresses or private information. Planner-only notes and declarations stay out. Keep this file private, open it in the offline evidence organiser and remove extra copies from Downloads.</p>
+<p>On first use for each item the planner saves random links with your records. Back up before continuing. Earlier planner versions cannot read the added links. Saving refreshes the planner and clears other previews.</p>
+<label class="check"><input type="checkbox" id="transfer-check" disabled>I checked the learner, dates and every item. Save private links and download this adult copy.</label>
+<button type="button" id="transfer-save" class="primary" disabled>Save links and download adult copy</button>
+</div>
+<button type="button" id="transfer-clear">Clear transfer</button>
+</details>
+<details id="portfolio" hidden>
+<summary>Review work and prepare a handover</summary>
+<details id="marking" class="private-note" hidden>
+<summary>Review outstanding work in sequence</summary>
+<p id="mark-context"></p>
+<p>Choose one milestone. This list includes assigned, unreturned, attempted and revision work across the selected teaching period. Check actual paper or classroom evidence before marking. Missing work is not a zero.</p>
+<label>Activity to review<select id="mark-goal"></select></label>
+<fieldset><legend>Choose records in date order</legend><div id="mark-pick"></div></fieldset>
+<button type="button" id="mark-start" disabled>Start selected reviews</button>
+</details>
+<details id="practice-review" class="private-note" hidden>
+<summary>Review the week and choose practice</summary>
+<p>Read the saved work for seven days with your learner. Keep what worked, practise a skill again, defer a decision or drop an activity from future plans. These choices clear when you change dates, switch profiles or save.</p>
+<label>First day to review<input id="practice-start" type="date" min="0001-01-01" max="9999-12-24"></label>
+<button type="button" id="practice-previous" hidden>Review the week before the saved plan</button>
+<p id="practice-context" role="status"></p>
+<div id="practice-list"></div>
+<label id="practice-date" hidden>Review new practice on<input id="practice-target" type="date" max="9999-12-31"></label>
+<div id="practice-schedule" hidden>
+<label class="check"><input type="checkbox" id="practice-week">Preview next week’s practice</label>
+<label id="practice-length" hidden>Minutes per practice activity<input id="practice-minutes" type="number" min="1" max="480" value="15" required></label>
+<p id="practice-explain" hidden>Check the suggested days and adult help below. Add the milestones first. You can then edit and save the week separately.</p>
+</div>
+<div id="practice-preview" class="private-note"></div>
+<p id="practice-message" tabindex="-1" role="status"></p>
+<p>Only the practice wording and review date become new planned milestones. Check the wording before saving. All original records and weekly activities stay in place. To schedule a milestone, choose <b>Use a saved goal</b> when adding an activity in <b>Plan my week</b>.</p>
+<button type="button" id="practice-save" disabled>Add selected practice milestones</button>
+</details>
+<details id="coach-check">
+<summary>Compare a Kolibri quiz or lesson</summary>
+<p id="coach-learner"></p>
+<p id="coach-local" hidden><a href="https://localhost:8080/en/coach/" target="_blank" rel="noopener noreferrer">Open Kolibri Coach on this computer in a new tab</a>. For other installations, use your usual classroom bookmark. Stop if you see a certificate warning.</p>
+<details id="coach-link-panel" hidden>
+<summary>Reopen a quiz or lesson report</summary>
+<p>Paste the report address from your own signed-in Coach tab. Use the class summary, before choosing a learner. Check the classroom address before opening. Your browser may keep a history.</p>
+<label>Local report address<input id="coach-address" type="text" maxlength="200" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="coach-address-note"></label>
+<p id="coach-address-note" role="status"></p>
+<a id="coach-report-link" hidden target="_blank" rel="noopener noreferrer"></a>
+</details>
+<p>In your local classroom open <b>Coach → Quizzes</b> or <b>Coach → Lessons</b>. Choose the class and activity, then check the learner and work date. Compare one observation here. Keep both accounts private and sign out of both tools afterwards.</p>
+<form id="coach-form" autocomplete="off">
+<label>Milestone<select id="coach-goal" required></select></label>
+<label>Task or short title<input id="coach-task" required maxlength="48" spellcheck="false"></label>
+<p>Use the same task, edition and attempt as the paper record if known. Leave unavailable details blank.</p>
+<div class="pair">
+<label>Edition<input id="coach-edition" maxlength="12" placeholder="A"></label>
+<label>Attempt<input id="coach-attempt" maxlength="12" placeholder="First try"></label>
+<label>Coach report<select id="coach-source"><option>Quiz</option><option>Lesson</option></select></label>
+<label>What did you see?<select id="coach-result" required></select></label>
+<label>Work date, if known<input id="coach-date" type="date" min="0001-01-01" max="9999-12-31"></label>
+<label>Reported score %<input id="coach-score" type="number" min="0" max="100" step="1" disabled></label>
+</div>
+<p>Enter a whole percentage only if reported. A submitted zero counts. Leave unmarked work blank. Lesson completion alone says nothing about understanding.</p>
+<button id="coach-compare">Compare with saved work</button>
+<button id="coach-clear" type="button">Cancel comparison</button>
+</form>
+<p id="coach-message" tabindex="-1" role="status"></p>
+<div id="coach-preview" hidden>
+<h4>Observation to check</h4>
+<p id="coach-observation"></p>
+<p id="coach-match"></p>
+<div id="coach-candidates">
+<label>Inspect a saved record<select id="coach-existing"></select></label>
+<p id="coach-detail"></p>
+<button id="coach-inspect" type="button">Open existing record</button>
+<button id="coach-note" type="button">Draft private source note</button>
+<p id="coach-note-hint"></p>
+</div>
+<div id="coach-new">
+<label class="check"><input id="coach-distinct" type="checkbox">I checked this learner and the saved work. This is a separate attempt.</label>
+<button id="coach-prepare" type="button" disabled>Prepare separate attempt</button>
+</div>
+<p>Review the entry form before saving. A source note leaves the original evidence and score intact. Nothing is sent to Kolibri.</p>
+</div>
+</details>
+<div id="work-overview" hidden role="region" aria-labelledby="work-overview-title">
+<div class="spread"><h3 id="work-overview-title">Progress by work date</h3>
+<button type="button" id="work-entry-jump">Go to work entry</button></div>
+<p>Revisions count separately. Filtering clears your selection below.</p>
+<button type="button" id="work-week">Past 7 days</button>
+<button type="button" id="work-all">Clear filters</button>
+<div class="pair">
+<label>From<input id="work-from" type="date" max="9999-12-31"></label>
+<label>Through<input id="work-through" type="date" max="9999-12-31"></label>
+</div>
+<div class="pair">
+<label>Milestone<select id="work-milestone"></select></label>
+<label>Show records<select id="work-filter"><option value="">All statuses</option><option>Assigned</option><option>Unreturned</option><option>Attempted</option><option>Needs revision</option><option>Reviewed</option></select></label>
+</div>
+<p id="work-count" role="status"></p>
+<div id="work-results">
+<dl id="work-totals"></dl>
+<p id="work-marks-summary"></p>
+<div id="work-next-review"></div>
+<p id="work-kolibri"></p>
+<button type="button" id="work-jump">Review matching records</button>
+</div>
+</div>
+<p>Record paper, spoken or practical work. Compare classroom results above before recording them. These manual entries do not change Kolibri results or complete the milestone.</p>
+<form id="work-entry" autocomplete="off">
+<h3 id="work-heading">Record work</h3>
+<div id="mark-current" class="private-note" hidden>
+<p id="mark-position" role="status" tabindex="-1"></p>
+<details id="mark-guide"><summary>Open review guide for this milestone</summary>
+<p id="mark-objective"></p>
+<p id="mark-criterion"></p>
+<p id="mark-source"></p>
+<button type="button" id="mark-coach" hidden>Go to Kolibri comparison</button>
+</details>
+<p>Decide the status yourself. Leave the mark blank when there is no score. Save one response at a time. Leaving the learner, period or record ends this sequence.</p>
+<button type="button" id="mark-skip">Skip without saving</button>
+<button type="button" id="mark-stop">End sequence</button>
+</div>
+<label for="work-goal">Milestone</label>
+<select id="work-goal" required></select>
+<label for="work-ref">Task and edition or attempt</label>
+<input id="work-ref" required maxlength="80" placeholder="Bridge · edition A · first try">
+<p>Use one reference per attempt. Edit a record to correct it. Save a revision with a new reference to keep the first attempt.</p>
+<div class="pair">
+<label>Work date<input id="work-date" type="date" required max="9999-12-31"></label>
+<label>Evidence<select id="work-kind"><option>Paper</option><option>Oral</option><option>Practical</option><option>Kolibri</option><option>Reviewer comment</option></select></label>
+<label>Review status<select id="work-status"><option>Attempted</option><option>Assigned</option><option>Unreturned</option><option>Needs revision</option><option>Reviewed</option></select></label>
+<label>Score % (optional)<input id="work-score" type="number" min="0" max="100" step="1"></label>
+</div>
+<label for="work-note" class="private-note">Planner only · evidence, folder location, reflection or help given</label>
+<input id="work-note" class="private-note" maxlength="240">
+<details id="declaration" class="private-declaration">
+<summary>How the work was made · optional AI declaration</summary>
+<p>Ask the learner what they did. Blank means no declaration. Only adults with access to this planner can review it. This section is left out of reports, prints and exports. It never changes a mark.</p>
+<label>AI assistance<select id="declaration-use">
+<option value="">Leave blank</option>
+<option>No AI used</option>
+<option>Used for ideas or editing</option>
+<option>AI generated part or all of the work</option>
+<option>Unsure</option>
+</select></label>
+<label>What did the learner do, check or change?<input id="declaration-contribution" maxlength="400" spellcheck="false"></label>
+<label>Offline description of the help or source<input id="declaration-description" maxlength="400" spellcheck="false"></label>
+<p>A paper description or an excerpt reviewed by an adult is enough. No account or public link is needed. Shared transcripts may expose names, prompts and other conversations. Leave out private chats, passwords and access tokens.</p>
+<p>Optional HTTPS references are stored as text. The planner never opens or checks them. Leave both fields blank to remove a reference.</p>
+<div id="declaration-links"></div>
+<button type="button" id="declaration-clear">Clear declaration and references</button>
+<p>Save the record to apply these changes.</p>
+</details>
+<div id="mark-comments" class="private-note" hidden>
+<label>Reusable comment<select id="mark-choice">
+<option value="">Choose a prompt</option>
+<option value="Point to one detail in your work that supports your answer.">Evidence</option>
+<option value="Explain the steps you used and one way to check your result.">Method</option>
+<option value="Choose one change to try next and explain why it might help.">Revision</option>
+<option value="Please bring the work or talk me through what happened.">Missing work</option>
+</select></label>
+<p id="mark-preview" role="status"></p>
+<button id="mark-use" type="button" disabled>Use this comment</button>
+<p>Applying a prompt fills only the feedback below. Tailor it for this attempt before saving.</p>
+</div>
+<label for="work-feedback">Feedback for the learner or reviewer (optional)</label>
+<input id="work-feedback" maxlength="240">
+<label for="work-next">Agreed next step (optional)</label>
+<input id="work-next" maxlength="120" placeholder="Show how you did it or revise one step">
+<div class="pair">
+<label>Who will follow up?<select id="work-role"><option>Parent</option><option>Learner</option><option>Educator</option></select></label>
+<label>Follow-up date (optional)<input type="date" max="9999-12-31" id="work-followup"></label>
+</div>
+<button class="primary" id="work-save">Save record</button>
+<button type="button" id="work-new">Clear form</button>
+</form>
+<p id="work-message" role="status" tabindex="-1"></p>
+<div id="work-history" hidden>
+<h3 id="work-history-title" tabindex="-1">Review saved work</h3>
+<div id="work-list"></div>
+<h3>Prepare a private copy</h3>
+<p>Select individual records above. The profile name and planner-only notes are omitted. Check all free text before sharing. Changing a filter or saving the plan clears the selection. The overview stays private.</p>
+<label>Prepare for<select id="work-recipient"><option>Family portfolio</option><option>Learner feedback</option><option>Educator handover</option></select></label>
+<fieldset id="handover" hidden>
+<legend>Educator handover · optional details</legend>
+<p>These details appear only in the selected handover. They clear when you change recipient or profile, or save the plan. Use a role instead of personal contact details.</p>
+<label>Recipient role<input id="handover-role" autocomplete="off" maxlength="80" placeholder="School coordinator"></label>
+<label>Agreed goals<input id="handover-goals" autocomplete="off" maxlength="240"></label>
+<label>Who does what?<input id="handover-responsibility" autocomplete="off" maxlength="240"></label>
+<label>Return by<input id="handover-return" autocomplete="off" type="date" min="0001-01-01" max="9999-12-31"></label>
+<label>Questions for the reviewer<input id="handover-questions" autocomplete="off" maxlength="240"></label>
+</fieldset>
+<label>Copy status<select id="work-phase"><option>Draft</option><option>Ready for review</option><option>Reviewed</option></select></label>
+<label class="check"><input id="work-tasks" type="checkbox">Include milestone text and task references</label>
+<label class="check"><input id="work-marks" type="checkbox">Include recorded scores</label>
+<p>Choose feedback and follow-up details for each record. Changing the selection turns off scores and task references for the whole copy.</p>
+<div id="work-sharing"></div>
+<p id="work-sharing-count" role="status"></p>
+<pre id="work-preview" aria-label="Copy preview" tabindex="0"></pre>
+<button type="button" id="work-export" disabled>Save selected text</button>
+<button type="button" id="work-print" hidden disabled>Print selected handover</button>
+<button type="button" id="work-clear-copy" aria-describedby="work-clear-help">Clear copy draft</button>
+<p id="work-clear-help">Clearing the draft removes your selection and copy details. Saved records, downloads and printouts stay in place.</p>
+<p>Nothing is sent. The saved text is unencrypted. Give only the checked copy to your recipient. Keep your planner login private.</p>
+<p>When comments come back, choose <b>Reviewer comment</b> under Evidence. Record the response, next step, responsible person and follow-up date.</p>
+</div>
+</details>
+<div id="milestones"></div>
+<p>Save a private text copy only on a trusted device. It includes this profile’s name and saved milestones.</p>
+<p class="paperwork-current private-note" hidden></p>
+<button type="button" id="progress-export">Save progress report</button>
+<button type="button" id="jump-back">Back to planner shortcuts</button>
+</details>
 <div class="spread device-heading"><h3>Devices</h3>
 <button type="button" id="refresh" aria-controls="lease">Refresh devices</button></div>
 <p id="refresh-status" role="status"></p>
@@ -132,6 +683,19 @@
 </div>
 <button class="primary">Assign to profile</button>
 </form></details>
+<details id="coverage"><summary>Check what the router can control</summary>
+<p>Check the device’s connection settings together. This checklist sends no probes and stores no answers.</p>
+<label for="path-type">Connection</label>
+<select id="path-type"><option value="">Choose a connection</option>
+<option value="home">Main home Wi-Fi or Ethernet</option><option value="other">Mobile data, guest network, VPN or away</option></select>
+<label for="ip-type">Address types in use</label>
+<select id="ip-type"><option value="">Unsure</option><option value="v4">IPv4 only</option>
+<option value="dual">IPv4 and IPv6</option><option value="v6">IPv6 only</option></select>
+<label for="resolver-type">Device and browser DNS</label>
+<select id="resolver-type"><option value="">Unsure</option><option value="router">Ordinary router DNS</option>
+<option value="other">Private, encrypted or alternate DNS</option></select>
+<p role="status" id="coverage-result"></p>
+</details>
 <div class="pair-option" id="pair-option" hidden>
 <label class="check"><input type="checkbox" id="pair-both">Use one router key for pauses and website filtering</label>
 <p>Optional for a new device. The key permits both controls for that device. Each control still needs separate approval.</p>
@@ -150,7 +714,13 @@
 <p>Block sites all day or allow exceptions. A scheduled pause takes priority over both.</p>
 <label class="check"><input type="checkbox" id="hagezi" aria-describedby="hagezi-help">Block adult sites with HaGeZi NSFW</label>
 <p id="hagezi-help">The server updates this domain list every eight hours. Allow lists add exceptions. Review and apply the filter separately for each device on OpenWrt.</p>
+<label class="check"><input type="checkbox" id="social" aria-describedby="social-help">Block social networks with HaGeZi Social</label>
+<p id="social-help">Targets social networks, excluding most messaging and streaming services. This filters router DNS, not apps, mobile data, cached answers or encrypted DNS.</p>
 <div id="choices"></div>
+<details id="scopes"><summary>Household block lists</summary>
+<p>All managed profiles includes new profiles. Guests and unassigned devices stay outside the plan. Switching back restores individual selections.</p>
+<div id="scope-options"></div></details>
+<div class="pair-option" id="effective" aria-live="polite"></div>
 <div class="dns-panel">
 <h3>Filter on your router</h3>
 <p>Use your OpenWrt router and its usual DNS service. No extra account or subscription required.</p>
@@ -158,7 +728,7 @@
 </div>
 <details id="nextdns-option">
 <summary>Optional · NextDNS</summary>
-<p>NextDNS uses only custom lists. HaGeZi NSFW stays on your server. Devices keep their current DNS settings until you route them to it.</p>
+<p>NextDNS uses only custom lists. HaGeZi stays on your server. Devices keep their current DNS settings until you route them to it.</p>
 <button id="dns-review">Review NextDNS lists</button>
 <p id="dns-note" role="status"></p>
 </details>
@@ -175,7 +745,7 @@
 <p id="verdict" role="status"></p>
 <p>This checks your draft only. A local book on the same network stays available. Existing streams, mobile data and other DNS services may behave differently.</p>
 <details id="exports"><summary>Review files for this profile</summary>
-<p>Keep files private. Exports omit HaGeZi NSFW. Review custom domain lists before importing them elsewhere. OpenWrt rules start disabled. Never replace the firewall file.</p>
+<p>Keep files private. Exports omit managed lists. Review custom domain lists before importing them elsewhere. OpenWrt rules start disabled. Never replace the firewall file.</p>
 <div id="files"></div>
 </details>
 </section>
@@ -204,6 +774,10 @@
 <button id="sites-verify" class="primary">Verify filter</button>
 </div>
 <div id="sites-approval" hidden>
+<div id="exception-review" hidden>
+<p id="exception-list"></p>
+<label class="check"><input type="checkbox" id="exception-consent">Allow these household exceptions and their subdomains for this device only.</label>
+</div>
 <label class="check"><input type="checkbox" id="sites-consent">I checked the device’s Wi-Fi address. It is separate from the router, mesh, server and parent computer. Apply these lists to this device only.</label>
 <button class="primary" disabled id="sites-enable">Apply website filter</button>
 </div>

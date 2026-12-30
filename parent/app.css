@@ -18,11 +18,14 @@ section,dialog { padding:clamp(1rem,2.4vw,1.7rem); background:var(--surface, whi
 aside section:first-child { background:var(--panel, #e0efe4); border-color:transparent }
 .preview { background:var(--blue, #e9eef9); border-color:transparent }
 nav { margin-top:1rem }
+.first-week { padding-left:1.45rem; margin:1.1rem 0 1.4rem }
+.first-week li { padding-left:.35rem; margin:.75rem 0 }
+.first-week li::marker { color:var(--link,#194d40); font-weight:700 }
 nav button,#library button { display:block; width:100%; text-align:left; margin-bottom:.55rem }
 nav button[aria-current],.primary { color:white; background:var(--action, #194d40); border-color:var(--action, #194d40) }
 nav span,#library span { display:block; font-size:.85rem; font-weight:450 }
 label { display:block; font-weight:600; margin:.85rem 0 .35rem }
-input,select,textarea,button { max-width:100%; font:inherit; border:1px solid var(--edge, #7d9388); color:inherit; border-radius:.64rem; background:var(--surface, white); padding:.58rem .75rem }
+input,select,textarea,button { max-width:100%; font:inherit; border:1px solid var(--edge, #647b70); color:inherit; border-radius:.64rem; background:var(--surface, white); padding:.58rem .75rem }
 input,select,textarea { display:block; width:100%; font-weight:400; margin:.3rem 0 .65rem }
 input[type=checkbox] { width:1.2rem; height:1.2rem; accent-color:var(--action, #194d40); margin:0; flex:none }
 .line { align-items:end; justify-content:flex-start }
@@ -52,6 +55,14 @@ footer { margin-bottom:2rem }
   .line label { flex:1 1 8rem }
   .line .grow { flex-basis:100% }
   .brand { font-size:1.15rem }
+}
+@media screen and (max-width:34rem) {
+  header { gap:.5rem; padding:.75rem 0 }
+  header #logout { padding-inline:.55rem; min-height:44px }
+  .brand { flex:1 1 6rem; font-size:1.05rem; gap:.3rem; flex-wrap:nowrap; justify-content:flex-start }
+  .brand img { width:30px; height:30px }
+  .intro > div:last-child { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem }
+  #saved { margin:0 }
 }
 
 .device-heading { margin-top:1.35rem; padding-top:1rem; border-top:1px solid var(--line, #cad7ce) }
@@ -109,3 +120,126 @@ footer { margin-bottom:2rem }
 #family-form .line label { flex:1 1 8rem }
 #family-form button { margin-top:.6rem }
 #family-result { font-weight:650 }
+
+#work-list article { border-top:1px solid var(--line, #cad7ce); padding:.7rem 0 }
+#work-list button,#work-entry button { margin:.35rem .25rem .35rem 0 }
+#work-preview { background:var(--panel, #edf5f0); border:1px solid var(--line, #cad7ce); border-radius:.7rem }
+#work-message:empty,#work-sharing-count:empty { margin:0 }
+#work-sharing fieldset { border:1px solid var(--line, #cad7ce); border-radius:.7rem; margin:.6rem 0 }
+#work-sharing legend { max-width:100%; padding:0 .25rem }
+#work-sharing-count { font-weight:650 }
+
+#teach-week fieldset { margin-top:.8rem; border:1px solid var(--edge, #647b70) }
+#teach-days label { min-width:min(12rem,100%) }
+#teach-output article { border-left:4px solid var(--line, #b9cdba); padding:.3rem .8rem; margin:.75rem 0 }
+#teach-output article div { display:flex; align-items:center; gap:.4rem; flex-wrap:wrap }
+#teach-output select { width:auto; flex:1 1 10rem }
+#teach-week button { margin:.3rem 0 }
+@media print {
+  body.print-week { width:100%; background:white }
+  body.print-week #teach-week { border:0; padding:0 }
+  body.print-week #teach-output article { break-inside:avoid }
+  body.print-week #teach-output h4 { break-after:avoid }
+}
+#provider-panel button { margin:.35rem .25rem .35rem 0 }
+#provider-panel pre { max-height:none; overflow:visible }
+/* Keep the planner out of the print view even before the browser switches media. */
+body.print-handover > :not(#handover-print),body.print-lesson > :not(#lesson-print) { display:none !important }
+body.print-handover #handover-print,body.print-lesson #lesson-print { max-height:none; overflow:visible; white-space:pre-wrap; overflow-wrap:anywhere; font:12pt/1.5 sans-serif }
+
+body.print-week :is(header,dialog,footer,#workspace > :not(#teach-week),#teach-week summary,
+     #week-panel > :not(#teach-live),#teach-live > :not(#teach-output),#teach-output article div) { display:none !important }
+
+#handover,.private-declaration { margin:.9rem 0; padding:.3rem .8rem; border:1px solid var(--line, #b4c7b9); border-radius:.8rem }
+#declaration-links fieldset { border:1px solid var(--line, #b4c7b9); margin:.6rem 0 }
+@media print {
+  .private-declaration,.private-note,#handover,#work-preview { display:none !important }
+}
+
+#progress-review { color:var(--gold, #813810); font-weight:650 }
+#work-overview { background:var(--panel, #f3f6ef); padding:.9rem; border-radius:.8rem; margin-bottom:1rem }
+#work-overview h3,#work-next-review h4 { border:0; margin:0; padding:0 }
+#work-overview button { margin:.3rem .25rem .3rem 0 }
+#work-overview .pair { gap:0 .8rem }
+#work-overview label { margin:.35rem 0 0 }
+#work-overview input,#work-overview select { margin:.2rem 0 .35rem }
+#work-week,#work-all { padding-inline:.5rem }
+#work-totals { display:grid; gap:.4rem; grid-template-columns:repeat(3,minmax(0,1fr)); margin:.6rem 0 }
+#work-totals div { background:var(--surface, white); padding:.45rem .6rem; border-radius:.5rem; display:flex; align-items:center; justify-content:space-between; gap:.35rem }
+#work-totals dt { font-size:.9rem }
+#work-totals dd { font-size:1.3rem; font-weight:650; margin:0 }
+#work-next-review { border-left:4px solid var(--edge, #518167); padding:.45rem .8rem; background:var(--surface, white) }
+#work-next-review p { margin:.15rem 0 }
+@media (max-width:36rem) {
+  #work-totals { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #work-totals div { flex-direction:column; align-items:start; gap:0 }
+}
+@media (max-width:17rem) {
+  #work-totals { grid-template-columns:1fr }
+}
+#work-list article:focus { outline:3px solid var(--focus, #9d4f0d); outline-offset:3px }
+@media print {
+  #work-overview,#progress-review { display:none !important }
+}
+
+#coach-check { border-bottom:1px solid var(--line, #cad7ce); padding-bottom:.5rem; margin-bottom:.8rem }
+#coach-check button { margin:.3rem .25rem .3rem 0 }
+#coach-learner,#coach-message { font-weight:650 }
+#coach-message:empty { margin:0 }
+#coach-preview { background:var(--panel, #edf5f0); border-left:4px solid var(--edge, #518167); padding:.5rem .9rem }
+#coach-preview h4 { margin:.35rem 0 }
+#coach-check .pair { gap:0 .8rem }
+@media print {
+  #coach-check { display:none !important }
+}
+
+#planner-jump { margin-bottom:1.2rem; align-items:baseline }
+#planner-jump select { text-overflow:ellipsis }
+#planner-jump label { flex-basis:15rem }
+#planner-jump button { min-width:4.5rem; align-self:end; min-height:2.85rem }
+@media print {
+  /* A browser shortcut must never print every open profile or draft. */
+  body:not(.print-week,.print-handover,.print-lesson,.print-report) > * { display:none !important }
+  body:not(.print-week,.print-handover,.print-lesson,.print-report)::before {
+    content:"Private planner. Return to the planner and use a print button for your selected week, report, learner sheet or handover.";
+    display:block; color:black; padding:1rem
+  }
+}
+
+#teach-paper-preview, #teach-copy-preview { white-space:pre-wrap; overflow-wrap:anywhere; padding:.8rem; border-left:3px solid var(--action, #194d40) }
+
+
+#report-message:empty { margin:0 }
+#report-extras { margin-top:.8rem; border:1px solid var(--edge, #8ba298); border-radius:.7rem }
+#report-extras h4 { margin:.85rem 0 .2rem }
+#report-clear { margin:.8rem 0 }
+.report-copy { background:var(--surface, white); line-height:1.5; overflow-wrap:anywhere }
+#transfer-preview,#report-preview { border-left:4px solid var(--edge, #518167); padding:.3rem .9rem; background:var(--panel, #f3f6ef) }
+.report-copy h4 { margin:.85rem 0 .35rem; font-size:1.1rem }
+.report-copy p { margin:.25rem 0 }
+.report-copy article { margin:.55rem 0; padding-left:.65rem; border-left:2px solid var(--line, #cad7ce) }
+body.print-report > :not(#report-printout) { display:none !important }
+@page progress { size:A4; margin:16mm }
+@media print {
+  body.print-report { width:100%; background:white }
+  #report-printout { page:progress; color:black; font-size:12pt }
+  #report-printout p { color:black; font-size:12pt; orphans:3; widows:3 }
+  #report-printout h4 { break-after:avoid }
+  #report-printout article { break-inside:avoid }
+}
+
+#marking fieldset { border:1px solid var(--edge, #8ba298); border-radius:.7rem; margin:.65rem 0 }
+#mark-current,#mark-comments { background:var(--surface, white); border-left:4px solid var(--edge, #518167); padding:.5rem .8rem; margin:.75rem 0 }
+#mark-position,#mark-context { font-weight:650 }
+#mark-preview:empty { margin:0 }
+
+.paperwork-buttons { display:flex; flex-wrap:wrap; gap:.55rem }
+#paperwork a { color:var(--link, #194d40); text-underline-offset:.18em }
+#paperwork-links a { display:flex; align-items:center; min-height:44px }
+#worksheet-options button { margin:0 .4rem .5rem 0 }
+#worksheet { width:min(100%,76rem); max-width:100%; max-height:100%; padding:.6rem }
+#worksheet[open] { display:flex; flex-direction:column; height:96vh; height:96dvh; overflow:auto }
+#worksheet-title { font-size:1.3rem }
+/* Let long notes scroll with the dialog before they squeeze the form out of view. */
+#worksheet-page { flex:1; min-height:12rem }
+#worksheet-page iframe { display:block; width:100%; height:100%; border:1px solid var(--line, #b4c7b9) }

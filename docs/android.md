@@ -4,10 +4,13 @@ Use this app on an **adult’s phone** to open the private planner, review reque
 
 - **First use** — [Install the pilot](#install-the-pilot), then [pair one parent phone](#pair-one-parent-phone).
 - **Already paired** — [Choose how to unlock](#unlock-options) or [turn request alerts on or off](#request-notifications).
+- **Preparing paperwork?** You can [choose a guide](parent-planner.md#choose-a-paperwork-guide) on the phone. Sign out, then use the [browser planner](parent-planner.md#open-a-blank-worksheet) to open worksheets, follow official links or print.
 - **Lost a phone or changed networks?** Start with [access and recovery](#access-and-recovery). Keep invitations, screen captures and account details out of [support requests](private-sharing.md).
 - **Testing the app** — The [attended phone checks](#attended-pixel-6-pro-check) and [build steps](#build-and-test) are for testers.
 
 ## Install the pilot
+
+For an existing installation, [compare the signed update with the installed APK](android-upgrade.md) before changing anything on the phone.
 
 Use Android 9 or newer with a current Android System WebView and a screen lock. The APK is locally signed and has no automatic updates. Use a build from your trusted server. From the laptop, replace the account and folder with yours.
 
@@ -48,7 +51,7 @@ The app PIN verifier is protected by Android Keystore and tied to the current pa
 
 Choose **Request notifications**, confirm the phone lock, select **Start** and grant [notification permission](https://developer.android.com/develop/ui/views/notifications/notification-permission). A visible [foreground service](https://developer.android.com/develop/background-work/services/fgs/service-types) listens for changes over a private HTTPS long poll. A separate, limited credential receives opaque markers only. Each new request prompts a generic notification. Open the app and unlock to review or decide. Ignore or deny permission to use the planner inbox alone.
 
-Keep the paired network route available. Android power saving and network outages can delay delivery or cause a request to expire before it arrives. The listener retries an interrupted connection. Starting needs a working connection. Choose **Request notifications → Stop** to end it. Start it again after a restart or process termination. Signing out closes the planner independently of the listener. Forgetting the phone stops both.
+Keep the paired network route available. Android power saving and network outages can delay delivery or cause a request to expire before it arrives. During an outage the listener withdraws its request notification and retries the connection. When the server responds again, the listener restores a withdrawn alert only if work is still pending. A dismissed alert stays dismissed unless a new request arrives. Starting needs a working connection. Choose **Request notifications → Stop** to end it. Start it again after a restart or process termination. Signing out closes the planner independently of the listener. Forgetting the phone stops both.
 
 ## Use Google Family Link alongside the planner
 
@@ -121,6 +124,25 @@ For a changed server IP or expiring two-year certificate, revoke and stop mobile
 The remote listener watches its [Linux socket binding](https://man7.org/linux/man-pages/man7/socket.7.html) through the [server polling hook](https://docs.python.org/3/library/socketserver.html#socketserver.BaseServer.service_actions). If the interface disappears or is renamed, the gateway closes that listener and retries. It preserves the LAN listener, certificate and pairing. After a successful bind, the next retry starts at five seconds. A changed Tailscale address still requires the recovery procedure above.
 
 Run `python3 tests/phone_lifecycle.py` as an ordinary Linux user. It needs unprivileged user and network namespaces, dummy interfaces, iproute2, util-linux, OpenSSL and systemd-analyze. It verifies the generated unit and exercises delayed startup, replacement of a simulated interface, session continuity, process restart and saved pairing. The test uses a private home, fake Tailscale and systemctl commands, and real TLS. It leaves the host network and service manager alone.
+
+## Rehearse planner colours and sign-out
+
+On a development computer with the [Android build tools](../android/build.sh) and ADB, connect one unlocked test phone. Leave the household apps alone. From the project folder run
+
+```sh
+android/build.sh --unsigned
+tests/parent_device/run.sh
+```
+
+The script checks the packaged planner against the checkout. It installs a separate test app with no permissions and a fictional reply, then removes it on exit. If interrupted, check for **Planner rehearsal** before trying again. Use `tests/parent_device/run.sh --build-only` to check the test package without a phone.
+
+Look for `milestone_checks=passed`. The rehearsal chooses an unfinished goal from the current teaching year, rules out dates after its review and previews a week with a start time and materials. Editing the supplies must clear the old preview. The test cancels the selection before switching learners. It does not save to a classroom or test a live connection.
+
+On 30 December 2026 a Pixel 6 Pro on Android 17 with WebView 159 kept the draft name and Dark theme in landscape and portrait. The paperwork guide showed the Victorian household choice and a separate note about optional NAPLAN. Previewing a Philippine school programme showed the source warning without opening a website. Undo brought back the Victorian choice.
+
+The planner preview left feedback, next steps, scores, references and private notes out by default. Choosing feedback added just that item. Switching learners cleared the choice and the preview. The test requests rotation only in the rehearsal app. Use a phone that supports both orientations.
+
+On 29 December 2026 a Pixel 6 Pro running Android 17 passed with the planner from `1103b4c`. Screen capture protection was set on entry. Olive was the default. Dark, White and Olive kept a draft name and fitted the screen. Signing out removed the planner view. The [My Lamp rehearsal](my-lamp.md#rehearse-the-screens-without-pairing) also passed on this phone with simulated replies. Both temporary packages were removed. Pairing, device authentication, TalkBack, battery restrictions and managed enforcement still need separate tests.
 
 ## Attended Pixel 6 Pro check
 

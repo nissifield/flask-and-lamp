@@ -30,20 +30,20 @@ WEEK if [ x$op = x-c ]; then echo ready-$t; uci -q get system.@system[0].zonenam
 dir;
 ip=$(ip -o -4 addr show dev $lan | awk -F'[ /]+' 'NR==1{print $4}');
 [ -n ${ip:-} ];
-tmp=$(mktemp $d/new.XXXXXX); trap 'rm -f $tmp' EXIT;
-awk -v b=block -v a=allow -v x=address=/ -v y=server=/ -v e=/ -v z=/$ip#53 -v u=server=$ip#53
-FEED -v h=hagezi -v r=server=FEED_IP#15353
+q=$(mktemp $d/XXXXXX); trap 'rm -f $q' EXIT;
+awk -v x=address=/ -v y=server=/ -v e=/ -v z=/$ip#53 -v u=server=$ip#53
+FEED -v r=server=FEED_IP#1535
 '
-FEED NR==1&&$0==h {u=r;f=1;next}
+FEED NR==1&&/^(hagezi|social|both)$/ {u=r (/^h/?3:/^s/?4:5);f=1;next}
 NR-f>5000||NF!=2||length($2)>253||$2!~/^[a-z0-9-]+([.][a-z0-9-]+)+$/ {exit 1}
-$1==b {print x $2 e;next}
-$1==a {print y $2 z;next}
-{exit 1} END {if(!NR)exit 1;print u}' >$tmp;
-FEED if grep -q '#15353' $tmp;then nslookup -type=A lamp-nsfw.test FEED_IP:15353|grep -Fq 127.0.0.3;fi;
-if [ x$op = x-c ]; then dnsmasq --test -C $tmp;
+/^block / {print x $2 e;next}
+/^allow / {print y $2 z;next}
+{exit 1} END {if(!NR)exit 1;print u}' >$q;
+FEED n=$(tail -1 $q|cut -d= -f2|tr '#' :);case $n in *:1535?) nslookup -type=A lamp-nsfw.test $n|grep -Fq 127.0.0.3;;esac;
+if [ x$op = x-c ]; then dnsmasq --test -C $q;
 else
-if ! live || ! cmp -s rules $tmp; then
-dnsmasq --test -C $tmp; stop; mv $tmp rules;
+if ! live || ! cmp -s rules $q; then
+dnsmasq --test -C $q; stop; mv $q rules;
 dnsmasq -C $d/rules -x $d/pid -u dnsmasq -z -a $ip -p $p -h -R -c 0
 --log-facility=/dev/null --host-record=lamp.invalid,127.0.0.2;
 fi;

@@ -1,21 +1,25 @@
 # Find the right Flask and Lamp guide
 
-**This guide is for the main branch.** For [Family Preview RC3](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc3), use the [RC3 guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/README.md). To try the educator example, extract the RC3 source ZIP and open `docs/educator-demo.html` in a browser.
+**Development preview.** Use this guide with this checkout. For the published prerelease, follow the [RC3 instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/README.md). For the earlier release, see the [RC2 family guides archived with RC3](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/guides/README.md).
 
-| What would you like to do? | Start here on main |
+| What would you like to do? | Start here |
 | --- | --- |
-| Try a paper activity | Open [the sample PDF](../materials/practice/picnic-for-everyone.pdf) or [browse printables](../materials/README.md). No login or server is needed. |
-| Keep a record of a practical activity | [Open the Australian folder](australian-home-education.md). Try a fictional learner in the [evidence organiser](evidence-review.html). |
-| Set up the computer | [Prepare Ubuntu](ubuntu-setup.md). Then choose the [sample classroom](first-run.md#choose-a-classroom-path) or [a blank classroom](setup-reference.md#set-up-a-blank-classroom-manually-instead). |
-| Come back tomorrow | Use the same computer, user account and project folder. Follow [Return or recover](first-run.md#return-or-recover). |
-| Find a quiz result | [Open the classroom and switch from learner to parent](first-run.md#see-a-first-result). |
-| Organise a group | [Plan a mixed-age activity](mixed-age.md) or [agree on family boundaries](family-forms.md). |
-| Publish resources for families | [Design for paper and screen](provider-design.md). Use the RC3 publisher tools to build a pack. |
-| Back up or move the classroom | [Check what to save](recovery.md) before stopping services. Keep paper records and downloads separately. |
+| Try a first lesson together | Use the [parent guide](guides/parent.md) and [learner guide](guides/learner.md). [Browse all family guides](guides/README.md). |
+| Show an educator one lesson and a family portfolio | [Open the demo](educator-demo.html) or [follow the meeting guide](educator-demo.md). |
+| Keep a private sample without a classroom | Open [Start here](start-here.html) in your extracted folder. [Save and reopen one learner’s backup](guides/recovery.md#keep-each-learners-work) before closing the tab. |
+| Use your own books or worksheets | [Start with your materials](own-materials.md) or [browse the printable examples](../materials/README.md). |
+| Plan a week and record progress | [Open the planner](parent-planner.md#open-a-private-session), [plan a week](parent-planner.md#plan-a-family-week) or [fit practice into a saved week](parent-planner.md#choose-what-to-practise-next-week). |
+| Start a classroom | [Prepare Ubuntu](ubuntu-setup.md), then [choose a setup path](parent-setup.md). A helper can use the [technical reference](setup-reference.md). |
+| Come back after a break | [Reopen a working classroom](parent-setup.md#come-back-tomorrow) or [check a problem](first-run.md#return-or-recover). |
+| Give another adult a copy | [Choose the records and comments](parent-planner.md#prepare-an-educator-handover-without-sharing-a-login), then [agree on feedback](guides/educator.md). |
+| Prepare a review | [Choose samples and observations for one learner](guides/parent.md#share-only-what-you-choose). Check the preview before printing. |
+| Prepare paperwork | [Choose a guide in the planner](guides/parent.md#prepare-paperwork) or use a separate [Australian worksheet](australian-home-education.md) or [planning example](planning.md). Check the [source notes](paperwork-sources.md) and confirm current requirements with your school or authority. |
+| Try an editable PDF | [Fill the A4 or US Letter practice record](pdf-practice.html). [Correct a saved copy](guides/parent.md#correct-a-practice-pdf). Use your school’s original for real paperwork. |
+| Teach with others | [Agree on boundaries](family-forms.md) or [rehearse a tutor handover](provider-pilot.md). |
+| Publish resources for families | [Design for paper and screen](provider-design.md) and [build a pack](provider-format.md). |
+| Protect work before a change | [Check the backup inventory](recovery.md), [practise recovering](recovery-check.md), [compare your separate files](recovery-files.html) and [read the upgrade limits](upgrade.md). |
 
-**Opening a file from GitHub?** Download and extract the [whole main folder](https://github.com/nissifield/flask-and-lamp/archive/refs/heads/main.zip) before opening a local HTML tool. Keep the folder structure intact. GitHub shows the source of HTML files.
-
-The [planner on main](parent-planner.md) handles device schedules and website rules. For lesson planning, use the [RC3 weekly planner](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/parent-planner.md#plan-a-family-week). Use a separate test account so an earlier version cannot change your working plan.
+**Keep the copies separate.** The planner runs in its own session. The classroom runs on the host. An offline worksheet may keep answers only in its open tab. Save each working file before closing it. A printed review or PDF cannot restore a plan or portfolio.
 
 ## Offline or connected?
 

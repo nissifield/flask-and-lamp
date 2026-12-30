@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "paper-bridges",
+  "version": "1.0.0",
+  "publisher": "Example Learning Club",
+  "title": "Paper bridges",
+  "rights": "Fictional demonstration. Check permissions before sharing outside the test group.",
+  "lessons": [
+    {
+      "id": "compare-two-shapes",
+      "title": "Which bridge holds more?",
+      "objective": "Use a fair test to compare a flat sheet with a folded one.",
+      "instructions": "Rest a sheet across two books. Add pencils one by one. Record how many stay on the bridge. Repeat with folded paper and keep the gap the same.",
+      "materials": ["Two similar sheets of paper", "Two books", "Six pencils"],
+      "assessment": ["Which test held more pencils?", "What did you keep the same?"]
+    },
+    {
+      "id": "report-results",
+      "title": "Explain a result",
+      "objective": "Use a table to support a claim.",
+      "instructions": "Draw a table for the two designs. If materials are unavailable, use these invented trial counts. Flat paper held two pencils and folded paper held five.",
+      "materials": ["Paper", "Pencil"],
+      "assessment": ["How many more pencils did the stronger bridge hold?", "How would you check your result?"]
+    }
+  ],
+  "tutoring": ["Optional small-group demonstration", "Individual feedback on the comparison table"]
+}

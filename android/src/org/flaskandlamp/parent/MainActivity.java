@@ -248,7 +248,7 @@ public final class MainActivity extends Activity {
                 if(url.startsWith(ORIGIN+"/") && request.getMethod().equals("GET")){
                     String name=url.substring(ORIGIN.length()+1);
                     if(name.isEmpty()||name.equals("#native"))name="index.html";
-                    if(Arrays.asList("index.html","bridge.js","app.js","app.css","lamp.svg","theme.css","theme.js").contains(name)){
+                    if(Arrays.asList("index.html","bridge.js","app.js","learning.js","providers.js","app.css","lamp.svg","theme.css","theme.js").contains(name)){
                         String mime=name.endsWith(".js")?"application/javascript":name.endsWith(".css")?"text/css":
                             name.endsWith(".svg")?"image/svg+xml":"text/html";
                         try{
@@ -266,7 +266,8 @@ public final class MainActivity extends Activity {
             @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> callback,FileChooserParams params){
                 if(upload!=null)upload.onReceiveValue(null);
                 upload=callback;
-                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("text/plain"),6);
+                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"text/plain","application/json"}),6);
                 return true;
             }
         });
@@ -297,11 +298,12 @@ public final class MainActivity extends Activity {
         }
         @JavascriptInterface public void close(){runOnUiThread(()->{if(web==owner)MainActivity.this.close("Signed out.");});}
         @JavascriptInterface public void save(String name,String text){
-            if(name==null||!name.matches("family-(allow|block|router)\\.txt"))return;
+            boolean day = "my-lamp-day.json".equals(name);
+            if(name==null||text==null||!day && !name.matches("family-(allow|block|router|progress|portfolio|week|lesson)\\.txt"))return;
             runOnUiThread(()->{
                 if(web!=owner)return;
                 export=text;
-                startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("text/plain")
+                startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(day?"application/json":"text/plain")
                         .putExtra(Intent.EXTRA_TITLE,name).addCategory(Intent.CATEGORY_OPENABLE),7);
             });
         }

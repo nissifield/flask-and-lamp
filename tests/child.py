@@ -29,8 +29,19 @@ class Child(unittest.TestCase):
         self.device = dict(mac=MAC, ip=IP, name="Tablet", profile="Reader")
         self.record = dict(device=self.device, tag=TAG, enabled=True, zone="UTC", pauses=[],
                            checked=NOW, state="released", pause_until=0, allow_until=0)
-        self.plan = dict(people=[dict(name="Reader", devices=[dict(mac=MAC, name="Tablet")],
-                                      pauses=[], lists=[])], lists=[])
+        sample = dict(date="2027-01-02", kind="Paper", ref="Private edition", status="Reviewed", score=0,
+                      note="Private note", feedback="Private feedback", next="Redo the map",
+                      role="Parent", followup="2027-01-06",
+                      declaration=dict(use="Unsure", contribution="Private contribution",
+                                       description="Private source", links=[
+                                           dict(label="Private citation", url="https://expired.invalid/brief")]))
+        goal = dict(task="Private goal", target="2027-01-02", stage="Practising", records=[sample])
+        activity = dict(name="Reader", task="Private outing", material="Private item", day=0, mode="Outing",
+                        optional=False, done=False, minutes=30)
+        pack = json.loads((Path(__file__).resolve().parents[1] / "portal/sample-provider.json").read_text())
+        self.plan = dict(providers=[pack], people=[dict(name="Reader", devices=[dict(mac=MAC, name="Tablet")],
+                                      pauses=[], lists=[], goals=[goal])], lists=[],
+                         week=dict(start="2027-01-02", days=[0], review=0, tasks=[activity]))
         save(self.week, self.record)
         save(self.data / "plan.json", self.plan)
         save(self.data / "filters.json", dict(device=self.device, tag=TAG, enabled=True, state="active",
@@ -65,7 +76,9 @@ class Child(unittest.TestCase):
     def test_minimal_scope(self):
         result = self.call("request")
         self.assertEqual(result, dict(now=NOW, state="available", next=None, request="none", can_request=False))
-        for key in (MAC, IP, "Reader", "games.example", self.token, TAG):
+        for key in (MAC, IP, "Reader", "Private goal", "Private note", "Private edition", "Private feedback",
+                    "Private contribution", "Private source", "Private citation", "expired.invalid", "Unsure",
+                    "Private outing", "Private item", "paper-bridges", "Example Learning Club", "games.example", self.token, TAG):
             self.assertNotIn(key, json.dumps(result))
         self.assertNotIn(self.token, self.week.with_suffix(".child").read_text())
         for peer, action, token in [(IP,"pair",self.token), ("192.168.4.25","status",self.token),
@@ -104,6 +117,21 @@ class Child(unittest.TestCase):
             remote("pair")
         self.assertEqual(self.call("pair"), remote())
 
+    def test_request_countdown_does_not_renew_or_expose_parent_controls(self):
+        args = self.pause()
+        self.assertEqual(self.call()["request_seconds"], 900)
+        self.now += 60
+        status = self.call("request")
+        self.assertEqual(status, dict(now=self.now, state="paused", next=NOW+1800, request="pending",
+                                      request_seconds=840, can_request=False))
+        self.assertNotIn(args["id"], json.dumps(status))
+        self.now += 839
+        self.assertEqual(self.call()["request_seconds"], 1)
+        self.now += 1
+        self.assertNotIn("request_seconds", self.call())
+        self.assertFalse(self.call()["can_request"])  # The pause is no longer confirmed.
+        self.router.assert_not_called()
+
     def test_one_pending_and_approval(self):
         args = self.pause()
         self.call("request")
@@ -117,6 +145,7 @@ class Child(unittest.TestCase):
         self.assertEqual(result["weekly"][0]["allow_until"],NOW+1800)
         self.assertEqual(self.call()["state"],"available")
         self.assertEqual(self.call()["request"],"approved")
+        self.assertEqual(self.call()["request_seconds"], 1800)
         self.assertNotIn("filter", self.call())
         self.assertTrue(result["sites"][0]["hagezi"])
         self.assertEqual(self.router.call_args.args[-1],"resume")
@@ -129,7 +158,9 @@ class Child(unittest.TestCase):
         self.assertEqual(self.call()["request"],"declined")
         self.assertFalse(self.call()["can_request"])
         self.assertEqual(self.call()["state"],"paused")
-        self.now += 301
+        self.assertEqual(self.call()["request_seconds"], 300)
+        self.now += 300
+        self.assertNotIn("request_seconds", self.call())
         self.assertEqual(self.call()["state"],"unknown")
         self.record.update(checked=self.now)
         args = self.pause()
@@ -150,6 +181,11 @@ class Child(unittest.TestCase):
         request = self.controls.status(self.plan)["weekly"][0]["time_request"]
         decide(self.controls,"approve",dict(mac=MAC, tag=TAG,id=request["id"]),self.plan)
         self.assertEqual(self.call()["next"],self.now+3000)
+        self.assertEqual(self.call()["request_seconds"], 3000)
+        self.now += 1200
+        self.assertEqual(self.call()["request_seconds"], 1800)
+        self.now += 1800
+        self.assertNotIn("request_seconds", self.call())
 
     def test_lease_change_and_failed_release(self):
         args = self.pause()

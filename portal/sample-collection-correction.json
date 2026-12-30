@@ -1,0 +1,105 @@
+{
+  "schema": "collection-1",
+  "id": "bridge-workshop",
+  "publisher": "Example Learning Club",
+  "title": "Bridge workshop",
+  "units": [
+    {
+      "schema": 1,
+      "id": "bridge-trials",
+      "version": "1.0.0",
+      "publisher": "Example Learning Club",
+      "title": "Build a fair test",
+      "rights": "Fictional pilot. Print one learner copy per participant and one separate guide for the supervising adult. Replace lost copies. No redistribution.",
+      "publication": {
+        "collection": "bridge-workshop",
+        "prerequisites": [],
+        "print": true,
+        "changes": [
+          {
+            "version": "1.0.0",
+            "note": "First classroom trial."
+          }
+        ]
+      },
+      "lessons": [
+        {
+          "id": "steady-gap",
+          "title": "Keep the gap steady",
+          "objective": "Change one condition and describe the result.",
+          "instructions": "Put two books of equal height ten centimetres apart. Lay a sheet over the gap. Count how many pencils it holds before touching the table. Repeat with folded paper of the same size. Leave the books in place and stop at six pencils. With no equipment, sketch a fair comparison instead.",
+          "materials": [
+            "Two books",
+            "Two sheets of paper",
+            "Six pencils",
+            "Ruler"
+          ],
+          "assessment": [
+            "Which condition did you change?",
+            "What did you keep the same?"
+          ]
+        }
+      ],
+      "tutoring": [
+        "Ask for one suggestion about using evidence in a fair comparison."
+      ]
+    },
+    {
+      "schema": 1,
+      "id": "bridge-evidence",
+      "version": "1.0.1",
+      "publisher": "Example Learning Club",
+      "title": "Read the results",
+      "rights": "Fictional pilot. Print one learner copy per participant and one separate guide for the supervising adult. Replace lost copies. No redistribution.",
+      "publication": {
+        "collection": "bridge-workshop",
+        "prerequisites": [
+          "bridge-trials"
+        ],
+        "print": true,
+        "changes": [
+          {
+            "version": "1.0.0",
+            "note": "First classroom trial."
+          },
+          {
+            "version": "1.0.1",
+            "note": "The first question in Compare two trials now specifies the trial with a fixed gap. Accept a clearly identified trial on the earlier sheet."
+          }
+        ]
+      },
+      "lessons": [
+        {
+          "id": "compare-loads",
+          "title": "Compare two trials",
+          "objective": "Compare two bridge designs using counts.",
+          "instructions": "Copy the invented test results into a table. Trial one used a changing gap. Flat held one pencil and folded held four. Trial two kept the gap at ten centimetres. Flat held two and folded held three.",
+          "materials": [
+            "Paper",
+            "Pencil"
+          ],
+          "assessment": [
+            "In trial two, how many more pencils did the folded design hold?",
+            "Which trial would you use as evidence and why?"
+          ]
+        },
+        {
+          "id": "next-trial",
+          "title": "Design a repeat",
+          "objective": "Explain one way to strengthen evidence.",
+          "instructions": "Plan another fair test and make space to record the results. You can explain your plan aloud.",
+          "materials": [
+            "Paper",
+            "Pencil"
+          ],
+          "assessment": [
+            "What will you record each time?"
+          ]
+        }
+      ],
+      "tutoring": [
+        "Ask for one suggestion about using evidence in a fair comparison."
+      ]
+    }
+  ]
+}

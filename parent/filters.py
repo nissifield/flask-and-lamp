@@ -4,7 +4,7 @@ import os
 import secrets
 import time
 
-from plans import address, domain, require, validate
+from plans import groups_for, managed, address, domain, require, validate
 from router import filter_action
 import schedule
 from storage import DATA, save
@@ -16,7 +16,7 @@ def rules_for(plan, mac):
     person = next((p for p in plan["people"] if any(d["mac"] == mac for d in p["devices"])), None)
     if not person:
         return None
-    groups = [g for g in plan["lists"] if g["name"] in person["lists"]]
+    groups = groups_for(person, plan["lists"])
     allow = {domain(s) for g in groups if g["kind"] == "allow" for s in g["sites"]}
     block = {domain(s) for g in groups if g["kind"] == "block" for s in g["sites"]}
 
@@ -26,9 +26,19 @@ def rules_for(plan, mac):
 
     # dnsmasq chooses the longest suffix. Drop narrower blocks inside an allowed subtree.
     block = {s for s in block if not covered(s, allow)}
-    if person.get("hagezi"):
-        return dict(block=sorted(block), allow=sorted(allow), hagezi=True)
-    return dict(block=sorted(block), allow=sorted(s for s in allow if covered(s, block)))
+    feeds = managed(plan, person)
+    inherited = {s for g in groups if g.get("all") for s in g["sites"]}
+    household = plan.get("household", [])
+    rules = dict(block=sorted(block), allow=sorted(s for s in allow if feeds or covered(s, block)
+                                                  or covered(s, inherited)), **feeds)
+    if inherited or household:
+        rules["inherited"] = sorted([g["name"] for g in groups if g.get("all")])
+        rules["managed_all"] = sorted(household)
+        # A managed feed can change underneath an exception at any refresh.
+        rules["exceptions"] = sorted(s for s in allow if household or covered(s, inherited))
+        parents = {s.split(".", i)[-1] for s in inherited for i in range(1, s.count("."))}
+        rules["broad"] = sorted(allow & parents)
+    return rules
 
 
 class Filters(Control):
@@ -45,16 +55,26 @@ class Filters(Control):
         self.cancel()
         mac = address(mac)
         rules = rules_for(plan, mac)
-        require(rules and (rules["block"] or rules.get("hagezi")), "Choose a block list with at least one site outside your exceptions.")
+        require(rules and (rules["block"] or rules.get("hagezi") or rules.get("social")), "Choose a block list with at least one site outside your exceptions.")
         require(len(rules["allow"]) + len(rules["block"]) <= 5000, "Apply up to 5,000 domains at a time.")
+        require(not rules.get("broad"), "An exception covers a wider domain than a household block. Narrow it first.")
         device = target(self.router, plan, mac)
         feed = None
         if rules.get("hagezi"):
             import hagezi
             feed = hagezi.info(self.data)
+        social = None
+        if rules.get("social"):
+            import hagezi
+            mode = "both" if feed else "social"
+            try:
+                social = hagezi.info(self.data, mode)
+                social["refreshed"] = int((self.data / hagezi.MODES[mode][0] / "unbound.conf").stat().st_mtime)
+            except (ValueError, OSError) as exc:
+                raise ValueError(f"Set up the private HaGeZi Social resolver ({mode}) on the server first.") from exc
         tag, paired, line = self.stage_key(device, command_for, **options)
         self.pending = dict(device=device, tag=tag, paired=paired, rules=rules)
-        return dict(**self.pending, line=line, feed=feed)
+        return dict(**self.pending, line=line, feed=feed, social=social)
 
     def recheck(self, plan):
         require(self.pending, "Review the lists first.")
@@ -66,7 +86,7 @@ class Filters(Control):
         try:
             reply = filter_action(self.router, self.key if self.load() else self.temp, "check", self.pending["rules"])
         except ValueError as exc:
-            if self.pending["rules"].get("hagezi"):
+            if self.pending["rules"].get("hagezi") or self.pending["rules"].get("social"):
                 raise ValueError("Check the HaGeZi service and the current device lease. Older website keys "
                                  "need to be replaced, including both controls for a combined key.") from exc
             raise
@@ -107,6 +127,7 @@ class Filters(Control):
         rules = record.pop("rules")
         return dict(**record, timer=schedule.timer_running() if timer is None else timer,
                     count=len(rules["block"]), hagezi=rules.get("hagezi", False),
+                    social=rules.get("social", False),
                     changed=rules != rules_for(plan, record["device"]["mac"]))
 
     def handle(self, action, args, plan, **options):
@@ -122,6 +143,9 @@ class Filters(Control):
             if action == "enable":
                 require(self.token and self.token == args["token"] and time.monotonic() < self.until,
                         "Verification expired. Review again.")
+                if self.pending["rules"].get("exceptions"):
+                    require(args.get("approve_exceptions") is True,
+                            "Review and approve these household exceptions for this device.")
                 self.token = None
                 self.recheck(plan)
                 record = dict(**self.pending, enabled=True, state="unknown", checked=0)

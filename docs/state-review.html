@@ -76,7 +76,7 @@ aside label{margin:.75rem 0}
 <p class="kicker">Home education in Australia · One child</p>
 <h1>Prepare for your next conversation</h1>
 <p>Organise a proposed program or look back at what your child learned. These optional family worksheets cannot establish compliance, grant approval or submit records. Complete the authority’s own process separately.</p>
-<p><b>Private to this tab.</b> Anyone with access can see both drafts. Nothing is uploaded or saved automatically. Print what you need before reloading or closing. Leave out names, case numbers, private links and sensitive details.</p>
+<p><b>Private to this tab.</b> Anyone with access can see both drafts. Nothing is uploaded or saved automatically. Save or print what you need before reloading or closing. Leave out names, case numbers, private links and sensitive details.</p>
 </header>
 <noscript>Enable JavaScript in your browser to open the worksheets offline.</noscript>
 <main>
@@ -86,13 +86,28 @@ aside label{margin:.75rem 0}
 <div>
 <label for="region">State or territory</label>
 <select id="region" autocomplete="off"></select>
-<p class="muted">Changing jurisdiction clears both drafts after confirmation. For Victoria use the separate Victoria plan and evidence worksheets.</p>
+<p class="muted">Save both drafts before changing location. A new location starts with blank worksheets. For Victoria use the separate Victoria plan and evidence worksheets.</p>
 </div>
 <fieldset><legend>Worksheet</legend>
 <label class="check"><input id="plan" type="radio" name="path" checked autocomplete="off">Application or registration</label>
 <label class="check"><input id="progress" type="radio" name="path" autocomplete="off">Progress or review</label>
 </fieldset>
 </div>
+<p id="origin"></p>
+<details id="draft">
+<summary>Save or reopen both drafts</summary>
+<p>One child per encrypted file. It keeps the state or territory, worksheet edition and all answers in both worksheets, even those left off paper. It leaves out the private reminders and print choices. Check your answers for identifying details.</p>
+<p>Choose a unique passphrase and keep it separately. It cannot be reset. Each save makes a new file. Keep the old file if you move.</p>
+<fieldset id="draft-controls">
+<legend>Private worksheet file</legend>
+<label>Passphrase · at least 14 characters<input id="secret" type="password" autocomplete="off" maxlength="256"></label>
+<label>Repeat to save<input id="repeat" type="password" autocomplete="off" maxlength="256"></label>
+<button id="save-draft">Save encrypted drafts</button>
+<label>Or select a saved worksheet<input id="draft-file" type="file" accept=".lamp-state" autocomplete="off"></label>
+<button id="open-draft">Open saved drafts</button>
+</fieldset>
+</details>
+<p id="draft-status" role="status"></p>
 <p class="notice">Switch worksheets to keep both drafts for this child. All print selections clear when you switch. <b>Reset both drafts before starting another child.</b></p>
 <div class="row"><button id="clear" class="warn">Reset both drafts</button><a href="#review">Go to print preview</a></div>
 </section>
@@ -263,7 +278,7 @@ const regions = {
     name:'Tasmania',
     contact:'Confirm the current pack with the Office of the Education Registrar at home.education@oer.tas.gov.au. Use the guide for your stage of registration.',
     sources:[
-      ['OER · New registration guide, program and visit (PDF)','https://oer.tas.gov.au/wp-content/uploads/2025/07/VD4228-Office-of-the-Education-Registrar_NEW-Registration_FINAL.pdf#page=6'],
+      ['OER · New registration guide, program and visit','https://oer.tas.gov.au/home-education-registration/register-for-home-education/'],
       ['OER · Renewing registration and preparing the HESP (PDF)','https://publicdocumentcentre.education.tas.gov.au/library/Shared%20Documents/Guide-for-Renewing-Home-Education-Registrations.pdf#page=8']
     ],
     plan:{
@@ -356,6 +371,134 @@ const drafts = {plan:[],progress:[]};
 const hasNotes = () => privateFields.some(input=>input.value || input.validity.badInput) ||
   Object.values(drafts).some(draft=>draft.some(Boolean));
 
+// The file version fixes the worksheet edition and answer order. If prompts
+// change, add a reader for the old edition before accepting it in a new one.
+const edition = 1;
+const utf8 = new TextEncoder();
+const marker = utf8.encode('lamp-state-review-v1\n');
+const subtle = window.crypto?.subtle;
+const access = by('draft-controls');
+const feedback = by('draft-status');
+let generation = 0;
+function dismissPassphraseError() {
+  const field = access.querySelector('input[aria-invalid="true"]');
+  if (!field) return;
+  field.removeAttribute('aria-invalid');
+  field.removeAttribute('aria-label');
+  feedback.textContent = '';
+}
+access.addEventListener('input', dismissPassphraseError);
+function forgetAccess() {
+  dismissPassphraseError();
+  generation++;
+  // A blank value alone can retain the previous user's browser undo history.
+  for (const field of [by('secret'), by('repeat')]) {
+    field.value = '';
+    field.replaceWith(field.cloneNode(false));
+  }
+  by('draft-file').value = '';
+  access.disabled = !subtle;
+}
+function cancelAccess() {
+  if (subtle && access.disabled) feedback.textContent = 'Cancelled. Neither worksheet was replaced.';
+  forgetAccess();
+}
+function changed() {
+  if (access.disabled && subtle) cancelAccess();
+  if (subtle) feedback.textContent = 'Answers in this tab only. Save another copy after editing.';
+}
+by('draft').ontoggle = () => { if (!by('draft').open) cancelAccess(); };
+async function draftKey(secret, salt, purpose) {
+  const key = await subtle.importKey('raw',utf8.encode(secret),'PBKDF2',false,['deriveKey']);
+  return subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt},key,
+    {name:'AES-GCM',length:256},false,[purpose]);
+}
+function answers(task) {
+  return Array.from({length:regions[region][task].fields.length + 1},(_,i)=>drafts[task][i] || '');
+}
+function valid(data) {
+  if (!data || Object.keys(data).length !== 5 || data.edition !== edition ||
+      typeof data.region !== 'string' || !Object.hasOwn(regions,data.region) ||
+      !['plan','progress'].includes(data.path)) return false;
+  return ['plan','progress'].every(task => Array.isArray(data[task]) &&
+    data[task].length === regions[data.region][task].fields.length + 1 &&
+    data[task].every(value => typeof value === 'string' && value.length <= 1200 && !value.includes('\r')));
+}
+async function protect(secret, token) {
+  const bytes = utf8.encode(JSON.stringify({region,edition,path,plan:answers('plan'),progress:answers('progress')}));
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await draftKey(secret,salt,'encrypt');
+  const sealed = await subtle.encrypt({name:'AES-GCM',iv,additionalData:marker},key,bytes);
+  if (token !== generation) return;
+  const link = node('a','');
+  link.href = URL.createObjectURL(new Blob([marker,salt,iv,sealed],{type:'application/octet-stream'}));
+  link.download = 'private-worksheets.lamp-state';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+  feedback.textContent = 'Check Downloads for your protected copy. Save again after editing.';
+}
+async function recover(secret, file, token) {
+  if (!file || file.size > 128 * 1024 || file.size <= marker.length + 44) throw Error();
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (token !== generation || !marker.every((n,i)=>bytes[i]===n)) throw Error();
+  const payload = bytes.subarray(marker.length);
+  const key = await draftKey(secret,payload.slice(0,16),'decrypt');
+  const plain = await subtle.decrypt({name:'AES-GCM',iv:payload.slice(16,28),additionalData:marker},
+    key,payload.subarray(28));
+  if (token !== generation) return;
+  const data = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(plain));
+  if (!valid(data)) throw Error();
+  const name = regions[data.region].name;
+  if (!confirm('Saved worksheet · ' + name + ' · edition ' + data.edition +
+      '. Current worksheet · ' + regions[region].name +
+      '. Replace both drafts and clear private reminders? Your planner preference stays unchanged.')) {
+    feedback.textContent = 'Cancelled. Neither worksheet was replaced.';
+    return;
+  }
+  for (const input of privateFields) input.value = '';
+  region = data.region;
+  path = data.path;
+  drafts.plan = data.plan;
+  drafts.progress = data.progress;
+  render();
+  by('status').textContent = 'Opened both worksheets for ' + name + '. Check the learner and select what to print again.';
+  feedback.textContent = 'Opened the saved edition. Check current instructions before sharing.';
+  by('region').focus();
+}
+async function useFile(opening) {
+  const secret = by('secret').value;
+  const file = by('draft-file').files[0];
+  const short = secret.trim().length < 14;
+  if (short || (!opening && secret !== by('repeat').value)) {
+    dismissPassphraseError();
+    const field = by(short ? 'secret' : 'repeat');
+    feedback.textContent = short ? 'Use at least 14 characters. Spaces at the start and end do not count.' :
+      'Both passphrases must match. Repeat the first passphrase.';
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-label', field.labels[0].textContent + '. ' + feedback.textContent);
+    field.focus();
+    return;
+  }
+  const token = ++generation;
+  access.disabled = true;
+  feedback.textContent = opening ? 'Checking the file…' : 'Protecting both drafts…';
+  try {
+    if (opening) await recover(secret,file,token);
+    else await protect(secret,token);
+  } catch {
+    if (token === generation) feedback.textContent = opening ?
+      'Could not open the drafts. Check your file, passphrase and worksheet edition. No changes made.' :
+      'Could not save. Print any answers you need to keep.';
+  } finally {
+    if (token === generation) forgetAccess();
+  }
+}
+by('save-draft').onclick = ()=>useFile(false);
+by('open-draft').onclick = ()=>useFile(true);
+forgetAccess();
+if (!subtle) feedback.textContent = 'Encrypted drafts are unavailable here. Print the answers you need.';
+
 function permission() {
   const allowed = by('ack').checked && !by('ack').disabled;
   document.body.classList.toggle('approved',allowed);
@@ -400,6 +543,7 @@ function preview() {
 function render() {
   const area = regions[region], current = area[path];
   by('region').value = region;
+  by('origin').textContent = area.name + ' · Flask and Lamp worksheet edition ' + edition;
   by(path).checked = true;
   by('place').textContent = area.name;
   by('task').textContent = current.title;
@@ -432,6 +576,7 @@ function render() {
     input.maxLength = 1200;
     input.value = drafts[path][i] || '';
     input.oninput = () => {
+      changed();
       drafts[path][i] = input.value;
       preview();
     };
@@ -449,11 +594,15 @@ function render() {
   by('blank').checked = false;
   preview();
 }
-function reset(next) {
-  if (hasNotes() && !confirm('Clear this child’s two drafts and private reminders? This cannot be undone.')) {
+function reset(next, leaving = false) {
+  const prompt = next === region ? 'Clear both drafts for ' + regions[region].name + '?' :
+    'Start blank worksheets for ' + regions[next].name + '? This clears both drafts for ' + regions[region].name + '.';
+  if (!leaving && hasNotes() && !confirm(prompt + ' Private reminders will also clear. Cancel to save first.')) {
     by('region').value = region;
     return;
   }
+  forgetAccess();
+  if (subtle) feedback.textContent = '';
   for (const input of privateFields) input.value = '';
   drafts.plan = [];
   drafts.progress = [];
@@ -461,17 +610,21 @@ function reset(next) {
   path = 'plan';
   render();
   by('status').textContent = 'Both drafts and private reminders cleared. Check any saved copies separately.';
-  by('region').focus();
+  if (!leaving) by('region').focus();
 }
 for (const [key,area] of Object.entries(regions)) by('region').add(new Option(area.name,key));
 by('region').onchange = e=>reset(e.target.value);
 by('clear').onclick = ()=>reset(region);
 for (const mode of ['plan','progress']) by(mode).onchange = ()=>{
+  if (access.disabled && subtle) cancelAccess();
   path = mode;
   render();
   by('status').textContent = 'Opened '+regions[region][path].title+'. Both drafts stay in this tab. Print choices cleared.';
 };
-for (const input of privateFields) input.oninput = revoke;
+for (const input of privateFields) input.oninput = () => {
+  if (access.disabled && subtle) cancelAccess();
+  revoke();
+};
 by('blank').onchange = preview;
 by('ack').onchange = permission;
 by('all').onclick = ()=>{
@@ -484,6 +637,7 @@ by('none').onclick = ()=>{
 };
 by('print').onclick = ()=>{if (!by('print').disabled) window.print();};
 window.addEventListener('afterprint',revoke);
+window.addEventListener('pagehide',()=>reset(region,true));
 render();
 </script>
 </body>

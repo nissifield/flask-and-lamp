@@ -27,6 +27,7 @@ def check(page):
         pairs["weekly"].append(dict(tag=f"{i:012x}", enabled=True, timer=True, checked=now,
             device=dict(**device, profile=owner, ip=f"192.168.4.{i}0"), zone="UTC",
             state="released", due=False, pause_until=0, allow_until=0, pauses=[]))
+    plan["people"][0]["goals"] = [dict(task="Fictional milestone", target="2028-05-04", stage="Planned")]
     first, second = pairs["weekly"]
     first.update(activity=activity, family=rules, remaining=6)
     errors, confirmations, saves = [], [], []
@@ -43,7 +44,7 @@ def check(page):
         path = urlsplit(route.request.url).path
         if path in ("/theme.css", "/theme.js"):
             route.fulfill(path=PARENT.parent / "portal" / path[1:])
-        elif path in ("/", "/app.js", "/app.css"):
+        elif path in ("/", "/app.js", "/learning.js", "/providers.js", "/app.css"):
             route.fulfill(path=PARENT / (path[1:] or "index.html"))
         elif path == "/open":
             route.fulfill(json=dict(key="fixture", plan=plan, pairings=pairs))
@@ -179,8 +180,24 @@ def check(page):
     expect(save).to_be_disabled()
     fits()
 
-    # No family settings or reports should leak when switching the selected device.
+    # The device picker is also a profile switch. A cancelled change must
+    # restore the original option without losing an unfinished work entry.
+    page.remove_listener("dialog", confirm)
+    page.select_option("#jump-to", "work-ref")
+    page.press("#planner-jump button", "Enter")
+    page.fill("#work-feedback", "Unfinished response")
+    page.once("dialog", lambda dialog: dialog.dismiss())
     page.select_option("#control-device", second["device"]["mac"])
+    expect(page.locator("#control-device")).to_have_value(first["device"]["mac"])
+    expect(page.locator("#heading")).to_have_text("Sam")
+    expect(page.locator("#work-feedback")).to_have_value("Unfinished response")
+
+    # No family settings or reports should leak when switching the selected device.
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.select_option("#control-device", second["device"]["mac"])
+    expect(page.locator("#work-feedback")).to_have_value("")
+    expect(page.locator("#heading")).to_have_text("Alex")
+    page.on("dialog", confirm)
     expect(page.locator("#last-sync")).to_have_text("No report yet")
     expect(page.locator("#family-details")).to_have_js_property("open", False)
     details.press("Enter")

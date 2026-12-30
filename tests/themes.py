@@ -35,9 +35,14 @@ def check(browser):
         for name, colour in COLOURS.items():
             picker.select_option(name)
             expect(page.locator("body")).to_have_css("background-color", colour)
-        for width in (320, 1280):
+        for width in (320, 390, 1280):
             page.set_viewport_size({"width": width, "height": 800})
             expect(picker).to_be_visible()
+            if width == 390 and url == "":
+                brand = page.locator("header .brand").bounding_box()
+                switch = picker.bounding_box()
+                assert abs((brand["y"] + brand["height"]/2) - (switch["y"] + switch["height"]/2)) < 2
+                assert all(link.bounding_box()["height"] >= 44 for link in page.locator("header nav a").all())
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (url, width)
         page.emulate_media(media="print")
         expect(page.locator(".lamp-theme")).to_be_hidden()

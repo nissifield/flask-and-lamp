@@ -13,9 +13,10 @@ import tempfile
 import threading
 import time
 
+import worksheets
 from pairings import Pairings
 from nextdns import Client, Publisher
-from plans import address, read_leases, validate, preview
+from plans import PAPERWORK, address, read_leases, validate, preview, guard_periods
 from router import fetch_leases
 from trial import Trial
 from storage import DATA, save
@@ -23,8 +24,11 @@ from storage import DATA, save
 ROOT = Path(__file__).resolve().parent
 FILES = {"/theme.css": ("../portal/theme.css", "text/css"),
          "/theme.js": ("../portal/theme.js", "text/javascript"),
+         "/providers.js": ("providers.js", "text/javascript"),
+         "/learning.js": ("learning.js", "text/javascript"),
          "/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
          "/app.css": ("app.css", "text/css"), "/lamp.svg": ("../portal/lamp.svg", "image/svg+xml")}
+BLANKS = {"/worksheets/" + name: name for name in worksheets.SHEETS}
 LIMIT = 1024 * 1024
 
 
@@ -50,20 +54,34 @@ class Handler(BaseHTTPRequestHandler):
         super().setup()
         self.connection.settimeout(10)
 
-    def reply(self, status, data=b"", mime="application/json"):
+    def reply(self, status, data=b"", mime="application/json", *, policy=None):
         self.send_response(status)
         self.send_header("Cache-Control", "no-store")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'self'; base-uri 'none'; "
-                         "object-src 'none'; frame-ancestors 'none'; form-action 'none'")
+        if not policy:
+            policy = ("default-src 'self'; base-uri 'none'; object-src 'none'; "
+                      "frame-ancestors 'none'; form-action 'none'")
+            if self.path == "/" and mime == "text/html":
+                # Firefox and WebKit check local downloads from sandboxed
+                # worksheets against the embedding page's frame policy.
+                policy += "; frame-src 'self' blob:"
+        self.send_header("Content-Security-Policy", policy)
         self.send_header("Content-Type", mime + "; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
 
     def do_GET(self):
-        if self.headers.get("Host") != self.server.host or self.path not in FILES:
+        if self.headers.get("Host") != self.server.host:
+            return self.reply(404)
+        if self.path in BLANKS:
+            try:
+                data, policy = worksheets.blank(BLANKS[self.path])
+            except (OSError, ValueError):
+                return self.reply(404, b"Worksheet unavailable. Check the local installation.", "text/plain")
+            return self.reply(200, data, "text/html", policy=policy)
+        if self.path not in FILES:
             return self.reply(404)
         name, mime = FILES[self.path]
         self.reply(200, (ROOT / name).read_bytes(), mime)
@@ -91,12 +109,15 @@ class Handler(BaseHTTPRequestHandler):
                     srv.opened = True
                     srv.key = secrets.token_urlsafe(32)
                     srv.until = time.monotonic() + 3600
-                    result = dict(key=srv.key, plan=srv.plan, leases=leases,
-                                  pairings=pairings, nextdns=srv.connected,
+                    result = dict(key=srv.key, plan=srv.plan, leases=leases, paperwork=PAPERWORK,
+                                  worksheets=worksheets.available(), pairings=pairings, nextdns=srv.connected,
                                   **{kind: items[0] if len(items) == 1 else None
                                      for kind, items in pairings.items()})
                 elif not srv.opened:
                     return self.reply(401)
+                elif self.path == "/bundle":
+                    from provider_library import preview as preview_bundle
+                    result = preview_bundle(args, srv.plan)
                 elif self.path.startswith("/dns/"):
                     result = srv.dns.handle(self.path.removeprefix("/dns/"), args, srv.plan)
                 elif self.path in ("/time/approve", "/time/decline"):
@@ -123,6 +144,7 @@ class Handler(BaseHTTPRequestHandler):
                     if srv.trial.device:
                         raise ValueError("Finish the one-device test before editing profiles.")
                     plan = validate(args)
+                    guard_periods(srv.plan, plan)
                     srv.controls.guard_edit(plan)
                     srv.dns.guard_edit(plan)
                     save(DATA / "plan.json", plan)
@@ -142,8 +164,9 @@ class Handler(BaseHTTPRequestHandler):
                     (DATA / "leases.json").unlink(missing_ok=True)
                     result = {}
                 elif self.path == "/logout":
+                    # Shutdown waits for this lock. Finish the reply before the handler can exit.
                     srv.until = 0
-                    result = {}
+                    return self.reply(200, b"{}")
                 else:
                     return self.reply(404)
                 output = json.dumps(result).encode()

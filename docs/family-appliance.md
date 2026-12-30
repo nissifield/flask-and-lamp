@@ -24,6 +24,33 @@ References include [OpenWrt firewall4 time examples](https://git.openwrt.org/pro
 4. Test site filtering separately. Verify that the resolver sees each device individually before applying a test domain to one address. Compare the results on both devices. Remove only the test rules and verify normal operation.
 5. Repeat with the other device types. Private addresses can rotate. Mobile data, a second network, alternative DNS or a VPN can change which controls apply. Domain filtering cannot distinguish two videos on the same site. App installs, screen locks and off-network restrictions require device-specific controls.
 
+## Pilot hardware decision · 29 December 2026
+
+**Start with a classroom on an existing supported computer and leave the family router alone.** Use [first run](first-run.md) and [the recovery drill](recovery.md) to measure where families actually need help. Defer any appliance purchase until an independent family can teach and recover without the developer. The designs below remain unvalidated.
+
+### Australian price check
+
+These are reference prices in AUD, before unquoted parts and service costs. Check actual hardware revisions, availability, tax and delivered prices before any decision.
+
+| Candidate | Listed components | Indicative subtotal | Key uncertainty |
+| --- | --- | ---: | --- |
+| Classroom only | [Core Electronics CE09889](https://core-electronics.com.au/official-raspberry-pi-5-desktop-kit-4gb.html), Pi 5 4 GB desktop kit including case, power, cables and 32 GB card | $278.37 incl GST | Confirm cooling, Linux image, capacity and separate backup drive. The card is a starting point for a trial only. |
+| Combined gateway and host | Same kit plus [Pi Australia PCIe Ethernet HAT](https://piaustralia.com.au/products/pcie-to-gigabit-ethernet-and-usb-3-2-gen1-hat-for-raspberry-pi-5) at $42.80 | $321.17 | Check enclosure, ports, radio and storage compatibility. A PCIe network board competes with SSD expansion. No tested combined software image. |
+| Separate router and host | Same kit plus [GL-MT3000 AU listing](https://emega.com.au/shop/gl-inet-gl-mt3000-beryl-ax-pocket-sized-wi-fi-6-wireless-travel-gigabit-router-connect-public-hotel-wi-fi-captive-portal-cybersecurity-tethering-rv-parental-control-au-plug/) at $152.89 | $431.26 | Confirm exact revision, supply, supported firmware, cabling and vendor recovery. No entitlement to repackage is assumed. |
+
+These subtotals exclude Ethernet leads, additional cooling, larger or replacement storage, separate recovery media and any extra access point. Allow for a screen during provisioning. The reference host had tracked delivery from $6, the add-on from $7 and the router listing showed $2.99 delivery. Quote actual postcode, GST and warranty terms first. A reused host avoids the new kit cost. A $50 rise in replacement storage raises each new-host scenario by $50. The $110.09 difference between split and combined configurations disappears if combined setup requires that much extra support or equipment.
+
+### Failure and ownership checks
+
+| Scenario | Single combined device | Separate router or existing network |
+| --- | --- | --- |
+| First lesson | Requires a network cutover if installed as gateway. Measure downtime and restore the old gateway on failure. | Start on one host, verify trust, then add one client. Leave optional controls disconnected. |
+| Failed disk or update | Potential loss of classroom and routing together. Keep an independent recovery computer and the original router. | Internet may remain usable. Restore the host off-network and verify the score and evidence before switching. |
+| Router failure or no internet | Check whether local files and paper remain accessible. Avoid relying on a working gateway for recovery instructions. | With WAN down test local teaching. With router down use downloaded material or host-local access. |
+| Return, repair or retirement | Remove family storage, revoke trust and device credentials and restore the previous gateway before shipping anything. | Replace only the failed unit. Keep protected copies with the family. Test revocation and expiry independently. |
+
+Before a pilot the operator must quote setup minutes, expected monthly support time, update windows and support lifetime per configuration. The seller must identify the warranty and returns contact, replacement stock, turnaround and secure disposal process. Keep assistance parent-initiated and local. No permanent remote access. Include a restore and a second adult’s cost check. Record actual timings, outage and support incidents under [#117](https://github.com/nissifield/flask-and-lamp/issues/117). Check [distribution rights](rights-register.md) for each candidate image. Stop if a failed update strands the household, recovery needs the original machine or licensing is unresolved.
+
 ## Proposed kit and integration sequence
 
 **First bundle.** Pick one router model and hardware revision with maintained OpenWrt support, plus a wired Raspberry Pi 5 with a 64-bit OS, SSD, power supply and cooling. Keep DHCP, routing and basic DNS on the router. Use rootless Podman on the Pi for Caddy and Kolibri. Both pinned image indexes include Linux ARM64. Confirm the complete system on a physical unit before selling it.

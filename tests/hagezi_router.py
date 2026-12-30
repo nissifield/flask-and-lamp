@@ -1,4 +1,4 @@
-"""Isolated OpenWrt with a fictional NSFW upstream, allow exceptions and manual lists."""
+"""Isolated OpenWrt with fictional feeds, household exceptions and DNS coverage checks."""
 from contextlib import ExitStack
 from datetime import datetime, timezone
 from ipaddress import IPv4Network
@@ -29,12 +29,25 @@ def scenario(home, page, container, endpoint, execute, http, router, tablet, adu
     gateway = endpoint(router, lan)["IPAddress"]
     upstream = endpoint(adult, lan)["IPAddress"]
     outside = endpoint(site, wan)["IPAddress"]
+    # Two private IPv6 addresses only on this disposable LAN. No host networking.
+    ipv6_router = "fd41:6400:15::1"
+    for client, ip, addr in ((router, gateway, ipv6_router),
+                             (tablet, endpoint(tablet, lan)["IPAddress"], "fd41:6400:15::2")):
+        interface = execute(client, "sh", "-c",
+                            f"ip -o -4 addr | awk '$4 ~ /^{ip}\\// {{print $2}}'").split("@")[0]
+        execute(client, "ip", "-6", "addr", "add", addr + "/64", "dev", interface)
     execute(router, "mkdir", "-p", "/var/run")
     execute(router, "dnsmasq", "-C", "/dev/null", "-R", "-h", "--address=/example/" + outside)
     execute(adult, "mkdir", "-p", "/var/run")
+    execute(adult, "dnsmasq", "-C", "/dev/null", "-R", "-h", "--address=/example/" + outside)
     execute(adult, "dnsmasq", "-C", "/dev/null", "-R", "-h", "-p", "15353",
             "--address=/example/" + outside, "--address=/restricted.example/",
             "--host-record=lamp-nsfw.test,127.0.0.3")
+    for port in ("15354", "15355"):
+        extra = ["--address=/restricted.example/"] if port == "15355" else []
+        execute(adult, "dnsmasq", "-C", "/dev/null", "-R", "-h", "-p", port,
+                "--address=/example/" + outside, "--address=/social.example/",
+                "--host-record=lamp-nsfw.test,127.0.0.3", *extra)
     baseline = execute(router, "nft", "list", "tables")
     data = home / ".local/share/flask-and-lamp/parent"
     work = home / "review"
@@ -47,6 +60,11 @@ def scenario(home, page, container, endpoint, execute, http, router, tablet, adu
     conf = data / "hagezi/unbound.conf"
     conf.write_text(f"# HaGeZi NSFW 2026.1227.0800.28 315077 {upstream}\n")
     conf.chmod(0o600)
+    for mode in ("social", "both"):
+        path = data / ("hagezi-" + mode) / "unbound.conf"
+        path.parent.mkdir(mode=0o700)
+        path.write_text(f"# HaGeZi {mode.upper()} 2026.1227.0800.28 8200 {upstream}\n")
+        path.chmod(0o600)
 
     # tests/trial and parent/trial have the same name. Load the real planner after lab setup.
     sys.path.insert(0, str(ROOT / "parent"))
@@ -72,18 +90,63 @@ def scenario(home, page, container, endpoint, execute, http, router, tablet, adu
         review = controls.handle(kind, "prepare", dict(mac=target, pair_both=True), plan)
         if first:
             assert len(review["line"]) < 3000
-            if target == mac:
+            if target == mac and review.get("feed"):
                 assert review["feed"]["count"] == 315077
             execute(router, "sh", "-c", "cat >>/etc/dropbear/authorized_keys", data=review["line"] + "\n")
         else:
             assert not review["line"]
         token = controls.handle(kind, "verify", dict(mac=target), plan)["token"]
-        status = controls.handle(kind, "enable", dict(mac=target, token=token), plan)
+        if review.get("rules", {}).get("exceptions"):
+            try:
+                controls.handle(kind, "enable", dict(mac=target, token=token), plan)
+            except ValueError as exc:
+                assert "exceptions" in str(exc)
+            else:
+                raise AssertionError("Allowed an unapproved household exception")
+        status = controls.handle(kind, "enable", dict(mac=target, token=token, approve_exceptions=True), plan)
         assert status["enabled"] and status["paired"]
         if kind == "sites":
             assert status["state"] == "active"
-            assert status["hagezi"] == (target == mac and bool(person.get("hagezi")))
+            assert status["hagezi"] == bool(review["rules"].get("hagezi"))
+            assert status["social"] == bool(review["rules"].get("social"))
         return dict(mac=target, tag=status["tag"])
+
+    def household():
+        del person["hagezi"]
+        person["social"] = True
+        approve()
+        check(tablet, blocked=("social.example", "www.social.example"), allowed=("restricted.example",))
+        plan["household"] = ["hagezi"]
+        person["lists"] = ["Reading"]
+        plan["lists"] = [dict(name="Reading", kind="allow", sites=["safe.social.example"]),
+                         dict(name="Shared", kind="block", sites=["games.example"], all=True)]
+        check(tablet, allowed=("games.example", "restricted.example"))
+        approve()
+        check(tablet, blocked=("social.example", "restricted.example", "games.example"),
+              allowed=("safe.social.example",))
+        others = []
+        for name in ("Adult", "Sibling"):
+            client = container("--network", lan)
+            device = endpoint(client, lan)
+            other = device["MacAddress"].upper()
+            lease = f"0 {other} {device['IPAddress']} {name} c{name}"
+            execute(router, "sh", "-c", "echo " + lease + " >>/tmp/dhcp.leases")
+            plan["people"].append(dict(name=name, lists=[], pauses=[], devices=[dict(name=name, mac=other)]))
+            check(client, allowed=("restricted.example", "games.example"))
+            others.append((client, approve(target=other, first=True)))
+            check(client, blocked=("restricted.example", "games.example"), allowed=("social.example",))
+        check(adult, allowed=("social.example", "restricted.example", "games.example"))
+        plan.pop("household")
+        plan["lists"][1].pop("all")
+        for client, selector in others:
+            assert controls.handle("sites", "status", selector, plan)["changed"]
+            controls.devices["sites"][selector["mac"]].tick()
+            check(client, blocked=("restricted.example", "games.example"))
+            controls.handle("sites", "disconnect", selector, plan)
+            check(client, allowed=("restricted.example", "games.example"))
+        del plan["people"][1:]
+        person["hagezi"] = True
+        print("Social, combined, scoped household, exceptions, adult, sibling and guest passed", flush=True)
 
     def exercise_pauses():
         phone = container("--network", lan)
@@ -124,7 +187,7 @@ def scenario(home, page, container, endpoint, execute, http, router, tablet, adu
                 expected[sites.path.name] = dict(approved[sites.path.name], enabled=False, state="disabled")
             assert policies() == expected
             assert weekly.load()["state"] == ("paused" if paused else "released")
-            custom_and_feed = ("games.example", "restricted.example")
+            custom_and_feed = ("games.example", "restricted.example", "social.example")
             allowed = ("safe.restricted.example", "other.example")
             if filtering:
                 check(tablet, blocked=custom_and_feed, allowed=(*allowed, "video.example"))
@@ -209,12 +272,19 @@ def scenario(home, page, container, endpoint, execute, http, router, tablet, adu
         approve(first=True)
         check(tablet, blocked=("restricted.example", "www.restricted.example"), allowed=("other.example",))
         check(adult, allowed=("restricted.example",))
+        # Demonstrate the limits advertised by the planner with synthetic names only.
+        for resolver in (upstream, ipv6_router):
+            reply = execute(tablet, "nslookup", "-type=A", "restricted.example", resolver)
+            assert "Address: " + outside in reply, reply
+        print("Router IPv4 policy leaves alternate and IPv6 DNS uncovered", flush=True)
+        household()
         person["lists"] = ["Allow", "Custom"]
         plan["lists"] = [dict(name="Allow", kind="allow", sites=["safe.restricted.example"]),
                          dict(name="Custom", kind="block", sites=["games.example"])]
         approve()
         check(tablet, blocked=("games.example", "restricted.example"), allowed=("safe.restricted.example",))
         exercise_pauses()
+        del person["social"]
         del person["hagezi"]
         assert controls.handle("sites", "status", {}, plan)["changed"]
         controls.devices["sites"][mac].tick()

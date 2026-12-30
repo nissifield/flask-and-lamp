@@ -35,8 +35,30 @@ def execute(*args, stdin=None):
     return compose("exec", "-T", "kolibri", *args, stdin=stdin)
 
 
+# Compose exec does not inherit what the pinned image's /entrypoint.sh
+# exports for Morango. Read the same saved ID inside the container. Leave
+# stdin for Kolibri, and keep the ID out of the host command and output.
+MANAGE = ("python", "-IB", "-c", r"""
+import os, stat, sys, uuid
+try:
+    fd = os.open(sys.argv[1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as source:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError
+        # The image saves a 36-byte Linux random UUID. Read past an optional final LF.
+        node = source.read(38).removesuffix(b"\n").decode("ascii")
+    saved = uuid.UUID(node)
+    if saved.version != 4 or str(saved) != node:
+        raise ValueError
+except (OSError, ValueError):
+    sys.exit("Cannot verify the saved classroom identity. Keep the volume and check recovery before retrying.")
+os.environ["MORANGO_SYSTEM_ID"] = os.environ["MORANGO_NODE_ID"] = node
+os.execvp("kolibri", ["kolibri", "manage", *sys.argv[2:]])
+""", "/kolibri/.node_id")
+
+
 def manage(*args, stdin=None):
-    return execute("kolibri", "manage", *args, stdin=stdin)
+    return execute(*MANAGE, *args, stdin=stdin)
 
 
 def copy_resources(work):

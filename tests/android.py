@@ -174,7 +174,7 @@ if __name__ == "__main__":
         raise SystemExit("This test clears the app on the disposable emulator. Set LAMP_DISPOSABLE_AVD=yes.")
     apk = Path(os.environ.get("LAMP_TEST_APK", ROOT / "android/build/Flask-and-Lamp.apk"))
     with ZipFile(apk) as bundle:
-        for source in ("parent/app.js", "parent/app.css",
+        for source in ("parent/app.js", "parent/learning.js", "parent/providers.js", "parent/app.css",
                        "portal/theme.css", "portal/theme.js", "android/bridge.js"):
             if bundle.read("assets/" + Path(source).name) != (ROOT / source).read_bytes():
                 raise SystemExit("Rebuild the APK before testing the current planner.")

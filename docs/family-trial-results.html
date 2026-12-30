@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Family trial results · Flask and Lamp</title>
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:auto;padding:1rem;max-width:60rem;background:#e3efe5;color:#21351c;font:1rem/1.5 system-ui;overflow-wrap:anywhere}
+header,section{background:#fffef8;border-radius:1rem;padding:clamp(.8rem,3vw,1.6rem);margin-bottom:1rem}
+header{background:#304627;color:white}h1,h2{font:normal 2rem/1.1 Georgia;margin:.3rem 0 .6rem}h2{font-size:1.55rem}
+p{margin:.6rem 0}label{display:block;font-weight:600}button,input,select{font:inherit;color:inherit;background:white;max-width:100%;border:1px solid #75886d;padding:.6rem;border-radius:.5rem;min-height:44px}
+select,input[type=text]{display:block;width:100%;margin-top:.35rem}
+button{cursor:pointer;font-weight:bold}button:disabled{opacity:.6;cursor:default}#print{background:#34582d;color:white}
+:focus-visible,#removed:focus,#cleared:focus{outline:3px solid #ad4308;outline-offset:3px}
+fieldset{border:none;padding:0;margin:0}legend{font-weight:bold;padding:0;margin-bottom:.5rem}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:.4rem;border-bottom:1px solid #cad6c6}
+#notice{font-weight:bold}#notice[data-stop]{color:#922f14}#stop{width:1.3em;vertical-align:middle;margin:0 .4rem 0 0}
+@media(max-width:34rem){tr{display:grid;grid-template-columns:1fr 1fr}th:first-child,td:first-child{grid-column:1/-1}}
+@media print{body{background:white;color:black;padding:0;font:11pt/1.3 system-ui}header,#entry,.controls{display:none}
+section{padding:0}tr{break-inside:avoid}body:not(.printable) #report{display:none}body:not(.printable)::before{content:"No printable group summary. Check the build and results first."}}
+</style>
+<header><b>Flask and Lamp · Observer copy</b>
+<h1>Which tasks needed help?</h1>
+<p>Use the eight family trial task cards. Practise with fictional results. An independent pilot needs prior approval and adult consent. Stop on any safety concern.</p></header>
+<section id="entry">
+<h2>One build, one group</h2>
+<p>Keep the device details and observations on your private worksheets. Enter only result codes here. This tab keeps no saved copy. Leaving clears your entries.</p>
+<p id="cleared" role="status" tabindex="-1"></p>
+<label>Full commit from the review inventory
+<input type="text" spellcheck="false" autocomplete="off" id="build" aria-describedby="help"></label>
+<p id="help">Copy the 40 characters from the inventory. Clear the group before changing builds.</p>
+<p id="removed" role="status" tabindex="-1"></p>
+<div class="controls">
+<label>Adult worksheet <select id="which" autocomplete="off"></select></label>
+<button id="add">Add worksheet</button><button id="remove">Remove this worksheet</button>
+</div>
+<p>Write the number on the matching private worksheet. Removing a worksheet leaves the other numbers unchanged.</p>
+<fieldset><legend id="current"></legend><div class="grid" id="tasks"></div></fieldset>
+<label><input type="checkbox" id="stop" autocomplete="off">Stop for possible disclosure, loss or a live device</label>
+<p>Handle any concern privately before resuming. Remove a withdrawn adult’s worksheet and discard their notes.</p>
+<button id="clear">Clear group</button>
+</section>
+<section id="report"><h2>Group summary</h2>
+<p id="version"></p>
+<p role="status" id="notice"></p>
+<table><thead><tr><th scope="col">Task</th><th scope="col">Unaided / tried</th><th scope="col">Untested</th></tr></thead><tbody></tbody></table>
+<p>The target is at least 80% unaided for each task. Helped, blocked and incorrect attempts count as tried. An untested task gives no evidence of success. Review results privately before sharing. This summary cannot approve a release.</p>
+<div class="controls"><button id="print" disabled>Print group summary</button>Turn off browser headers and footers to keep local paths private.</div>
+</section>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const tasks=['First activity','Setup and return','Two goals','Changed week','Actual learning','Selected pack','Backup and separate files','Fresh restore'];
+const results={X:'Untested',U:'Unaided',H:'Human help',B:'Blocked',F:'Incorrect result'};
+let lastNumber=0;
+const blank=()=>({number:++lastNumber,scores:tasks.map(()=>'X')});
+let group=[blank()];
+const fields=tasks.map((name,i)=>{
+  const label=document.createElement('label');
+  label.textContent=name;
+  const field=document.createElement('select');
+  field.autocomplete='off';
+  for(const [code,text] of Object.entries(results))field.add(new Option(code+' · '+text,code));
+  field.onchange=()=>{
+    group[$('which').selectedIndex].scores[i]=field.value;
+    render();
+  };
+  label.append(field);
+  $('tasks').append(label);
+  return field;
+});
+function selectSheet(index){
+  $('which').replaceChildren();
+  group.forEach(sheet=>$('which').add(new Option(String(sheet.number))));
+  $('which').selectedIndex=index;
+  $('current').textContent='Worksheet '+group[index].number;
+  fields.forEach((field,i)=>field.value=group[index].scores[i]);
+  render();
+}
+function render(){
+  const rev=$('build').value.trim();
+  const valid=/^[a-f0-9]{40}$/.test(rev);
+  const stop=$('stop').checked;
+  const table=document.querySelector('tbody');
+  table.replaceChildren();
+  let attempts=0,misses=0,untested=0;
+  tasks.forEach((name,i)=>{
+    const tried=group.filter(s=>s.scores[i]!=='X').length;
+    const unaided=group.filter(s=>s.scores[i]==='U').length;
+    attempts+=tried;
+    const under=5*unaided<4*tried;
+    if(!tried)untested++;
+    if(under)misses++;
+    const row=table.insertRow();
+    const th=document.createElement('th');
+    th.scope='row';th.textContent=name;row.append(th);
+    row.insertCell().textContent=tried?unaided+'/'+tried+(under?' · Needs work':''):'Untested';
+    row.insertCell().textContent=group.length-tried;
+  });
+  $('build').readOnly=valid && ($('build').readOnly || attempts>0 || group.length>1);
+  $('version').textContent=valid?'Build '+rev+' · Worksheets '+group.length:'Build required';
+  $('notice').toggleAttribute('data-stop',stop);
+  $('notice').textContent=stop?'Stop. Keep the report private and follow the safety procedure.':
+    !valid?'Enter the full commit before scoring.':
+    'Below target · '+misses+'. Tasks with no attempts · '+untested+'.';
+  for(const field of fields)field.disabled=stop||!valid;
+  $('add').disabled=stop||!valid||group.length>=6;
+  $('remove').disabled=group.length===1&&!attempts;
+  $('print').disabled=stop||!valid||!attempts;
+  document.body.classList.toggle('printable',!$('print').disabled);
+}
+function clearMessages(){
+  $('removed').textContent='';
+  $('cleared').textContent='';
+}
+$('entry').oninput=clearMessages;
+$('build').oninput=render;
+$('stop').onchange=render;
+$('which').onchange=()=>selectSheet($('which').selectedIndex);
+$('add').onclick=()=>{clearMessages();group.push(blank());selectSheet(group.length-1);fields[0].focus()};
+$('remove').onclick=()=>{
+  const i=$('which').selectedIndex;
+  const number=group[i].number;
+  if(!confirm('Discard worksheet '+number+' from this tab?'))return;
+  group.splice(i,1);
+  if(!group.length)group.push(blank());
+  selectSheet(Math.min(i,group.length-1));
+  $('removed').textContent='Worksheet '+number+' removed. Destroy earlier summaries and discard the withdrawn notes.';
+  $('removed').focus();
+};
+function clearGroup(){
+  lastNumber=0;
+  clearMessages();
+  group=[blank()];
+  $('build').value='';
+  $('stop').checked=false;
+  selectSheet(0);
+}
+$('clear').onclick=()=>{
+  if(!confirm('Discard all results from this tab?'))return;
+  clearGroup();
+  $('cleared').textContent='Group cleared. Check any printouts or saved copies separately.';
+  $('cleared').focus();
+};
+$('print').onclick=()=>{if(!$('print').disabled)window.print()};
+window.addEventListener('pagehide',clearGroup);
+window.addEventListener('pageshow',clearGroup);
+clearGroup();
+</script>
+</html>

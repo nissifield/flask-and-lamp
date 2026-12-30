@@ -36,7 +36,36 @@ def custom_config():
             or os.getenv("FLASK_LAMP_ENGINE", "podman") != "podman")
 
 
-def main(argv=None, *, returning=False):
+def computer(limits, check):
+    # Display these same observations in the wizard and the terminal. The optional
+    # workspace has no tested thresholds and can never affect the core result.
+    system, arch = platform.system(), platform.machine()
+    supported = system == "Linux" and arch in ("x86_64", "aarch64", "arm64")
+    check(supported, "This guide targets Linux on x86-64 or ARM64.")
+    try:
+        release = platform.freedesktop_os_release().get("PRETTY_NAME") if system == "Linux" else None
+    except (AttributeError, OSError):
+        release = None
+    print("Operating system ·", " ".join((release or system or "Unknown").split()))
+    processors = os.cpu_count()
+    print("Processor ·", arch or "Unknown", "·", processors or "Unknown", "logical processors")
+    memory = None
+    if system == "Linux":
+        try:
+            pages, size = os.sysconf("SC_PHYS_PAGES"), os.sysconf("SC_PAGE_SIZE")
+            if pages > 0 and size > 0:
+                memory = pages * size
+        except (OSError, ValueError):
+            pass
+    print("Installed memory ·", f"{memory / 2**30:.1f} GiB" if memory else "Unknown")
+    if limits.memory_mib:
+        check(memory is not None and memory >= limits.memory_mib * 2**20,
+              "Installed memory is below your selected target." if memory else
+              "Cannot check memory against your selected target.")
+    print("Optional collaboration stays off. Minimum and recommended specifications remain untested.")
+
+
+def main(argv=None, *, returning=False, assisted=False):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--memory-mib", type=int, help="Installed memory needed for your workload")
     parser.add_argument("--storage-gib", type=int, help="Free volume storage needed, including planned growth")
@@ -49,15 +78,7 @@ def main(argv=None, *, returning=False):
         if not ok:
             problems.append(message)
 
-    arch = platform.machine()
-    print(platform.system(), arch)
-    check(platform.system() == "Linux" and arch in ("x86_64", "aarch64", "arm64"),
-          "This guide targets Linux on x86-64 or ARM64.")
-    if platform.system() == "Linux":
-        memory = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
-        print(f"Installed memory {memory / 2**30:.1f} GiB")
-        if limits.memory_mib:
-            check(memory >= limits.memory_mib * 2**20, "Installed memory is below your selected target.")
+    computer(limits, check)
     if not returning:
         for port in (8080, 8081):
             check(free(port), f"Loopback port {port} unavailable. Check for an existing server before setup.")
@@ -86,7 +107,10 @@ def main(argv=None, *, returning=False):
                 return subprocess.check_output(args, text=True, timeout=20, stderr=subprocess.DEVNULL).strip()
             version = output("podman-compose", "--version")
             if "podman-compose version 1.6.0" not in version.splitlines():
-                print("This guide was tested with podman-compose 1.6.0. Check compatibility before setup.")
+                if assisted:
+                    problems.append("Assisted setup needs podman-compose 1.6.0. Check docs/ubuntu-setup.md.")
+                else:
+                    print("This guide was tested with podman-compose 1.6.0. Check compatibility before setup.")
             info = output("podman", "info", "--format", "{{.Host.Security.Rootless}} {{.Store.VolumePath}}")
             rootless, folder = info.split(" ", 1)
             check(rootless == "true", "Use a rootless Podman account.")
@@ -96,7 +120,8 @@ def main(argv=None, *, returning=False):
             while not path.exists():
                 path = path.parent
             free_bytes = shutil.disk_usage(path).free
-            print(f"Free volume storage {free_bytes / 2**30:.1f} GiB")
+            print("Free classroom storage ·", "Less than 1 GiB" if free_bytes < 2**30
+                  else f"{free_bytes / 2**30:.1f} GiB")
             if not returning and limits.storage_gib is None:
                 check(free_bytes >= 2**30, "Less than 1 GiB free. Make room for the images, lessons and a backup.")
             if limits.storage_gib:

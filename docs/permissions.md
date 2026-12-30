@@ -43,8 +43,19 @@ Record third-party creators, revisions, permissions, changes, attribution and an
 For [#116](https://github.com/nissifield/flask-and-lamp/issues/116), record the branch, commit, package and intended use. Compare the final bytes with the reviewed sources, list notices and source obligations, and have another reviewer repeat the check. If one permission is missing, hold that route or exclude the affected item and retest.
 
 - **Offline packs and print.** Compare each ZIP with the same revision’s files. Check credits offline, then inspect the actual printed page. The cover sheet is a source locator. Page-level notices, translation permissions and exact font versions remain under review.
+- **Portable ZIP.** [Check the actual bundle](rights-register.md#check-a-portable-classroom-zip) against the reviewed revision and record each container and layer before inspecting its contents.
 - **Classroom.** Review the [three downloaded books and their creators](family-appliance.md#book-dash-credits) against the installed language and edition. Distinguish a download at setup from redistributing a copy. Check the [pinned containers](../compose.yaml), their layers and nested dependencies separately.
 - **Apps.** The parent build includes ZXing Core. Compare [its notice](../android/NOTICE) with the copy inside the actual APK and review the rest of the build separately.
 - **Hardware.** Review the exact OS, firmware, router, image, apps, preloaded content and supplier terms. Verify that offline recipients can access the necessary notices and source. No hardware package has been cleared.
 
-The [development rights register](https://github.com/nissifield/flask-and-lamp/blob/development/family-roadmap/docs/rights-register.md) tracks that branch’s candidate. The Australian kit differs between branches. Repeat the review for each release.
+The [rights register](rights-register.md) tracks this candidate. The Australian kit differs between branches. Repeat the review for each release.
+
+### Repeat the offline checks
+
+From the repository root, run `python3 tests/review_inventory.py`. This uses Python and Git to check the current commit, including catalogue links, credits, licences and both ZIPs. Local edits are excluded.
+
+For a print review, install Poppler utilities and Ghostscript on your test computer and run `python3 tests/print_editions.py`. It renders the committed sheets without sending a print job. Check each flagged page against the source. The comparison covers paper sizes, visible clearance, searchable text, embedded font families, A4 and Letter wording, week order and a sample of learner and adult separation. Different line wrapping in the year map is compared by words per page.
+
+For the [Willow Bend correction](../materials/README.md#replacement-page-for-willow-bend), reproduce the learner pack from the [source revision](https://github.com/nissifield/flask-and-lamp/tree/6714a833af40a922b0eee92a54b3a09e5f594bc1/portal). In Chromium 161 choose the full term, learner pack, US Letter and low ink. Save a tagged PDF at actual size without browser headers, footers or background graphics. Compare page 3 against the A4 copy and keep the adult guide separate.
+
+These checks leave physical output, screen-reader reading order, independent educational review and permission decisions open. Record the tested commit and tool versions with any findings.

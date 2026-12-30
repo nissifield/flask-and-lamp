@@ -145,7 +145,7 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 <p class="muted">Up to 12 resized pictures and 16 MiB total. Keep originals separately. Reopen a test copy before clearing this tab. Anyone using the open tab can see your entries. Never send a backup as a portfolio.</p>
 </details>
 <details id="files"><summary>Save or reopen a private working file</summary>
-<p>This unencrypted JSON file includes this learner’s notes, judgements, rubrics, feedback and references. It omits pictures and print choices. Keep it in protected storage. Do not send it as a portfolio. Reopen it here and reattach any images you need. Each collection holds up to 200 samples. Earlier version 1 files open without criteria. Save a new version 2 copy to keep rubrics.</p>
+<p>This unencrypted JSON file includes this learner’s notes, judgements, rubrics, feedback and references. It omits pictures and print choices. Keep it in protected storage. Do not send it as a portfolio. Reopen it here and reattach any images you need. Each collection holds up to 200 entries. Private drafts and activity links are included. Earlier version 1 files open without criteria. Copies with linked activities or private drafts use version 3. Use the current organiser to reopen them. Other copies use version 2.</p>
 <div class="row"><button id="save">Save current learner</button></div>
 <label>Open a saved JSON copy as a separate learner<input id="load" type="file" accept=".json,application/json"></label>
 </details>
@@ -158,6 +158,17 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 <section id="entry">
 <p class="kicker">02 · Dated evidence</p>
 <h2 id="editTitle">Add a sample</h2>
+<details id="adult">
+<summary>Bring in a private plan or reviewed work</summary>
+<p>Use a selected export from the adult planner or one area from the Victorian plan. To connect an existing private draft, edit the draft before opening a plan. These readable files may identify a learner. Keep them private and clear unwanted downloads after checking your saved copy. Never send them as reports.</p>
+<label>Adult transfer file<input type="file" id="adultFile" accept=".json,application/json"></label>
+<div id="adultPick" hidden>
+<label>Choose one record<select id="adultRecord"></select></label>
+<div id="adultPreview"></div>
+<div class="row"><button id="adultUse">Review in form</button><button id="adultForget">Forget transfer</button></div>
+</div>
+<p role="status" id="adultMessage"></p>
+</details>
 <details id="day">
 <summary>Start with a My Lamp day</summary>
 <p>Choose the planner’s original day file. It has no learner name. Check the task and learner together before starting. Only the planned date and selected title enter the draft. Change the date to when the work happened.</p>
@@ -169,13 +180,19 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 </div>
 <p role="status" id="dayMessage"></p>
 </details>
+<p class="muted">In a hurry? Enter the date and an observation, then choose <b>Keep private draft</b>. A draft cannot be printed. Save a working file or encrypted backup before leaving.</p>
 <form class="stack" autocomplete="off" id="sample">
+<fieldset id="planFields" hidden><legend>Private planning context · never printed</legend>
+<p id="origin"></p>
+<label>Planned date<input type="date" id="planned" min="0001-01-01" max="9999-12-31"></label>
+<label>Goal<textarea rows="2" maxlength="1200" id="goal"></textarea></label>
+</fieldset>
 <div class="grid">
 <label>When did it happen?<input id="date" type="date" required min="0001-01-01" max="9999-12-31"></label>
 <label>Evidence type<select id="kind"><option>Work sample</option><option>Parent observation</option><option>Discussion</option><option>Practical activity</option><option>Reading record</option><option>App extract</option><option>Project photo</option></select></label>
 </div>
 <label>Activity title<input id="title" required maxlength="320" placeholder="A bridge made of paper"></label>
-<fieldset><legend>Learning areas · choose at least one</legend>
+<fieldset><legend>Learning areas · choose at least one for a completed sample</legend>
 <div class="areas" id="areas"></div>
 </fieldset>
 <label>What did you teach or practise?
@@ -212,13 +229,13 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 </details>
 <label>Private note · never printed<textarea id="note" rows="2" maxlength="400" placeholder="Reminder for the next lesson"></textarea></label>
 <p id="error" role="alert" hidden></p>
-<div class="row"><button type="submit" id="add" class="primary">Add sample</button><button type="button" id="cancel">Clear form</button></div>
+<div class="row"><button type="submit" id="add" class="primary">Add sample</button><button id="draft" type="submit" formnovalidate>Keep private draft</button><button type="button" id="cancel">Clear form</button></div>
 </form>
 </section>
 <section id="choose">
 <p class="kicker">03 · Select for review</p>
 <h2>My samples</h2>
-<p>Choose only work for the child named in your review. Use <b>Another attempt</b> to keep the earlier work and reuse the criteria with a fresh judgement.</p>
+<p>Choose only work for the child named in your review. Use <b>Another attempt</b> to keep earlier work. For a shared activity, add the other learners in step 1, return here and open <b>Start private drafts for other learners</b> below a completed sample.</p>
 <fieldset><legend>Review dates · both days included</legend>
 <p class="muted">Choose a week, term or year. Leave either end open if needed. Work outside the range is deselected and stays in the collection.</p>
 <div class="grid"><label>From<input type="date" id="from" min="0001-01-01" max="9999-12-31"></label>
@@ -234,7 +251,9 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 <div class="screen">
 <p class="kicker">04 · Check before sharing</p>
 <h2>Review copy</h2>
-<p>Selected samples print in date order. Your private label and private notes stay out. Check the words you entered for names, sensitive details and information about other children.</p>
+<p>Choose each observation in step 3. Observations stay private until selected. Pictures include their descriptions. Your private label and private notes stay out. Check the words you entered for names, sensitive details and information about other children.</p>
+<label>Arrange the review<select id="order"><option value="date">Activity by date</option><option value="area">Learning area, then date</option></select></label>
+<p id="attention" class="notice"></p>
 <fieldset id="extras"><legend>Include only if useful</legend>
 <label class="check"><input type="checkbox" id="intro">Teaching approach and routine</label>
 <label class="check"><input type="checkbox" id="refs">Paper or file labels on selected work</label>
@@ -315,6 +334,11 @@ const status = text => {
   banner.scrollTop = 0;
   fitMessage();
 };
+function reportOpen(text) {
+  // The file picker can disappear. Read the result before Tab reaches the learner.
+  status(text);
+  banner.focus();
+}
 const formatDate = value => new Intl.DateTimeFormat('en-AU',{
   day:'numeric',month:'long',year:'numeric',timeZone:'UTC'
 }).format(new Date(value + 'T00:00:00Z'));
@@ -341,7 +365,17 @@ function inRange(s) {
 }
 function preview() {
   const visible = child.samples.filter(inRange);
-  const selected = visible.filter(s=>s.picked);
+  const selected = visible.filter(s=>s.picked && !s.draft);
+  const missing = selected.filter(s=>!s.resources.trim()).length;
+  const drafts = visible.filter(s=>s.draft).length;
+  const omitted = selected.filter(s=>!s.showObservation).length;
+  const images = selected.filter(s=>s.includePicture && s.picture).length;
+  by('attention').textContent = !validRange() ? 'Correct the review dates in step 3.' :
+    (child.samples.length-visible.length)+' outside the dates · '+drafts+' unfinished drafts · '+
+    (visible.length-drafts-selected.length)+' samples left out · '+omitted+' observations withheld · '+
+    images+' pictures included. '+(drafts?'Edit a draft to complete it. ':'')+
+    (missing?missing+' selected without frequency or resources. Edit these if needed. ':'')+
+    'Check names and personal details in the preview. Counts alone cannot show adequate teaching.';
   const areaNames = areas.filter(name=>selected.some(s=>s.areas.includes(name)));
   by('summary').textContent = child.samples.length + ' in this tab · ' + visible.length + ' in range · ' + selected.length + ' selected';
   by('areaSummary').textContent = areaNames.length ? 'Areas in this selection · ' + areaNames.join(' · ') : '';
@@ -359,7 +393,17 @@ function preview() {
   if (by('through').value) dates.push('Through ' + formatDate(by('through').value));
   if (dates.length) target.append(node('p',dates.join(' · ')));
   if (by('intro').checked && child.context.trim()) target.append(node('p',child.context));
+  const group = by('order').value === 'area';
+  if (group) {
+    target.append(node('p','Each activity appears once under its first listed area. Other areas are shown alongside it.'));
+    selected.sort((a,b)=>areas.indexOf(a.areas[0])-areas.indexOf(b.areas[0]));
+  }
+  let previousArea = '';
   for (const s of selected) {
+    if (group && s.areas[0] !== previousArea) {
+      previousArea = s.areas[0];
+      target.append(node('h2',previousArea));
+    }
     const piece = node('article');
     piece.append(node('p',formatDate(s.date) + ' · ' + s.kind,'kicker'),node('h3',s.title),
       node('p',s.areas.join(' · ')));
@@ -371,7 +415,7 @@ function preview() {
     }
     line('Teaching and activity',s.activity);
     line('Frequency and resources',s.resources);
-    line('What I observed',s.observation);
+    if (s.showObservation) line('What I observed',s.observation);
     if (by('refs').checked) line('Reference',s.reference);
     if (by('levels').checked) line('Parent reflection',s.judgement);
     if (s.includeCriteria) showCriteria(piece,s.criteria);
@@ -387,8 +431,9 @@ function preview() {
   }
 }
 function clearChoices() {
-  for (const s of child.samples) s.picked = s.includeCriteria = s.includePicture = false;
+  for (const s of child.samples) s.picked = s.showObservation = s.includeCriteria = s.includePicture = false;
   for (const extra of extras) extra.checked = false;
+  by('order').value='date';
 }
 function imageState(src='') {
   picture = src;
@@ -459,6 +504,158 @@ function showCriteria(parent, criteria) {
   }
   parent.append(node('h4','Parent rubric'),list);
 }
+// Adult transfers are intentionally separate from the name-free learner day.
+let transfer = null, transferToken = 0, link = null;
+const exact = (obj,keys) => obj && typeof obj === 'object' && !Array.isArray(obj) &&
+  Object.keys(obj).length === keys.length && keys.every(k=>Object.hasOwn(obj,k));
+const tokenId = id => typeof id==='string' && /^[a-zA-Z0-9_-]{12,64}$/.test(id);
+const validDate = date => typeof date==='string' && /^\d{4}-\d\d-\d\d$/.test(date) &&
+  !date.startsWith('0000') && new Date(date+'T00:00:00Z').toISOString().slice(0,10)===date;
+const plain = (s,max) => typeof s === 'string' && s.length <= max && !/[\u0000-\u0008\u000b-\u001f\u202a-\u202e\u2066-\u2069]/.test(s);
+const actualSources = ['Paper','Oral','Practical','Kolibri'];
+function validLink(item) {
+  if (!exact(item,['learnerId','activityId','id','source','plannedDate','goal','checkedDate']) ||
+      (item.plannedDate!=='' && !validDate(item.plannedDate)) || !plain(item.goal,1200) ||
+      (item.source==='Kolibri' ? !validDate(item.checkedDate) : item.checkedDate!=='')) return false;
+  if (item.source==='Follow-up') return item.id==='' && (item.learnerId==='' || tokenId(item.learnerId)) &&
+    (item.activityId==='' || tokenId(item.activityId));
+  if (item.source==='My Lamp') return item.learnerId==='' && item.id==='' && item.activityId==='';
+  if (item.source==='Victorian plan') return item.learnerId==='' && tokenId(item.id) && item.activityId===item.id;
+  return [...actualSources,'Weekly planner'].includes(item.source) &&
+    tokenId(item.id) && tokenId(item.learnerId) && tokenId(item.activityId);
+}
+const originLabel = item => item.source + (item.checkedDate?' · checked '+formatDate(item.checkedDate):'');
+function setLink(item) {
+  link = item;
+  by('planFields').hidden = false;
+  by('goal').value = item.goal;
+  by('planned').value = item.plannedDate;
+  by('origin').textContent = originLabel(item);
+}
+function parseTransfer(text) {
+  const data = JSON.parse(text);
+  const valid = yes => { if (!yes) throw Error(); };
+  // Only accept an original compact export. Duplicate keys must not replace a learner ID.
+  valid(JSON.stringify(data)===text.trim());
+  if (data.schema==='lamp-victoria-area-v1') {
+    const area = areas.find(a=>a.toLowerCase()===data.area.toLowerCase());
+    valid(exact(data,['schema','id','area','goal','resources']) && area && tokenId(data.id) &&
+      plain(data.goal,1200) && data.goal.trim() && plain(data.resources,240) && !data.resources.includes('\n'));
+    return {learnerId:'',learner:'Unnamed Victorian plan',records:[{type:'plan',id:data.id,activityId:data.id,
+      goal:data.goal,resources:data.resources,title:area,areas:[area],source:'Victorian plan',
+      plannedDate:'',date:'',checkedDate:'',observation:'',activity:''}]};
+  }
+  valid(exact(data,['schema','learnerId','learner','records']) && data.schema==='lamp-adult-evidence-v1' &&
+    tokenId(data.learnerId) && plain(data.learner,96) && data.learner.trim() &&
+    Array.isArray(data.records) && data.records.length && data.records.length<=200);
+  const ids = new Set();
+  for (const r of data.records) {
+    valid(exact(r,['id','activityId','type','title','goal','plannedDate','date','areas','resources',
+      'activity','observation','source','checkedDate']) && tokenId(r.id) && !ids.has(r.id) &&
+      tokenId(r.activityId) && plain(r.title,320) && r.title.trim() && !r.title.includes('\n') &&
+      plain(r.resources,240) && !r.resources.includes('\n') && plain(r.goal,240) &&
+      plain(r.activity,520) && plain(r.observation,600) && Array.isArray(r.areas) &&
+      new Set(r.areas).size===r.areas.length && r.areas.every(a=>areas.includes(a)));
+    ids.add(r.id);
+    if (r.type==='plan') valid(r.date==='' && r.activity==='' && r.observation==='' &&
+      r.checkedDate==='' && validDate(r.plannedDate) && r.source==='Weekly planner');
+    else valid(r.type==='actual' && validDate(r.date) && (r.plannedDate==='' || validDate(r.plannedDate)) &&
+      actualSources.includes(r.source) && (r.source==='Kolibri'?validDate(r.checkedDate) && r.checkedDate>=r.date:r.checkedDate===''));
+  }
+  return data;
+}
+function forgetTransfer() {
+  transferToken++;
+  transfer = null;
+  by('adultFile').value = by('adultMessage').textContent = '';
+  by('adultRecord').replaceChildren();
+  by('adultPreview').replaceChildren();
+  by('adultPick').hidden = true;
+  by('adultUse').disabled = true;
+}
+function previewTransfer() {
+  const r = transfer?.records[by('adultRecord').value];
+  by('adultUse').textContent = 'Review in form';
+  const preview = by('adultPreview');
+  preview.replaceChildren();
+  by('adultMessage').textContent = '';
+  by('adultUse').disabled = true;
+  if (!r) return;
+  const owner = child.samples.find(s=>s.link?.learnerId)?.link.learnerId;
+  if (owner && transfer.learnerId && owner!==transfer.learnerId) {
+    by('adultMessage').textContent = 'This file belongs to a different planner learner. Switch learner or start a separate workspace.';
+    return;
+  }
+  const existing = child.samples.find(s=>s.link?.id===r.id);
+  const related = child.samples.find(s=>s.link?.activityId===r.activityId);
+  preview.append(node('strong', transfer.learner+' → '+child.label),
+    node('p',[originLabel(r),r.plannedDate && 'Planned '+r.plannedDate,
+      r.date && 'Recorded '+r.date].filter(Boolean).join(' · ')));
+  for (const part of [r.title,r.goal,r.areas.join(' · '),r.resources,r.activity,r.observation])
+    if (part) preview.append(node('p',part));
+  if (existing) {
+    by('adultMessage').textContent = 'Already linked here. Compare with the saved version below. Keep it, edit the saved copy or choose Another attempt for new learning.';
+    preview.append(node('strong','Saved in this tab'),node('p',[existing.date,existing.title,existing.link.goal,
+      existing.resources,existing.activity,existing.observation].filter(Boolean).join(' · ')));
+    return;
+  }
+  by('adultMessage').textContent = (related?'An entry already links to this activity. Check that this is a separate attempt. ':'')+
+    (r.type==='plan'?'Plan only. Supply the actual date and describe what happened. ':
+      'Check the actual work, dates and observation. ')+
+    'Nothing is saved or selected for sharing until you decide.';
+  if (editing?.draft && !link && r.type==='plan') {
+    by('adultUse').textContent = 'Link plan to this draft';
+    by('adultMessage').textContent = 'Keep existing text, date and observations. Add goal and planned date and fill only empty title, resource and area fields. Check before saving.';
+  }
+  by('adultUse').disabled = false;
+}
+by('adultFile').onchange = async () => {
+  const file = by('adultFile').files[0];
+  forgetTransfer();
+  if (!file) return;
+  const token = transferToken;
+  try {
+    if (file.size>1024*1024) throw Error();
+    const text = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if (token!==transferToken) return;
+    transfer = parseTransfer(text);
+    const picker = by('adultRecord');
+    picker.add(new Option('Choose a record',''));
+    transfer.records.forEach((r,i)=>picker.add(new Option(
+      [r.type==='plan'?'Planned':'Reviewed',r.date||r.plannedDate,r.title].filter(Boolean).join(' · '),String(i))));
+    by('adultPick').hidden = false;
+    picker.focus();
+  } catch {
+    if (token===transferToken) by('adultMessage').textContent = 'Choose an original adult transfer up to 1 MiB. The current form and saved work are unchanged.';
+  }
+};
+by('adultRecord').onchange = previewTransfer;
+by('adultForget').onclick = () => {forgetTransfer();by('adultFile').focus();};
+by('adultUse').onclick = () => {
+  previewTransfer();
+  if (by('adultUse').disabled) return;
+  const r = transfer.records[by('adultRecord').value];
+  const attach = editing?.draft && !link && r.type==='plan';
+  if (!confirm('Check the original file. Does “'+transfer.learner+'” belong to “'+child.label+
+      '”? A matching name alone is insufficient. Cancel if unsure.') || (!attach && !allowDiscard())) return;
+  if (!attach) clearForm(true);
+  else cancelPending();
+  clearChoices();
+  render();
+  const {id,activityId,goal,plannedDate,source,checkedDate} = r;
+  setLink({learnerId:transfer.learnerId,id,activityId,goal,plannedDate,source,checkedDate});
+  for (const key of ['date','title','resources','activity','observation'])
+    if (!attach || !by(key).value) by(key).value = r[key];
+  if (!attach || !boxes.some(box=>box.checked))
+    boxes.forEach((box,i)=>box.checked = r.areas.includes(areas[i]));
+  if (source==='Kolibri') by('kind').value='App extract';
+  dirty = true;
+  by('adult').open = false;
+  by('date').focus();
+  status('Check the actual date, teaching and observation. This form is unsaved. Reopen the transfer panel for another record.');
+};
+window.addEventListener('pagehide',forgetTransfer);
+
 // Accept the planner's own compact export. Re-encoding also catches duplicate keys.
 function parseDay(text) {
   const data=JSON.parse(text);
@@ -519,6 +716,7 @@ by('dayUse').onclick=()=>{
   clearForm();
   clearChoices();
   render();
+  setLink({learnerId:'',activityId:'',id:'',source:'My Lamp',plannedDate:date,goal:'',checkedDate:''});
   by('date').value=date;
   by('title').value=title;
   dirty=true;
@@ -526,7 +724,21 @@ by('dayUse').onclick=()=>{
   status('Check the actual date. Describe the teaching and your observations before saving. No work was marked complete.');
 };
 window.addEventListener('pagehide',forgetDay);
-function clearForm() {
+// A cleared value can still have browser editing history. Start a fresh control
+// when a new sample or learner replaces the previous one.
+function freshTextField(field) {
+  field.value = '';
+  const fresh = field.cloneNode(false);
+  fresh.oninput = field.oninput;
+  fresh.onchange = field.onchange;
+  field.replaceWith(fresh);
+}
+function clearForm(keepTransfer=false) {
+  if (!keepTransfer) {forgetTransfer();by('adult').open=false;}
+  link = null;
+  by('planFields').hidden = true;
+  by('draft').hidden = false;
+  by('origin').textContent = '';
   clearAccess();
   forgetDay();
   by("day").open=false;
@@ -536,6 +748,7 @@ function clearForm() {
   by('criteria').replaceChildren();
   renumber();
   by('sample').reset();
+  by('sample').querySelectorAll('textarea, input:not([type]), input[type=text]').forEach(freshTextField);
   by('support').open = by('rubric').open = false;
   by('error').hidden = true;
   by('add').disabled = false;
@@ -543,6 +756,58 @@ function clearForm() {
   by('editTitle').textContent = 'Add a sample';
   imageState();
 }
+// Start from the common teaching only. No reference, image or individual field is carried across.
+function shareActivity(s) {
+  const panel = node('details',undefined,'share-activity');
+  panel.append(node('summary','Start private drafts for other learners'));
+  if (children.length===1) {
+    panel.append(node('p','Add another learner in step 1, then return to this learner and activity.'));
+    return panel;
+  }
+  panel.append(node('p','Only the details below will be copied. Check for names and personal information. Observations, goals, notes, files, photos and judgements stay here.'));
+  for (const value of [formatDate(s.date),s.kind,s.title,s.activity,s.resources,s.areas.join(' · ')])
+    if (value) panel.append(node('p',value));
+  const group = node('fieldset');
+  group.append(node('legend','Who else took part?'));
+  const selected = new Set();
+  const create = button('Create private drafts',s.title,()=>{
+    const targets = [...selected];
+    if (!targets.length) return;
+    if (targets.some(c=>c.samples.length>=200)) {
+      status('A selected learner has reached 200 samples. No drafts were added. Save their file and start another collection.');
+      return;
+    }
+    if (!confirm('Check the dates, words and learners. Copy these shared details to '+
+        targets.map(c=>c.label).join(', ')+'? Each draft still needs its own observation.')) return;
+    cancelPending();
+    const sharedId = s.sharedId || Array.from(crypto.getRandomValues(new Uint8Array(16)),
+      b=>b.toString(16).padStart(2,'0')).join('');
+    const drafts = targets.map(()=>({sharedId,draft:true,link:null,date:s.date,title:s.title,
+      kind:s.kind,activity:s.activity,resources:s.resources,areas:[...s.areas],
+      observation:'',reference:'',judgement:'',next:'',note:'',criteria:[]}));
+    s.sharedId = sharedId;
+    targets.forEach((c,i)=>c.samples.push(drafts[i]));
+    clearChoices();
+    render();
+    status('Private drafts added in this tab. Switch to each learner, edit their draft and save a separate file for each learner.');
+    by('who').focus();
+  });
+  create.disabled = true;
+  for (const person of children) {
+    if (person===child) continue;
+    if (s.sharedId && person.samples.some(other=>other.sharedId===s.sharedId)) {
+      group.append(node('small',person.label+' · already copied'));
+      continue;
+    }
+    group.append(check(person.label,false,yes=>{
+      if (yes) selected.add(person); else selected.delete(person);
+      create.disabled = !selected.size;
+    }));
+  }
+  panel.append(group,create);
+  return panel;
+}
+
 function render() {
   backupScope();
   const cards = by('cards');
@@ -552,8 +817,14 @@ function render() {
   if (!child.samples.length) cards.append(node('p','No samples yet. Record a lesson or try the fictional example.'));
   child.samples.sort((a,b)=>a.date.localeCompare(b.date));
   for (const s of child.samples) {
-    if (!inRange(s)) {s.picked = s.includeCriteria = s.includePicture = false; continue;}
+    if (!inRange(s)) {s.picked = s.showObservation = s.includeCriteria = s.includePicture = false; continue;}
     const item = node('article');
+    const observation = check('Include my observation · ' + s.title,!!s.showObservation,yes=>{
+      s.showObservation = yes;
+      preview();
+    });
+    observation.classList.add('observation-choice');
+    observation.hidden = !s.picked;
     const photo = check('Also include this picture · ' + s.title,s.includePicture,yes=>{
       s.includePicture = yes;
       preview();
@@ -567,8 +838,12 @@ function render() {
     include.classList.add('rubric-choice');
     include.hidden = !s.picked || !s.criteria.length;
     item.classList.toggle('picked',!!s.picked);
-    item.append(check(s.title,!!s.picked,yes=>{
+    if (s.draft) item.append(node('strong','Private draft · ' + (s.title || 'Observation')));
+    else item.append(check(s.title,!!s.picked,yes=>{
       s.picked = yes;
+      observation.hidden = !yes;
+      s.showObservation = false;
+      observation.querySelector('input').checked = s.showObservation;
       if (!yes) {
         s.includeCriteria = s.includePicture = false;
         include.querySelector('input').checked = false;
@@ -578,8 +853,9 @@ function render() {
       photo.hidden = !yes || !s.picture;
       item.classList.toggle('picked',yes);
       preview();
-    }),node('small',formatDate(s.date) + ' · ' + s.kind),
-      node('small',s.areas.join(' · ')),node('p',s.observation),photo,include);
+    }));
+    item.append(node('small',formatDate(s.date) + ' · ' + s.kind),
+      node('small',s.areas.join(' · ')),node('p',s.observation),observation,photo,include);
     if (s.criteria.length) item.append(node('small',s.criteria.length === 1 ? '1 criterion' : s.criteria.length + ' criteria'));
     const detail = node('details');
     detail.append(node('summary','Private record'));
@@ -587,6 +863,8 @@ function render() {
       reference:'Reference',judgement:'Parent reflection',next:'Next step',note:'Private note'})) {
       if (s[key]) detail.append(node('p',heading+' · '+s[key]));
     }
+    if (s.link) detail.append(node('p',originLabel(s.link)),
+      node('p',[s.link.plannedDate,s.link.goal].filter(Boolean).join(' · ')));
     showCriteria(detail,s.criteria);
     if (s.picture) {
       const image = node('img');
@@ -596,11 +874,13 @@ function render() {
     }
     const actions = node('div',undefined,'row');
     const label = s.title + ' · ' + formatDate(s.date);
-    item.querySelector('input').setAttribute('aria-label',label);
+    if (!s.draft) item.querySelector('input').setAttribute('aria-label',label);
     actions.append(button('Edit',label,()=>{
       if (!allowDiscard()) return;
       clearForm();
       editing = s;
+      if (s.link) setLink(s.link);
+      by('draft').hidden = !s.draft;
       for (const key of fields) by(key).value = s[key];
       boxes.forEach((box,i)=>box.checked = s.areas.includes(areas[i]));
       imageState(s.picture);
@@ -609,14 +889,16 @@ function render() {
       for (const row of s.criteria) addCriterion(row);
       by('rubric').open = !!(s.criteria.length || s.next || s.judgement);
       by('editTitle').textContent = 'Edit sample';
-      by('add').textContent = 'Save changes';
-      s.picked = s.includeCriteria = s.includePicture = false;
+      by('add').textContent = s.draft ? 'Complete sample' : 'Save changes';
+      s.picked = s.showObservation = s.includeCriteria = s.includePicture = false;
       render();
       by('date').focus();
       status('Editing removes this sample from the print selection. Select it again after checking.');
-    }),button('Another attempt',label,()=>{
+    }));
+    if (!s.draft) actions.append(button('Another attempt',label,()=>{
       if (!allowDiscard()) return;
       clearForm();
+      if (s.link) setLink({...s.link,id:'',source:'Follow-up',checkedDate:''});
       for (const key of ['kind','title']) by(key).value = s[key];
       boxes.forEach((box,i)=>box.checked = s.areas.includes(areas[i]));
       for (const {criterion} of s.criteria) addCriterion({criterion});
@@ -628,16 +910,24 @@ function render() {
       render();
       by('date').focus();
       status('Earlier work kept. Add a new date, activity and observation. Previous judgements and feedback were left behind.');
-    }),button('Remove',label,()=>{
+    }));
+    actions.append(button('Remove',label,()=>{
       if (!confirm('Remove this sample from this tab? Saved files will stay unchanged.')) return;
       cancelPending();
       if (editing === s) clearForm();
       child.samples.splice(child.samples.indexOf(s),1);
+      if (transfer) previewTransfer();
       render();
       status('Sample removed.');
       by('unselect').focus();
     }));
     item.append(detail,actions);
+    if (!s.draft) {
+      // Reviewed transfers can include an individual mark in their activity description.
+      if (actualSources.includes(s.link?.source) || ['App extract','Parent observation','Project photo'].includes(s.kind)) {
+        item.append(node('small','This individual record belongs to one learner. Start shared drafts from a group activity instead.'));
+      } else item.append(shareActivity(s));
+    }
     cards.append(item);
   }
   preview();
@@ -648,6 +938,8 @@ function switchTo(person) {
   child = person;
   by('who').replaceChildren(...children.map((c,i)=>new Option(c.label,String(i))));
   by('who').value = String(children.indexOf(child));
+  freshTextField(by('nickname'));
+  freshTextField(by('context'));
   by('nickname').value = child.label;
   by('context').value = child.context;
   by('load').value = by('from').value = by('through').value = '';
@@ -678,6 +970,7 @@ by('who').onchange = () => {
 by('nickname').oninput = cancelPending;
 by('nickname').onchange = () => {
   forgetDay();
+  forgetTransfer();
   child.label = uniqueLabel(by('nickname').value.trim() || child.label,child);
   by('nickname').value = child.label;
   by('who').selectedOptions[0].text = child.label;
@@ -712,12 +1005,20 @@ by('sample').onsubmit = e => {
   if (loading) return;
   const entry = Object.fromEntries(fields.map(key=>[key,by(key).value.trim()]));
   entry.areas = areas.filter((_,i)=>boxes[i].checked);
-  if (!entry.areas.length) {
+  entry.draft = e.submitter === by('draft');
+  if (entry.draft && editing && !editing.draft) return;
+  if (!entry.date || !validDate(entry.date)) return error('Choose the date the activity happened.');
+  if (link?.checkedDate && link.checkedDate<entry.date)
+    return error('This entry would be later than the recorded classroom check. Confirm the date or prepare a new transfer.');
+  if (editing?.sharedId) entry.sharedId = editing.sharedId;
+  if (!entry.observation && !(entry.draft && entry.sharedId && entry.title && entry.activity)) return error('Record a short observation.');
+  if (link) entry.link = {...link,plannedDate:by('planned').value,goal:by('goal').value.trim()};
+  if (!entry.draft && !entry.areas.length) {
     error('Choose at least one learning area.');
     boxes[0].focus();
     return;
   }
-  if (!entry.title || !entry.activity || !entry.observation) return error('Please enter a title, activity and observation.');
+  if (!entry.draft && (!entry.title || !entry.activity)) return error('Please enter a title, activity and observation.');
   if (picture && !validCaption(by('caption').value.trim()))
     return error('Add a short picture description without control characters or remove the picture.');
   entry.criteria = [];
@@ -739,9 +1040,10 @@ by('sample').onsubmit = e => {
   if (!editing && child.samples.length >= 200) return error('This workspace holds 200 samples. Save a working file before starting a new collection.');
   if (editing) child.samples[child.samples.indexOf(editing)] = entry;
   else child.samples.push(entry);
-  clearForm();
+  clearForm(true);
+  if (transfer) previewTransfer();
   render();
-  status(inRange(entry) ? 'Saved in this tab. Tick the sample in step 3 if you want it printed.' :
+  status(entry.draft ? 'Private draft in this tab only. Edit to complete or save a private copy before leaving.' : inRange(entry) ? 'Saved in this tab. Tick the sample in step 3 if you want it printed.' :
     'Saved outside the review range. Choose Show all dates to see it.');
   by('date').focus();
 };
@@ -764,14 +1066,19 @@ by('photo').onchange = async () => {
   const token = ++generation;
   dirty = loading = true;
   by('add').disabled = true;
-  imageState();
+  // Keep the previous picture and description together until a replacement decodes.
+  by('imagebox').hidden = true;
   try {
     const src = await resizePicture(file);
     if (token !== generation) return;
     imageState(src);
+    by('caption').value = '';
     by('caption').focus();
   } catch {
-    if (token === generation) error('Choose a valid JPEG or PNG up to 4 MiB and 16 megapixels. No picture was added.');
+    if (token !== generation) return;
+    by('imagebox').hidden = !picture;
+    error('Choose a valid JPEG or PNG up to 4 MiB and 16 megapixels. ' +
+      (picture ? 'The previous picture and description are still here.' : 'No picture was added.'));
   } finally {
     if (token === generation) {
       loading = false;
@@ -808,8 +1115,10 @@ async function resizePicture(file) {
 }
 const schema = 'flask-lamp-evidence-2';
 const maxFileBytes = 4*1024*1024;
-function asRecord(s) {
-  return Object.fromEntries([...fields,'areas','criteria'].map(key=>[key,s[key]]));
+const linkedSchema = 'flask-lamp-evidence-3';
+function asRecord(s,extended) {
+  const record = Object.fromEntries([...fields,'areas','criteria'].map(key=>[key,s[key]]));
+  return extended ? {...record,link:s.link || null,draft:!!s.draft,sharedId:s.sharedId || ''} : record;
 }
 by('save').onclick = () => {
   if (dirty) {
@@ -825,7 +1134,9 @@ by('save').onclick = () => {
   }
 };
 function workingCopy() {
-  const data = {schema,label:child.label,context:child.context,samples:child.samples.map(asRecord)};
+  const extended = child.samples.some(s=>s.link || s.draft || s.sharedId);
+  const data = {schema:extended?linkedSchema:schema,label:child.label,context:child.context,
+    samples:child.samples.map(s=>asRecord(s,extended))};
   const text = JSON.stringify(data);
   if (utf8.encode(text).length > maxFileBytes) throw Error();
   readCopy(text);
@@ -855,16 +1166,19 @@ function clearPassphraseError() {
     field.removeAttribute('aria-label');
   }
 }
-function editPassphrase() {
+function dismissPassphraseError() {
   if (by('secret').hasAttribute('aria-invalid') || by('repeatSecret').hasAttribute('aria-invalid')) status('');
 }
-by('secret').addEventListener('input', editPassphrase);
-by('repeatSecret').addEventListener('input', editPassphrase);
+by('backupControls').addEventListener('input', event => {
+  if (event.target.type === 'password') dismissPassphraseError();
+});
 function clearAccess() {
-  clearPassphraseError();
+  dismissPassphraseError();
   if (operation && subtle && by('backupControls').disabled) status('Backup cancelled. No file opened or saved.');
   operation++;
-  by('secret').value = by('repeatSecret').value = by('protectedFile').value = '';
+  freshTextField(by('secret'));
+  freshTextField(by('repeatSecret'));
+  by('protectedFile').value = '';
   by('withPictures').checked = false;
   by('backupControls').disabled = !subtle;
 }
@@ -938,7 +1252,7 @@ async function backupAction(opening) {
   if (!subtle || by('backupControls').disabled) return;
   if (dirty || loading) return status('Finish adding or clear the unfinished sample before using a backup.');
   const file = by('protectedFile').files[0];
-  if (opening && !file) return status('Choose an encrypted backup to reopen.');
+  if (opening && !file) return reportOpen('Choose an encrypted backup to reopen.');
   const secret = by('secret').value;
   const short = secret.trim().length < 14;
   if (short || (!opening && secret !== by('repeatSecret').value)) {
@@ -963,9 +1277,10 @@ async function backupAction(opening) {
       const person = await recover(secret,file,token);
       if (token !== operation) return;
       if (dirty || loading) return clearAccess();
+      // The read has finished. Switching learners must not announce a cancellation.
+      by('backupControls').disabled = false;
       register(person);
-      status('Backup opened as a separate learner. Check the records and pictures. No print choices were restored.');
-      by('who').focus();
+      reportOpen('Backup opened as a separate learner. Check the records and pictures. No print choices were restored.');
     } else {
       const blob = await protect(secret,packRecords(include));
       if (token !== operation) return;
@@ -974,13 +1289,13 @@ async function backupAction(opening) {
         ' Check your downloads and reopen a copy before closing.');
     }
   } catch {
-    if (token === operation) status(opening ?
-      'Could not open this backup. Check the file and passphrase. No records changed.' :
-      'Could not save this backup. Check the records, the 12-picture limit and the 16 MiB total limit.');
+    if (token !== operation) return;
+    if (opening) reportOpen('Could not open this backup. Check the file and passphrase. No records changed.');
+    else status('Could not save this backup. Check the records, the 12-picture limit and the 16 MiB total limit.');
   } finally {
     if (token === operation) {
       by('backupControls').disabled = false;
-      by(opening ? 'protectedFile' : 'secret').focus();
+      if (!opening) by('secret').focus();
     }
   }
 }
@@ -990,14 +1305,31 @@ function readCopy(text) {
   const valid = yes => { if (!yes) throw Error(); };
   const string = (s,max) => typeof s === 'string' && s.length <= max && !/[\u0000-\u0008\u000b-\u001f]/.test(s);
   const data = JSON.parse(text);
-  const exact = (obj,keys) => obj && typeof obj === 'object' && !Array.isArray(obj) &&
-    Object.keys(obj).length === keys.length && keys.every(k=>Object.hasOwn(obj,k));
   valid(exact(data,['schema','label','context','samples']));
   const legacy = data.schema === 'flask-lamp-evidence-1';
-  valid((legacy || data.schema === schema) && string(data.label,45) && data.label.trim() &&
+  const extended = data.schema === linkedSchema;
+  let owner = '';
+  const records = new Set(), groups = new Set();
+  valid((legacy || extended || data.schema === schema) && string(data.label,45) && data.label.trim() &&
     string(data.context,700) && Array.isArray(data.samples) && data.samples.length<=200);
   const samples = data.samples.map(s=>{
-    valid(exact(s,legacy ? [...fields,'areas'] : [...fields,'areas','criteria']));
+    valid(exact(s,extended ? [...fields,'areas','criteria','link','draft','sharedId'] :
+      legacy ? [...fields,'areas'] : [...fields,'areas','criteria']));
+    if (extended) {
+      if (s.sharedId!=='') {
+        valid(tokenId(s.sharedId) && !groups.has(s.sharedId));
+        groups.add(s.sharedId);
+      }
+      valid(typeof s.draft==='boolean' && (s.link===null || validLink(s.link)));
+      if (s.link?.learnerId) {
+        valid(!owner || owner===s.link.learnerId);
+        owner=s.link.learnerId;
+      }
+      if (s.link?.id) {
+        valid(!records.has(s.link.id));
+        records.add(s.link.id);
+      }
+    }
     const criteria = legacy ? [] : s.criteria;
     valid(Array.isArray(criteria) && criteria.length <= 8);
     const names = new Set();
@@ -1012,14 +1344,15 @@ function readCopy(text) {
     for (const key of fields) {
       const input = by(key);
       valid(string(s[key],input.maxLength > 0 ? input.maxLength : 100));
-      if (input.required) valid(s[key].trim());
+      if (input.required && !(s.draft && ['title','activity'].includes(key)) &&
+          !(key==='observation' && s.draft && s.sharedId && s.title.trim() && s.activity.trim())) valid(s[key].trim());
       if (input.options) valid([...input.options].some(o=>o.value === s[key]));
     }
     valid(/^\d{4}-\d\d-\d\d$/.test(s.date) && !s.date.startsWith('0000') &&
       new Date(s.date+'T00:00:00Z').toISOString().slice(0,10) === s.date);
-    valid(Array.isArray(s.areas) && s.areas.length && new Set(s.areas).size === s.areas.length &&
+    valid(Array.isArray(s.areas) && (s.draft || s.areas.length) && new Set(s.areas).size === s.areas.length &&
       s.areas.every(name=>areas.includes(name)));
-    return asRecord({...s,criteria});
+    return asRecord({...s,criteria},extended);
   });
   return {label:data.label.trim(),context:data.context,samples};
 }
@@ -1033,9 +1366,10 @@ by('load').onchange = async () => {
     const data = readCopy(await file.text());
     if (token !== generation || revision !== edits) return;
     register(data);
-    status('Opened as a separate learner. Pictures and print choices are not in the file.');
+    reportOpen('Opened as a separate learner. Pictures and print choices are not in the file.');
   } catch {
-    if (token === generation) status('Could not open this working file. Check the format and 4 MiB limit. No records changed.');
+    if (token === generation && revision === edits)
+      reportOpen('Could not open this working file. Check the format and 4 MiB limit. No records changed.');
   }
 };
 by('example').onclick = () => {
@@ -1066,7 +1400,7 @@ by('allDates').onclick = () => {
   by('from').value = by('through').value = '';
   render();
 };
-by('extras').onchange = preview;
+by('order').onchange = by('extras').onchange = preview;
 by('ack').onchange = approved;
 by('print').onclick = () => {if (by('ack').checked && !by('ack').disabled) window.print();};
 by('unselect').onclick = () => {clearChoices(); render(); status('All print choices cleared.');};

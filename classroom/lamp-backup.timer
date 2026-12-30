@@ -1,0 +1,8 @@
+[Unit]
+Description=Try a private classroom backup on Sunday morning
+
+[Timer]
+OnCalendar=Sun *-*-* 03:00:00
+
+[Install]
+WantedBy=timers.target
