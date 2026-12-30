@@ -2,6 +2,7 @@
 from contextlib import redirect_stderr, redirect_stdout
 import hashlib
 from io import StringIO
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -212,13 +213,40 @@ class Guide(unittest.TestCase):
         self.assertNotIn('secret-fixture', log.getvalue())
         return log.getvalue()
 
+    def assert_verified(self, report):
+        digest = hashlib.sha256(certificate.public_root(self.ca)).digest().hex(":").upper()
+        self.assertEqual(wizard.public_copy(report), (self.ca, digest))
+
+    def test_check_only_reports_what_it_verified(self):
+        first = json.loads(self.assistant('--wizard-check'))
+        self.assertIsNone(first["classroom"])
+        self.assertIs(first["recovery"], True)
+        self.assertIs(first["gpg"], True)
+        self.assertIn("Ready for a new", first["message"])
+        self.assertFalse(self.actions)
+        self.assistant("--create", "blank")
+        original = self.cert.read_bytes()
+        for state, expected in [("LAMP_EMPTY", "empty"), ("LAMP_READY", "configured")]:
+            self.state = state
+            data = json.loads(self.assistant("--wizard-check"))
+            self.assertEqual(data["classroom"], expected)
+            self.assertIsNone(data["recovery"])
+            self.assertIsNone(data["gpg"])
+            self.assert_verified(data["message"])
+            self.assertFalse(self.file.exists())
+            self.assertFalse(self.actions)
+        self.state = "LAMP_PARTIAL"
+        self.assertIn("administrator", self.assistant("--wizard-check", expected=1))
+        self.assertEqual(original, self.cert.read_bytes())
+        self.assertFalse(self.actions)
+
     def test_assisted_check_and_demo(self):
         self.assertIn('Ready for a new', self.assistant('--check'))
         self.assertEqual(os.listdir(self.home), [])
         self.assertFalse(self.actions)
         report = self.assistant('--create', 'demo')
         self.assertIn('Coach', report)
-        self.assertEqual(wizard.public_copy(report), self.ca)
+        self.assert_verified(report)
         self.assertEqual(self.actions, ['start', 'install'])
         original = self.file.read_bytes()
         original_open = Path.open
@@ -230,7 +258,10 @@ class Guide(unittest.TestCase):
         with patch.object(Path, 'open', private_open):
             report = self.assistant('--check')
             self.assertIn('Existing local classroom verified', report)
-            self.assertEqual(wizard.public_copy(report), self.ca)
+            self.assert_verified(report)
+            data = json.loads(self.assistant("--wizard-check"))
+            self.assertEqual(data["classroom"], "demo")
+            self.assert_verified(data["message"])
         self.assertFalse(self.actions)
         for choice in ('blank', 'demo'):
             self.assistant('--create', choice, expected=1)
@@ -241,7 +272,7 @@ class Guide(unittest.TestCase):
         log = self.assistant('--create', 'blank')
         self.assertEqual(self.actions, ['start'])
         self.assertEqual(self.verified, ['https'])
-        self.assertEqual(wizard.public_copy(log), self.ca)
+        self.assert_verified(log)
         self.assertIn('first person', log)
         self.assertNotIn('The Good Samaritan', log)
         self.assertFalse(self.file.exists())
@@ -334,6 +365,9 @@ class Guide(unittest.TestCase):
     def test_assisted_source_zip_warns_before_choice_and_during_creation(self):
         with patch.object(certificate, "ROOT", Path(self.home)):
             report = self.assistant("--check")
+            data = json.loads(self.assistant("--wizard-check"))
+            self.assertIs(data["recovery"], False)
+            self.assertIs(data["gpg"], True)
             self.assertIn("Temporary trial only", report)
             self.assertIn("verified USB kit", report)
             self.assertFalse(self.actions)
@@ -347,6 +381,9 @@ class Guide(unittest.TestCase):
             report = self.assistant("--check")
             self.assertIn("Temporary trial only", report)
             self.assertIn("Install GnuPG", report)
+            data = json.loads(self.assistant("--wizard-check"))
+            self.assertIs(data["recovery"], False)
+            self.assertIs(data["gpg"], False)
             self.assertIn("Setup makes no backup", report)
             self.assertFalse(self.actions)
 
