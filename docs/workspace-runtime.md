@@ -64,6 +64,7 @@ Use the file manager to check your temporary directory (usually `/tmp`). Delete 
 
 ```sh
 python tests/workspace_runtime.py
+python tests/workspace_trial.py
 python tests/workspace_coedit.py
 python tests/workspace_revisions.py
 ```
@@ -75,6 +76,16 @@ The second test runs on desktop Chromium at a fixed viewport. It verifies file a
 When editing slide titles, click outside the title and check both views before closing. In one early run the downloaded second title was incomplete even though the editor showed a save message. The check now waits for the changed thumbnail on both screens and verifies each downloaded title.
 
 **Compatibility limits.** In the test build, Euro-Office kept the Word field named Span with value 12 but dropped its plain-text restriction. The normal strict file check still rejects that change. The browser comparison reports this one exception separately. The sheet showed the total 8, yet its chart bars were missing in the browser. Chart XML and printed labels alone cannot establish visual fidelity. This preview cannot establish suitability for official forms, accessible use, mobile editing, printed output, Microsoft Office or family use.
+
+### Check a lost connection and restore one version
+
+`tests/workspace_revisions.py` uses the same isolated lab. For each of the three formats the browser tried to upload an edit while offline. The server copy stayed intact. The owner saved a separate edit. After reconnecting, a conditional upload from the old copy was refused. The test checked the new edition, removed the share, verified a separate private copy and restored the original using the [Nextcloud versions API](https://docs.nextcloud.com/server/stable/developer_manual/client_apis/WebDAV/versions.html). Both files matched byte for byte. The other two accounts could read neither.
+
+This checks file transfers on the pinned server. It does not test a broken connection halfway through typing in the live editor. If either view disconnects, keep a separate copy of your work. Reopen the owner's copy and compare versions before retrying. Never assume that an edit has been saved because it appears on screen.
+
+### Check the planner without the workspace
+
+The co-edit test stops all workspace services before taking the three edited copies into a temporary planner. It checks their fingerprints and sends a single selected record to the offline review organiser. It checks the print preview separately from the editor PDFs. The browser hands over only the selected record. Shared originals, notes, file names and fingerprints stay out of the report.
 
 ## What runs
 
