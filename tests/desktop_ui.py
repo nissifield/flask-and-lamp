@@ -115,7 +115,7 @@ class DesktopTest(unittest.TestCase):
     def test_example_keeps_local_worksheet_and_feedback_links(self):
         pages = self.d.browser.example_pages(self.home)
         source = (self.home / "educator-demo.html").read_text()
-        self.assertIn("Mention RC9.1", source)
+        self.assertIn("Mention RC9.1.1", source)
         for name in ("guides/feedback", "victoria-plan", "state-review", "evidence-review"):
             path = name + ".html"
             self.assertIn(path, source)

@@ -104,7 +104,7 @@ class Window(Gtk.Window):
         self.add(view)
         panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=9, margin=20)
         view.add(panel)
-        panel.add(label("FLASK AND LAMP     /     RC9.1", title=True))
+        panel.add(label("FLASK AND LAMP     /     RC9.1.1", title=True))
         self.status = label(GUIDANCE)
         self.status.get_accessible().set_role(Atk.Role.STATUSBAR)
         self.status.set_can_focus(True)

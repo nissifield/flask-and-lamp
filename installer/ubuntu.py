@@ -138,7 +138,7 @@ def package(work):
     subprocess.run(args, cwd=work, check=True)
 
 
-def build(kit, output, compose_wheel, url=None, version="0.9.1~rc1-1", upstream=False):
+def build(kit, output, compose_wheel, url=None, version="0.9.1~rc1-2", upstream=False):
     portable.require(not os.path.lexists(output) and output.suffix == ".deb", "Choose a new .deb file.")
     portable.require(not (upstream and url), "Choose one installation route.")
     with tempfile.TemporaryDirectory() as temp:
@@ -173,7 +173,7 @@ if __name__ == "__main__":
     route = make.add_mutually_exclusive_group()
     route.add_argument("--upstream", action="store_true", help="Fetch pinned images from the publishers on first use.")
     route.add_argument("--url", help="Use this public HTTPS kit URL instead of embedding the kit.")
-    make.add_argument("--version", default="0.9.1~rc1-1")
+    make.add_argument("--version", default="0.9.1~rc1-2")
     options = vars(parser.parse_args())
     options.pop("action")
     try:
