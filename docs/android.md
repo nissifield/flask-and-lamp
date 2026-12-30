@@ -4,6 +4,7 @@ Use this app on an **adult’s phone** to open the private planner, review reque
 
 - **First use** — [Install the pilot](#install-the-pilot), then [pair one parent phone](#pair-one-parent-phone).
 - **Already paired** — [Choose how to unlock](#unlock-options) or [turn request alerts on or off](#request-notifications).
+- **Preparing paperwork?** You can [choose a guide](parent-planner.md#choose-a-paperwork-guide) on the phone. Sign out, then use the [browser planner](parent-planner.md#open-a-blank-worksheet) to open worksheets, follow official links or print.
 - **Lost a phone or changed networks?** Start with [access and recovery](#access-and-recovery). Keep invitations, screen captures and account details out of [support requests](private-sharing.md).
 - **Testing the app** — The [attended phone checks](#attended-pixel-6-pro-check) and [build steps](#build-and-test) are for testers.
 

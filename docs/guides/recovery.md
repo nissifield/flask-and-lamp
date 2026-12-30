@@ -20,6 +20,8 @@ Keep another protected copy away from the computer. To [check a group of files](
 | --- | --- |
 | Encrypted `.lamp` backup | Reopen one learner in the organiser as above. Pictures are optional. |
 | Encrypted `.lamp-family` draft | [Reopen the family demo](../educator-demo.md#before-changing-learner-or-location). Keep the lesson and work samples separately. |
+| Encrypted `.lamp-plan` draft | In the [Victorian subject planner](../victoria-plan.html), choose **Save or reopen an encrypted draft**. Keep Word edits separately. |
+| Encrypted `.lamp-state` draft | In a fresh [state or territory worksheet](../state-review.html), choose **Save or reopen both drafts**. Check the location and both application and progress answers. |
 | Evidence JSON | In the organiser, use **Save or reopen a private working file**. Anyone with this file can read private notes. It omits pictures. |
 | Review PDF | Read the selected pages in a PDF reader. Recover the editable record from a working file or backup. |
 | Editable practice PDF | [Reopen an unchanged practice download](parent.md#correct-a-practice-pdf). |
@@ -30,7 +32,9 @@ Ask the person who runs the computer to [check what needs protecting](../recover
 
 ### Make and check the three copies
 
-For the default HTTPS classroom and planner, [arrange a break and make three encrypted copies](../recovery.md#make-the-three-copies). They cover the classroom, certificate storage and saved planner. Keep offline files, login details, the public certificate and device settings separately.
+For the default HTTPS classroom and planner, [check both destinations and make three encrypted copies](../recovery.md#make-the-three-copies). Check the backup drive and separate receipt location **before stopping the classroom**. Keep both connected until copying finishes.
+
+The copies cover the classroom, certificate storage and saved planner. Keep offline files, login details, the public certificate and device settings separately.
 
 Keep the four-line receipt apart from the backup drive. It is different from the receipt for your offline files. [Test all three copies with the recovery key](../recovery.md#check-the-three-copies-before-restoring). That key cannot unlock a browser draft.
 
@@ -38,4 +42,4 @@ Keep the four-line receipt apart from the backup drive. It is different from the
 
 Practise with fictional records first. [Stage a restore](../recovery.md#stage-on-a-replacement-host) and [compare the records in isolation](../recovery.md#isolated-comparison). Keep the original classroom off while its copy runs.
 
-Check the same quiz score, a moved activity and both attempts at a task. Reopen each learner’s separate backup and check the photos. If anything is missing, keep both copies and stop before switching computers.
+Use the [before-and-after checklist](../recovery-check.md). Open a book, check lesson completion and compare the quiz score, moved activity and both attempts at a task. Reopen each learner’s separate backups, drafts and original photos. If anything is missing, keep both copies and stop before switching computers.

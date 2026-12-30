@@ -21,7 +21,7 @@ The internet status screen refreshes every 15 seconds while open. Tap **Refresh*
 With My Lamp 0.2.3 or later, an adult can give a child a single day of work without sharing a planner login. The checklist works on its own. It does not fetch records, send ticks to the planner or assign marks.
 
 1. In the private planner, open **Plan my week**. Choose one date under **Show** and one learner under **Sheet for**. Open **Prepare a day for My Lamp**.
-2. Select unfinished activities. Include only titles and times the learner should see. Add a short assessment reminder or feedback if useful. Review every line for names, contact details, marks, links and details about other learners. The text checks cannot identify all private information.
+2. Select unfinished activities. The file includes titles and estimated minutes. Start times and materials stay in the planner. Add any details the learner needs to the reminder. Review every line for names, contact details, marks, links and details about other learners. The text checks cannot identify all private information.
 3. Check the preview, tick the privacy confirmation and choose **Save My Lamp day**. Keep the plain-text `my-lamp-day.json` private. Transfer only that file to the correct device, for example by USB. Anyone who can open the file can read it. Never put the parent planner, its backup or a marking guide on a shared learner phone.
 4. Together, tap **Today’s learning** then **Choose my day**. In Android Files select the local day file. Check the date and first task together. The day file has no learner ID, so a date alone cannot tell you whose file it is. If the file is rejected, prepare a fresh copy in the planner or use a printed sheet.
 5. Tick each activity as you go. Untick a task to change it or use **Clear ticks** to start again. Tell your adult what you finished. The adult can record that separately in the planner.
@@ -39,7 +39,7 @@ My Lamp also requests a [periodic background update](https://developer.android.c
 
 ## Ask for more time
 
-During a pause or within 30 minutes of a scheduled pause, tap **Ask for more time**. One request may be pending per device. Requests expire after 15 minutes. In Flask and Lamp 0.2.4 or the desktop planner, open the unlocked planner and look for **Extra time requests**. The panel checks all profiles while open. Parents can also [turn on private alerts](android.md#request-notifications). Choose **Approve 30 minutes** or **Decline**.
+During a pause or within 30 minutes of a scheduled pause, tap **Ask for more time**. One request may be pending per device. Requests expire after 15 minutes. In the [parent app](android.md) or desktop planner, look for **Extra time requests**. The panel checks all profiles while open. Parents can also [turn on private alerts](android.md#request-notifications). Choose **Approve 30 minutes** or **Decline**.
 
 Approval resumes a manual pause immediately. For a scheduled pause the extension starts at the pause boundary or, if already paused, at approval. Regular rules then resume. A decline keeps the rules in place and waits five minutes before another request. Website filters remain unchanged. A fresh manual pause, reapproval of hours, or disabling the control cancels the old request.
 

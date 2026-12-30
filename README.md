@@ -27,7 +27,7 @@ Use your own materials, plan a project with trusted families or prepare a progre
 > [!IMPORTANT]
 > **Early preview.** The included lessons, activities, PDFs, quizzes, assessments and answer guides demonstrate the software. They are not intended for teaching or grading and do not form a complete curriculum. Use fictional learners and practice records while testing.
 
-**Choose your version.** The published [RC3 prerelease](docs/release-candidate.md) has its own [versioned guides](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/README.md). This checkout includes later changes under review. [Find your guide](docs/guides/README.md) or [check what has been tested](docs/pilot-support.md). Use a separate test folder and invented records.
+**Choose your version.** The published [RC3 prerelease](docs/release-candidate.md) has its own [versioned guides](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/README.md). This checkout is for [private RC4 review](docs/rc4-review.md). [Find your guide](docs/guides/README.md) or [check what has been tested](docs/pilot-support.md). Try the planner on a separate Linux account or test computer. A new folder alone can still open an existing family plan.
 
 ## How it helps your family
 
@@ -71,7 +71,7 @@ Can a paper bridge hold six pencils? In this recorded demo, Sam counts the penci
 
 Keep preview data separate from existing installations. Back up before changing versions.
 
-- **Start blank.** In the [RC3 planner](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/parent-planner.md#plan-a-family-week), choose **Empty week** and add your own activities, books or worksheet references. In this development copy you can also [start with an empty classroom](docs/own-materials.md#start-with-an-empty-digital-classroom).
+- **Start blank.** In the [RC3 planner](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/parent-planner.md#plan-a-family-week), choose **Empty week** and add your own activities, books or worksheet references. For a new [RC3 classroom](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/parent-setup.md), choose **Blank classroom** to skip sample accounts and lesson imports.
 - **Bring a lesson pack.** Download a [compatible JSON file](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/provider-format.md) from an educator or repository you trust. In **Provider library**, preview the source, edition and lessons before saving locally. Print a sheet or add a lesson to the week. Repository updates are manual.
 - **Add digital resources.** Import channels through **Device → Channels** in Kolibri. The classroom and planner have separate libraries. Imported classroom resources work without internet while the server and local network are running.
 
@@ -85,6 +85,8 @@ In the extracted kit, open `docs/australia.html` for **optional NAPLAN planning*
 
 ### New in the development preview
 
+- **Fit practice into the week.** [Preview new practice](docs/parent-planner.md#choose-what-to-practise-next-week) alongside a learner’s saved activities. Check times, materials and clashes before adding it.
+- **Choose a paperwork guide.** [Open a blank worksheet](docs/parent-planner.md#open-a-blank-worksheet) in the browser planner. **Save preferences** keeps only your choice of guide. Save the answers separately before closing the worksheet.
 - **Share only what you choose.** In the [private planner](docs/parent-planner.md), select work for one learner. Add feedback or follow-up separately for each record. Preview the copy before sharing.
 - **Correct a practice form.** Reopen an unchanged copy from the [PDF editor](docs/pdf-practice.html), check the learner and save a new file. School PDFs need their own editor.
 - **Check a backup set.** Compare the encrypted classroom, certificate and planner copies with a [separate receipt](docs/recovery.md#check-the-three-files-against-a-receipt). Keep offline drafts, photos and originals separately. Rehearse a restore before relying on the copies.
@@ -130,7 +132,7 @@ Keep it local. Never read my passwords or account files or change browser trust.
 Verify the classroom, then show me how to finish privately in plain language.
 ```
 
-[What the assistant will do](docs/assisted-setup.md) · [Finish privately](docs/assisted-setup.md#finish-privately) · [Set up without AI](docs/first-run.md#choose-a-classroom-path)
+[What the assistant will do](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/assisted-setup.md) · [Finish privately](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/assisted-setup.md#finish-privately) · [Set up without AI](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/first-run.md#choose-a-classroom-path)
 
 An assistant without computer access can walk you through the steps. You can use the classroom without AI after setup.
 
@@ -156,7 +158,7 @@ With a compatible setup, the [parent app](docs/android.md) and [My Lamp](docs/my
 ## What’s next
 
 - **Education partners.** We’re exploring [independent resource repositories](https://github.com/nissifield/flask-and-lamp/issues/196) and easier ways to arrange tutoring. Families will choose what to share.
-- **Forms and review packs.** We’re exploring [regional defaults, editable Word and PDF forms](https://github.com/nissifield/flask-and-lamp/issues/149) and a guided review pack. This preview can [export one supported Victorian subject plan](docs/australian-home-education.md#make-a-victorian-subject-plan-in-word) for editing in Word. The [offline PDF editor](docs/pdf-practice.html) works only with its A4 and US Letter practice records.
+- **Forms and review packs.** We’re exploring [more editable Word and PDF forms](https://github.com/nissifield/flask-and-lamp/issues/149) and a guided review pack. This preview can [export one supported Victorian subject plan](docs/australian-home-education.md#make-a-victorian-subject-plan-in-word) for editing in Word. The [offline PDF editor](docs/pdf-practice.html) works only with its A4 and US Letter practice records.
 - **Optional hosting.** A hosted classroom is a long-term idea for families who prefer to skip server maintenance. The self-hosted option stays free.
 - **Decentralised Education and Family Sovereignty.** The [long-term roadmap](https://github.com/nissifield/flask-and-lamp/issues/135) covers portable records, independent recovery, signed curriculum packs and optional verification of portfolios. Families, churches and co-ops could run their own hubs and exchange approved resources privately. Joining a network would be optional.
 

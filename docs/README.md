@@ -8,11 +8,12 @@
 | Show an educator one lesson and a family portfolio | [Open the demo](educator-demo.html) or [follow the meeting guide](educator-demo.md). |
 | Keep a private sample without a classroom | Open [Start here](start-here.html) in your extracted folder. [Save and reopen one learner’s backup](guides/recovery.md#keep-each-learners-work) before closing the tab. |
 | Use your own books or worksheets | [Start with your materials](own-materials.md) or [browse the printable examples](../materials/README.md). |
-| Plan a week and record progress | [Open the planner](parent-planner.md#open-a-private-session), then [plan a week](parent-planner.md#plan-a-family-week). |
+| Plan a week and record progress | [Open the planner](parent-planner.md#open-a-private-session), [plan a week](parent-planner.md#plan-a-family-week) or [fit practice into a saved week](parent-planner.md#choose-what-to-practise-next-week). |
 | Start a classroom | [Prepare Ubuntu](ubuntu-setup.md), then [choose a setup path](parent-setup.md). A helper can use the [technical reference](setup-reference.md). |
 | Come back after a break | [Reopen a working classroom](parent-setup.md#come-back-tomorrow) or [check a problem](first-run.md#return-or-recover). |
 | Give another adult a copy | [Choose the records and comments](parent-planner.md#prepare-an-educator-handover-without-sharing-a-login), then [agree on feedback](guides/educator.md). |
-| Prepare a review | [Choose an Australian worksheet](australian-home-education.md) or [plan for another setting](planning.md). Check the requirements independently. |
+| Prepare a review | [Choose samples and observations for one learner](guides/parent.md#share-only-what-you-choose). Check the preview before printing. |
+| Prepare paperwork | [Choose a guide in the planner](guides/parent.md#prepare-paperwork) or use a separate [Australian worksheet](australian-home-education.md) or [planning example](planning.md). Check the [source notes](paperwork-sources.md) and confirm current requirements with your school or authority. |
 | Try an editable PDF | [Fill the A4 or US Letter practice record](pdf-practice.html). [Correct a saved copy](guides/parent.md#correct-a-practice-pdf). Use your school’s original for real paperwork. |
 | Teach with others | [Agree on boundaries](family-forms.md) or [rehearse a tutor handover](provider-pilot.md). |
 | Publish resources for families | [Design for paper and screen](provider-design.md) and [build a pack](provider-format.md). |

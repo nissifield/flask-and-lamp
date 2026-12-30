@@ -43,10 +43,17 @@ For paper planning, open `materials/planning/family-week.pdf`. For a saved week,
 5. Open **Add an activity or record a new experience**. Under **For whom?**, choose the learner first. Enter the activity, day and minutes, then **Add to week**.
 6. To reschedule, choose another day beside the activity and select **Move**. Check **Sheet for** before **Print this sheet**. Learner sheets include names.
 
-**Finish** marks a task done for the week. It does not create evidence. For a shared activity, record each learner’s response separately.
+Check **Saved at** and the changed entry. **Finish** marks a task done for the week. It does not create evidence. For a shared activity, record each learner’s response separately.
 
 - **Keeping progress in the planner?** [Add a goal](../parent-planner.md#review-learning-with-one-learner), then [record the attempt](../parent-planner.md#return-paper-review-and-hand-over). Use **Record another attempt** for later work. **Save correction** changes the earlier entry.
 - **Preparing a review with pictures?** [Transfer selected plans and attempts to the organiser](../parent-planner.md#transfer-to-offline-evidence). Check the learner before adding each sample. The readable adult file can contain names and feedback. Keep it private.
+- **Planning more practice?** [Preview it alongside the saved week](../parent-planner.md#choose-what-to-practise-next-week). Check times and materials. **Add practice to saved week** keeps the household’s other activities. If you see **Save this week**, check the start date. Saving will replace the household sheet.
+
+## Prepare paperwork
+
+In the browser planner, under **Household**, open **Where do you need to prepare paperwork?** Check the learner and [choose a guide](../parent-planner.md#choose-a-paperwork-guide). You can try a [blank worksheet](../parent-planner.md#open-a-blank-worksheet) without saving a preference. No learner details are filled in for you.
+
+**Save preferences** keeps only your choice. Save or print the answers inside the worksheet before you close it or sign out. Keep the file private. [Check the source notes](../paperwork-sources.md) and confirm forms and dates with your school or authority.
 
 ## Check a digital result
 

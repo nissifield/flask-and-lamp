@@ -20,10 +20,12 @@ Use the [Firefox instructions](../first-run.md#trust-this-classroom) to create a
 
 In the demo, [submit the practice quiz](../first-run.md#see-a-first-result) as `learner`. Sign out. As `parent`, check **Coach → Quizzes** for **Sample Learner**. Sign out again. The blank classroom has no practice accounts.
 
-[Practise recovery](recovery.md) while you still have the original. Check that you can find the same learner and score in the recovered copy.
+[Practise recovery](recovery.md) while you still have the original. Check the same learner and score in the recovered demo. For a classroom you set up yourself, check your account and any lessons you imported.
 
 ## Return to the classroom
 
-Use the original Linux account, folder and setup method. [Reopen the classroom](../parent-setup.md#come-back-tomorrow). For missing storage, unfinished setup or an unexpected welcome screen, keep the original files and follow [Return or recover](../first-run.md#return-or-recover).
+Use the original Linux account, folder and setup method. [Reopen the classroom](../parent-setup.md#come-back-tomorrow). If you finished setting up a blank classroom, **Configured classroom found** is expected. Use the administrator account you created in the browser.
+
+If you expected demo logins, storage is missing or setup starts again, stop. Keep the original files and certificate and follow [Return or recover](../first-run.md#return-or-recover).
 
 Before changing versions, [check compatibility and back up](../upgrade.md). For a second device, use the separate [home network guide](../classroom-https.md).
