@@ -219,7 +219,10 @@ class Guide(unittest.TestCase):
         self.assertEqual(wizard.public_copy(report), (self.ca, digest))
 
     def test_check_only_reports_what_it_verified(self):
-        first = json.loads(self.assistant('--wizard-check'))
+        # The test suite also runs from GitHub's ZIP. Give this case a known
+        # checkout identity, then cover the missing history separately below.
+        with patch("start.family_restore.revision", return_value="a" * 40):
+            first = json.loads(self.assistant('--wizard-check'))
         self.assertIsNone(first["classroom"])
         self.assertIs(first["recovery"], True)
         self.assertIs(first["gpg"], True)

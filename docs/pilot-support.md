@@ -12,6 +12,12 @@ For a first lesson, use the [offline activity](start-here.html). For saved progr
 
 ## Where the evidence applies
 
+### RC6 setup and recovery
+
+Use [the RC6 test record](https://github.com/nissifield/flask-and-lamp/issues/226) to match a result to a build. The [live setup test](../tests/wizard_live.py) needs an empty, disconnected KVM or QEMU guest. It interrupts setup and changes fictional accounts. **Never run it on a family computer.**
+
+During [recovery testing](https://github.com/nissifield/flask-and-lamp/issues/107), a copied browser trust database failed on a fresh Ubuntu guest. Importing the verified public certificate in a new test profile worked. The learner reopened a completed lesson and book, and the coach saw the original 50% score. This was an automated test with [RC5](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc5), with the source classroom removed. Independent families and physical replacement hardware still need separate checks.
+
 ### Private RC4 review · 30 December 2026
 
 The team tested [2db4eda](https://github.com/nissifield/flask-and-lamp/tree/2db4edaa1e45a143690896bff8b4a725ed66f7d6) with fictional accounts. The [Android build and Ubuntu x86-64 and ARM64 checks](https://github.com/nissifield/flask-and-lamp/actions/runs/52660779388) passed. The ARM64 kit and a physical Raspberry Pi still need testing.

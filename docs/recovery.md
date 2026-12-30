@@ -191,7 +191,11 @@ PORTAL_SCHEME=https PORTAL_IP=localhost CURL_CA_BUNDLE="$PUBLIC_ROOT" sh tests/s
 python3 -B parent/upgrade.py "$WORK/planner/plan.json"
 ```
 
-Stop on any failed check or if the initial setup page appears. In an isolated [School profile](first-run.md#trust-this-classroom), use only the saved public certificate after matching its original fingerprint. Check sign-in and the coach report with the original fictional accounts. Use [the planner rehearsal](upgrade.md#verify-on-the-copy-then-decide) with a copy in a clean, separate account. Reopen the offline files and originals yourself. Compare the private record list with each actual item. The checklist takes yes or no answers only.
+Stop on any failed check, a browser warning or an unexpected first-time setup page.
+
+1. On the replacement computer, create a fresh [School profile](first-run.md#trust-this-classroom). Leave the old browser profile and its trust database behind. Import the saved public certificate only after matching its entire fingerprint with your original record.
+2. Sign in as the fictional learner and open a completed lesson and book. Sign out, then check the saved score as the coach.
+3. Use [the planner rehearsal](upgrade.md#verify-on-the-copy-then-decide) with a copy in a clean, separate account. Reopen offline files and originals separately. Compare each item with your private list. The checklist takes yes or no answers only.
 
 ```sh
 python3 -B classroom/family_restore.py compare
