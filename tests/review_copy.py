@@ -142,12 +142,12 @@ if __name__ == "__main__":
         if args.action == "check-release":
             count = check_release(args.folder, expected, args.revision)
             print(f"{count} files, executable flags, inventory and checksum match {args.revision}.")
-            sys.exit(0)
-        if args.action == "make":
-            write(args.folder, expected)
-        check(args.folder, expected)
+        else:
+            if args.action == "make":
+                write(args.folder, expected)
+            check(args.folder, expected)
+            print(f"Review copy matches {args.revision}. Use fictional data only.")
     except FileExistsError:
         raise SystemExit("Choose a new folder. Existing reviews are never overwritten.")
     except (CalledProcessError, ValueError, OSError, BadZipFile, RuntimeError, EOFError, ZlibError) as exc:
         raise SystemExit(f"Stop review. {exc}")
-    print(f"Review copy matches {args.revision}. Use fictional data only.")

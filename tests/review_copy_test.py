@@ -1,6 +1,8 @@
 """Exercise the actual source snapshot and reject mixed review files."""
 from io import BytesIO
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -27,6 +29,20 @@ class ReviewCopy(unittest.TestCase):
                 review.write(folder, {})
             with self.assertRaises(ValueError):
                 review.snapshot("0" * 40)
+
+    def test_release_command(self):
+        revision = review.git("rev-parse", "HEAD").decode().strip()
+        with TemporaryDirectory() as temp:
+            folder = Path(temp)
+            record = review.snapshot(revision)["inventory.json"]
+            (folder / "inventory.json").write_bytes(record)
+            (folder / "SHA256SUMS").write_text(review.sha256(record).hexdigest() + "  inventory.json\n")
+            review.git("archive", "--format=zip", "--prefix=flask-and-lamp-test/",
+                       "--output=" + str(folder / "source.zip"), revision)
+            command = [sys.executable, "-B", review.__file__, "check-release", temp, "--revision", revision]
+            result = subprocess.check_output(command, text=True)
+            self.assertIn("inventory and checksum match " + revision, result)
+            self.assertNotIn("Review copy matches", result)
 
     def test_release_files(self):
         revision = "a" * 40
