@@ -220,15 +220,24 @@ def main():
     os.environ["PATH"] = f"{APP}/bin:/usr/bin:/bin:/snap/bin"
     import gi
     gi.require_version("Gtk", "3.0")
-    from gi.repository import Gtk, GLib
+    from gi.repository import Atk, Gtk, GLib
 
     window = Gtk.Window(title="Flask and Lamp")
-    window.set_default_size(500, -1)
+    monitor = window.get_display().get_primary_monitor() or window.get_display().get_monitor(0)
+    bounds = monitor.get_workarea()
+    window.set_default_size(min(500, bounds.width - 32), min(460, max(240, bounds.height - 90)))
     pane = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18, margin=24)
     window.add(pane)
     pane.add(Gtk.Label(label="<big><b>Flask and Lamp</b></big>", use_markup=True, xalign=0))
     label = Gtk.Label(label="Checking this computer…", wrap=True, max_width_chars=54, xalign=0)
-    pane.add(label)
+    # At high desktop zoom the full message may be taller than the display.
+    # Scroll the message alone so both decisions stay visible and reachable.
+    status = Gtk.ScrolledWindow()
+    status.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+    label.set_can_focus(True)
+    label.get_accessible().set_role(Atk.Role.STATUSBAR)
+    status.add(label)
+    pane.pack_start(status, True, True, 0)
     buttons = Gtk.Box(spacing=12)
     pane.add(buttons)
     next_button = Gtk.Button.new_with_mnemonic("_Install and open")
