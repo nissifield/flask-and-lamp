@@ -70,6 +70,19 @@ def backup_focus(browser):
             page.fill("#secret", "corrected example only")
             repeat.fill("corrected example only")
             expect(page.locator("#status")).to_be_empty()
+            # The working-file control disappears when a copy opens.
+            record = download(page)
+            page.focus("#load")
+            upload(page, record)
+            expect(page.locator("#status")).to_contain_text("Opened as a separate learner")
+            expect(page.locator("#status")).to_be_focused()
+            page.keyboard.press("Tab")
+            expect(page.locator("#who")).to_be_focused()
+            assert page.locator("#who").evaluate("""el => {
+                const box = el.getBoundingClientRect();
+                return box.top > document.querySelector('#status').getBoundingClientRect().bottom &&
+                       box.bottom <= innerHeight;
+            }"""), (width, height, zoom)
             page.close()
 
 
@@ -210,12 +223,29 @@ def protected_copies(page, engine, record):
                          (photo[:-1] + bytes([photo[-1] ^ 1]), secret), (b"{}", secret)]:
         restore(data, phrase)
         expect(page.locator("#status")).to_contain_text("No records changed")
+        expect(page.locator("#status")).to_be_focused()
         expect(page.locator("#who option")).to_have_count(count)
         expect(page.locator("#cards img")).to_have_count(1)
     # Leave the original open while restoring. No sibling, print settings or old approval may follow.
     page.check("#ack")
+    # A live region can announce a false cancellation even when its final text is correct.
+    page.evaluate("""() => {
+        window.messages = [];
+        window.watch = new MutationObserver(records => {
+            for (const record of records)
+                for (const node of record.addedNodes) messages.push(node.textContent);
+        });
+        watch.observe(document.querySelector('#status'), {childList:true});
+    }""")
     restore(text)
-    expect(page.locator("#status")).to_contain_text("Backup opened")
+    expect(page.locator("#status")).to_contain_text("No print choices were restored")
+    messages = page.evaluate("() => { watch.disconnect(); return messages; }")
+    assert any("Backup opened as a separate learner" in s for s in messages), messages
+    assert not any("cancelled" in s for s in messages), messages
+    expect(page.locator("#status")).to_be_focused()
+    page.keyboard.press("Tab")
+    expect(page.locator("#who")).to_be_focused()
+    expect(page.locator("#who")).to_have_value(str(count))
     expect(page.locator("#cards img")).to_have_count(0)
     expect(page.locator("#preview article")).to_have_count(0)
     expect(page.locator("#print")).to_be_disabled()
@@ -224,6 +254,7 @@ def protected_copies(page, engine, record):
     page.press("#backup summary", "Enter")
     restore(photo)
     expect(page.locator("#status")).to_contain_text("Backup opened")
+    expect(page.locator("#status")).to_be_focused()
     expect(page.locator("#who option")).to_have_count(count + 2)
     expect(page.locator("#cards img")).to_have_attribute("alt", "Illustration for a sample")
     expect(page.locator("#cards")).not_to_contain_text("Paper bridge")
@@ -487,6 +518,7 @@ def check(page, path, engine):
     page.press("#files summary", "Enter")
     upload(page, dict(record, samples=[{"date": "bad", "picture": "https://example.invalid/sample"}]))
     expect(page.locator("#status")).to_contain_text("No records changed")
+    expect(page.locator("#status")).to_be_focused()
     expect(page.locator("#cards article")).to_have_count(2)
     record["samples"][0]["title"] = '<img src="https://example.invalid" onerror="window.unwanted=true">'
     upload(page, record)

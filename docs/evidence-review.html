@@ -334,6 +334,11 @@ const status = text => {
   banner.scrollTop = 0;
   fitMessage();
 };
+function reportOpen(text) {
+  // The file picker can disappear. Read the result before Tab reaches the learner.
+  status(text);
+  banner.focus();
+}
 const formatDate = value => new Intl.DateTimeFormat('en-AU',{
   day:'numeric',month:'long',year:'numeric',timeZone:'UTC'
 }).format(new Date(value + 'T00:00:00Z'));
@@ -1238,7 +1243,7 @@ async function backupAction(opening) {
   if (!subtle || by('backupControls').disabled) return;
   if (dirty || loading) return status('Finish adding or clear the unfinished sample before using a backup.');
   const file = by('protectedFile').files[0];
-  if (opening && !file) return status('Choose an encrypted backup to reopen.');
+  if (opening && !file) return reportOpen('Choose an encrypted backup to reopen.');
   const secret = by('secret').value;
   const short = secret.trim().length < 14;
   if (short || (!opening && secret !== by('repeatSecret').value)) {
@@ -1263,9 +1268,10 @@ async function backupAction(opening) {
       const person = await recover(secret,file,token);
       if (token !== operation) return;
       if (dirty || loading) return clearAccess();
+      // The read has finished. Switching learners must not announce a cancellation.
+      by('backupControls').disabled = false;
       register(person);
-      status('Backup opened as a separate learner. Check the records and pictures. No print choices were restored.');
-      by('who').focus();
+      reportOpen('Backup opened as a separate learner. Check the records and pictures. No print choices were restored.');
     } else {
       const blob = await protect(secret,packRecords(include));
       if (token !== operation) return;
@@ -1274,13 +1280,13 @@ async function backupAction(opening) {
         ' Check your downloads and reopen a copy before closing.');
     }
   } catch {
-    if (token === operation) status(opening ?
-      'Could not open this backup. Check the file and passphrase. No records changed.' :
-      'Could not save this backup. Check the records, the 12-picture limit and the 16 MiB total limit.');
+    if (token !== operation) return;
+    if (opening) reportOpen('Could not open this backup. Check the file and passphrase. No records changed.');
+    else status('Could not save this backup. Check the records, the 12-picture limit and the 16 MiB total limit.');
   } finally {
     if (token === operation) {
       by('backupControls').disabled = false;
-      by(opening ? 'protectedFile' : 'secret').focus();
+      if (!opening) by('secret').focus();
     }
   }
 }
@@ -1351,9 +1357,10 @@ by('load').onchange = async () => {
     const data = readCopy(await file.text());
     if (token !== generation || revision !== edits) return;
     register(data);
-    status('Opened as a separate learner. Pictures and print choices are not in the file.');
+    reportOpen('Opened as a separate learner. Pictures and print choices are not in the file.');
   } catch {
-    if (token === generation) status('Could not open this working file. Check the format and 4 MiB limit. No records changed.');
+    if (token === generation && revision === edits)
+      reportOpen('Could not open this working file. Check the format and 4 MiB limit. No records changed.');
   }
 };
 by('example').onclick = () => {
