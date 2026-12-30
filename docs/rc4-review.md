@@ -1,6 +1,8 @@
-# RC4 review copy
+# RC4 engineering review and private review folder
 
-**Internal review with fictional records only.** [RC3](release-candidate.md) is still the published preview. Use the [RC4 tracker](https://github.com/nissifield/flask-and-lamp/issues/213) for the review decision. No release, recruitment or wider distribution has been approved.
+**RC4 source published for engineering review only.** [Family Preview RC4](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc4) identifies commit `7317d721c46eb48ece62b2cc8c5dc0743d2f435a`. Use [the public download instructions](release-candidate.md#review-an-exact-revision) for that release. [The decision in #213](https://github.com/nissifield/flask-and-lamp/issues/213) covers the source, inventory and its checksum. Use fictional records. Independent approvals and family trials remain separate.
+
+The steps below describe the **private review folder** prepared for reviewers. The public source archives do not include `REVIEW.txt` or the reviewer's four-file package.
 
 ## Try the reviewed copy
 
@@ -13,7 +15,7 @@ For the full trial, the [classroom](first-run.md) and [planner](parent-planner.m
 
 ## Prepare and verify a review folder
 
-Use Python 3.10+ and Git in a trusted Linux checkout of the revision under review. Obtain the 40-character commit ID independently from [the PR](https://github.com/nissifield/flask-and-lamp/pull/206). Check the authors, tracked files and change list first. The helper packages **every committed file**. It cannot tell if someone committed personal information.
+Use Python 3.10+ and Git in a trusted Linux checkout. The original [RC4 pull request](https://github.com/nissifield/flask-and-lamp/pull/206) records the review history. Match the exact commit to the release or review record. Check the authors, tracked files and change list first. The helper packages **every committed file**. It cannot tell if someone committed personal information.
 
 Set `REVISION` to the reviewed commit. Confirm that `git rev-parse HEAD` matches and `git status --short` is empty. Run these commands from the project root.
 

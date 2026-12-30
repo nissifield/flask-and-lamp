@@ -1,6 +1,6 @@
 # A week of home education in Australia
 
-**Use the kit from this development copy.** The draft and Word tools below depend on its files. For the published preview, [follow the RC3 guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/australian-home-education.md).
+**Use the kit from this source folder.** The draft and Word tools below depend on its files. For earlier versions, [match your download to the guide that came with it](release-candidate.md).
 
 1. Download the [Australian offline kit](../materials/pilot/australia.zip). Extract the whole folder and open `docs/australia.html` in a browser with JavaScript enabled. You can work offline. Official links need internet.
 2. Choose a location and use fictional details. The sample activities demonstrate the tools. For Victoria, choose the plan or review. For another state or territory, open [the local worksheet](state-review.html).

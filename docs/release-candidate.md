@@ -1,12 +1,21 @@
-# Family preview RC3 review
+# Choose the right Flask and Lamp preview
 
-**Published prerelease for engineering review with fictional records only.** Use the [RC3 source folder](https://github.com/nissifield/flask-and-lamp/tree/family-preview-rc3) for the steps below. The [development review](handoff.md) covers later changes. There is no signed release, migration recommendation or permission to recruit families. See the [RC3 release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc3) for the exact revision and test results. [Issue #32](https://github.com/nissifield/flask-and-lamp/issues/32) retains the earlier review history.
+Use fictional records and a separate Linux account or test computer. A new folder alone can still open an existing planner. Follow the guides inside the version you downloaded.
+
+| Which files do I have? | Where to start |
+| --- | --- |
+| **This RC5 source checkout** | [Try Office files](workspace.md#try-the-rc5-office-preview) in the desktop planner. Keep each file separately. Track [RC5 checks](https://github.com/nissifield/flask-and-lamp/issues/225) and [RC6 setup work](https://github.com/nissifield/flask-and-lamp/issues/226). |
+| **[Family Preview RC4](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc4)** | Public source for engineering review. The release notes supersede older RC3 links and private-review wording in that snapshot. Follow [the RC4 release decision](https://github.com/nissifield/flask-and-lamp/issues/213) and [pinned setup guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc4/docs/ubuntu-setup.md). |
+| **[RC3 archive](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc3)** | The [standalone family demo and videos](demo/README.md) show earlier screens. Use the [original RC3 review](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/release-candidate.md) and [release history](https://github.com/nissifield/flask-and-lamp/issues/32) for that version. |
+| **[RC2 archive](https://github.com/nissifield/flask-and-lamp/tree/family-preview-rc2)** | Follow the [earlier terminal setup](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/first-run.md) or [family guides preserved with RC3](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/guides/README.md). |
 
 ## Start with a lesson
 
-Extract the full RC3 source ZIP and open [the educator demo](educator-demo.html). The [meeting guide](educator-demo.md) covers the lesson file, printing, Australian planning and a Philippine school portfolio. Use invented details. The smaller Australian kit has its own starting page and does not contain the educator demo.
+For this checkout, use the folder you already have. On GitHub, choose **Code → Download ZIP** on the selected branch or tag. On a release page choose **Source code (zip)**. Extract the entire folder before opening `docs/start-here.html` in a browser.
 
-[Watch the paper bridge videos](demo/paper-bridge.md). The classroom, planner and worksheets are separate. The filmed device controls are simulations. No live router or phone is needed.
+For an educator meeting, open `docs/educator-demo.html` in the same folder. The [walkthrough](educator-demo.md) covers printing, Australian planning and a Philippine school portfolio. The smaller Australian kit starts at `docs/australia.html` and omits the educator demo. The earlier [paper bridge videos](demo/paper-bridge.md) use simulated device controls.
+
+The [planner](parent-planner.md#open-a-private-session) can run from an extracted source folder. The classroom starts separately. For setup and recovery use a trusted Git checkout. A source ZIP lacks the revision information required for guided recovery.
 
 ## What to compare
 
@@ -20,15 +29,19 @@ Extract the full RC3 source ZIP and open [the educator demo](educator-demo.html)
 
 ## Review an exact revision
 
-Use an unused folder and an isolated machine. Copy the full source revision from the RC3 release notes. These steps check the committed files without starting services. The checks below use Python 3.10+, Git, GnuPG, OpenSSL and Poppler tools. On Ubuntu, add `poppler-utils` to the [prerequisite packages](ubuntu-setup.md#install-the-missing-tools).
+For **this RC5 checkout**, use the [Ubuntu guide](ubuntu-setup.md#get-the-project-folder) and the exact commit under review. Compare `git rev-parse HEAD` with that commit. Follow [the test handoff](handoff.md) for this revision. Keep the results separate from earlier releases.
+
+For **RC4 only**, the [published source](https://github.com/nissifield/flask-and-lamp/tree/family-preview-rc4) is commit `7317d721c46eb48ece62b2cc8c5dc0743d2f435a`. The optional `SHA256SUMS` checks the attached `inventory.json` only. Download both into a separate empty folder and run `sha256sum -c SHA256SUMS` there. GitHub creates its own source archives. The [private reviewer folder](rc4-review.md) has different files.
+
+To reproduce the RC4 source checks, start in an unused location on an isolated machine. You need Python 3.10+, Git, GnuPG, OpenSSL and Poppler tools. On Ubuntu add `poppler-utils` to the [prerequisite packages](ubuntu-setup.md#install-the-missing-tools).
 
 ```sh
-git clone --single-branch --branch family-preview-rc3 https://github.com/nissifield/flask-and-lamp.git lamp-rc3
-cd lamp-rc3
+git clone --single-branch --branch family-preview-rc4 https://github.com/nissifield/flask-and-lamp.git lamp-rc4
+cd lamp-rc4
 git rev-parse HEAD
 ```
 
-Stop if the displayed revision differs from the review record. With the matching revision, run the following checks. Compare the inventory with the review copy for the same revision.
+A detached HEAD notice is expected. Stop if the displayed commit differs from the one above. Run these checks inside the matching RC4 folder.
 
 ```sh
 git status --short
@@ -39,7 +52,7 @@ python3 -B tests/start.py
 python3 -B tests/preflight.py
 ```
 
-Expect a clean checkout, 51 PDFs, two kits and the two app manifests. The Australian folder has 20 entries and the bridge kit has 14. In both, open CREDITS.html and check the two local licence links. The app checks use unsigned builds with disposable inputs. Repeated builds must use the same inputs, tools and public test certificates for a meaningful comparison.
+For RC4, expect a clean checkout, 51 PDFs, two kits and the two app manifests. The Australian folder has 20 entries and the bridge kit has 14. In both, open CREDITS.html and check the two local licence links. The app checks use unsigned builds with disposable inputs. Repeated builds must use the same inputs, tools and public test certificates for a meaningful comparison.
 
 ## Stop before changing a household
 

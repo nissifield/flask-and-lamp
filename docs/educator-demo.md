@@ -1,6 +1,6 @@
 # Show one lesson to an educator
 
-**Development preview.** [Using RC3? Open the matching walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/educator-demo.md).
+Use the walkthrough from the same [source folder](release-candidate.md#start-with-a-lesson) as the demonstration. For the earlier standalone RC3 download, use the [archived walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/educator-demo.md).
 
 [Open the offline demonstration](educator-demo.html) in a desktop browser. In a ZIP, extract the whole folder first. Use invented records and keep the browser window private. No installation, classroom account or internet connection is needed for the demonstration. Following an official link needs internet.
 

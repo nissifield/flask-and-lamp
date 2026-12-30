@@ -1,12 +1,14 @@
 # Can a paper bridge hold six pencils?
 
+**RC3 archive.** These recordings show earlier demonstration screens.
+
 [Full video · 90 seconds](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/paper-bridge.mp4) · [English captions](paper-bridge-en.vtt) · [Vertical short · 32 seconds](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/paper-bridge-short.mp4) · [Short captions](paper-bridge-short-en.vtt)
 
 ## What you see
 
 A paper bridge spans two books. A parent moves a lesson to Wednesday, finds a printable guide and tries a Good Samaritan quiz. A local simulation compares two learners’ internet rules and shows a request for more time. The flat sheet holds two pencils and the folded one holds five. A parent selects evidence for a Victorian review and a Philippine school portfolio. The final screen invites educators to contribute and links to the [project](https://github.com/nissifield/flask-and-lamp).
 
-To follow the example, extract the [full RC3 source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc3.zip) and open `docs/educator-demo.html` in a browser. Use fictional records. Confirm document requirements with your authority or school.
+To try the lesson in this version, open `docs/educator-demo.html` from the [full source folder](../release-candidate.md#start-with-a-lesson). Use fictional records. Confirm document requirements with your authority or school.
 
 The video combines separate tools. The searchable print shelf, practice quiz, control simulator and side-by-side My Lamp screens use a local presentation setup. Try these screens in the [interactive family demo](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/family-demo.zip). They are separate from the RC3 source ZIP. The short focuses on the experiment and the educator invitation.
 

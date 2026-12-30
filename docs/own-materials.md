@@ -14,9 +14,9 @@ Print the [blank family week](../materials/planning/family-week.pdf). Write down
 
 ## Start with an empty week
 
-The weekly planner and lesson importer are in [Family Preview RC3](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc3) and this development preview. You can try the planner without a classroom.
+You can try the weekly planner and lesson importer without a classroom.
 
-1. Use a separate test computer or Linux account. A different folder alone can still open existing plans. For RC3, extract the [whole ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc3.zip).
+1. Use a separate test computer or Linux account. A different folder alone can still open existing plans. Start with the [whole source folder](release-candidate.md#start-with-a-lesson).
 2. With Python 3.10 or newer, run `python3 parent/dashboard.py` from the project folder. Keep the terminal open. Open the private link within five minutes.
 3. Under **Household**, enter a made-up profile name and choose **Add profile**. Open **Plan my week → Set dates and choose a starting plan**.
 4. Set the dates, choose **Empty week**, then **Preview week**. **Save this week** replaces the working week for the whole household. Back up any plan you want to keep first.
@@ -34,7 +34,7 @@ Use **Provider library** in the private planner. The importer accepts compatible
 4. Expand the pack and lesson under **Saved packs**. For a printable edition, choose **Print learner sheet** in a browser or **Plan this lesson**. Check the learner, title, reference and day before **Add to week**.
 5. Check the week, then **Sign out**. Everyone with access to the planner can see saved packs.
 
-**Changing learners.** In RC2, changing **For whom?** clears the activity title and reference. Copy both first. In RC3 and this checkout, an unchanged pack title and reference stay together when you switch learners. Editing either field before switching clears both on the switch.
+**Changing learners.** An unchanged pack title and reference stay together when you switch learners. Editing either field before switching clears both on the switch. In RC2, copy the title and reference first because switching clears both.
 
 **Replacing a pack.** Keep the original file for earlier reprints. The library stores one edition per ID, up to 12 packs or units and 256 KiB in total. Use **Undo last library change** in the same session if needed.
 

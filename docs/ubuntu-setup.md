@@ -7,7 +7,7 @@ Use this checklist once, **before creating a classroom**. If a classroom may alr
 Choose one path and keep its instructions with that version.
 
 - **Paper or offline example.** Open the [materials](../materials/README.md) or extract a source ZIP. Activity kits omit the installer. An ordinary source ZIP lacks the revision information needed for guided recovery.
-- **Published Family Preview RC3.** Use the [RC3 setup checklist](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/ubuntu-setup.md) with that tag. The guided certificate download in this checkout came later.
+- **Published preview.** Follow the setup checklist for the exact tag, such as [RC4](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc4/docs/ubuntu-setup.md) or [RC3](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/ubuntu-setup.md). RC3 predates the guided certificate download.
 - **Earlier Family Preview RC2.** Use the [RC2 setup checklist](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/ubuntu-setup.md). Its terminal menu predates this branch’s browser wizard.
 - **This development preview.** Follow the steps below with a trusted Git checkout. Keep its exact revision for recovery. You can download the public repository without a GitHub account.
 - **Private USB trial.** Prepare the tools below, then [check the portable kit](portable-kit.md#helper--check-the-copy-before-anyone-opens-it). Skip the Git download. Only a new blank classroom is offered.
