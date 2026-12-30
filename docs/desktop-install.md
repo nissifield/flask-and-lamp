@@ -4,7 +4,7 @@
 
 ## Choose one download
 
-Start at [GitHub Releases](https://github.com/nissifield/flask-and-lamp/releases). Open RC9.1 and expand **Assets**. Only choose an edition if the exact file is attached. The **Source code** links are for developers.
+Open [the RC9.1 release](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.1) and expand **Assets**. Only choose an edition if the exact file is attached. The **Source code** links are for developers.
 
 | Edition | File | When to choose it |
 | --- | --- | --- |
@@ -16,20 +16,22 @@ Use **Ubuntu Desktop 24.04 LTS on an x86-64 PC** with Firefox and permission to 
 ## Install and open
 
 1. Follow the verification instructions for the release before opening a package. If the file or verification result differs, stop and ask a trusted helper.
-2. In **Files**, open the downloaded `.deb` with your software installer. Review the requested changes and choose **Install**. Use Ubuntu’s own approval prompt. Never send anyone your password.
+2. In **Files**, open the downloaded `.deb` with **App Center**. If needed, right-click it and choose **Open With**. Review the requested changes and choose **Install**. Use Ubuntu’s own approval prompt. Never send anyone your password.
 3. **Offline edition only** — open **Set up Flask and Lamp offline** in Applications. Choose **Install offline** and approve the system prompt. Keep the window open until it finishes.
 4. In Applications, open **Flask and Lamp**. Check the space and connection details, then choose **Install and open**. Use your ordinary desktop account. No phone, router change or cloud sign-in is needed.
+
+If only the online edition is available, stay connected until the example opens once. Then disconnect and try the local lesson below. Missing images need internet again.
 
 If installation stops, check space and close other software installers. Reopen the same edition and retry. If Ubuntu cannot open the package or requests a missing dependency when offline, record the step and stop. Do not delete existing files or bypass certificate warnings.
 
 ## Try a lesson
 
-Choose **Try a fictional example**. Share only the Firefox window. Pause sharing before choosing a username and **Show for 30 seconds** in the launcher. Press **Escape** there to hide it.
+Choose **Try a fictional example**. Expect a separate temporary Firefox window. Your usual Firefox profile stays separate. If Ubuntu’s packaged Firefox cannot open a tab, report which tab failed. Keep browser protections enabled. Share only the Firefox window. Pause sharing before choosing a username and **Show for 30 seconds** in the launcher. Press **Escape** there to hide it.
 
 1. In Firefox choose **Open classroom**. Sign in as **learner**, open **The Good Samaritan** and finish the activity. Return to class and submit **Who is my neighbor?**
 2. Sign out. Sign in as **parent** and check the score in the Family class. The submitted result stays saved.
 3. In the planner tab, save a fictional goal. Classroom results do not automatically enter the planner.
-4. Sign out, close the example Firefox windows and choose **Stop example**. Remove the USB drive if used. Restart the computer and open **Flask and Lamp** again. Choose **Reopen fictional example**. Look for the score and saved goal.
+4. Sign out, close the example Firefox windows and choose **Stop example**. Remove the USB drive safely if used. Restart the computer and open **Flask and Lamp** again. Choose **Reopen fictional example**. Look for the score and saved goal.
 
 ## Try a blank classroom
 
