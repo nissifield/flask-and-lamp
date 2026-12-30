@@ -58,7 +58,7 @@ def submit_quiz(page, score):
     expect(page.locator("body")).to_contain_text(f"Score: {score}%")
 
 
-def browser_test(accounts, coach=False, *, base=BASE, env=None, score=100, revisit=False):
+def browser_test(accounts, coach=False, *, base=BASE, env=None, score=100, revisit=False, books=True):
     origin = urlsplit(base)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(env=env)
@@ -102,30 +102,31 @@ def browser_test(accounts, coach=False, *, base=BASE, env=None, score=100, revis
                 page.wait_for_load_state("networkidle")
                 page.goto(lesson)
                 expect(activity_link).to_contain_text("Completed")
-            page.get_by_text("Zenande’s helping hands", exact=True).last.click()
-            reader = page.locator("#pdf-container")
-            if revisit:
-                # A saved reading position can be beyond the first two pages.
-                # Wait for the virtual reader to resume before returning to the start.
-                expect(reader.locator("canvas:visible").first).to_be_visible(timeout=15000)
+            if books:
+                page.get_by_text("Zenande’s helping hands", exact=True).last.click()
+                reader = page.locator("#pdf-container")
+                if revisit:
+                    # A saved reading position can be beyond the first two pages.
+                    # Wait for the virtual reader to resume before returning to the start.
+                    expect(reader.locator("canvas:visible").first).to_be_visible(timeout=15000)
+                    page.wait_for_load_state("networkidle")
+                    reader.evaluate("element => element.scrollTo(0, 0)")
+                expect(page.locator("body")).to_contain_text("Sibusiso Khumalo", timeout=15000)
+                for number in (1, 2):
+                    canvas = reader.locator(f"#pdf-page-{number} canvas")
+                    expect(canvas).to_be_visible(timeout=15000)
+                    expect(canvas).to_be_in_viewport(timeout=15000)
+                if not revisit:
+                    # Leave the fictional learner halfway through this 18-page book.
+                    # Scale varies with the reader. Wait for layout before scrolling.
+                    page.wait_for_load_state("networkidle")
+                    reader.evaluate("el => el.scrollTo(0, (el.scrollHeight - el.clientHeight) / 2)")
+                    middle = reader.locator("#pdf-page-9 canvas")
+                    expect(middle).to_be_visible(timeout=15000)
+                    expect(middle).to_be_in_viewport(timeout=15000)
+                # The virtual scroller debounces the final page update by 300 ms.
+                page.wait_for_timeout(1000)
                 page.wait_for_load_state("networkidle")
-                reader.evaluate("element => element.scrollTo(0, 0)")
-            expect(page.locator("body")).to_contain_text("Sibusiso Khumalo", timeout=15000)
-            for number in (1, 2):
-                canvas = reader.locator(f"#pdf-page-{number} canvas")
-                expect(canvas).to_be_visible(timeout=15000)
-                expect(canvas).to_be_in_viewport(timeout=15000)
-            if not revisit:
-                # Leave the fictional learner halfway through this 18-page book.
-                # Scale varies with the reader. Wait for layout before scrolling.
-                page.wait_for_load_state("networkidle")
-                reader.evaluate("el => el.scrollTo(0, (el.scrollHeight - el.clientHeight) / 2)")
-                middle = reader.locator("#pdf-page-9 canvas")
-                expect(middle).to_be_visible(timeout=15000)
-                expect(middle).to_be_in_viewport(timeout=15000)
-            # The virtual scroller debounces the final page update by 300 ms.
-            page.wait_for_timeout(1000)
-            page.wait_for_load_state("networkidle")
             page.goto(home)
             if not revisit:
                 submit_quiz(page, score)

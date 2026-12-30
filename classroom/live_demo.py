@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import socket
 import shutil
 import stat
 import subprocess
@@ -74,14 +75,31 @@ def exclusive(folder):
         yield
 
 
+def check_ports():
+    for port in (8080, 8081):
+        with socket.socket() as test:
+            test.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                test.bind((HOST, port))
+                test.listen(1)
+            except OSError:
+                raise ValueError(f"Presentation port {port} is busy. Close the earlier demo and try again.") from None
+
+
 def inspect_pair(data):
     """Refuse replacement containers, different images and changed bindings before start or stop."""
     items = json.loads(pod("inspect", "--type", "container", data["class"], data["web"]))
+    require(len(items) == 2, "Missing presentation services.")
+    network, = json.loads(pod("network", "inspect", data["name"]))
+    require(network.get("internal") is True and network["labels"].get(LABEL) == data["name"],
+            "The demonstration network has changed. Check with the owner.")
     states = []
     for obj, key, service in zip(items, ("class", "web"), ("kolibri", "portal"), strict=True):
         expected = {f"{p}/tcp": [{"HostIp": HOST, "HostPort": str(p)}] for p in (8080, 8081)}
         ports = obj["HostConfig"]["PortBindings"] or {}
-        require(obj["Id"] == data[key] and obj["Image"] == data["images"][service]
+        mount, suffix = ("/kolibri", "-records") if key == "class" else ("/data", "-tls")
+        volumes = [m.get("Name") for m in obj["Mounts"] if m["Destination"] == mount]
+        require(volumes == [data["name"] + suffix] and obj["Id"] == data[key] and obj["Image"] == data["images"][service]
                 and obj["Config"]["Labels"].get(LABEL) == data["name"]
                 and ports == (expected if key == "web" else {}),
                 "The saved classroom has changed. Leave it stopped and check with the owner.")
@@ -148,22 +166,29 @@ def start(progress=print, folder=DATA):
         manifest = portable.verify(quiet=True)
         images = {k: v["id"] for k, v in manifest["images"].items()}
         state = folder / "session.json"
-        if state.exists():
-            data = private(state)
+        pending = folder / "pending.json"
+        if state.exists() or pending.exists():
+            initial = not state.exists()
+            data = private(pending if initial else state)
+            require("web" in data and "class" in data, "The first setup stopped. Keep the files and see docs/live-demo.md.")
             require(data["folder"] == str(ROOT) and data["images"] == images,
                     "Open the original presentation folder. This one is different.")
             states = inspect_pair(data)
-            require((folder / "classroom.crt").is_file() and set(private(folder / "accounts.json")) == set(ROLES),
+            require((initial or (folder / "classroom.crt").is_file()) and set(private(folder / "accounts.json")) == set(ROLES),
                     "Keep the original sign-in files and classroom certificate together.")
             progress("Reopening your saved presentation and checking HTTPS…")
             if all(s in ("exited", "stopped") for s in states):
+                check_ports()
                 pod("start", data["class"], data["web"])
             else:
                 require(states == ["running", "running"], "Only part of the classroom is running. Check with the owner.")
-            verify_ready(data, folder)
+            verify_ready(data, folder, first=initial)
+            if initial:
+                pending.rename(state)
             return data
         require(not any(x.name != "lock" for x in folder.iterdir()),
                 "Unfinished setup found. Keep the files and check docs/live-demo.md.")
+        check_ports()
         require(shutil.disk_usage(folder).free >= 2**31, "Free at least 2 GiB for the presentation.")
         progress("Checking the two classroom images…")
         for service, identity in images.items():
@@ -184,7 +209,7 @@ def start(progress=print, folder=DATA):
         save(folder / "pending.json", data)
         inspect_pair(data)
         verify_ready(data, folder, first=True)
-        (folder / "pending.json").rename(state)
+        pending.rename(state)
         return data
 
 
