@@ -90,7 +90,30 @@ class Recovery(unittest.TestCase):
             self.assertIn("No changes applied", report)
         self.assertFalse(list(self.home.iterdir()))
 
+    def test_unconfirmed_accounts_are_not_registered(self):
+        with (patch.object(actions.start, "check_classroom", return_value="LAMP_PARTIAL"),
+              patch.object(actions.family, "remember_restored") as remember,
+              patch.object(actions.family, "stop") as stop):
+            with self.assertRaises(actions.Notice):
+                actions.finish_restore()
+            remember.assert_not_called()
+            stop.assert_not_called()
+
+    def test_blank_stop_failure_warns_parent(self):
+        with (patch.object(actions.start, "check_classroom", return_value="LAMP_EMPTY"),
+              patch.object(actions.family, "remember_restored"),
+              patch.object(actions.family, "stop", side_effect=OSError("private detail"))):
+            with self.assertRaisesRegex(actions.Notice, "Stop classroom") as raised:
+                actions.finish_restore()
+            self.assertNotIn("private detail", str(raised.exception))
+
     def test_family_backup(self):
+        self.round_trip("LAMP_READY")
+
+    def test_restore_before_first_administrator(self):
+        self.round_trip("LAMP_EMPTY")
+
+    def round_trip(self, classroom):
         actions.portable.local_store()
         self.assertFalse(actions.preflight.custom_config())
         keydrive = tempfile.TemporaryDirectory(dir="/dev/shm")
@@ -157,7 +180,8 @@ class Recovery(unittest.TestCase):
                   patch.object(actions.certificate, "run", no_services),
                   patch.object(actions.preflight, "main", return_value=0),
                   patch.object(actions.portable, "load"),
-                  patch.object(actions.start, "check_classroom", return_value="LAMP_READY"),
+                  patch.object(actions.start, "check_classroom", return_value=classroom) as check,
+                  patch.object(actions.family, "stop") as stop,
                   patch.object(actions.family, "remember_restored") as remember):
                 self.assertIn("Three encrypted", run("backup", self.home, keys, phrase))
                 folder, = self.home.glob("Family backup *")
@@ -181,10 +205,21 @@ class Recovery(unittest.TestCase):
                 with self.assertRaises(actions.Notice):
                     run("restore", folder, key)
                 remember.assert_not_called()
+                check.assert_not_called()
+                stop.assert_not_called()
                 os.environ["HOME"] = str(self.home / "replacement")
                 state.return_value = "missing"
-                self.assertIn("Restored", run("restore", folder, key))
-                remember.assert_called_once()
+                report = run("restore", folder, key)
+                self.assertIn("Restored", report)
+                check.assert_called_once_with(True)
+                remember.assert_called_once_with()
+                if classroom == "LAMP_EMPTY":
+                    stop.assert_called_once_with(locked=True)
+                    self.assertIn("Reopen classroom in private", report)
+                    self.assertIn("first administrator", report)
+                else:
+                    stop.assert_not_called()
+                    self.assertIn("quiz mark", report)
                 restored = actions.certificate.default_output()
                 self.assertEqual(restored.read_bytes(), issuer)
                 self.assertEqual((restored.parent / "parent/plan.json").read_bytes(), original)
