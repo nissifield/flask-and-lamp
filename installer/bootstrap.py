@@ -22,6 +22,9 @@ sys.path.insert(0, str(APP))
 import portable
 from portable import require
 
+TITLE = "Flask and Lamp RC9.2"
+# Keep the same per-account revision lock and guard as RC9.1 and RC9.1.1.
+# Both launchers must see the other's revision before accessing shared data.
 BASE = Path.home() / ".local/opt/flask-and-lamp"
 GIB = 1024 ** 3
 
@@ -116,8 +119,15 @@ def check_base(base, root):
                     and not info.st_mode & 0o022, "Check your private application folders.")
     if base.is_dir():
         other = any(re.fullmatch("[0-9a-f]{40}", p.name) and p != root.parent for p in base.iterdir())
-        require(not other or root.exists(), "An earlier version is installed. Keep its files and use the "
-                "original package to open it. Check your backups before changing versions.")
+        require(not other, "An earlier version is installed. Open the original Flask and Lamp in Applications "
+                "to return to it. Keep its files. Try RC9.2 on another computer or a separate desktop account.")
+    if not os.path.lexists(root):
+        # An older kit may have been removed while leaving personal records.
+        share = base.parent.parent / "share"
+        for name in ("flask-and-lamp", "flask-and-lamp-example", "flask-and-lamp-rc9"):
+            require(not os.path.lexists(share / name),
+                    "Existing classroom files found. Keep them and use the original installation. "
+                    "Try RC9.2 on another computer or a separate desktop account.")
 
 
 @contextmanager
@@ -190,9 +200,6 @@ def preflight(config):
         route = (f"Internet is needed to download missing classroom images from their publishers. "
                  f"Image archives are about {config['image_bytes'] / 2**20:.0f} MiB. Download size varies.")
     notes = []
-    if any((Path.home() / ".local/share" / name).exists() for name in
-           ("flask-and-lamp", "flask-and-lamp-rc9")):
-        notes.append("Existing local files detected. Check the returning classroom before starting a new one.")
     for port in (8080, 8081):
         with socket.socket() as probe:
             try:
@@ -219,13 +226,13 @@ def main():
     gi.require_version("Gtk", "3.0")
     from gi.repository import Atk, Gtk, GLib
 
-    window = Gtk.Window(title="Flask and Lamp")
+    window = Gtk.Window(title=TITLE)
     monitor = window.get_display().get_primary_monitor() or window.get_display().get_monitor(0)
     bounds = monitor.get_workarea()
     window.set_default_size(min(500, bounds.width - 32), min(460, max(240, bounds.height - 90)))
     pane = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18, margin=24)
     window.add(pane)
-    pane.add(Gtk.Label(label="<big><b>Flask and Lamp</b></big>", use_markup=True, xalign=0))
+    pane.add(Gtk.Label(label=f"<big><b>{TITLE}</b></big>", use_markup=True, xalign=0))
     label = Gtk.Label(label="Checking this computer…", wrap=True, max_width_chars=54, xalign=0)
     # At high desktop zoom the full message may be taller than the display.
     # Scroll the message alone so both decisions stay visible and reachable.

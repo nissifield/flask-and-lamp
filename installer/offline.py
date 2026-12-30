@@ -6,8 +6,9 @@ import shutil
 import subprocess
 import sys
 
-ROOT = Path("/usr/lib/flask-and-lamp-offline")
-APP = Path("/usr/lib/flask-and-lamp/bootstrap.py")
+PACKAGE = "flask-and-lamp-rc92"
+ROOT = Path(f"/usr/lib/{PACKAGE}-offline")
+APP = Path("/usr/lib") / PACKAGE / "bootstrap.py"
 SOURCES = ROOT / "offline.list"
 
 
@@ -18,7 +19,7 @@ def install():
     os.chdir("/")
     env = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "HOME": "/root",
            "LANG": "C.UTF-8", "DEBIAN_FRONTEND": "noninteractive"}
-    lists = Path("/var/lib/flask-and-lamp-offline/lists")
+    lists = Path(f"/var/lib/{PACKAGE}-offline/lists")
     lists.mkdir(parents=True, exist_ok=True)
     apt = ["/usr/bin/apt-get", "-o", f"Dir::Etc::sourcelist={SOURCES}",
            "-o", "Dir::Etc::sourceparts=-", "-o", f"Dir::State::lists={lists}/",
@@ -27,7 +28,7 @@ def install():
            "-o", "Acquire::AllowDowngradeToInsecureRepositories=false",
            "-o", "DPkg::Lock::Timeout=30"]
     for action in (["update", "--error-on=any"], ["install", "-y", "--no-remove",
-                                                "--no-install-recommends", "flask-and-lamp"]):
+                                                "--no-install-recommends", PACKAGE]):
         if subprocess.run(apt + action, env=env, stdin=subprocess.DEVNULL).returncode:
             return 1
     return 0
@@ -38,11 +39,11 @@ def main():
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk, GLib
 
-    win = Gtk.Window(title="Flask and Lamp · Offline setup")
+    win = Gtk.Window(title="Flask and Lamp RC9.2 · Offline setup")
     win.set_border_width(28)
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
     win.add(box)
-    box.pack_start(Gtk.Label(label="Set up Flask and Lamp on this computer", xalign=0), False, False, 0)
+    box.pack_start(Gtk.Label(label="Set up Flask and Lamp RC9.2 on this computer", xalign=0), False, False, 0)
     status = Gtk.Label(xalign=0, selectable=True, wrap=True, max_width_chars=52)
     status.set_text("Install the classroom and its required software from this kit. "
                     "This needs computer administrator approval. The classroom runs under your own account. "
@@ -61,8 +62,8 @@ def main():
         except GLib.Error:
             ok = False
         if ok and APP.is_file():
-            status.set_text("Ready. Open Flask and Lamp from your applications after a restart.")
-            action.set_label("_Open Flask and Lamp")
+            status.set_text("Ready. Open Flask and Lamp RC9.2 from your applications after a restart.")
+            action.set_label("_Open Flask and Lamp RC9.2")
         else:
             status.set_text("Installation stopped. Check that you approved the request and that no other "
                             "software installer is running. Retry or ask a helper to check the kit and available space. "
@@ -71,12 +72,12 @@ def main():
 
     def start(button):
         nonlocal running
-        if APP.exists() and button.get_label() == "_Open Flask and Lamp":
+        if APP.exists() and button.get_label() == "_Open Flask and Lamp RC9.2":
             os.execl("/usr/bin/python3", "python3", "-I", "-B", str(APP))
         if APP.exists():
-            status.set_text("Flask and Lamp is already installed. Open it to check your existing classroom "
+            status.set_text("Flask and Lamp RC9.2 is already installed. Open it to check your existing classroom "
                             "and backups before any update. Setup has made no changes.")
-            action.set_label("_Open Flask and Lamp")
+            action.set_label("_Open Flask and Lamp RC9.2")
             return
         if shutil.disk_usage("/usr").free < 2**30 or shutil.disk_usage(Path.home()).free < 3 * 2**30:
             status.set_text("Free at least 1 GiB on the system drive and 3 GiB in your home folder, then retry.")

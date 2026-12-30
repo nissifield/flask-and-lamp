@@ -9,7 +9,9 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
-BASE = "/usr/lib/flask-and-lamp-offline"
+from offline import PACKAGE, ROOT
+
+BASE = str(ROOT)
 APT = "deb [signed-by=" + BASE + "/archive.gpg] file:" + BASE + "/repo ./\n"
 IMAGE = "docker.io/library/ubuntu:24.04"
 
@@ -54,7 +56,7 @@ def repository(work, deb, runtime, fingerprint):
                 or dest.exists() or path.is_symlink() or not path.is_file()):
             raise ValueError("Unexpected or duplicate dependency.")
         shutil.copyfile(path, dest)
-    shutil.copyfile(deb, repo / "flask-and-lamp.deb")
+    shutil.copyfile(deb, repo / f"{PACKAGE}.deb")
     control = dpkg(work, f"""cd app{BASE}/repo
 for f in *.deb; do
     test "$(dpkg-deb -f "$f" Package).deb" = "$f"
@@ -67,11 +69,11 @@ for f in *.deb; do
 done""")
     packages = repo / "Packages"
     write(packages, control)
-    version = dpkg(work, f"dpkg-deb -f app{BASE}/repo/flask-and-lamp.deb Version").strip()
+    version = dpkg(work, f"dpkg-deb -f app{BASE}/repo/{PACKAGE}.deb Version").strip()
     if not re.fullmatch("[0-9][0-9a-z.+~-]{0,60}", version):
         raise ValueError("Unexpected application version.")
     write(repo / "Release", f"""Origin: Flask and Lamp
-Label: Flask and Lamp offline
+Label: Flask and Lamp RC9.2 offline
 Date: {formatdate(usegmt=True)}
 Architectures: amd64 all
 SHA256:
@@ -93,9 +95,9 @@ def build(application, runtime, output, signer):
         work = Path(stage)
         version = repository(work, application, runtime, signer)
         tree = work / "app"
-        write(tree / "usr/share/applications/flask-and-lamp-offline.desktop", f"""[Desktop Entry]
+        write(tree / f"usr/share/applications/{PACKAGE}-offline.desktop", f"""[Desktop Entry]
 Type=Application
-Name=Set up Flask and Lamp offline
+Name=Set up Flask and Lamp RC9.2 offline
 Comment=Install the classroom from the local kit
 Exec={BASE}/offline.py
 Icon=applications-education
@@ -103,10 +105,10 @@ Terminal=false
 Categories=Education;
 """)
         for name in ("LICENSE", "LICENSES/CC-BY-SA-4.0.txt"):
-            write(tree / "usr/share/doc/flask-and-lamp-offline" / Path(name).name,
+            write(tree / f"usr/share/doc/{PACKAGE}-offline" / Path(name).name,
                   (Path(__file__).resolve().parents[1] / name).read_bytes())
         size = sum((f.stat().st_size + 1023) // 1024 for f in tree.rglob("*") if f.is_file())
-        write(tree / "DEBIAN/control", f"""Package: flask-and-lamp-offline
+        write(tree / "DEBIAN/control", f"""Package: {PACKAGE}-offline
 Version: {version}
 Architecture: amd64
 Section: education
@@ -114,8 +116,8 @@ Priority: optional
 Maintainer: Flask and Lamp <noreply@github.com>
 Installed-Size: {size}
 Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-3.0, pkexec, gpgv
-Description: Local offline software collection for Flask and Lamp
- Open Set up Flask and Lamp offline in Applications to install the classroom
+Description: Local offline software collection for Flask and Lamp RC9.2
+ Open Set up Flask and Lamp RC9.2 offline in Applications to install the classroom
  without downloading the software again. Requires Ubuntu Desktop 24.04 with Firefox.
 """)
         for f in (tree, *tree.rglob("*")):

@@ -18,6 +18,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "installer"))
+import offline
 import ubuntu
 from ubuntu import bootstrap, portable
 
@@ -54,7 +55,7 @@ class DesktopPackage(unittest.TestCase):
         self.base = self.home / ".local/opt/flask-and-lamp"
         self.zip = self.home / "classroom.zip"
         kit(self.zip)
-        self.config = ubuntu.metadata(self.zip, None, "0.9.1~rc1-1")
+        self.config = ubuntu.metadata(self.zip, None, ubuntu.VERSION)
         self.stop = Event()
         self.messages = []
         for obj, name, value in ((bootstrap, "APP", self.home), (portable, "architecture", lambda: "amd64")):
@@ -85,6 +86,30 @@ class DesktopPackage(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "earlier version"):
             self.install()
         self.assertTrue(previous.is_dir())
+        self.assertEqual(list(self.base.iterdir()), [previous])
+
+    def test_prior_records_without_application_are_preserved(self):
+        for name in ("flask-and-lamp", "flask-and-lamp-example", "flask-and-lamp-rc9"):
+            with self.subTest(name=name):
+                folder = self.home / ".local/share" / name
+                folder.mkdir(parents=True)
+                marker = folder / "saved"
+                marker.write_text("fictional")
+                with self.assertRaisesRegex(ValueError, "original installation"):
+                    self.install()
+                self.assertFalse(self.base.exists())
+                self.assertEqual(marker.read_text(), "fictional")
+                marker.unlink()
+                folder.rmdir()
+
+    def test_one_version_per_account_even_if_both_revisions_are_present(self):
+        root = self.install()
+        records = self.home / ".local/share/flask-and-lamp"
+        records.mkdir(parents=True)
+        self.assertEqual(self.install(), root)
+        (self.base / ("b" * 40)).mkdir()
+        with self.assertRaisesRegex(ValueError, "separate desktop account"):
+            self.install()
 
     def test_bad_kit_does_not_publish(self):
         self.zip.write_bytes(self.zip.read_bytes()[:-1])
@@ -189,12 +214,37 @@ class DesktopPackage(unittest.TestCase):
         self.assertTrue(self.install().is_dir())
 
     def test_launcher_metadata(self):
-        path = self.home / "flask-and-lamp.desktop"
+        path = self.home / f"{ubuntu.PACKAGE}.desktop"
         path.write_text(ubuntu.DESKTOP)
         if shutil.which("desktop-file-validate"):
             subprocess.run(["desktop-file-validate", path], check=True)
         self.assertIn("Terminal=false", ubuntu.DESKTOP)
-        self.assertIn("/usr/bin/python3 -I -B /usr/lib/flask-and-lamp/bootstrap.py", ubuntu.DESKTOP)
+        self.assertIn("Name=Flask and Lamp RC9.2", ubuntu.DESKTOP)
+        self.assertIn("/usr/bin/python3 -I -B /usr/lib/flask-and-lamp-rc92/bootstrap.py", ubuntu.DESKTOP)
+
+    def test_package_preserves_rc91_launcher_and_helpers(self):
+        wheel = self.home / "fixture.whl"
+        with zipfile.ZipFile(wheel, "w") as archive:
+            for name in ("podman_compose.py", "podman_compose-1.6.0.dist-info/licenses/LICENSE",
+                         "podman_compose-1.6.0.dist-info/METADATA"):
+                archive.writestr(name, b"fixture")
+        tree = self.home / "package"
+        with patch.object(ubuntu, "COMPOSE_WHEEL", portable.checksum(wheel)):
+            ubuntu.stage(tree, self.zip, wheel, self.config)
+        control = (tree / "DEBIAN/control").read_text()
+        self.assertIn("Package: flask-and-lamp-rc92\n", control)
+        self.assertNotRegex(control, r"(?m)^(Replaces|Conflicts|Breaks):")
+        for path in (tree / "usr").rglob("*"):
+            if path.is_file():
+                self.assertIn("flask-and-lamp-rc92", str(path.relative_to(tree)))
+        self.assertEqual(offline.PACKAGE, ubuntu.PACKAGE)
+        self.assertEqual(offline.ROOT, Path("/usr/lib/flask-and-lamp-rc92-offline"))
+        app = tree / offline.APP.relative_to("/")
+        self.assertTrue(app.is_file())
+        self.assertIn("/usr/lib/flask-and-lamp-rc92/podman_compose.py",
+                      (app.parent / "bin/podman-compose").read_text())
+        self.assertTrue((tree / "usr/share/icons/hicolor/scalable/apps/flask-and-lamp-rc92.svg").is_file())
+        self.assertEqual((tree / "usr/share/applications/flask-and-lamp-rc92.desktop").read_text(), ubuntu.DESKTOP)
 
     def test_preflight_limits(self):
         with patch.object(bootstrap, "BASE", self.base), \

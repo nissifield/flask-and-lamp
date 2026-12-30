@@ -16,24 +16,28 @@ sys.path.insert(0, str(ROOT / "classroom"))
 import portable
 import bootstrap
 
+# This trial must not replace the launcher used by a previous household.
+PACKAGE = "flask-and-lamp-rc92"
+VERSION = "0.9.2~rc1-1"
+
 # The wheel contains unmodified Python source. Do not run pip on a family computer.
 COMPOSE_WHEEL = "98e48af25d44c10ecef948163bfcca002e32aa8bbb7e66593fbd4faff7270c30"
 DEPENDENCIES = ("python3 (>= 3.10)", "python3-gi", "gir1.2-gtk-3.0", "python3-tk",
                 "python3-yaml", "python3-dotenv", "podman (>= 4.9)", "uidmap",
                 "aardvark-dns", "slirp4netns", "gnupg", "pinentry-gnome3",
                 "curl", "openssl", "ca-certificates", "dbus-user-session", "libnss3-tools")
-DESKTOP = """[Desktop Entry]
+DESKTOP = f"""[Desktop Entry]
 Type=Application
-Name=Flask and Lamp
+Name={bootstrap.TITLE}
 Comment=Open the family classroom or try a fictional lesson
-Exec=/usr/bin/python3 -I -B /usr/lib/flask-and-lamp/bootstrap.py
-Icon=flask-and-lamp
+Exec=/usr/bin/python3 -I -B /usr/lib/{PACKAGE}/bootstrap.py
+Icon={PACKAGE}
 Terminal=false
 Categories=Education;
 Keywords=School;Learning;Kolibri;Classroom;
 """
-COMPOSE = """#!/bin/sh
-exec /usr/bin/python3 -I -B /usr/lib/flask-and-lamp/podman_compose.py "$@"
+COMPOSE = f"""#!/bin/sh
+exec /usr/bin/python3 -I -B /usr/lib/{PACKAGE}/podman_compose.py "$@"
 """
 
 
@@ -69,8 +73,8 @@ def metadata(kit, url, version, image_bytes=0):
 
 
 def stage(folder, kit, wheel, config):
-    app = folder / "usr/lib/flask-and-lamp"
-    docs = folder / "usr/share/doc/flask-and-lamp"
+    app = folder / "usr/lib" / PACKAGE
+    docs = folder / "usr/share/doc" / PACKAGE
     portable.require(portable.checksum(wheel) == COMPOSE_WHEEL,
                      "Use the approved podman-compose 1.6.0 wheel.")
     with zipfile.ZipFile(wheel) as archive:
@@ -89,9 +93,9 @@ def stage(folder, kit, wheel, config):
                 write(app / Path(name).name, data)
         for name in ("LICENSE", "LICENSES/CC-BY-SA-4.0.txt", "CREDITS.html"):
             write(docs / Path(name).name, (source / name).read_bytes())
-        write(folder / "usr/share/icons/hicolor/scalable/apps/flask-and-lamp.svg",
+        write(folder / f"usr/share/icons/hicolor/scalable/apps/{PACKAGE}.svg",
               (source / "portal/lamp.svg").read_bytes())
-    write(folder / "usr/share/applications/flask-and-lamp.desktop", DESKTOP)
+    write(folder / f"usr/share/applications/{PACKAGE}.desktop", DESKTOP)
     write(docs / "copyright", f"""Flask and Lamp
 Source: https://github.com/nissifield/flask-and-lamp/tree/{config['revision']}
 See LICENSE, CC-BY-SA-4.0.txt and CREDITS.html. Bundled material retains its own terms.
@@ -110,7 +114,7 @@ See COPYING.podman-compose and podman-compose.metadata.
     size = sum((item.stat().st_size + 1023) // 1024 for item in folder.rglob("*") if item.is_file())
     delivery = ("Downloads classroom images on first use." if config["upstream"] else
                 "Downloads the classroom kit on first use." if config["url"] else "Includes the classroom kit.")
-    write(folder / "DEBIAN/control", f"""Package: flask-and-lamp
+    write(folder / "DEBIAN/control", f"""Package: {PACKAGE}
 Version: {config['version']}
 Architecture: amd64
 Section: education
@@ -119,9 +123,9 @@ Maintainer: Flask and Lamp <noreply@github.com>
 Homepage: https://github.com/nissifield/flask-and-lamp
 Installed-Size: {size}
 Depends: {', '.join(DEPENDENCIES)}
-Description: Family classroom for Ubuntu Desktop 24.04 with Firefox
- {delivery} Open Flask and Lamp from Applications
- after installing. Classroom services run under your own user account.
+Description: {bootstrap.TITLE} for Ubuntu Desktop 24.04 with Firefox
+ {delivery} Open {bootstrap.TITLE} from Applications.
+ Use a clean desktop account. This trial cannot upgrade an existing classroom.
  Removing the application keeps personal records.
 """)
     # Never bake the builder's private umask into system directory permissions.
@@ -138,7 +142,7 @@ def package(work):
     subprocess.run(args, cwd=work, check=True)
 
 
-def build(kit, output, compose_wheel, url=None, version="0.9.1~rc1-2", upstream=False):
+def build(kit, output, compose_wheel, url=None, version=VERSION, upstream=False):
     portable.require(not os.path.lexists(output) and output.suffix == ".deb", "Choose a new .deb file.")
     portable.require(not (upstream and url), "Choose one installation route.")
     with tempfile.TemporaryDirectory() as temp:
@@ -173,7 +177,7 @@ if __name__ == "__main__":
     route = make.add_mutually_exclusive_group()
     route.add_argument("--upstream", action="store_true", help="Fetch pinned images from the publishers on first use.")
     route.add_argument("--url", help="Use this public HTTPS kit URL instead of embedding the kit.")
-    make.add_argument("--version", default="0.9.1~rc1-2")
+    make.add_argument("--version", default=VERSION)
     options = vars(parser.parse_args())
     options.pop("action")
     try:
