@@ -12,23 +12,11 @@ import tempfile
 from backup import keys, run, use_keyring
 from pilot import browser_test
 from recovery_example import compare_planner, fixture
+from restored_classroom import IDENTITY
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = (sys.executable, "-B", ROOT / "classroom/family_restore.py")
 HOST = "127.0.0.43"
-
-# Read the disposable database without starting Kolibri management commands.
-# Return only a per-run comparison value, never the stored identifiers.
-IDENTITY = """
-from hashlib import sha256
-from pathlib import Path
-import sqlite3, sys
-with sqlite3.connect('file:/kolibri/db.sqlite3?mode=ro', uri=True) as db:
-    rows = db.execute('SELECT id, current FROM morango_instanceidmodel').fetchall()
-assert len(rows) == 1 and rows[0][1] == 1, 'Expected one current instance in a fresh classroom'
-node = Path('/kolibri/.node_id').read_bytes()
-print(sha256(sys.argv[1].encode() + node + rows[0][0].encode()).hexdigest())
-"""
 
 
 def release_test_agents(home):
