@@ -86,7 +86,7 @@ Keep the original classroom volume, certificate volume and login file together t
 
 ### Check the saved result after a restart
 
-Try this with a demo classroom and fictional accounts on a spare computer. Save other work first. Automatic startup after a reboot is unverified.
+Try this with a demo classroom and fictional accounts on a spare computer. Save other work first. Plan to start the classroom yourself. We checked [manual restart on a virtual Ubuntu computer](handoff.md#ubuntu-restart-and-recovery-rehearsal). Automatic startup is unverified.
 
 1. Note the sample quiz score, sign out of both accounts and stop the default local HTTPS classroom from its project folder.
 

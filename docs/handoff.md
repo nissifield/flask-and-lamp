@@ -10,6 +10,16 @@ For RC4, [prepare and verify a private review copy](rc4-review.md). Keep results
 - Keep [privacy review](review.md), [permissions](permissions.md), [package evidence](package-evidence.md) and independent trials open. The [optional workspace](workspace-validation.md) remains disabled.
 - Keep results from the [earlier integration](https://github.com/nissifield/flask-and-lamp/pull/195) and [RC3](release-candidate.md) separate from the newer checks.
 
+## Ubuntu restart and recovery rehearsal
+
+On 30 December 2026 we used [b708196](https://github.com/nissifield/flask-and-lamp/tree/b708196b1d75c41e7f3cee997e5e1dbdc6d29400) with fictional data. Two Ubuntu Server 24.04.5 LTS virtual machines on one laptop each had three x86-64 processors, 5 GiB memory, rootless Podman 4.9.3 and podman-compose 1.6.0. Chromium on the laptop used loopback forwarding and a temporary trust profile.
+
+1. **Start and return.** A clean installation passed the computer check. We chose the demo, completed a lesson, opened a book and confirmed a 50% quiz result in Coach. After a full guest restart without internet, we started the existing containers manually and chose option 3. Both ports used the original certificate. The lesson, book and score were still available.
+2. **Back up.** With the receipt drive missing, the check stopped before downtime and wrote no files. With two temporary filesystems mounted, the check passed. We stopped the classroom and made three encrypted copies and a separate receipt. We kept the matching test key and original certificate separately.
+3. **Replace the host.** With the first guest off, a second guest had no classroom images, containers or volumes. We loaded the matching private kit offline. An older plan failed the comparison before staging created any volumes. The current copy restored both learners, the changed week and two attempts. We opened the completed lesson and the book, confirmed the same score in Coach and signed out.
+
+This exercise used virtual storage. Test the [separate evidence files](recovery-check.md) and an independent recovery on physical equipment before relying on either. Repeat the test for each candidate. The [RC4 tracker](https://github.com/nissifield/flask-and-lamp/issues/213) records later runs.
+
 ## Combined build under review
 
 On 30 December 2026 we tested [b030c6f](https://github.com/nissifield/flask-and-lamp/tree/b030c6f353ca0051cef5ab580a686de441a60fd1) from [PR #206](https://github.com/nissifield/flask-and-lamp/pull/206). Record a fresh result for each later candidate. See the [host, phone and capacity results](pilot-support.md#where-the-evidence-applies).

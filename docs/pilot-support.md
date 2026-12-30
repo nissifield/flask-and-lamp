@@ -26,6 +26,12 @@ The test laptop was a Dell XPS 13 9310 running Fedora 45, x86-64, Python 3.15.3,
 | Read and print | The Pixel rendered 336 pages in 51 PDFs. Desktop checks covered 13 edition pairs and found at least 14 points of clearance. | Check physical A4 and Letter sheets, duplex order and readability. Turn off browser headers and footers. [Paper workflow](weekly-pilot.md) |
 | Use My Lamp | The [Android Files rehearsal](my-lamp.md#try-android-files-with-a-fictional-day) opened a temporary day file on the Pixel. The app and sample folder were removed. | An adult still needs to locate and delete a file independently. Check TalkBack, battery limits and [signed upgrades](android-upgrade.md) separately. |
 
+### Returning after a restart
+
+In a [separate Ubuntu Server rehearsal](handoff.md#ubuntu-restart-and-recovery-rehearsal) at `b708196`, we restarted the test computer without internet and started the classroom by hand. The completed lesson, book and score were still there. A second virtual computer recovered the same work with the first one off. Both ran on one laptop.
+
+Follow the [manual restart steps](first-run.md#check-the-saved-result-after-a-restart). Keep your [offline files](recovery-check.md) separately. We still need an independent trial on Ubuntu Desktop with physical storage and a different computer.
+
 ### Optional controls and remote access
 
 | Family task | Evidence and limits | If something goes wrong |

@@ -33,12 +33,12 @@ The check rebuilds the expected source ZIP, `inventory.json`, instructions and `
 
 ## Decide what is ready
 
-Use the [pilot review record](pilot-review.md) for **this commit**. Run [the automated checks](handoff.md) and keep untested items visible.
+Use the [pilot review record](pilot-review.md) for **this commit**. Run [the automated checks](handoff.md) and keep untested items visible. Repeat the [Ubuntu rehearsal](handoff.md#ubuntu-restart-and-recovery-rehearsal) for the selected revision. A virtual test on one computer leaves the physical checks below open.
 
 | Check | What still needs independent evidence |
 | --- | --- |
 | [Privacy](review.md) and [recovery](recovery-check.md) | A different adult restores fictional records without the original host. Check the original certificate, the learner’s result and separate files. Test missing drives before stopping services. |
-| [Setup and devices](pilot-support.md) | Reboot a clean test host. Try home Wi-Fi, phone downloads and signed upgrades. |
+| [Setup and devices](pilot-support.md) | Restart a physical Ubuntu Desktop host. Try home Wi-Fi, phone downloads and signed upgrades. |
 | [Family trial](family-trial.md) | Observe an independent parent. Listen to the screen reader and check real A4 and Letter output. |
 | [Regional paperwork](paperwork-sources.md) | Confirm current authorities, editions and school instructions. Review the Word layout in Microsoft Word. |
 | [Redistribution](rights-register.md) | Check the actual package, licences, corresponding source and permissions. Record the release decision separately. |
