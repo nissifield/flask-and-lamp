@@ -583,10 +583,28 @@
 <p>Use one reference per attempt. Edit a record to correct it. Save a revision with a new reference to keep the first attempt.</p>
 <div class="pair">
 <label>Work date<input id="work-date" type="date" required max="9999-12-31"></label>
-<label>Evidence<select id="work-kind"><option>Paper</option><option>Oral</option><option>Practical</option><option>Kolibri</option><option>Reviewer comment</option></select></label>
+<label>Evidence<select id="work-kind"><option>Paper</option><option>Oral</option><option>Practical</option><option>Kolibri</option><option>Office file</option><option>Reviewer comment</option></select></label>
 <label>Review status<select id="work-status"><option>Attempted</option><option>Assigned</option><option>Unreturned</option><option>Needs revision</option><option>Reviewed</option></select></label>
 <label>Score % (optional)<input id="work-score" type="number" min="0" max="100" step="1"></label>
 </div>
+<details class="private-note" id="office-tools">
+<summary>Work with a document, spreadsheet or presentation</summary>
+<p>Use a fictional example. Keep the original and save each edit as a separate file. To keep a paper alternative, print from your editor.</p>
+<div id="office-desktop" hidden>
+<p>Start with a blank copy. Open it in your usual editor.</p>
+<p class="spread"><a href="/office/blank.docx" download>Document (.docx)</a>
+<a href="/office/blank.xlsx" download>Spreadsheet (.xlsx)</a>
+<a href="/office/blank.pptx" download>Slides (.pptx)</a></p>
+<p id="office-hint">Choose a saved copy to identify this exact version. Only a private fingerprint and format go into the plan. The file and its name stay on this device. Back up the file separately.</p>
+<label for="office-file" id="office-label">Choose a file to record (up to 16 MiB)</label>
+<input id="office-file" type="file" accept=".docx,.xlsx,.pptx" aria-describedby="office-hint office-state">
+<button type="button" id="office-clear" hidden>Clear file choice</button>
+</div>
+<p id="office-manual" hidden>Choose Office file under Evidence and enter a short task reference. Use a desktop browser to compare a saved file.</p>
+<p id="office-state" role="status"></p>
+<p>Review the task and status before saving. A file does not mark work complete or grant anyone access. Keep private comments, links and other learners’ details out of the reference and feedback.</p>
+<p>Back up your plan first. Older versions cannot open plans with Office records.</p>
+</details>
 <label for="work-note" class="private-note">Planner only · evidence, folder location, reflection or help given</label>
 <input id="work-note" class="private-note" maxlength="240">
 <details id="declaration" class="private-declaration">

@@ -96,10 +96,22 @@ def validate_declaration(value):
 def validate_records(records):
     require(type(records) is list and len(records) <= 24, "Use up to 24 records per milestone.")
     references = set()
+    versions = set()
     limits = {"ref": 80, "note": 240, "feedback": 240, "next": 120}
     for record in records:
-        require(type(record) is dict and set(record) - {"declaration", "evidenceId"} == {
+        require(type(record) is dict and set(record) - {"declaration", "evidenceId", "office"} == {
             "date", "kind", "status", "score", "role", "followup", *limits})
+        if "office" in record:
+            version = record["office"]
+            require(record["kind"] == "Office file" and type(version) is dict
+                    and set(version) == {"format", "sha256"}
+                    and version["format"] in ("docx", "xlsx", "pptx")
+                    and type(version["sha256"]) is str
+                    and re.fullmatch(r"[0-9a-f]{64}", version["sha256"]),
+                    "Use the planner to select a document, spreadsheet or presentation.")
+            require(version["sha256"] not in versions,
+                    "This file version is already recorded for this milestone. Review the existing attempt.")
+            versions.add(version["sha256"])
         if "declaration" in record:
             validate_declaration(record["declaration"])
         for field, maximum in limits.items():
@@ -116,7 +128,7 @@ def validate_records(records):
         if record["followup"] != "":
             calendar_date(record["followup"])
             require(record["followup"] >= record["date"], "Choose a follow-up on or after the work date.")
-        require(record["kind"] in ("Paper", "Oral", "Practical", "Kolibri", "Reviewer comment"))
+        require(record["kind"] in ("Paper", "Oral", "Practical", "Kolibri", "Office file", "Reviewer comment"))
         require(record["status"] in ("Assigned", "Unreturned", "Attempted", "Needs revision", "Reviewed"))
         require(record["role"] in ("Parent", "Learner", "Educator"))
         score = record["score"]

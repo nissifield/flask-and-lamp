@@ -1,8 +1,22 @@
 # Optional collaboration trial
 
-**Design and lab tests only** · [#156](https://github.com/nissifield/flask-and-lamp/issues/156) · 29 December 2026
+## Try the RC5 office preview
 
-Families can keep using the classroom, planner and printables as they do today. Live editing, chat and calls are proposals. No suite has passed the trial. There is no supported hardware minimum for collaboration yet. Keep trials local, with adults operating fictional accounts only. No off-home access, hosted service or federation is in scope.
+Use invented records. A parent can work with Office files on a desktop without a workspace account, server connection or subscription. Live editing is a separate trial for adults. Chat, video and learner access remain unavailable. No minimum or recommended hardware for the complete suite has been established.
+
+1. Back up the plan before trying RC5. Earlier versions cannot open plans with Office records. Open the [private planner](parent-planner.md) in a desktop browser. Choose one fictional learner and a milestone.
+2. Go to **Record work → Work with a document, spreadsheet or presentation**. Choose a blank file or use a copy of an existing DOCX, XLSX or PPTX. Use your usual editor. Save a new copy for each attempt. Print from the editor for a paper lesson.
+3. Choose the saved copy in the planner. The browser calculates a fingerprint on this device. Check the work date, the task reference and the status. Choose **Assigned** for planned work. Review what the learner actually did before recording an attempt or mark. Select **Save record**.
+4. Choose **Edit record** and select a copy to compare it. Even resaving the same words can change the file. A match identifies identical bytes only. Use **Record submission** or **Record another attempt** for revisions.
+5. Keep the original and each edited file in your private backup. The plan stores the format and fingerprint only. If a workspace goes offline you can still match local copies, teach, print and record work.
+
+For a report, use a short reference and reviewed wording. Keep names of other learners, private comments and document links out. The organiser receives only the selected record data. Check the exact preview before export. A shared Office file might include speaker notes, hidden cells and revision history. Do not attach the group original to a learner’s report.
+
+The browser checks basic packaging and size up to 16 MiB. Only use trusted documents. No file is opened or uploaded by this check. Printing and editing require your own editor. The Android planner can record a reference manually.
+
+## Separate adult trial
+
+The [workspace programme](https://github.com/nissifield/flask-and-lamp/issues/156) is experimental. Keep trials local, with adults operating fictional accounts only. No off-home access, hosted service or federation is in scope.
 
 ## Decision for [#157](https://github.com/nissifield/flask-and-lamp/issues/157)
 
@@ -42,7 +56,7 @@ In a [local Nextcloud Files test](workspace-validation.md#nextcloud-files-recove
 
 ### Removing a file share and ending a session are separate actions
 
-The [HTTP session trial](workspace-validation.md#nextcloud-files-http-sessions) found that both signed-in tutor sessions immediately lost the shared file when River removed the grant. The tutor could still use the account. Require separate controls for **Stop sharing this file** and **Remove this person**. The second must remove all grants in scope, end the relevant sessions and prevent new access outside the remaining approved roles. Explain which other activities or households remain accessible before confirming. Keep the workspace unavailable during recovery until current permissions are checked and old sessions are invalidated.
+The [HTTP session trial](workspace-validation.md#nextcloud-files-http-sessions) found that two active tutor clients immediately lost the shared file when River removed the grant. The tutor could still use the account. Require separate controls for **Stop sharing this file** and **Remove this person**. The second must remove all grants in scope, end the relevant sessions and prevent new access outside the remaining approved roles. Explain which other activities or households remain accessible before confirming. Keep the workspace unavailable during recovery until current permissions are checked and old sessions are invalidated.
 
 Nextcloud Files remains a candidate for an isolated local workspace. These checks cover the server response to file access and session changes. They leave integration with the classroom, role setup, trusted HTTPS, assisted recovery, moderated calls and device-specific sign-out open. Keep learner access off.
 
