@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Try Office files offline · Flask and Lamp</title>
+<style>
+* { box-sizing: border-box }
+html { color: #203f34; background: #fffdf7; font: 110%/1.5 system-ui, sans-serif; overflow-wrap: anywhere }
+body { margin: auto; max-width: 43rem; padding: clamp(.5rem, 4vw, 1.75rem) }
+header { color: #4a6138; font-size: .85rem; font-weight: 700 }
+h1, h2 { font: bold 1.38rem/1.2 Georgia, serif; margin: 1.2em 0 .4em }
+h1 { font-size: clamp(1.7rem, 6vw, 2.5rem); margin-top: .4em }
+nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem }
+a { color: #15574a; font-weight: 650; text-underline-offset: .17em; padding: .4em 0 }
+:focus-visible { outline: 3px solid #92430d; outline-offset: 3px }
+p, li { margin: .6em 0 }
+ol { padding-left: 1.45em }
+li::marker { color: #536238; font-weight: bold }
+code { display: block; margin: .55em 0; padding: .6em; background: #e2eee1; font-size: .95em }
+aside { border-left: .28rem solid #946129; background: #fcf0d6; padding: .1rem .8rem }
+@media print {
+  @page { margin: 16mm }
+  html { background: white; color: black; font: 11.5pt/1.32 sans-serif }
+  body { max-width: none; padding: 0 }
+  nav { display: none }
+  h1 { font-size: 21pt }
+  h2 { margin-top: .85em; font-size: 15pt }
+  p, li { margin: .4em 0 }
+  li, aside { break-inside: avoid }
+}
+</style>
+</head>
+<body>
+<header>Flask and Lamp · Family guide</header>
+<main>
+<h1>Try Office files offline</h1>
+<p>Use fictional records, a desktop browser and an offline editor. Save outside shared folders. No internet, classroom or shared workspace needed.</p>
+<nav aria-label="Guide"><a href="#planner">Start</a><a href="#record">Record work</a><a href="#return">Return to setup</a></nav>
+<aside><p><strong>Use a separate Linux test account.</strong> Another folder can still open your existing plan. RC4 and earlier cannot reopen plans with Office records.</p></aside>
+<h2 id="planner" tabindex="-1">Open a private planner</h2>
+<ol>
+<li>Leave setup open. In the extracted folder containing <b>parent</b>, open a new terminal. With Python 3.10 or newer, run
+<code>python3 -B parent/dashboard.py</code></li>
+<li>Open the private link once on this computer within five minutes. Keep the terminal open. Never share the link. Anyone in the planner can see every profile.</li>
+<li>Enter an invented name in <b>New profile</b>. Choose <b>Add profile</b>.</li>
+<li>Choose <b>Jump to → Add a milestone → Go</b>. Enter a goal and review date. Choose <b>Add milestone</b>.</li>
+</ol>
+<h2 id="record" tabindex="-1">Keep two attempts</h2>
+<ol>
+<li>Choose <b>Jump to → Record work → Go</b>. Open <b>Work with a document, spreadsheet or presentation</b>.</li>
+<li>Download a blank document (DOCX), spreadsheet (XLSX) or slides (PPTX). Edit in your usual app. Save a new copy in the same format.</li>
+<li>Choose the copy in the planner (up to 16 MiB, no password or macros). Check the milestone and date. Enter <b>Try 1</b> under <b>Task and edition or attempt</b>. Choose <b>Attempted</b>, then <b>Save record</b>. Look for <b>Saved Try 1</b>.</li>
+<li>Edit and save a second file. Choose <b>Jump to → Review saved work → Go</b>, then <b>Record another attempt</b>. Select the second file, enter <b>Try 2</b> and save.</li>
+<li>Choose <b>Edit record</b> on Try 2. Select the second file again. Look for <b>This copy matches the saved version.</b> If it differs, check both copies.</li>
+</ol>
+<p>The file and its name stay on this device. The planner saves your entries, the format and a fingerprint. Back up the plan and files separately. A fingerprint cannot restore a file.</p>
+<h2 id="return" tabindex="-1">Return to setup</h2>
+<p><b>Sign out</b> of the planner. Press <b>Ctrl+C</b> in the planner terminal. Keep downloads private. Close this guide tab and return to setup without refreshing. If it expired, reopen the original launcher and check again. Never reinstall to recover work.</p>
+</main>
+</body>
+</html>

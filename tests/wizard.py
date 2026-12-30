@@ -18,8 +18,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "classroom"))
 import wizard
 
 
-def ok():
-    return subprocess.CompletedProcess([], 0, "Verified")
+FINGERPRINT = ":".join(["AA"] * 32)
+
+
+def ok(classroom=None):
+    available = None if classroom else True
+    return subprocess.CompletedProcess([], 0, json.dumps(dict(
+        message="Verified", classroom=classroom, recovery=available, gpg=available)))
 
 
 class Wizard(unittest.TestCase):
@@ -37,7 +42,7 @@ class Wizard(unittest.TestCase):
         self.session = self.server.session
         self.session.portable = False
         mock = patch.object(wizard, "run", Mock(return_value=ok()))
-        copy = patch.object(wizard, "public_copy", return_value="verified public copy")
+        copy = patch.object(wizard, "public_copy", return_value=("verified public copy", FINGERPRINT))
         self.copy = copy.start()
         self.addCleanup(copy.stop)
         self.run_setup = mock.start()
@@ -56,10 +61,18 @@ class Wizard(unittest.TestCase):
             data = response.read()
             if data:
                 result = json.loads(data)
+                self.payload = result
                 if result.get("stage") == "ready" and path in {"blank", "demo", "check"}:
                     self.assertEqual(result["certificate"], "verified public copy")
+                    self.assertEqual(result["fingerprint"], FINGERPRINT)
+                    self.assertIn(result["classroom"], ("empty", "configured", "demo"))
                 else:
                     self.assertIsNone(result.get("certificate"))
+                    self.assertIsNone(result.get("fingerprint"))
+                    self.assertIsNone(result.get("classroom"))
+                if result.get("stage") != "choose":
+                    self.assertIsNone(result.get("recovery"))
+                    self.assertIsNone(result.get("gpg"))
                 return result.get("stage", result.get("progress"))
         finally:
             client.close()
@@ -86,39 +99,89 @@ class Wizard(unittest.TestCase):
                 with closing(HTTPConnection(self.server.address, timeout=2)) as client:
                     client.request("GET", path, headers=headers)
                     response = client.getresponse()
-                    self.assertEqual(response.getheader("Content-Type"), "text/plain; charset=utf-8")
+                    kind = "text/html" if response.status == 200 else "text/plain"
+                    self.assertEqual(response.getheader("Content-Type"), kind + "; charset=utf-8")
+                    policy = response.getheader("Content-Security-Policy")
+                    self.assertIn("default-src 'none'", policy)
+                    self.assertNotIn("script-src 'unsafe-inline'", policy)
+                    self.assertIn("frame-ancestors 'none'", policy)
+                    self.assertEqual(response.getheader("Cache-Control"), "no-store")
                     return response.status, response.read()
             finally:
                 worker.join()
 
-        path = "/docs/workspace.md"
+        path = "/docs/office-start.html"
         self.assertEqual(get(path), (200, wizard.OFFICE_GUIDE.read_bytes()))
         self.assertEqual(get(path, Host="elsewhere.example")[0], 404)
-        for other in ("/docs/", "/docs/parent-setup.md", path + "?start=1"):
+        for other in ("/docs/", "/docs/parent-setup.md", "/docs/workspace.md", path + "?start=1",
+                      "/docs/../docs/office-start.html", "/docs/%6fffice-start.html"):
             self.assertEqual(get(other)[0], 404)
-        missing = self.home / "missing.md"
+        missing = self.home / "missing.html"
         with patch.object(wizard, "OFFICE_GUIDE", missing):
             self.assertEqual(get(path)[0], 404)
+            missing.write_bytes(b"x" * 65537)
+            self.assertFalse(wizard.office_guide_available())
+            self.assertEqual(get(path)[0], 404)
+            missing.unlink()
             missing.symlink_to(wizard.PAGE)
+            self.assertEqual(get(path)[0], 404)
+        alias = self.home / "alias"
+        alias.symlink_to(wizard.OFFICE_GUIDE.parent, target_is_directory=True)
+        with patch.object(wizard, "OFFICE_GUIDE", alias / wizard.OFFICE_GUIDE.name):
+            self.assertFalse(wizard.office_guide_available())
             self.assertEqual(get(path)[0], 404)
         self.assertEqual(self.session.stage, "start")
         self.run_setup.assert_not_called()
-        unavailable = Mock()
-        unavailable.is_file.side_effect = PermissionError
-        with patch.object(wizard, "OFFICE_GUIDE", unavailable):
+        with patch.object(wizard, "read_office_guide", side_effect=PermissionError):
             self.assertEqual(self.request("check"), "choose")
-            self.assertEqual(get(path)[0], 404)
+            self.assertFalse(self.payload["officeGuide"])
+            code, notice = get(path)
+            self.assertEqual(code, 404)
+            self.assertIn(b"return to setup", notice)
+        self.assertEqual(self.session.stage, "choose")
+
+    def test_inconsistent_check_never_offers_install_or_trust(self):
+        for value in ("Verified", "null", "{}", ok("configured").stdout,
+                      ok().stdout.replace("true", "1"), ok().stdout.replace("Verified", " ")):
+            with self.subTest(value=value):
+                self.run_setup.return_value = subprocess.CompletedProcess([], 0, value)
+                self.assertEqual(self.request("check"), "paused")
+                self.request("blank", 409)
+                self.request("demo", 409)
+        cert = wizard.certificate.default_output()
+        cert.parent.mkdir(parents=True)
+        cert.touch()
+        for result in (ok(), ok("partial"), ok("empty").stdout.replace("null", "false")):
+            self.run_setup.return_value = (subprocess.CompletedProcess([], 0, result)
+                                           if isinstance(result, str) else result)
+            self.assertEqual(self.request("check"), "paused")
+            self.request("shortcut", 409)
+        self.copy.assert_not_called()
+        cert.unlink()
+        self.assertEqual(self.request("check"), "paused")
+        self.run_setup.assert_called_with("classroom/start.py", "--wizard-check")
+
+    def test_plain_messages_do_not_set_recovery_or_classroom(self):
+        forged = dict(message="Existing local classroom verified", classroom=None, recovery=False, gpg=False)
+        self.run_setup.return_value = subprocess.CompletedProcess([], 0, json.dumps(forged))
+        self.assertEqual(self.request("check"), "choose")
+        self.assertIs(self.payload["recovery"], False)
+        self.assertIs(self.payload["gpg"], False)
+        self.copy.assert_not_called()
 
     def test_workspace_stays_off_even_after_check(self):
         self.assertEqual(self.request("check"), "choose")
         self.request("workspace", 409)
         self.request("blank?collaboration=1", 409)
         self.assertEqual(self.request("finish"), "done")
-        self.run_setup.assert_called_once_with("classroom/start.py", "--check")
+        self.run_setup.assert_called_once_with("classroom/start.py", "--wizard-check")
 
     def test_once(self):
         self.assertEqual(self.request("check"), "choose")
+        self.assertIs(self.payload["recovery"], True)
+        self.assertIs(self.payload["gpg"], True)
         self.assertEqual(self.request("demo"), "ready")
+        self.assertEqual(self.payload["classroom"], "demo")
         self.request("blank", 409)
         self.request("check", 409)
         self.assertEqual(self.request("finish"), "done")
@@ -138,9 +201,11 @@ class Wizard(unittest.TestCase):
         cert = wizard.certificate.default_output()
         cert.parent.mkdir(parents=True)
         cert.touch()
+        self.run_setup.return_value = ok("configured")
         self.assertEqual(self.request("check"), "ready")
+        self.assertEqual(self.payload["classroom"], "configured")
         self.request("blank", 409)
-        self.run_setup.assert_called_once_with("classroom/start.py", "--check")
+        self.run_setup.assert_called_once_with("classroom/start.py", "--wizard-check")
 
     def test_shortcut_only_after_verification(self):
         self.request("shortcut", 409)
@@ -234,13 +299,14 @@ class Wizard(unittest.TestCase):
         cert = wizard.certificate.default_output()
         cert.parent.mkdir(parents=True)
         cert.touch()
-        self.run_setup.side_effect = [subprocess.CompletedProcess([], 1), ok()]
+        self.run_setup.side_effect = [subprocess.CompletedProcess([], 1), ok("empty")]
         self.assertEqual(self.request("check"), "paused")
         cert.unlink()
         self.assertEqual(self.request("check"), "paused")
         cert.touch()
         self.assertEqual(self.request("check"), "ready")
-        self.run_setup.assert_called_with("classroom/start.py", "--check")
+        self.assertEqual(self.payload["classroom"], "empty")
+        self.run_setup.assert_called_with("classroom/start.py", "--wizard-check")
 
     def test_certificate_appears_between_check_and_create(self):
         self.request("check")
@@ -249,13 +315,14 @@ class Wizard(unittest.TestCase):
         cert.touch()
         self.assertEqual(self.request("blank"), "paused")
         self.request("demo", 409)
-        self.run_setup.assert_called_once_with("classroom/start.py", "--check")
+        self.run_setup.assert_called_once_with("classroom/start.py", "--wizard-check")
 
     def test_offline(self):
         self.session.portable = True
         self.assertEqual(self.request("check"), "choose")
         self.request("demo", 409)
         self.assertEqual(self.request("blank"), "ready")
+        self.assertEqual(self.payload["classroom"], "empty")
         self.assertEqual([item.args for item in self.run_setup.call_args_list][-2:],
                          [("classroom/portable.py", "load"), ("classroom/start.py", "--create", "blank")])
 
@@ -291,7 +358,7 @@ class Wizard(unittest.TestCase):
         self.run_setup.return_value = subprocess.CompletedProcess([], 1, "Kit check failed")
         self.assertEqual(self.request("check"), "paused")
         self.request("blank", 409)
-        self.run_setup.assert_called_once_with("classroom/start.py", "--check")
+        self.run_setup.assert_called_once_with("classroom/start.py", "--wizard-check")
 
     def test_damaged_kit(self):
         self.session.portable = True
@@ -323,8 +390,8 @@ class CertificateCopy(unittest.TestCase):
             path.chmod(0o600)
             digest = hashlib.sha256(wizard.certificate.public_root(pem)).digest()
             report = "Verified both HTTPS ports.\nSHA-256 fingerprint: " + digest.hex(":").upper()
-            self.assertEqual(wizard.public_copy(report), pem)
-            self.assertEqual(wizard.public_copy(report + "\n" + report), pem)
+            self.assertEqual(wizard.public_copy(report), (pem, digest.hex(":").upper()))
+            self.assertEqual(wizard.public_copy(report + "\n" + report), (pem, digest.hex(":").upper()))
             for bad in ("", report + "AA", report + "\n" + report + "AA"):
                 with self.assertRaises(ValueError):
                     wizard.public_copy(bad)

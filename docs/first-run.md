@@ -47,11 +47,13 @@ After you type `START` for option **2**, the guide starts the local classroom, c
 
 ## Trust this classroom
 
+**Already trusted this classroom?** Use the original School profile. Compare the [saved public certificate](classroom-https.md#check-the-public-certificate) with the fingerprint shown in setup. If it matches and remains trusted, go to step 5. Stop if the certificate changed or the browser shows a warning.
+
 1. Keep the setup window open. Use the certificate details in the wizard or the message **Verified both HTTPS ports** in Terminal. Find the public file `~/.local/share/flask-and-lamp/classroom.crt` and the SHA-256 fingerprint. The fingerprint is a long set of letters and numbers that identifies this classroom's public certificate.
 2. In Firefox, enter `about:profiles` in the address bar. [Create a profile](https://support.mozilla.org/en-US/kb/profile-manager-create-remove-switch-firefox-profiles) named **School**, then choose **Launch profile in new browser**. Keep your usual profile as the default. Use School only for this classroom. A trusted root can issue certificates for other sites too.
 3. In School, open **Settings → Privacy & Security → Certificates → View Certificates → Authorities → Import**. Select the `classroom.crt` file you just saved with **Save public certificate** in the wizard. Saving the file does not change browser trust. If you used Terminal, [find the original public certificate or make a visible copy](classroom-https.md#check-the-public-certificate).
 4. View the certificate details **before** trusting it for websites. Compare every pair of SHA-256 characters with the fingerprint shown in setup. If you cannot verify an exact match, cancel and [check the certificate](classroom-https.md#check-the-public-certificate). Accept website trust only after a match.
-5. In the School profile, type `https://localhost:8080/`. If the wizard is already in School, tick the fingerprint confirmation and choose **Open my classroom**. Stop on any warning before entering a password. Check the address, clock, profile and [saved certificate](classroom-https.md#recovery).
+5. In the wizard, tick the confirmation only after trusting the matching certificate in School. Choose **Open my classroom** if the wizard is in School. If you used Terminal or setup opened elsewhere, type `https://localhost:8080/` in School. Stop on any warning before entering a password. Check the address, clock, profile and [saved certificate](classroom-https.md#recovery).
 
 For optional phone access, follow the separate pairing and certificate instructions for the [Android parent app](android.md#pair-one-parent-phone) and [My Lamp](my-lamp.md#set-up-a-home-build).
 
@@ -71,11 +73,16 @@ Keep using fictional accounts. [Rehearse recovery](recovery.md) before relying o
 
 Keep the original classroom volume, certificate volume and login file together throughout troubleshooting. The guide never resets accounts or removes a volume.
 
+**Account check paused?** Before suggesting a sign-in, the wizard checks for an active administrator. If `accounts.json` exists, it also checks that the original demo usernames `admin`, `parent` and `learner` are active in the same classroom. It does not read passwords or test sign-in.
+
+Changed names or missing accounts can pause the check. Keep the records. Never rename accounts or reinstall to clear a warning. Ask the original owner to confirm the classroom and accounts. Only then use your current login in the original [trusted classroom](#trust-this-classroom).
+
 | What you see | Next safe step |
 | --- | --- |
 | Existing account file, occupied ports or existing storage | Use option 3 on the original computer, from the original folder and Linux account. If the owner or service is unclear, ask the original installer to identify it before proceeding. |
 | You deliberately paused this HTTPS installation | In the original folder, run `timeout 180s podman-compose -f compose.yaml -f compose.https.yaml start --wait`. Allow up to three minutes. If it succeeds, choose **Check this computer** or menu option **3**. If it fails, stop and keep the original files. |
-| **Configured classroom found** | If you set up a blank classroom yourself, use the account you created in the browser. Keep the original certificate and School profile. If you expected demo logins, stop and check the original login file with the owner. |
+| **Finish setting up** or **Parent action needed** | There are no accounts. [Continue with a blank classroom](parent-setup.md#come-back-tomorrow) only if that was your choice. If you expected a demo, stop and ask the original owner. |
+| **Welcome back** or **Configured classroom found** | If you set up a blank classroom yourself, use the account you created in the browser. Keep the original certificate and School profile. If you expected demo logins, stop and check the original login file with the owner. |
 | Certificate missing, changed or unverified | Keep the saved certificate and existing trust settings. Have the original owner check both volumes and [certificate recovery](classroom-https.md#recovery). Never accept a replacement to clear a warning. |
 | Saved classroom identity cannot be verified | Stop. Keep the original classroom, login file and backups. Ask the owner to [check the recovery copies](recovery.md#check-the-three-copies-before-restoring). Do not create a new identity or reinstall over the old classroom. |
 | Option 3 identifies an existing local HTTP preview | Use the printed loopback address only on that computer with fictional accounts. For earlier HTTP installations keep using the original start and stop commands. [Switch to HTTPS](classroom-https.md) before sharing. |
@@ -83,7 +90,7 @@ Keep the original classroom volume, certificate volume and login file together t
 | The portal reports 502 or cannot find Kolibri | Keep both volumes. Ask a helper to check Podman DNS and the host’s available file watchers. If the system reports an inotify limit, save work and close unused applications before retrying with the original configuration. Keep HTTPS enabled. |
 | Download interrupted before accounts existed | Check internet and free space. Use option 3. Only type `RETRY` when offered, and only if this is your interrupted starter. The guide checks for an empty classroom and absent login file again before installation. |
 | Login file exists but setup is incomplete, or accounts and storage disagree | Stop. With a trusted helper, inspect an isolated [recovery copy](recovery.md) before making changes. Keep private logs and credentials off support tickets. |
-| Setup stopped after accounts were created | Use option 3. If the classroom and login file are present, it directs you back to sign-in without reinstalling. |
+| Setup stopped after accounts were created | Use option 3. Return to sign-in only after the classroom, accounts and certificate checks pass. |
 
 ### Check the saved result after a restart
 

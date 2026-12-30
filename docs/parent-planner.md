@@ -418,13 +418,13 @@ Include any timing reminder the learner needs. Tick the privacy check and choose
 
 ### Keep a document, spreadsheet or presentation
 
-Back up the planner first. RC4 and earlier builds cannot open a plan with an **Office file** record. Use the same version on the desktop and phone.
+For a practice run, open [Try Office files offline](office-start.html) from the extracted folder. Back up the planner first. RC4 and earlier builds cannot open a plan with an **Office file** record. Use the same version on the desktop and phone.
 
 1. Choose the learner, then **Record work**. Open **Work with a document, spreadsheet or presentation**. Download a blank DOCX, XLSX or PPTX in a desktop browser, or work on a copy you already have.
 2. Save the edited copy in your private folder. Choose it in the planner, check the milestone, type a short task reference and set the status. Save the record. The planner stores a private fingerprint. Keep and back up each actual file yourself.
 3. To check a copy, choose **Edit record** and select the file again. To record an edit, choose **Record submission** or **Record another attempt** and give it a new reference. Changing a status or adding feedback keeps the existing fingerprint.
 
-On Android, choose **Office file** under **Evidence** and type a short reference. Desktop file checks are optional. Print from your editor. See [Office files and shared work](workspace.md#try-the-rc5-office-preview) for what stays private.
+On Android, choose **Office file** under **Evidence** and type a short reference. Desktop file checks are optional. Print from your editor. See [Office files and shared work](workspace.md#try-office-files-offline) for what stays private.
 
 ### Return paper, review and hand over
 

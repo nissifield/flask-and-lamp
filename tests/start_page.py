@@ -65,6 +65,14 @@ def feedback(browser):
     assert links == re.findall(r"\]\((https://[^)]+)\)", source)
     expect(page.locator("main")).to_contain_text("GitHub posts are public")
     assert links[0].endswith("/security/policy")
+    # An adult tabbing directly between public forms may skip the surrounding text.
+    for name in ("Suggest an improvement", "Report a bug"):
+        action = page.get_by_role("link", name=name, exact=True)
+        action.focus()
+        expect(action).to_be_focused()
+        expect(action).to_have_accessible_description(
+            "GitHub posts are public. Use made-up details. Leave out names, photos, "
+            "children’s work, screenshots and passwords.")
     for link in links[1:]:
         form = link.split("?template=")[1]
         assert (PAGE.parents[1] / ".github/ISSUE_TEMPLATE" / form).is_file()

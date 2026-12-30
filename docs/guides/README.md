@@ -1,6 +1,6 @@
 # Flask and Lamp guides
 
-**RC5 source preview.** Follow these guides with the files in this folder. If you have a different download, [find its matching guide](../release-candidate.md). GitHub links need internet.
+**RC6 source preview.** Follow these guides with the files in this folder. If you have a different download, [find its matching guide](../release-candidate.md). GitHub links need internet.
 
 **First visit?** Extract the whole folder, open `docs/start-here.html` in a browser and choose **Try a lesson on paper**. Use fictional details. The lessons, assessments and PDFs demonstrate the software. Families can choose general or Christian resources and bring their own materials.
 
@@ -10,7 +10,7 @@
 | --- | --- |
 | Try a lesson, keep a record or share selected work | [Parent guide](parent.md) |
 | Suggest an improvement from everyday teaching | [Share feedback in three sentences](feedback.md) |
-| Prepare a document, spreadsheet or slides | [Try Office files in the desktop planner](../workspace.md#try-the-rc5-office-preview) with your own editor |
+| Prepare a document, spreadsheet or slides | Open [Try Office files offline](../office-start.html) from your extracted folder. Use the desktop planner and your own editor. |
 | Follow simple instructions on paper or on screen | [Learner guide](learner.md) |
 | Show the software to another adult | [Five-minute demonstration](../educator-demo.md) |
 | Teach from a paper copy and return feedback privately | [Educator guide](educator.md) |

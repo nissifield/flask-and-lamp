@@ -14,7 +14,7 @@ For a [paper activity](parent.md), skip installation. For a classroom trial, use
 
 ## Check the certificate before signing in
 
-Use the [Firefox instructions](../first-run.md#trust-this-classroom) to create a separate **School** profile. Compare the entire SHA-256 fingerprint with the one shown during setup before trusting the public certificate. If you cannot verify it or the browser warns you, stop and [check the certificate](../classroom-https.md#check-the-public-certificate).
+Use the [Firefox instructions](../first-run.md#trust-this-classroom) to create a separate **School** profile. Compare the entire SHA-256 fingerprint with the one shown during setup before trusting the public certificate. Confirm the match in the wizard before opening the classroom in School. If you cannot verify it or the browser warns you, stop and [check the certificate](../classroom-https.md#check-the-public-certificate).
 
 ## Check the accounts and first result
 
@@ -24,8 +24,8 @@ In the demo, [submit the practice quiz](../first-run.md#see-a-first-result) as `
 
 ## Return to the classroom
 
-Use the original Linux account, folder and setup method. [Reopen the classroom](../parent-setup.md#come-back-tomorrow). If you finished setting up a blank classroom, **Configured classroom found** is expected. Use the administrator account you created in the browser.
+Use the original Linux account and folder. [Check the return message](../parent-setup.md#come-back-tomorrow). **Welcome back** is for your own accounts. **Demo classroom ready** is for saved sample logins. Check the trusted fingerprint in School and use your current password.
 
-If you expected demo logins, storage is missing or setup starts again, stop. Keep the original files and certificate and follow [Return or recover](../first-run.md#return-or-recover).
+**Finish setting up** means there are no accounts. Continue only for an intended blank classroom. If expected demo logins or storage are missing, or setup starts again, stop. Keep the original files and certificate and follow [Return or recover](../first-run.md#return-or-recover).
 
 Before changing versions, [check compatibility and back up](../upgrade.md). For a second device, use the separate [home network guide](../classroom-https.md).

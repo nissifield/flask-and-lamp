@@ -2,7 +2,7 @@
 
 For a first lesson, use the [offline activity](start-here.html). For saved progress, follow [first run](first-run.md). The classroom works independently of the phone apps and router controls. Keep a paper copy ready if a device is unavailable.
 
-[Match your download to its guide](release-candidate.md). The [RC4 review](https://github.com/nissifield/flask-and-lamp/pull/206) and [support checks](https://github.com/nissifield/flask-and-lamp/issues/66) cover the versions named below. New [RC5 Office checks](https://github.com/nissifield/flask-and-lamp/issues/225) need separate results.
+[Match your download to its guide](release-candidate.md). The [RC4 review](https://github.com/nissifield/flask-and-lamp/pull/206) and [support checks](https://github.com/nissifield/flask-and-lamp/issues/66) cover the versions named below. See [RC5 Office results](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc5) and [RC6 setup checks](https://github.com/nissifield/flask-and-lamp/issues/226) separately.
 
 ## Will my computer work?
 
@@ -11,6 +11,12 @@ For a first lesson, use the [offline activity](start-here.html). For saved progr
 - **For another device**, use the same trusted home network and [set up HTTPS](classroom-https.md). Check both ports, 8080 and 8081. The host must stay on. A local classroom can serve installed lessons without internet. Getting software, downloading new content and following external links may need internet.
 
 ## Where the evidence applies
+
+### RC6 setup and recovery
+
+Use [the RC6 test record](https://github.com/nissifield/flask-and-lamp/issues/226) to match a result to a build. The [live setup test](../tests/wizard_live.py) needs an empty, disconnected KVM or QEMU guest. It interrupts setup and changes fictional accounts. **Never run it on a family computer.**
+
+During [recovery testing](https://github.com/nissifield/flask-and-lamp/issues/107), a copied browser trust database failed on a fresh Ubuntu guest. Importing the verified public certificate in a new test profile worked. The learner reopened a completed lesson and book, and the coach saw the original 50% score. This was an automated test with [RC5](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc5), with the source classroom removed. Independent families and physical replacement hardware still need separate checks.
 
 ### Private RC4 review · 30 December 2026
 

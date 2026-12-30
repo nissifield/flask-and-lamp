@@ -20,15 +20,32 @@ import portable
 
 ROOT = certificate.ROOT
 PAGE = Path(__file__).with_suffix(".html")
-OFFICE_GUIDE = ROOT / "docs/workspace.md"
+OFFICE_GUIDE = ROOT / "docs/office-start.html"
 IDLE = 15 * 60
 
 
 def office_guide_available():
     try:
-        return OFFICE_GUIDE.is_file() and not OFFICE_GUIDE.is_symlink() and not OFFICE_GUIDE.parent.is_symlink()
-    except OSError:
+        return bool(read_office_guide())
+    except (OSError, ValueError):
         return False
+
+
+def read_office_guide():
+    """Read just the bundled page, even if the directory changes after the availability check."""
+    directory = os.open(OFFICE_GUIDE.parent, os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        fd = os.open(OFFICE_GUIDE.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+        with os.fdopen(fd, "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= 65536:
+                raise ValueError
+            page = stream.read(65537)
+            if len(page) != info.st_size:
+                raise ValueError
+            return page
+    finally:
+        os.close(directory)
 
 
 def run(*args):
@@ -47,9 +64,26 @@ def public_copy(report):
         der = certificate.public_root(stream.read(65537).decode("ascii"))
     # Demo checks the classroom before and after it adds accounts. Both must agree.
     fingerprints = {line for line in report.splitlines() if line.startswith("SHA-256 fingerprint:")}
-    if fingerprints != {"SHA-256 fingerprint: " + hashlib.sha256(der).digest().hex(":").upper()}:
+    fingerprint = hashlib.sha256(der).digest().hex(":").upper()
+    if fingerprints != {"SHA-256 fingerprint: " + fingerprint}:
         raise ValueError
-    return ssl.DER_cert_to_PEM_cert(der)
+    return ssl.DER_cert_to_PEM_cert(der), fingerprint
+
+
+def check_details(output, returning):
+    """Require an unambiguous successful check. Never infer state from report wording."""
+    data = json.loads(output)
+    if (not isinstance(data, dict) or set(data) != {"message", "classroom", "recovery", "gpg"}
+            or not isinstance(data["message"], str) or not data["message"].strip()):
+        raise ValueError
+    if returning:
+        if (data["classroom"] not in ("empty", "configured", "demo")
+                or data["recovery"] is not None or data["gpg"] is not None):
+            raise ValueError
+    elif (data["classroom"] is not None or not isinstance(data["recovery"], bool)
+          or not isinstance(data["gpg"], bool)):
+        raise ValueError
+    return data
 
 
 def install_shortcut():
@@ -100,6 +134,7 @@ Categories=Education;
 class Setup:
     def __init__(self, return_only=False):
         self.return_only = return_only
+        self.classroom = self.recovery = self.gpg = None
         self.progress = ""
         self.stage = "start"
         self.portable = portable.present(ROOT)
@@ -126,13 +161,19 @@ class Setup:
             self.progress = "Checking your existing classroom and its certificate." if returning else "Checking this computer."
             if self.portable:
                 self.progress = "Checking every kit file and the local classroom."
-            result = run("classroom/start.py", "--check")
+            result = run("classroom/start.py", "--wizard-check")
             if returning != os.path.lexists(certificate.default_output()):
                 self.return_only = True
                 return "The classroom changed during this check. Wait for setup to finish, then check again."
-            if not result.returncode:
-                self.stage = "ready" if returning else "choose"
-            return result.stdout or "Could not check setup. See docs/ubuntu-setup.md."
+            if result.returncode:
+                return result.stdout or "Could not check setup. See docs/ubuntu-setup.md."
+            try:
+                data = check_details(result.stdout, returning)
+            except (TypeError, ValueError, RecursionError):
+                return "Could not confirm this setup. Keep the folder intact and check again with the owner."
+            self.stage = "ready" if returning else "choose"
+            self.classroom, self.recovery, self.gpg = data["classroom"], data["recovery"], data["gpg"]
+            return data["message"]
         if (self.return_only or self.stage != "choose" or action not in ("blank", "demo")
                 or (self.portable and action == "demo")):
             raise ValueError
@@ -151,6 +192,8 @@ class Setup:
                          else "Starting and verifying the blank classroom.")
         result = run("classroom/start.py", "--create", action)
         if not result.returncode:
+            # The create command confirms the requested outcome before it succeeds.
+            self.classroom = "demo" if action == "demo" else "empty"
             self.stage = "ready"
         return result.stdout or "Setup stopped. See docs/first-run.md before trying again."
 
@@ -170,9 +213,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("X-Content-Type-Options", "nosniff")
+        actions = "script-src 'unsafe-inline'; connect-src 'self'; " if self.path == "/" else ""
         self.send_header("Content-Security-Policy",
-                         "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
-                         "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+                         "default-src 'none'; style-src 'unsafe-inline'; " + actions +
+                         "frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
         self.end_headers()
         self.wfile.write(body)
 
@@ -183,12 +227,12 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local():
             return self.respond(404)
         # One public, read-only guide. Do not serve other checkout paths.
-        if self.path == "/docs/workspace.md" and office_guide_available():
+        if self.path == "/docs/office-start.html":
             try:
-                guide = OFFICE_GUIDE.read_bytes()
-            except OSError:
-                return self.respond(404)
-            return self.respond(200, guide)
+                guide = read_office_guide()
+            except (OSError, ValueError):
+                return self.respond(404, b"Guide unavailable. Close this tab and return to setup. Nothing changed.")
+            return self.respond(200, guide, "text/html")
         if self.path != "/":
             return self.respond(404)
         page = PAGE.read_bytes()
@@ -233,16 +277,19 @@ class Handler(BaseHTTPRequestHandler):
             session.stage = "paused"
             message = "Setup stopped. Keep existing files and check docs/first-run.md with the owner."
         session.last = time.monotonic()
-        public = None
+        public = fingerprint = None
         if session.stage == "ready" and self.path in ("/check", "/blank", "/demo"):
             try:
-                public = public_copy(message)
+                public, fingerprint = public_copy(message)
             except (OSError, ValueError):
                 session.stage = "paused"
                 session.return_only = True
                 message = ("The public certificate could not be matched to this check. "
                            "Keep your original files and trust settings. Check again before signing in.")
-        payload = dict(stage=session.stage, message=message, idle=IDLE, certificate=public,
+        payload = dict(stage=session.stage, message=message, idle=IDLE, certificate=public, fingerprint=fingerprint,
+                       classroom=session.classroom if public else None,
+                       recovery=session.recovery if session.stage == "choose" else None,
+                       gpg=session.gpg if session.stage == "choose" else None,
                        portable=session.portable, returning=session.return_only, officeGuide=office_guide_available())
         return 200, json.dumps(payload).encode(), "application/json"
 

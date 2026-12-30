@@ -1,5 +1,8 @@
 """Guide a family through the default local classroom without handling passwords."""
 import argparse
+from contextlib import redirect_stdout
+from io import StringIO
+import json
 import os
 import shutil
 import stat
@@ -24,10 +27,24 @@ STOPPED = ("The default classroom is not running. If you paused it, ask the owne
            "containers. Never run setup again to restart. " + RECOVERY)
 # Inspect booleans only. Neither account names nor credentials leave the classroom.
 STATUS = """
-from kolibri.core.auth.models import Facility, FacilityUser
+from kolibri.core.auth.constants import role_kinds
+from kolibri.core.auth.models import Facility, FacilityUser, Role
+from kolibri.core.device.models import DevicePermissions
 from kolibri.core.device.utils import device_provisioned
-flags = (device_provisioned(), Facility.objects.exists(), FacilityUser.objects.exists())
-print('LAMP_READY' if all(flags) else 'LAMP_PARTIAL' if any(flags) else 'LAMP_EMPTY')
+active = FacilityUser.get_is_active_q()
+superusers = DevicePermissions.objects.filter(active, is_superuser=True)
+admin = superusers.exists() or Role.objects.filter(active, kind=role_kinds.ADMIN).exists()
+flags = (device_provisioned(), Facility.objects.exists(), FacilityUser.objects.exists(), admin)
+state = 'LAMP_READY' if all(flags) else 'LAMP_PARTIAL' if any(flags) else 'LAMP_EMPTY'
+"""
+# A private file can be left over from a different classroom. Do not open it or
+# attempt a login. Check the original three accounts together in one facility.
+STARTER = """
+users = FacilityUser.objects
+homes = superusers.filter(user__username="admin").values_list("user__facility_id", flat=True)
+coaches = users.filter(username="parent", facility_id__in=homes).values_list("facility_id", flat=True)
+matches = users.filter(username="learner", facility_id__in=coaches).exists()
+state = 'LAMP_CHANGED' if state == 'LAMP_READY' and not matches else state
 """
 
 
@@ -47,12 +64,18 @@ def login_file():
     return True
 
 
-def classroom_state(secure):
+def classroom_state(secure, *, starter=False):
     compose = COMPOSE if secure else PREVIEW
+    query = STATUS + (STARTER if starter else "") + "print(state)\n"
     reply = run(*compose, "exec", "-T", "kolibri", *MANAGE, "shell",
-                data=STATUS, capture=True, timeout=90)
+                data=query, capture=True, timeout=90)
     results = [line for line in reply.splitlines() if line.startswith("LAMP_")]
     if len(results) != 1 or results[0] not in ("LAMP_READY", "LAMP_EMPTY"):
+        if results == ["LAMP_PARTIAL"]:
+            print("Could not confirm a complete classroom with an administrator. Keep your files and ask the owner for help.")
+        elif results == ["LAMP_CHANGED"]:
+            print("Could not match the original demo accounts to this classroom. They may have changed.")
+            print("Keep your current passwords and ask the owner to check the original installation. Do not reinstall.")
         raise ValueError("Inconclusive classroom state")
     return results[0]
 
@@ -83,7 +106,13 @@ def check_classroom(secure, *, allow_first=False):
         if os.path.lexists(certificate.default_output()) or not certificate.legacy_preview(name):
             raise ValueError("Unexpected classroom mode")
         run("sh", "tests/smoke.sh", timeout=90)
-    return state if state is not None else classroom_state(secure)
+    if state is not None:
+        return state
+    starter = login_file()
+    state = classroom_state(secure, starter=starter)
+    if starter != login_file():
+        raise ValueError("Login file changed during the classroom check")
+    return state
 
 
 def browser_steps(secure):
@@ -153,15 +182,19 @@ def kit_services(manifest):
 
 def recovery_advice(kit):
     """Keep temporary trials available even when recovery cannot identify this build."""
+    identified = True
     if not kit:
         try:
             family_restore.revision()
         except (OSError, ValueError, subprocess.SubprocessError):
+            identified = False
             print("Temporary trial only. We could not check the Git history needed for guided backup and recovery.")
             print("For a lasting classroom, use a trusted Git checkout or verified USB kit. See docs/ubuntu-setup.md.")
-    if not shutil.which("gpg"):
+    gpg = bool(shutil.which("gpg"))
+    if not gpg:
         print("Install GnuPG for guided backup and recovery. Ask a helper to follow docs/ubuntu-setup.md.")
     print("Setup makes no backup. Keep a separate drive and test recovery with fictional records.")
+    return identified, gpg
 
 
 def configured_classroom():
@@ -171,7 +204,7 @@ def configured_classroom():
     return 0
 
 
-def assisted_check():
+def assisted_check(*, details=None):
     kit = portable.present(certificate.ROOT)
     if kit:
         manifest = checked_kit()
@@ -194,12 +227,17 @@ def assisted_check():
         if state == "LAMP_EMPTY":
             if login_file():
                 return stop("The login file and classroom disagree. " + RECOVERY)
+            if details is not None:
+                details["classroom"] = "empty"
             print("Parent action needed. No classroom accounts yet.")
             print("For a blank classroom, finish the private setup in docs/assisted-setup.md.")
             if not kit:
                 print("For an interrupted demo, keep the files and see Return or recover in docs/first-run.md.")
             return 0
-        if not login_file():
+        starter = login_file()
+        if details is not None:
+            details["classroom"] = "demo" if starter else "configured"
+        if not starter:
             return configured_classroom()
         print("Existing local classroom verified. Keep your current logins private.")
         print("After checking browser trust, open https://localhost:8080/ on this computer.")
@@ -208,7 +246,9 @@ def assisted_check():
         return stop("Setup paused. Review the checks above with the owner. See docs/assisted-setup.md.")
     if not new_project_available():
         return stop(RECOVERY)
-    recovery_advice(kit)
+    identified, gpg = recovery_advice(kit)
+    if details is not None:
+        details.update(recovery=identified, gpg=gpg)
     print("Ready for a new local classroom. Nothing has been installed.")
     if kit:
         print("Use the setup wizard to check this kit and install a blank classroom.")
@@ -302,17 +342,37 @@ def guide(returning, *, create=None):
     return first_report(secure)
 
 
+def wizard_check():
+    """Report the same check to the local wizard without interpreting translated instructions."""
+    details = dict(classroom=None, recovery=None, gpg=None)
+    output = StringIO()
+    try:
+        with redirect_stdout(output):
+            code = assisted_check(details=details)
+    except (EOFError, KeyboardInterrupt, OSError, ValueError, subprocess.SubprocessError):
+        print(output.getvalue(), end="")
+        raise
+    if code:
+        print(output.getvalue(), end="")
+    else:
+        print(json.dumps(dict(message=output.getvalue(), **details)))
+    return code
+
+
 def assisted(argv):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--check", action="store_true",
                         help="check a new installation or verify a running local HTTPS classroom without installing")
+    action.add_argument("--wizard-check", action="store_true", help=argparse.SUPPRESS)
     action.add_argument("--create", action="append", choices=("demo", "blank"),
                         help="create a new local HTTPS classroom after the owner chooses demo or blank")
     args = parser.parse_args(argv)
     if args.create and len(args.create) != 1:
         parser.error("Choose either demo or blank once.")
     try:
+        if args.wizard_check:
+            return wizard_check()
         if args.check:
             return assisted_check()
         return guide(False, create=args.create[0])

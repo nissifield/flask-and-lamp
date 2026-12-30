@@ -1,6 +1,6 @@
 # Try Flask and Lamp
 
-**This checkout** · Open `docs/educator-demo.html` from the extracted source folder. Follow the [five-minute walkthrough](../educator-demo.md) with invented records. The [Office file preview](../workspace.md#try-the-rc5-office-preview) needs the desktop planner.
+**This checkout** · Open `docs/educator-demo.html` from the extracted source folder. Follow the [five-minute walkthrough](../educator-demo.md) with invented records. The [offline Office walkthrough](../office-start.html) needs the desktop planner.
 
 ## Archive · standalone RC3 demos
 
