@@ -17,6 +17,7 @@ import zlib
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "Flask-and-Lamp/"
 FORMAT = "flask-and-lamp/portable/1"
+REGISTRY_FORMAT = "flask-and-lamp/registry/1"
 REPOS = {"kolibri": "ghcr.io/learningequality/kolibri", "portal": "docker.io/library/caddy"}
 REQUIRED = {"Start Flask and Lamp.sh", "classroom/wizard.py", "classroom/wizard.html", "docs/parent-setup.md",
             "classroom/portable.py", "classroom/start.py", "classroom/portal.sh",
@@ -213,7 +214,7 @@ def verify(*, quiet=False, root=None, kit=None):
     manifest = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_keys)
     require(isinstance(manifest, dict)
             and set(manifest) == {"format", "revision", "architecture", "images", "files"}
-            and manifest["format"] == FORMAT and isinstance(manifest["revision"], str)
+            and manifest["format"] in (FORMAT, REGISTRY_FORMAT) and isinstance(manifest["revision"], str)
             and re.fullmatch("[0-9a-f]{40}", manifest["revision"]),
             "Unsupported kit version.")
     require(manifest["architecture"] == architecture(), "Choose the kit for this processor.")
@@ -221,6 +222,9 @@ def verify(*, quiet=False, root=None, kit=None):
     images = manifest["images"]
     require(isinstance(files, dict) and isinstance(images, dict)
             and set(images) == set(REPOS) and REQUIRED <= files.keys(), "Incomplete kit.")
+    archives = {archive_name(service) for service in REPOS}
+    require({name for name in files if name.startswith("portable-images/")} ==
+            (archives if manifest["format"] == FORMAT else set()), "Unexpected image archives.")
     if kit:
         try:
             check_archive(kit, raw, files)
@@ -245,7 +249,7 @@ def verify(*, quiet=False, root=None, kit=None):
         image = images[service]
         require(isinstance(image, dict) and set(image) == {"id", "pin"}
                 and isinstance(image["id"], str) and isinstance(image["pin"], str)
-                and archive_name(service) in seen and re.fullmatch("[0-9a-f]{64}", image["id"])
+                and re.fullmatch("[0-9a-f]{64}", image["id"])
                 and re.fullmatch(pin_pattern(service), image["pin"])
                 and re.search(rf'(?m)^  {service}:\n(?:    #[^\n]*\n)*'
                               rf'    image: "{image["id"]}"\n    pull_policy: never$', compose),
@@ -254,13 +258,57 @@ def verify(*, quiet=False, root=None, kit=None):
         if kit:
             print("Original ZIP checksum, manifest and all files match.")
         print(f"Checked {len(seen)} files for revision {manifest['revision']}.")
-        print(f"Extracted files · {size_label(extracted)}. Both images are included for offline setup.")
+        message = ("Both images are included for offline setup." if manifest["format"] == FORMAT
+                   else "Online setup will download missing classroom images.")
+        print(f"Extracted files · {size_label(extracted)}. {message}")
         print("Allow extra space for imported images, lessons and separate backups.")
     return manifest
 
 
+def registry_kit(kit, dest):
+    """Keep the reviewed source, pinned registry references and exact platform IDs."""
+    with zipfile.ZipFile(kit) as original:
+        raw = original.read(PREFIX + "portable.json")
+        manifest = json.loads(raw, object_pairs_hook=unique_keys)
+        require(manifest["format"] == FORMAT, "Select a complete offline kit.")
+        check_archive((kit, checksum(kit)), raw, manifest["files"])
+        for service in REPOS:
+            del manifest["files"][archive_name(service)]
+        manifest["format"] = REGISTRY_FORMAT
+        with zipfile.ZipFile(dest, "x", compression=zipfile.ZIP_DEFLATED) as target:
+            for name in manifest["files"]:
+                info = original.getinfo(PREFIX + name)
+                target.writestr(info, original.read(info))
+            target.writestr(PREFIX + "portable.json", json.dumps(manifest, indent=2, sort_keys=True))
+
+
+def fetch_images(root, notify=print):
+    manifest = verify(root=root, quiet=True)
+    if manifest["format"] != REGISTRY_FORMAT:
+        return
+    local_store()
+    for service, image in manifest["images"].items():
+        identity = image["id"]
+        result = subprocess.run(["podman", "--remote=false", "image", "exists", identity],
+                                capture_output=True, timeout=30)
+        if result.returncode == 1:
+            notify("Downloading the classroom…" if service == "kolibri" else "Downloading the local web server…")
+            try:
+                subprocess.run(["podman", "--remote=false", "pull", "--quiet", "--tls-verify=true", image["pin"]],
+                               check=True, capture_output=True, timeout=1800)
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                raise ValueError("Could not download the classroom. Check your connection and free space, then reopen.") from None
+            require(image_id(image["pin"], manifest["architecture"]) == identity,
+                    "Downloaded image does not match the installer. Stop and verify the package.")
+        else:
+            require(result.returncode == 0, "Cannot read local classroom storage. Check Podman and reopen.")
+        require(image_id(identity, manifest["architecture"]) == identity, "Wrong classroom image.")
+
+
 def load(*, kit=None):
     manifest = verify(kit=kit)
+    if manifest["format"] == REGISTRY_FORMAT:
+        return fetch_images(ROOT)
     local_store()
     for service in REPOS:
         identity = manifest["images"][service]["id"]

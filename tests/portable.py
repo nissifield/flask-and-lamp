@@ -76,6 +76,39 @@ class KitTest(unittest.TestCase):
         self.assertIn(Path(args[-1]).read_text(), self.ids.values())
         return ""
 
+    def test_online_keeps_pins_and_only_fetches_missing_images(self):
+        dest = self.tmp / "online.zip"
+        portable.registry_kit(self.output, dest)
+        with zipfile.ZipFile(dest) as kit:
+            kit.extractall(self.tmp / "online")
+        root = self.tmp / "online/Flask-and-Lamp"
+        self.assertFalse((root / "portable-images").exists())
+        manifest = portable.verify(root=root, quiet=True, kit=(dest, portable.checksum(dest)))
+        self.assertEqual(manifest["format"], portable.REGISTRY_FORMAT)
+        self.assertEqual(manifest["images"], json.loads(self.manifest.read_text())["images"])
+        with self.store, patch("portable.subprocess.run") as run:
+            run.return_value.returncode = 0
+            portable.fetch_images(root)
+            self.assertEqual(run.call_count, 2)
+            run.reset_mock()
+            run.return_value.returncode = 1
+            portable.fetch_images(root, lambda _: None)
+            pulls = [c.args[0] for c in run.call_args_list if "pull" in c.args[0]]
+            self.assertEqual([cmd[-1] for cmd in pulls], [i["pin"] for i in manifest["images"].values()])
+            self.assertTrue(all("--tls-verify=true" in c for c in pulls))
+            run.return_value.returncode = 125
+            with self.assertRaisesRegex(ValueError, "storage"):
+                portable.fetch_images(root)
+            run.return_value.returncode = 1
+            with patch.object(portable, "image_id", return_value="0" * 64):
+                with self.assertRaisesRegex(ValueError, "match"):
+                    portable.fetch_images(root, lambda _: None)
+        raw = root / "portable.json"
+        manifest["format"] = portable.FORMAT
+        raw.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, "archives"):
+            portable.verify(root=root)
+
     def test_clean_round_trip(self):
         cache = self.installed / "classroom/__pycache__"
         cache.mkdir()
