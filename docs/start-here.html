@@ -107,20 +107,22 @@ footer { margin: 2em 0 }
 </section>
 <section id="new" aria-labelledby="new-title">
   <h2 id="new-title">Set up a new classroom</h2>
-  <p>Choose this when you want saved work and parent reports. If anyone has already started a classroom on this computer, <a href="#return">check it first</a>.</p>
-  <ol>
-    <li>Use a regular Linux account on an x86‑64 or ARM64 computer. Ask a helper to install Python 3.10 or later, rootless Podman, podman-compose 1.6.0 and curl if needed.</li>
-    <li>For guided backup and recovery, follow the <a href="ubuntu-setup.md">Git checkout instructions</a> first. The ZIP works for offline practice. Open a terminal in the project folder containing <b>classroom</b> and <b>docs</b>. Run <code>python3 classroom/start.py</code> and choose <b>2</b>.</li>
-    <li>Review the checks before confirming. Setup needs internet for downloads. Keep it on this computer and use the sample accounts first.</li>
-  </ol>
-  <p>Use the learner account for the lesson. Sign out before using the separate parent account to see results. Never send anyone your passwords or a screen capture of them.</p>
+  <p>Already have a classroom on this computer? <a href="#return">Check it first</a>. Never start a new classroom to repair an existing one.</p>
+  <p>Use fictional records. The source ZIP works for offline practice. For guided backup and recovery from source, ask a helper to <a href="ubuntu-setup.md">prepare a Linux computer and a Git checkout</a>.</p>
+  <ul>
+    <li><b>Portable USB kit</b> · Have a helper <a href="portable-kit.md">verify the kit</a> before running it. Use the copy on the computer. Setup works offline and offers <b>Blank classroom</b> only.</li>
+    <li><b>Blank classroom</b> · Follow the <a href="parent-setup.md">setup wizard</a>. Create your administrator account privately and add your own resources. Setup from a Git checkout needs internet.</li>
+    <li><b>Demo</b> · With internet, choose <b>Try the demo</b> in the wizard. If you use a terminal instead, run <code>python3 classroom/start.py</code> in the project folder and choose <b>2</b>. Check the summary before confirming. This creates the sample accounts and downloads the books.</li>
+  </ul>
+  <p>Before signing in, <a href="first-run.md">check the classroom certificate</a> in a separate browser profile. Keep passwords and setup links private.</p>
   <a href="#top">Back to choices</a>
 </section>
 <section id="return" aria-labelledby="return-title">
   <h2 id="return-title">Return or recover</h2>
-  <p>On the original computer, use the same Linux account and project folder. Run <code>python3 classroom/start.py</code> and choose <b>3</b>. Keep the existing classroom data and login file together. If the result is unclear, stop and use the <a href="first-run.md">recovery steps</a> with a trusted helper.</p>
-  <p>When the checks pass, open the address the guide shows. Sign in as <b>learner</b>, open <b>The Good Samaritan</b>, finish the activity and try the quiz. Sign out. As <b>parent</b>, open <b>Coach → Quizzes</b> and look for <b>Sample Learner</b>. Sign out again.</p>
-  <p>After the lesson downloads, try it again without internet while the classroom is running. Phone and router controls are optional. Choose <b>4</b> in the guide later if you want them.</p>
+  <p>Use the original computer, Linux account and folder. Keep the saved certificate, classroom data and any login file together. Follow the <a href="parent-setup.md">return instructions</a> or run <code>python3 classroom/start.py</code> and choose <b>3</b>. If anything is unclear or the certificate changes, stop and follow the <a href="first-run.md">recovery steps</a> with a trusted helper.</p>
+  <p><b>Blank classroom or USB kit</b> · Once the checks pass, use the account you created. There are no demo logins. If you still need to finish setup, use the <a href="assisted-setup.md">private setup instructions</a>.</p>
+  <p><b>Demo only</b> · After the checks pass, sign in as <b>learner</b>, open <b>The Good Samaritan</b>, finish the activity and try the quiz. Sign out. As <b>parent</b>, open <b>Coach → Quizzes</b> and look for <b>Sample Learner</b>. Sign out again.</p>
+  <p>Downloaded lessons work without internet while the classroom is running. Phone and router controls are optional. Choose <b>4</b> in the terminal menu later to learn about them.</p>
 </section>
 </main>
 <footer><a href="#top">Back to choices</a></footer>
