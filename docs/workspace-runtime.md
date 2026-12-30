@@ -85,7 +85,19 @@ When editing slide titles, click outside the title and check both views before c
 
 `tests/workspace_revisions.py` uses the same isolated lab. For each of the three formats the browser tried to upload an edit while offline. The server copy stayed intact. The owner saved a separate edit. After reconnecting, a conditional upload from the old copy was refused. The test checked the new edition, removed the share, verified a separate private copy and restored the original using the [Nextcloud versions API](https://docs.nextcloud.com/server/stable/developer_manual/client_apis/WebDAV/versions.html). Both files matched byte for byte. The other two accounts could read neither.
 
-This checks file transfers on the pinned server. It does not test a broken connection halfway through typing in the live editor. The guided trial discards all edits. If either view disconnects, end the trial and restart with a blank file. In the separate desktop workflow keep each attempt in its own file. Reopen it to confirm your changes.
+This checks file transfers on the pinned server. A live editor handles keystrokes separately.
+
+### Test an interruption during typing
+
+Use the prepared, isolated lab above. Run the normal two-writer check first. After it exits, run this separate test.
+
+```sh
+python3 -B tests/workspace_interruption.py
+```
+
+One adult finishes an edit. The test disconnects the other browser during typing, allows a new connection, then closes both windows. It checks each person’s edit in the returned file, a copy reopened in LibreOffice and a PDF. It reports the save label separately. It exits unsuccessfully if either mark is incomplete or the socket does not reopen.
+
+**Known failure under [#227](https://github.com/nissifield/flask-and-lamp/issues/227).** The edit from the writer who stayed online survived. The interrupted edit was incomplete in the document, spreadsheet and slides. This test checks the final result. It cannot tell which keystrokes the editor accepted during the interruption. Keep this workflow out of family use.
 
 ### Check the planner without the workspace
 
