@@ -1,8 +1,10 @@
-# Flask and Lamp · Family Preview RC9.1.1
+# Flask and Lamp · RC9.2 in development
 
 **Plan the week, teach together and keep a record of what each child learned.**
 
-**[Download the Ubuntu 24.04 desktop installer](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc9.1.1/flask-and-lamp-rc9.1.1-ubuntu24.04-amd64.deb)** · [Installation guide](docs/desktop-install.md) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.1.1) · [Give feedback](docs/guides/feedback.md)
+**[Download the published RC9.1.1 Ubuntu installer](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc9.1.1/flask-and-lamp-rc9.1.1-ubuntu24.04-amd64.deb)** · [RC9.1.1 installation guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.1.1) · [Give feedback](docs/guides/feedback.md)
+
+[RC9.2 test guide](docs/desktop-install.md) · [Open RC9.2 work](https://github.com/nissifield/flask-and-lamp/milestone/2)
 
 **Fresh installation only.** Use a separate Ubuntu 24.04 x86-64 test computer with Firefox. Leave earlier installations and their backups intact. Check the download using the guide, then open the `.deb` in App Center. Then open **Flask and Lamp** from Applications and choose the fictional example or a blank classroom. Stay online for the first setup. The example lesson and quiz can then run offline.
 
@@ -11,7 +13,7 @@ Flask and Lamp is a free, open-source platform for home education. Run it on you
 [Try it offline](#try-it-offline) · [Try Office files](#try-office-files) · [See the educator demo](#the-paper-bridge-challenge) · [Find your guide](docs/README.md)
 
 > [!IMPORTANT]
-> **RC9.1.1 desktop preview · Use fictional records only.** The included lessons, activities, PDFs, quizzes, assessments and answer guides demonstrate the software. They do not form a complete curriculum. Use your own materials for teaching and grading. Keep test work separate from household records.
+> **Desktop preview · Use fictional records only.** The included lessons, activities, PDFs, quizzes, assessments and answer guides demonstrate the software. They do not form a complete curriculum. Use your own materials for teaching and grading. Keep test work separate from household records.
 
 ![An earthen flask and an oil lamp resting on books](docs/images/flask-and-lamp-family-banner.png)
 

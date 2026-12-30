@@ -14,7 +14,7 @@ def check(page):
     page.on('request', lambda request: requests.append(request.url))
     page.goto(PAGE.as_uri())
     expect(page.locator('.dots span')).to_have_count(12)
-    expect(page.locator('header')).to_contain_text('RC9.1.1 preview for adults')
+    expect(page.locator('header')).to_contain_text('RC9.2 preview for adults')
     expect(page.locator('header a[href="guides/feedback.html"]')).to_have_count(1)
     expect(page.locator('nav a[href="educator-demo.html"]')).to_have_count(1)
     checklist = page.get_by_role("link", name="check the restored records in a new tab")

@@ -1,21 +1,21 @@
 # Try Flask and Lamp on Ubuntu Desktop
 
-**RC9.1.1 is for adult reviewers. Use invented names and work only.** Try a clean test computer with a private desktop account. Keep any existing classroom on its original computer. The examples demonstrate the software and do not provide a complete curriculum.
+**RC9.2 is a development build for adults. Use invented names and work only.** For the published RC9.1.1 installer, use [its own guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md).
 
-## Get the installer
+## Before you start
 
-Use **Ubuntu Desktop 24.04 LTS on an x86-64 PC** with Firefox and permission to install software. Plan for 4 GiB of memory and 20 GiB of free space for a small trial. Allow extra space for backups.
+Use Ubuntu Desktop 24.04 LTS on an x86-64 PC with Firefox and permission to install software. Plan for 4 GiB of memory and 20 GiB of free space for a small trial. Allow extra space for backups.
 
-**Fresh installation only.** If this computer already has an earlier preview, keep that installation and use another test machine. Each backup needs the version that made it. This patch cannot migrate an earlier classroom or repair a partially restored installation.
+**Keep your original classroom.** RC9.2 installs a separate launcher. Use another test computer or a fresh desktop account. Never run two classrooms on the same ports. Stop the old one before starting a new one. To return to the old one, stop RC9.2 and use the original account and launcher. Changes do not copy back.
 
-1. [Download the RC9.1.1 installer](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc9.1.1/flask-and-lamp-rc9.1.1-ubuntu24.04-amd64.deb). The filename ends in `.deb`. GitHub’s source ZIP is for developers and browser activities.
-2. [Check the download](#check-your-download) before opening it. Stop if the file or verification result differs.
-3. In **Files**, open the package with **App Center**. If needed, right-click and choose **Open With**. Review the changes, choose **Install** and approve Ubuntu’s prompt. Keep your password private.
-4. In Applications, open **Flask and Lamp** and choose **Install and open**. Stay online until the example opens for the first time. The software downloads the classroom and local web server. A phone, router change or cloud sign-in is unnecessary.
+## Check and open the installer
 
-The example lesson and quiz can then run offline. Missing classroom images need internet again. A fully offline installer is still in testing.
+1. If you have an RC9.2 test package, get its full SHA-256 value from the trusted person or release page that supplied it. A source ZIP alone cannot install the classroom.
+2. Open [Check download](check-download.html) from the extracted folder in your browser. Choose the `.deb`, paste the 64-character value and choose **Check download**. The file stays on your computer. A match only confirms the file matches the value. If the source is uncertain, the page reports an error or the values differ, stop and ask for help.
+3. In **Files**, open the package with **App Center**. Review the requested changes. Stop if it proposes removing your previous classroom. Choose **Install** and approve Ubuntu’s prompt privately.
+4. In Applications, open **Flask and Lamp RC9.2** and choose **Install and open**. Stay online until the example opens for the first time. The software downloads the classroom and local web server. The example can then run offline.
 
-If you cancel a download, reopen the app to retry. Check free space and close other software installers if setup stops. Keep existing files. Never bypass certificate warnings.
+If you cancel a download, reopen the app to retry. Do not delete previous installations or bypass certificate warnings.
 
 ## Try a lesson
 
@@ -36,22 +36,25 @@ Choose **Start a blank classroom**, then **Open classroom** and **Group learning
 
 - **Back up** saves the family classroom, certificates and saved planner. Save a plan first. Use two private drives, one for encrypted copies and one for the recovery key and receipt. Keep your recovery phrase separately. There is no reset.
 - Keep [offline evidence and original files](guides/recovery.md), Office attempts and settings separately. The family backup excludes the fictional example.
-- On a clean, isolated replacement with the same release, choose **Restore my classroom** and select the two matching dated folders. Choose **Verify only** first. Keep the original server off. If the backup was made before creating an administrator, choose **Reopen classroom** in private and finish account setup. If a restore is interrupted, keep both backup folders and the partial installation intact. Use a fresh target for a new attempt. After restoring, check actual records with the [recovery checklist](recovery-check.html).
+- On a clean, isolated replacement with RC9.2, choose **Restore my classroom** and select the two matching dated folders. Choose **Verify only** first. Keep the original server off. If the backup was made before creating an administrator, choose **Reopen classroom** in private and finish account setup. If a restore is interrupted, keep both backup folders and the partial installation intact. Use a fresh target for a new attempt. After restoring, check actual records with the [recovery checklist](recovery-check.html).
 - **Updates** compares an extracted candidate kit. It cannot install or undo an update. Keep the original installer and a verified backup before changing versions.
-- To remove the software, stop both classrooms first. Use Ubuntu’s software manager to remove **Flask and Lamp**. Removing packages leaves local user files and classroom storage behind. Keep them until recovery is confirmed.
+- To remove the software, stop both classrooms first. Use Ubuntu’s software manager to remove only **Flask and Lamp RC9.2**. Removing packages leaves local user files and classroom storage behind. Keep them until recovery is confirmed.
 
 [Send feedback](guides/feedback.md) with the edition, computer type, time taken, where you needed help and what happened. Leave out names, passwords, private links, work samples and files.
 
-## Check your download
+## Bring a backup from RC9.1 or RC9.1.1
 
-Open the [official release page](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.1.1). In a trusted checksum app, choose **SHA-256**, select the downloaded installer and compare the full result with the value on that page. If you need help, ask someone you trust to check it with you. A mismatch means you should stop. Ubuntu may display the local package as a third-party download. Do not disable security checks.
+This is a one-way trial on a clean destination. Use the two dated folders made by the original published desktop build. Keep the earlier installer, the source computer and both folders. Leave the source classroom off.
 
-For a helper who wants to verify the release signature, use the public key from the reviewed source at `installer/rc91-signing.asc`. Check its full fingerprint separately. For RC9.1.1 this is `EEA4 2C27 25BB AD9F FFFC 36CA D191 9F03 C1E8 9BE8`. Use a clean temporary keyring with GnuPG. Download the detached signature, installer and checksum list into a new folder with the public key.
+1. Open **Restore my classroom**. Select the matching backup and key folders and tick **Use an RC9.1 or RC9.1.1 desktop backup**.
+2. Choose **Verify only** and enter the recovery phrase in the private prompt. A successful check means the files opened. You still need to check the restored records.
+3. Select the earlier backup option again, choose **Restore on new computer** and read the confirmation. Leave the computer private until you have created or confirmed an administrator.
+4. Reopen the classroom privately. Check the names, work, dates and quiz results against your originals. Open **Parent planner** to check the saved week. Keep evidence and original files separately.
 
-```sh
-gpg --dearmor --output rc91.gpg rc91-signing.asc
-gpgv --keyring ./rc91.gpg SHA256SUMS.asc SHA256SUMS
-sha256sum --check --ignore-missing SHA256SUMS
-```
+**If recovery stops halfway**, keep the destination isolated and both backup folders unchanged. Use **Check backup** to verify the original copies. Start another attempt only on a fresh destination. Do not delete partial records or start a new classroom over them.
 
-Confirm the installer itself is listed as OK. A signature verifies the origin of the checksum list when the public key is trusted. Report a missing signature, withdrawn key or unexpected change before installing. Use the current release page to check for withdrawals or replacement instructions. This patch uses the original RC9.1 release key.
+## For a helper checking signatures
+
+Use the public key and fingerprint identified for that exact release. Check the fingerprint separately. A checksum cannot establish who published a file. Use the signature instructions in the matching release notes and confirm that the installer itself is listed as OK.
+
+Helpers can [repeat the desktop checks](desktop-testing.md) before sharing a build.
