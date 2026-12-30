@@ -378,6 +378,11 @@ def review_work(page):
     expect(revision).to_contain_text("No AI used")
     revision.get_by_role("button", name="Edit record").click()
     page.click("#declaration-clear")
+    # Removing a saved declaration is also an unsaved correction.
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    page.press("#work-new", "Enter")
+    expect(page.locator("#work-ref")).to_have_value("Seed quiz A revision")
+    expect(page.locator("#declaration-use")).to_have_value("")
     page.click("#work-save")
     expect(revision.locator(".private-declaration")).to_have_count(0)
     assert page.evaluate("!('declaration' in plan.people[0].goals[0].records[2])")

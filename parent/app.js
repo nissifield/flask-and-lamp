@@ -13,6 +13,15 @@ function button(text, action) {
   return item;
 }
 
+// Start a new editing history when the planner replaces a private entry.
+// The containing form handles input, so a new field keeps its label and validation.
+function freshField(field, value = '') {
+  const next = field.cloneNode(false);
+  next.value = value;
+  field.replaceWith(next);
+  return next;
+}
+
 let key = location.hash.slice(1);
 history.replaceState(null, '', '/');
 let newDevices = new Set();
@@ -675,6 +684,7 @@ function renderDevices(person) {
   if (!person.devices.length) el('devices').textContent = 'No devices assigned. You can still preview this profile.';
 }
 
+el('add-goal').onreset = () => freshField(el('task'));
 submit('add-goal', () => !earlierPeriod && update((_, p) => {
   (p.goals ||= []).push({task: el('task').value, target: el('target').value, stage: 'Planned'});
 }, selected, () => {
@@ -930,15 +940,16 @@ const referenceRows = Array.from({length: 3}, (_, i) => {
 });
 
 function fillDeclaration(value) {
-  for (const field of ['use', 'contribution', 'description']) {
-    el('declaration-' + field).value = value?.[field] || '';
-  }
+  el('declaration-use').value = value?.use || '';
+  freshField(el('declaration-contribution'), value?.contribution);
+  freshField(el('declaration-description'), value?.description);
   referenceRows.forEach((row, i) => {
-    row.label.value = value?.links[i]?.label || '';
-    row.url.value = value?.links[i]?.url || '';
+    row.label = freshField(row.label, value?.links[i]?.label);
+    row.url = freshField(row.url, value?.links[i]?.url);
   });
 }
 el('declaration-clear').onclick = () => {
+  if (readDeclaration()) el('work-entry').dataset.dirty = 'yes';
   fillDeclaration();
   el('declaration-use').focus();
 };
@@ -1032,13 +1043,14 @@ function coachLink() {
   link.hidden = false;
   status.textContent = 'Confirm the class and learner in Coach. The planner does not read results or save this address.';
 }
-el('coach-address').oninput = coachLink;
+el('coach-link-panel').oninput = coachLink;
 function clearComparison() {
   el('coach-link-panel').open = false;
-  el('coach-address').value = '';
+  freshField(el('coach-address'));
   coachLink();
   resetComparison();
   el('coach-form').reset();
+  for (const name of ['task', 'edition', 'attempt', 'score']) freshField(el('coach-' + name));
   coachOptions();
 }
 el('coach-form').oninput = el('coach-form').onchange = resetComparison;
@@ -1328,6 +1340,7 @@ function workForm(goalIndex = 0, index = -1, record = null) {
   clearComparison();
   const form = el('work-entry');
   form.reset();
+  for (const name of ['ref', 'score', 'note', 'feedback', 'next']) freshField(el('work-' + name));
   delete form.dataset.dirty;
   form.dataset.edit = index;
   el('work-goal').value = String(goalIndex);
@@ -1428,7 +1441,7 @@ function showSharingOptions() {
 function resetRecipient() {
   const educator = el('work-recipient').value === 'Educator handover';
   el('handover').hidden = !educator;
-  for (const field of el('handover').querySelectorAll('input')) field.value = '';
+  for (const field of el('handover').querySelectorAll('input')) freshField(field);
   el('work-print').hidden = !!window.LampNative;
   el('work-print').textContent = educator ? 'Print selected handover' :
     el('work-recipient').value === 'Learner feedback' ? 'Print feedback slip' : 'Print selected portfolio';
@@ -1807,7 +1820,7 @@ const datedReport = (() => {
   function clearChoices() {
     for (const field of get('extras').querySelectorAll('input')) {
       if (field.type === 'checkbox') field.checked = false;
-      else field.value = '';
+      else freshField(field);
     }
     get('samples').hidden = get('format').value !== 'index';
     get('details').hidden = get('format').value !== 'full';

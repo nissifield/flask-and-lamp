@@ -506,7 +506,8 @@ const learningWeek = (() => {
   function clearDay() {
     get('copy').open = false;
     get('pick').replaceChildren();
-    get('assessment').value = get('feedback').value = '';
+    freshField(get('assessment'));
+    freshField(get('feedback'));
     get('copy-preview').textContent = get('copy-heading').textContent = '';
     get('copy-checked').checked = false;
     get('copy-save').disabled = true;

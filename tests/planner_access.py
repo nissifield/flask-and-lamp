@@ -78,12 +78,14 @@ def check(page, directory):
         jump("work-ref", "#work-ref")
         page.fill("#work-ref", "Private draft")
         page.fill("#work-feedback", "Unfinished learner feedback")
+        original = page.locator("#work-feedback").element_handle()
         for target in ("#work-new", "#people button[aria-current]", "#people button:last-child"):
             page.once("dialog", lambda dialog: dialog.dismiss())
             page.press(target, "Enter")
             expect(page.locator("#heading")).to_have_text("Ari")
             expect(page.locator("#work-ref")).to_have_value("Private draft")
             expect(page.locator("#work-feedback")).to_have_value("Unfinished learner feedback")
+            assert original.evaluate("field => field.isConnected")
         assert path.read_bytes() == saved
         jump("work-history-title", "#work-history-title")
         action = page.get_by_role("button", name="Edit record", exact=True)
@@ -93,6 +95,8 @@ def check(page, directory):
         expect(page.locator("#work-ref")).to_have_value("Private draft")
         page.once("dialog", lambda dialog: dialog.accept())
         action.press("Enter")
+        assert original.evaluate("field => !field.isConnected")
+        expect(page.locator("#work-feedback")).to_have_value("Repeat the count")
         expect(page.locator("#work-ref")).to_have_value("Trial two")
         page.select_option("#work-filter", "Reviewed")
         page.check("#work-list input")
