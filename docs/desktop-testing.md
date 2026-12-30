@@ -2,7 +2,7 @@
 
 Use a disposable Ubuntu 24.04 x86-64 account without family records. Run these checks as an ordinary user from the repository root.
 
-1. Follow the setup steps in the [desktop job](../.github/workflows/check.yml). For a local run, set `RUNNER_TEMP` to an empty temporary directory first. Check that `podman info` works without sudo.
+1. In a source checkout, set `RUNNER_TEMP` to an empty temporary directory. Follow the setup steps in the desktop job in `.github/workflows/check.yml`. Check that `podman info` works without sudo.
 2. Run `BROWSER_PYTHON="$RUNNER_TEMP/desktop-tests/bin/python" sh tests/desktop-regression.sh`. The command stops at the first failure.
 3. Record the commit, Ubuntu version and failing test. Use fictional data and remove names and private paths from any shared logs.
 
