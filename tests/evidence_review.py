@@ -119,6 +119,45 @@ def download(page):
     return json.loads(event.value.path().read_text())
 
 
+def fresh_fields(page, path):
+    page.goto(path.as_uri())
+    page.press("#example", "Enter")
+    record = download(page)
+
+    before = page.locator("#note").element_handle()
+    page.locator("#note").press_sequentially("Fictional reminder")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.press("#clear", "Enter")
+    assert before.evaluate("field => !field.isConnected")
+    expect(page.locator("#note")).to_have_value("")
+    expect(page.locator("#nickname")).to_be_focused()
+
+    intro = page.get_by_text("Optional introduction for the review copy")
+    intro.press("Enter")
+    before = page.locator("#context").element_handle()
+    page.locator("#context").press_sequentially("First routine")
+    page.press("#new", "Enter")
+    assert before.evaluate("field => !field.isConnected")
+    expect(page.locator("#context")).to_have_value("")
+    page.fill("#nickname", "Ari")
+    intro.press("Enter")
+    page.fill("#context", "Second routine")
+    saved = download(page)
+    assert saved["label"] == "Ari" and saved["context"] == "Second routine"
+
+    before = page.locator("#title").element_handle()
+    page.locator("#title").press_sequentially("Unfinished activity")
+    page.once("dialog", lambda dialog: dialog.accept())
+    upload(page, record)
+    expect(page.locator("#status")).to_contain_text("Opened as a separate learner")
+    assert before.evaluate("field => !field.isConnected")
+    expect(page.locator("#title")).to_have_value("")
+    expect(page.locator("#context")).to_have_value(record["context"])
+    expect(page.locator("#print")).to_be_disabled()
+    assert download(page)["samples"] == record["samples"]
+    page.close()
+
+
 def check_copies(page, record):
     # Strict shape checks must fail without registering a learner or replacing the current one.
     sample = record["samples"][0]
@@ -580,6 +619,7 @@ if __name__ == "__main__":
         engine = os.getenv("LAMP_BROWSER", "chromium")
         browser = pw[engine].launch()
         backup_focus(browser)
+        fresh_fields(browser.new_page(offline=True, viewport={"width": 320, "height": 760}), copy)
         check(browser.new_page(offline=True, viewport={"width": 320, "height": 760}), copy, engine)
         browser.close()
     print("Offline evidence, rubrics, repeated attempts, private files, printing and reset passed")

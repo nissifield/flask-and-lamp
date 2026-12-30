@@ -724,6 +724,15 @@ by('dayUse').onclick=()=>{
   status('Check the actual date. Describe the teaching and your observations before saving. No work was marked complete.');
 };
 window.addEventListener('pagehide',forgetDay);
+// A cleared value can still have browser editing history. Start a fresh control
+// when a new sample or learner replaces the previous one.
+function freshTextField(field) {
+  field.value = '';
+  const fresh = field.cloneNode(false);
+  fresh.oninput = field.oninput;
+  fresh.onchange = field.onchange;
+  field.replaceWith(fresh);
+}
 function clearForm(keepTransfer=false) {
   if (!keepTransfer) {forgetTransfer();by('adult').open=false;}
   link = null;
@@ -739,6 +748,7 @@ function clearForm(keepTransfer=false) {
   by('criteria').replaceChildren();
   renumber();
   by('sample').reset();
+  by('sample').querySelectorAll('textarea, input:not([type]), input[type=text]').forEach(freshTextField);
   by('support').open = by('rubric').open = false;
   by('error').hidden = true;
   by('add').disabled = false;
@@ -928,6 +938,8 @@ function switchTo(person) {
   child = person;
   by('who').replaceChildren(...children.map((c,i)=>new Option(c.label,String(i))));
   by('who').value = String(children.indexOf(child));
+  freshTextField(by('nickname'));
+  freshTextField(by('context'));
   by('nickname').value = child.label;
   by('context').value = child.context;
   by('load').value = by('from').value = by('through').value = '';
@@ -1164,11 +1176,8 @@ function clearAccess() {
   dismissPassphraseError();
   if (operation && subtle && by('backupControls').disabled) status('Backup cancelled. No file opened or saved.');
   operation++;
-  // A blank value alone can retain the previous user's browser undo history.
-  for (const field of [by('secret'), by('repeatSecret')]) {
-    field.value = '';
-    field.replaceWith(field.cloneNode(false));
-  }
+  freshTextField(by('secret'));
+  freshTextField(by('repeatSecret'));
   by('protectedFile').value = '';
   by('withPictures').checked = false;
   by('backupControls').disabled = !subtle;
