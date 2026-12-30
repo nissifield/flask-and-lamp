@@ -150,6 +150,11 @@ def main():
         check_print(returned, edited=True)
         print("Both edits survived for DOCX, XLSX and PPTX. Checked four LibreOffice PDF pages.")
 
+        # With the workspace stopped, record the downloaded copies in a new
+        # fictional plan and verify a selected handoff to offline print preview.
+        from office_planner import run
+        run({Path(name).suffix[1:]: (work / name).read_bytes() for name in FILES})
+
 
 if __name__ == "__main__":
     main()

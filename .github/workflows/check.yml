@@ -84,6 +84,8 @@ jobs:
       - run: python3 tests/family_restore.py
       - run: python3 -B tests/workspace_safety.py
       - run: python3 -B tests/workspace_capacity.py
+      - run: python3 -B tests/workspace_runtime.py
+      - run: python3 -B tests/workspace_trial.py
       - run: python3 -B tests/office_blanks.py
       - run: python3 tests/upgrade.py
       - run: python3 tests/setup_recovery.py

@@ -18,6 +18,21 @@ The browser checks basic packaging and size up to 16 MiB. Only use trusted docum
 
 The [workspace programme](https://github.com/nissifield/flask-and-lamp/issues/156) is experimental. Keep trials local, with adults operating fictional accounts only. No off-home access, hosted service or federation is in scope.
 
+An operator can [prepare the isolated Linux test computer](workspace-runtime.md) and run the commands below in the trial environment. Installing the classroom does **not** start these services. You can skip them entirely.
+
+```sh
+python workspace/try_office.py --check
+python workspace/try_office.py --try docx
+```
+
+1. Read the check first. This looks for local tools and downloads already on the computer. It cannot establish how many people the computer can support.
+2. Choose `docx`, `xlsx` or `pptx`. Type `TRY` in the terminal to open two temporary adult views of a blank file. Leave the terminal open. Check that both people are connected before typing. Never use real records.
+3. Try an edit in each window. Press Enter in the terminal to finish. Closing an editor window or reaching 15 minutes also ends the session. **The trial discards all files and accounts.** Check the cleanup instructions after any interruption.
+
+The trial starts with a blank file and has no automatic transfer to the planner. Use the private desktop workflow above for a file you want to keep. Test results and formatting limits are in the [operator notes](workspace-runtime.md) and [compatibility issue](https://github.com/nissifield/flask-and-lamp/issues/227).
+
+**Storage example.** The three local Linux x86-64 image sizes reported by Podman added up to 4.3 GiB before shared layers. Download size, actual disk use, browser files, room for updates and backups are separate. This one measurement cannot establish a minimum.
+
 ## Decision for [#157](https://github.com/nissifield/flask-and-lamp/issues/157)
 
 Trial one separately managed workspace, starting with Nextcloud Files and Talk plus **one** editor. Open the selected file or room in a separate browser tab. A separate sign-in adds a step but lets families keep teaching during upgrades. Embedding the suite and sharing sign-in would couple classroom availability, browser cookies and identity recovery to another application. Defer both. A link to a manually administered server would leave parents to manage accounts, updates and recovery themselves. Reject that as a turnkey installation.
@@ -70,7 +85,7 @@ Nextcloud Files remains a candidate for an isolated local workspace. These check
 
 For **each** candidate pin the server, connector, database, Files and Talk versions and verify release provenance before installation. Record support windows, source, notices and licence obligations under [#116](permissions.md). A Docker guide alone leaves Podman support unverified. Before upgrade, drain edits and take the encrypted snapshot described below. Rehearse migration on a clone. Roll back the matching software, configuration and data together on failure. For removal, revoke connector secrets and access, then follow River's removal path. Reject suites needing routine manual administration.
 
-Score each editor separately for fidelity, privacy, moderation, measured load and unattended setup. Use **untested**, **failed**, **passed with a documented limitation**, or **passed**, with build and evidence references per score. All five scores remain **untested** for all three. Data loss, unsafe access, unclear distribution rights or failed recovery block selection regardless of other scores. If none qualifies, keep the existing offline workflow.
+Score each editor separately for fidelity, privacy, moderation, measured load and unattended setup. Use **untested**, **failed**, **passed with a documented limitation**, or **passed**, with build and evidence references per score. The [Euro-Office trial](workspace-runtime.md) found limitations in a Word field and a spreadsheet chart. File permissions and session checks cover only the specific steps tested. The complete privacy, moderation, capacity and installation criteria remain open. The other editors are untested here. Data loss, unsafe access, unclear distribution rights or failed recovery block selection regardless of other scores. If none qualifies, keep the existing offline workflow.
 
 ## Reproduce the file checks
 

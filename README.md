@@ -41,7 +41,7 @@ This example needs no account, server or internet after download. You can also [
 2. Under **Record work**, download a blank document (DOCX), spreadsheet (XLSX) or presentation (PPTX). Use your own editor and save each attempt separately.
 3. Choose the file in the planner. Check the date and reference, then select **Save record**. The planner keeps the format and a fingerprint you can use to check an exact copy. Back up the files separately.
 
-[Follow the RC5 Office walkthrough](docs/workspace.md#try-the-rc5-office-preview). Local files work without a shared workspace. Live editing is a separate, isolated trial for adults. There is no learner access, chat, video calling or automatic suite installation.
+[Follow the RC5 Office walkthrough](docs/workspace.md#try-the-rc5-office-preview). Local files work without a shared workspace. [Two adults can try live editing](docs/workspace-runtime.md) on an isolated Linux test computer. The trial discards edits and has [known formatting limits](https://github.com/nissifield/flask-and-lamp/issues/227). There is no learner access, chat, video calling or automatic suite installation.
 
 ## The paper bridge challenge
 
