@@ -86,7 +86,11 @@ def launch(browser, shortcut=False):
             else:
                 page.locator("#check").click()
         yield page, reply.value.json()
-        page.locator("#finish").click()
+        # Let Playwright dispatch the routed close request before blocking on the launcher.
+        with page.expect_response(base + "/finish") as closed:
+            page.locator("#finish").click()
+        assert closed.value.ok and closed.value.json()["stage"] == "done"
+        page.get_by_role("heading", name="Setup closed", exact=True).wait_for(state="visible")
         process.wait(timeout=10)
         assert process.returncode == 0
         page.close()
