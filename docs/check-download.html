@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Check your download · Flask and Lamp</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:auto;padding:clamp(.6rem,3vw,1.25rem);max-width:46rem;font:1rem/1.5 system-ui,sans-serif;color:#22371e;background:#dfeee3;overflow-wrap:anywhere}
+header,main{padding:clamp(.9rem,4vw,1.6rem);border-radius:1rem;background:#fbfcf4}
+header{background:#344c2b;color:#fffdf3;margin-bottom:1rem}
+h1{font:700 2rem/1.15 Georgia,serif;margin:.4rem 0}
+p{margin:.55rem 0}
+label{display:block;font-weight:700;font-size:1.1rem}
+button,input,textarea{font:inherit;max-width:100%;color:inherit;background:white;border:1px solid #63775d;border-radius:.5rem;padding:.65rem;min-height:44px}
+input,textarea{display:block;width:100%;margin-bottom:1.3rem}
+textarea,code{font:1rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+textarea{resize:vertical}
+button{font-weight:650;cursor:pointer}
+button[type=submit]{background:#344c2b;color:white}
+button[aria-disabled=true]{cursor:wait}
+.actions{display:flex;gap:.7rem;flex-wrap:wrap}
+:focus-visible{outline:3px solid #a84314;outline-offset:3px}
+[aria-invalid=true]{border:2px solid #95320d}
+#status{margin-top:1rem;padding:.75rem;border-left:.35rem solid #63775d;background:#edf0e6;font-weight:650}
+#status[data-state=stop]{background:#fff0ce;border-color:#95320d}
+#status[data-state=match]{background:#dcefd6;border-color:#235318}
+footer{padding:.35rem .75rem}
+</style>
+</head>
+<body>
+<header>
+<b>Flask and Lamp · Ubuntu Desktop</b>
+<h1>Check your download</h1>
+<p>Before installing, compare your file with the code published for it. This page works offline. It reads the file on your computer without uploading, saving or running it.</p>
+</header>
+<main>
+<form autocomplete="off" novalidate>
+<label for="file">1. Choose your installer</label>
+<p id="file-help">Choose the .deb file you downloaded. This checker accepts installers up to 256 MiB.</p>
+<input type="file" id="file" accept=".deb" aria-describedby="file-help" required>
+<label for="expected">2. Paste the published SHA-256</label>
+<p id="code-help">On the official GitHub release page, find the SHA-256 for this exact installer and version. Copy all 64 letters and numbers without the filename.</p>
+<textarea id="expected" rows="2" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="code-help" required></textarea>
+<div class="actions">
+<button id="check" type="submit" disabled>Check download</button>
+<button type="reset">Clear</button>
+</div>
+</form>
+<p id="status" role="status" aria-atomic="true">No check performed. This page needs a browser with JavaScript and SHA-256 support.</p>
+<p id="result" hidden>SHA-256 calculated from your file<br><code></code></p>
+</main>
+<footer>
+<p><b>What a match means</b></p>
+<p>This checks the file’s contents only. It cannot prove who published the file or whether it is safe. Someone could change both the file and its published code. Only use a checker and release page you trust. If unsure, stop and ask a trusted helper.</p>
+</footer>
+<script>
+'use strict';
+const form = document.querySelector('form');
+const file = document.querySelector('#file');
+const expected = document.querySelector('#expected');
+const check = document.querySelector('#check');
+const statusLine = document.querySelector('#status');
+const result = document.querySelector('#result');
+const digest = result.querySelector('code');
+const supported = !!(window.crypto && crypto.subtle && crypto.subtle.digest && window.File && File.prototype.arrayBuffer);
+let revision = 0;
+let running = false;
+
+function report(message, state = '') {
+  statusLine.dataset.state = state;
+  statusLine.textContent = message;
+}
+
+function invalidate() {
+  revision++;
+  result.hidden = true;
+  digest.textContent = '';
+  for (const field of [file, expected]) field.removeAttribute('aria-invalid');
+  if (supported) report('Not checked yet.');
+  else report('Stop. This browser cannot check the file. Open this page in an up-to-date browser or ask a trusted helper.', 'stop');
+}
+
+function problem(field, message) {
+  field.setAttribute('aria-invalid', 'true');
+  report(message, 'stop');
+  field.focus();
+}
+
+form.addEventListener('input', invalidate);
+form.addEventListener('reset', invalidate);
+file.addEventListener('change', invalidate);
+window.addEventListener('pagehide', () => form.reset());
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (running || !supported) return;
+  invalidate();
+  const selected = file.files[0];
+  if (!selected || !/\.deb$/i.test(selected.name))
+    return problem(file, 'Choose the Ubuntu installer ending in .deb.');
+  if (!selected.size)
+    return problem(file, 'Stop. The file is empty. Download the installer again.');
+  if (selected.size > 256 * 1024 * 1024)
+    return problem(file, 'Stop. This file exceeds 256 MiB. Check the release details and ask a helper.');
+  const published = expected.value.trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(published))
+    return problem(expected, 'Paste exactly 64 characters using only 0–9 and A–F. Leave out the filename.');
+
+  // A changed selection or Clear must invalidate even a check that is still reading.
+  const started = revision;
+  running = true;
+  check.setAttribute('aria-disabled', 'true');
+  report('Checking your file on this computer…');
+  try {
+    const bytes = await selected.arrayBuffer();
+    if (started !== revision) return;
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    if (started !== revision) return;
+    const value = Array.from(hash, b => b.toString(16).padStart(2, '0')).join('');
+    digest.textContent = value;
+    result.hidden = false;
+    if (value === published)
+      report('Match. The file matches the code you pasted. Continue with the installation guide only if you trust the source.', 'match');
+    else
+      report('Stop. The codes differ. Do not install this file. Check the version and published code, then download again if needed.', 'stop');
+  } catch {
+    if (started === revision) report('Stop. The check failed. Choose the file again or ask a trusted helper.', 'stop');
+  } finally {
+    running = false;
+    check.removeAttribute('aria-disabled');
+  }
+});
+check.disabled = !supported;
+form.reset();
+</script>
+</body>
+</html>
