@@ -7,7 +7,7 @@ Flask and Lamp is a free, open-source platform for home education. Run it on you
 [Try it offline](#try-it-offline) · [Try Office files](#try-office-files) · [See the educator demo](#the-paper-bridge-challenge) · [Find your guide](docs/README.md)
 
 > [!IMPORTANT]
-> **RC6 source preview · Use fictional records only.** The included lessons, activities, PDFs, quizzes, assessments and answer guides demonstrate the software. They do not form a complete curriculum. Use your own materials for teaching and grading. Keep test work separate from household records.
+> **RC7 development build · Use fictional records only.** The included lessons, activities, PDFs, quizzes, assessments and answer guides demonstrate the software. They do not form a complete curriculum. Use your own materials for teaching and grading. Keep test work separate from household records.
 
 ![An earthen flask and an oil lamp resting on books](docs/images/flask-and-lamp-family-banner.png)
 
@@ -15,7 +15,7 @@ Flask and Lamp is a free, open-source platform for home education. Run it on you
 
 Use the downloaded tools offline. Run the classroom on your home network or connect through a [private Tailscale network](docs/classroom-https.md#optional-private-tailscale-access). Local use requires no subscription, cloud account or AI service.
 
-**Which version do I have?** These instructions match this folder. The previous [RC5 engineering prerelease](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc5) introduced Office files. This checkout focuses on getting started and returning safely. [Match your download to its guide](docs/release-candidate.md) or [check what has been tested](docs/pilot-support.md).
+**Which version do I have?** These instructions match this folder. For the published preview, use [Family Preview RC6](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc6). This [RC7 development build](https://github.com/nissifield/flask-and-lamp/issues/240) adds checks for missing Office files, returning to an older version and sharing selected work. [Match your download to its guide](docs/release-candidate.md) or [check what has been tested](docs/pilot-support.md).
 
 ## How it helps your family
 
@@ -41,7 +41,7 @@ Open [docs/office-start.html](docs/office-start.html) from the extracted folder,
 
 Use a separate test account. RC4 and earlier cannot reopen plans containing Office records. Back up the plan and files separately. A fingerprint can identify a copy but cannot restore it.
 
-[Two adults can try live editing](docs/workspace-runtime.md) on an isolated Linux test computer. The trial discards edits and has [known formatting limits](https://github.com/nissifield/flask-and-lamp/issues/227). There is no learner access, chat, video calling or automatic suite installation.
+[Two adults can try live editing](docs/workspace-runtime.md) on an isolated Linux test computer. The trial discards edits. A connection loss can leave [incomplete work even when the editor says it saved](https://github.com/nissifield/flask-and-lamp/issues/227). There is no learner access, chat, video calling or automatic suite installation.
 
 ## The paper bridge challenge
 
@@ -147,7 +147,7 @@ With a compatible setup, the [parent app](docs/android.md) and [My Lamp](docs/my
 
 ## What’s next
 
-- **Office and setup.** [RC6 setup checks](https://github.com/nissifield/flask-and-lamp/issues/226) cover the first visit, interrupted setup and a safe return. [RC5 Office checks](https://github.com/nissifield/flask-and-lamp/issues/225) cover local files and optional collaboration.
+- **Recovery and handover.** [Test the RC7 changes](https://github.com/nissifield/flask-and-lamp/issues/240) with fictional records before a family pilot. Independent checks on replacement hardware are still needed.
 - **Education partners.** We’re exploring [independent resource repositories](https://github.com/nissifield/flask-and-lamp/issues/196) and easier ways to arrange tutoring. Families will choose what to share.
 - **Forms and review packs.** We’re exploring [more editable Word and PDF forms](https://github.com/nissifield/flask-and-lamp/issues/149) and a guided review pack. This preview can [export one supported Victorian subject plan](docs/australian-home-education.md#make-a-victorian-subject-plan-in-word) for editing in Word. The [offline PDF editor](docs/pdf-practice.html) works only with its A4 and US Letter practice records.
 - **Optional hosting.** A hosted classroom is a long-term idea for families who prefer to skip server maintenance. The self-hosted option stays free.
