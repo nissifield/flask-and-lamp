@@ -1,5 +1,6 @@
 """Desktop recovery with temporary homes, fictional records and disposable volume names."""
 from contextlib import contextmanager
+from hashlib import sha256
 from io import BytesIO
 import os
 from pathlib import Path
@@ -72,11 +73,64 @@ class Recovery(unittest.TestCase):
                 self.assertFalse(window.first.get_filename())
                 window.run(mode)
                 self.assertIn("Choose each required", window.status.get_text())
+                if mode in ("backup", "restore"):
+                    self.assertFalse(window.earlier.get_active())
                 if mode == "backup":
                     self.assertFalse(window.phrase.get_visibility())
                     self.assertFalse(window.again.get_visibility())
             finally:
                 window.destroy()
+
+    @unittest.skipUnless(os.environ.get("DISPLAY"), "Run under Xvfb for graphical checks")
+    def test_interrupted_restore_keeps_verify_available(self):
+        from recovery_ui import Window
+        marker = actions.family.restore_path()
+        marker.parent.mkdir(parents=True)
+        marker.touch()
+        window = Window("restore")
+        try:
+            window.show_all()
+            for _ in range(2):
+                self.assertFalse(window.primary.is_sensitive())
+                self.assertTrue(window.warning.get_visible())
+                self.assertEqual(window.warning.get_text(), actions.family.RESTORE_WARNING)
+                verify, = (b for b in window.buttons.get_children() if b.get_label() == "Verify only")
+                self.assertTrue(verify.is_sensitive())
+                window.finished("Checked")
+        finally:
+            window.destroy()
+
+    def desktop_kit(self):
+        # Use the current packaged layout and source pins without touching live images.
+        restore = actions.family_restore
+        ids = {image["pin"]: image["id"] for image in restore.DESKTOP_IMAGES.values()}
+        with (patch.object(actions.portable, "image_id", side_effect=lambda pin, arch: ids[pin]),
+              patch.object(actions.portable, "podman")):
+            compose, images = actions.portable.prepare_images((ROOT / "compose.yaml").read_text(), "amd64", self.home)
+        files = {path: actions.portable.checksum(ROOT / path) for path in restore.DESKTOP_FILES}
+        files["compose.yaml"] = sha256(compose).hexdigest()
+        return dict(images=images, files=files, revision="c" * 40, architecture="amd64")
+
+    def test_only_reviewed_earlier_formats(self):
+        restore = actions.family_restore
+        kit = self.desktop_kit()
+        first, second = restore.EARLIER_DESKTOP
+        lines = ["revision " + first]
+        self.assertEqual(restore.earlier_source(lines, kit), first)
+        for invalid in (first[:-1], first + "0", "f" * 40):
+            with self.assertRaises(ValueError):
+                restore.earlier_source(["revision " + invalid], kit)
+        for changes in (dict(revision=second), dict(architecture="arm64")):
+            with self.assertRaises(ValueError):
+                restore.earlier_source(lines, {**kit, **changes})
+        for section in (kit["files"], *kit["images"].values()):
+            for key in section:
+                with patch.dict(section, {key: "changed"}), self.assertRaises(ValueError):
+                    restore.earlier_source(lines, kit)
+        snapshot = (tuple(lines), kit["revision"])
+        with (patch.object(actions.portable, "verify", return_value=kit),
+              self.assertRaisesRegex(ValueError, "changed")):
+            restore.receipt_files(self.home, ["revision " + second], earlier_desktop=snapshot)
 
     def test_read_only_update_comparison(self):
         files = {name: "one" for name in ("parent/plan.py", "docs/evidence-review.html", "compose.yaml",
@@ -113,7 +167,13 @@ class Recovery(unittest.TestCase):
     def test_restore_before_first_administrator(self):
         self.round_trip("LAMP_EMPTY")
 
-    def round_trip(self, classroom):
+    def test_rc91_desktop_backup(self):
+        self.round_trip("LAMP_EMPTY", "dd3a771811d77e33ed65e50f6a1f0a53727108e7")
+
+    def test_rc911_desktop_backup(self):
+        self.round_trip("LAMP_READY", "052fa1d411307a9ed02bfcecdd3d542bedc7ee77")
+
+    def round_trip(self, classroom, earlier=None):
         actions.portable.local_store()
         self.assertFalse(actions.preflight.custom_config())
         keydrive = tempfile.TemporaryDirectory(dir="/dev/shm")
@@ -164,16 +224,18 @@ class Recovery(unittest.TestCase):
         # Exercise actual volume export/import and GPG. Mock only the installed
         # release, service pair and clean-host checks. Never touch the default pair.
         def run(mode, one, two, password=""):
-            return actions.perform(mode, one, two, 1, password, lambda _: None)
+            return actions.perform(mode, one, two, 1, password, lambda _: None, allow_earlier=bool(earlier))
 
         try:
             volume(source_volume, {"db.sqlite3": db.read_bytes(), ".node_id": b"fictional"})
             volume(source_volume + "_tls", {".https-required": b"", "caddy/pki/authorities/local/root.crt": issuer,
                                             "caddy/pki/authorities/local/root.key": b"fictional"})
-            revision = "a" * 40
+            kit = self.desktop_kit()
+            revision = earlier or kit["revision"]
             with (patch.object(actions, "private_session", isolated),
-                  patch.object(actions.family, "verified_kit", return_value={}),
-                  patch.object(actions.family_restore, "revision", return_value=revision),
+                  patch.object(actions.family, "verified_kit", return_value=kit),
+                  patch.object(actions.portable, "verify", return_value=kit),
+                  patch.object(actions.family_restore, "revision", return_value=revision) as installed,
                   patch.object(actions.family, "state", return_value="stopped") as state,
                   patch.object(actions.family_status, "VOLUME", source_volume),
                   patch.object(actions.certificate, "PROJECT", target),
@@ -191,6 +253,13 @@ class Recovery(unittest.TestCase):
                 self.assertEqual((key / actions.ROOT).read_bytes(), issuer)
                 receipt = key / actions.RECEIPT
                 record = receipt.read_bytes()
+                installed.return_value = kit["revision"]
+                if earlier:
+                    with self.assertRaisesRegex(actions.Notice, "earlier backup"):
+                        actions.perform("verify", folder, key, 1, "", lambda _: None)
+                    # CLI defaults remain strict, even with an accepted desktop source.
+                    with self.assertRaises(ValueError):
+                        actions.family_restore.receipt_files(folder, record.decode().splitlines())
                 receipt.write_bytes(record.replace(revision.encode(), b"b" * 40))
                 with self.assertRaises(actions.Notice):
                     run("verify", folder, key)
@@ -211,6 +280,9 @@ class Recovery(unittest.TestCase):
                 state.return_value = "missing"
                 report = run("restore", folder, key)
                 self.assertIn("Restored", report)
+                if earlier:
+                    self.assertIn("Backup from " + actions.family_restore.EARLIER_DESKTOP[earlier], report)
+                self.assertEqual(receipt.read_bytes(), record)
                 check.assert_called_once_with(True)
                 remember.assert_called_once_with()
                 if classroom == "LAMP_EMPTY":

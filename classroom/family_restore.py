@@ -78,8 +78,56 @@ def revision():
     return certificate.run("git", "rev-parse", "--verify", "HEAD", capture=True)
 
 
-def receipt_files(folder, lines):
-    files = family_status.receipt_entries(folder, lines, revision())
+# Both published Ubuntu desktop kits contain these exact platform images and
+# data handlers. Any change needs a fresh compatibility review and rehearsal.
+EARLIER_DESKTOP = {
+    "dd3a771811d77e33ed65e50f6a1f0a53727108e7": "RC9.1",
+    "052fa1d411307a9ed02bfcecdd3d542bedc7ee77": "RC9.1.1",
+}
+DESKTOP_IMAGES = {
+    "kolibri": {
+        "id": "6854680a8b3b93436180ecd8e36a1cb4756fd2cae3a467bdf6bf37d566abf93d",
+        "pin": "ghcr.io/learningequality/kolibri@sha256:19810f674f1e94a4f925f4f45f8a45de1735310e83540361c4e8614eca34a9fe",
+    },
+    "portal": {
+        "id": "5813f7eb9b94fac4970f9f576695fe1ed1d53d41586fd3eaa350caf7c4627d9c",
+        "pin": "docker.io/library/caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
+    },
+}
+DESKTOP_FILES = {
+    "compose.yaml": "5be9406d88e55574768ec15cc5c4068f927078b149dc88920fdf611604d139d3",
+    "compose.https.yaml": "3ccfce4d07bed3e4442b3a65ba37f05fa7437154f7544742039356ddb3e8840b",
+    "Caddyfile": "8093779890eea8ae66e09eb28e6306275120c66d495d4cb62ab013a482a968a4",
+    "classroom/backup.py": "2d5add14a507e36b9b0db1b7eee59f261ff5d1a11d1f672e5718955c6318d3a1",
+    "classroom/family_status.py": "1ddabb76c12c69627f6e5aad48a6d6aedc260bccfffb22851cf6f2f3f28c126c",
+    "classroom/certificate.py": "6e1e3aea9fe48006a2197f0c6423783da2467e7359da73ff66284b4f54601045",
+    "parent/plan_backup.py": "0705ae2a51f377be116abcc097dacff90b1afca978374f183ad46897dde7bd22",
+    "parent/plans.py": "9ebee8a070a2aee2d9cf61f496a365da7e683260328d63e60a70d81516d1680d",
+}
+
+
+def earlier_source(lines, kit):
+    """Require an exact published source and unchanged verified desktop formats."""
+    source = lines[0].removeprefix("revision ") if lines else ""
+    if (source not in EARLIER_DESKTOP or lines[0] != "revision " + source
+            or kit["revision"] in EARLIER_DESKTOP or kit["architecture"] != "amd64"
+            or kit["images"] != DESKTOP_IMAGES
+            or any(kit["files"].get(path) != digest for path, digest in DESKTOP_FILES.items())):
+        raise ValueError("Unconfirmed desktop backup compatibility")
+    return source
+
+
+def receipt_files(folder, lines, *, earlier_desktop=None):
+    if earlier_desktop is None:
+        expected = revision()
+    else:
+        # Bind this second read to the exact receipt and installation approved
+        # before the key prompt. Never rewrite the source receipt or its revision.
+        kit = portable.verify(quiet=True)
+        if earlier_desktop != (tuple(lines), kit["revision"]):
+            raise ValueError("Desktop backup or installation changed")
+        expected = earlier_source(lines, kit)
+    files = family_status.receipt_entries(folder, lines, expected)
     for path, _ in files:
         family_status.read_private(path)
     return files
@@ -264,10 +312,15 @@ def checked_workspace(args):
     return work
 
 
-def check_or_stage(args, folder, *, confirmed=False, replacement_check=None):
+def check_or_stage(args, folder, *, confirmed=False, replacement_check=None,
+                   earlier_desktop=None, before_import=None):
     checking = args.action == "verify"
     print("Checking the recorded software revision, private files and original public certificate.")
-    classroom, tls, planner = receipt_files(folder, family_status.receipt_lines(folder, args.receipt))
+    if earlier_desktop is not None and (not confirmed or args.project != certificate.PROJECT
+                                       or (not checking and replacement_check is None)):
+        raise ValueError("Use desktop recovery on an isolated replacement computer")
+    classroom, tls, planner = receipt_files(folder, family_status.receipt_lines(folder, args.receipt),
+                                             earlier_desktop=earlier_desktop)
     info = args.root.lstat()
     if not stat.S_ISREG(info.st_mode) or info.st_size > 65536:
         raise ValueError
@@ -313,6 +366,8 @@ def check_or_stage(args, folder, *, confirmed=False, replacement_check=None):
                 raise
             if replacement_check is not None:
                 check_target(args, volume, replacement_check=replacement_check)
+            if before_import is not None:
+                before_import()
             print("Importing into new volumes. Do not start the classroom.")
             for name, stream, label in ((volume, data, "classroom"), (volume + "_tls", authority, "certificate")):
                 try:

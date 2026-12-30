@@ -71,6 +71,10 @@ class Window(Gtk.Window):
                                   "update": "Extracted candidate folder"}[mode])
         if mode != "update":
             self.second = self.choose("Drive for recovery key and receipt" if mode == "backup" else "Recovery key folder")
+            self.earlier = Gtk.CheckButton.new_with_label("Use an RC9.1 or RC9.1.1 desktop backup")
+            self.form.add(self.earlier)
+            self.form.add(Gtk.Label(label="For checking or restoring earlier backups only. Keep the original "
+                                   "backup, key and installer for recovery.", xalign=0, wrap=True, max_width_chars=58))
             self.size = Gtk.SpinButton.new_with_range(1, 65536, 1)
             self.size.set_value(8)
             self.field("Space to require in GiB. Allow for both uncompressed volumes and planner.", self.size)
@@ -89,6 +93,9 @@ class Window(Gtk.Window):
             self.label("Before changing versions, make and verify a fresh backup. Check compatibility, "
                        "free space and time to return. Keep the matching installer and data for each version. "
                        "Do not run older software on newer records.")
+        if mode == "restore":
+            self.warning = self.label(actions.family.RESTORE_WARNING)
+            self.warning.set_no_show_all(True)
         self.status = self.label("Choose the folders above to begin.")
         self.status.set_can_focus(True)
         self.buttons = Gtk.ButtonBox(spacing=6)
@@ -96,7 +103,9 @@ class Window(Gtk.Window):
         self.box.pack_start(self.buttons, False, False, 0)
         if mode in ("backup", "restore"):
             self.button("Verify only", "verify")
-        self.button({"backup": "Back up", "restore": "Restore on new computer", "update": "Compare versions"}[mode], mode)
+        names = {"backup": "Back up", "restore": "Restore on new computer", "update": "Compare versions"}
+        self.primary = self.button(names[mode], mode)
+        self.guard_restore()
         close = Gtk.Button.new_with_label("Close")
         close.connect("clicked", lambda *_: self.close())
         self.buttons.add(close)
@@ -122,6 +131,15 @@ class Window(Gtk.Window):
         button = Gtk.Button.new_with_label(name)
         button.connect("clicked", lambda *_: self.run(mode))
         self.buttons.add(button)
+        return button
+
+    def guard_restore(self):
+        if self.mode != "restore":
+            return False
+        pending = actions.family.restore_pending()
+        self.primary.set_sensitive(not pending)
+        self.warning.set_visible(pending)
+        return pending
 
     def report(self, message):
         self.status.set_text(message)
@@ -133,6 +151,8 @@ class Window(Gtk.Window):
                    if mode == "backup" else
                    "Restore on this isolated computer? Confirm the old server is off and the hard drive "
                    "is encrypted. The recovered classroom will start with its original identity.")
+        if mode == "restore" and self.earlier.get_active():
+            warning += " You have allowed an earlier desktop backup. Keep the original installer and both drives."
         dialog = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
                                    buttons=Gtk.ButtonsType.CANCEL, text=warning)
         dialog.add_button("Back up" if mode == "backup" else "Restore", Gtk.ResponseType.OK)
@@ -142,7 +162,7 @@ class Window(Gtk.Window):
         return answer == Gtk.ResponseType.OK
 
     def run(self, mode):
-        if self.busy:
+        if self.busy or (mode == "restore" and self.guard_restore()):
             return
         first = self.first.get_filename()
         second = self.second.get_filename() if mode != "update" else None
@@ -160,6 +180,9 @@ class Window(Gtk.Window):
             self.phrase.set_text("")
             self.again.set_text("")
         budget = self.size.get_value_as_int() if mode != "update" else None
+        allow_earlier = mode in ("verify", "restore") and self.earlier.get_active()
+        if allow_earlier:
+            self.earlier.set_active(False)
         self.busy = True
         self.form.set_sensitive(False)
         self.buttons.set_sensitive(False)
@@ -168,7 +191,8 @@ class Window(Gtk.Window):
         def job():
             try:
                 outcome = actions.perform(mode, Path(first), Path(second) if second else None, budget, phrase,
-                                          lambda message: GLib.idle_add(self.report, message))
+                                          lambda message: GLib.idle_add(self.report, message),
+                                          allow_earlier=allow_earlier)
             except actions.Notice as exc:
                 outcome = str(exc)
             except Exception:
@@ -182,6 +206,7 @@ class Window(Gtk.Window):
         self.busy = False
         self.form.set_sensitive(True)
         self.buttons.set_sensitive(True)
+        self.guard_restore()
         self.details.set_text(summary())
         self.report(message)
 

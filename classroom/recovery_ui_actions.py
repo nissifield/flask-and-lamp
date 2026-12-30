@@ -167,15 +167,28 @@ def workspace():
                 os.environ["TMPDIR"] = previous
 
 
-def check_set(copies, recovery, gib, restore, notify):
+def check_set(copies, recovery, gib, restore, notify, *, earlier_kit=None):
     folder, keys = (backup.private(location(path)) for path in (copies, recovery))
     receipt = keys / RECEIPT
     need(receipt.is_file() and (keys / ROOT).is_file() and (keys / KEY).is_file(),
          "Choose the dated Family backup and Recovery key folders from the same backup.")
     lines = family_status.receipt_lines(folder, receipt)
-    need(lines and lines[0] == "revision " + family_restore.revision(),
-         "Use the exact app version printed in your separate receipt. Keep the earlier installer.")
-    for path, digest in family_status.receipt_entries(folder, lines):
+    installed = family_restore.revision()
+    expected = installed
+    earlier_desktop = None
+    notice = ""
+    if not lines or lines[0] != "revision " + installed:
+        need(earlier_kit is not None, "Use the installer matching your receipt. For an RC9.1 or RC9.1.1 "
+             "desktop backup, select the earlier backup option first.")
+        try:
+            expected = family_restore.earlier_source(lines, earlier_kit)
+        except ValueError as exc:
+            raise Notice("This backup or installation is not compatible. Use the original matching installer.") from exc
+        need(earlier_kit["revision"] == installed, "Installation changed. Close and reopen the app.")
+        earlier_desktop = (tuple(lines), installed)
+        notice = f"Backup from {family_restore.EARLIER_DESKTOP[expected]}. Keep the original backup and installer. "
+        notify(notice)
+    for path, digest in family_status.receipt_entries(folder, lines, expected):
         family_status.read_private(path)
         backup.matches(path, digest)
     if restore:
@@ -191,10 +204,11 @@ def check_set(copies, recovery, gib, restore, notify):
                          project=certificate.PROJECT, same_as=None)
         notify("Checking the database, original certificate and planner with your key…")
         need(family_restore.check_or_stage(args, folder, confirmed=True,
+                                          earlier_desktop=earlier_desktop,
                                           replacement_check=clean_target if restore else None) == 0,
              "Recovery incomplete. Keep your original files and any partial volumes isolated.")
         if not restore:
-            return ("The three encrypted files opened. No classroom was imported. "
+            return (notice + "The three encrypted files opened. No classroom was imported. "
                     "Rehearse a full restore and check separate files before relying on this set.")
         # Retain only fresh files. A second restore never overwrites an original.
         plan = family.record_path().parent / "parent"
@@ -204,7 +218,7 @@ def check_set(copies, recovery, gib, restore, notify):
     notify("Opening the restored classroom and verifying both HTTPS addresses…")
     portable.load()
     certificate.run(*start.COMPOSE, "up", "-d", "--wait", "--wait-timeout", "180", timeout=1200)
-    return finish_restore()
+    return notice + finish_restore()
 
 
 def finish_restore():
@@ -239,13 +253,14 @@ def compare(target):
             "Keep your original kit and a verified recovery set. Rehearse a return on an isolated computer.")
 
 
-def perform(mode, first, second, gib, phrase, notify):
+def perform(mode, first, second, gib, phrase, notify, *, allow_earlier=False):
     if mode == "update":
         return compare(first)
     need(isinstance(gib, int) and gib > 0, "Choose a positive space budget.")
     with family.exclusive(), private_session():
-        family.verified_kit()
+        kit = family.verified_kit()
         if mode == "backup":
             return save(first, second, gib, phrase, notify)
         need(mode in ("verify", "restore"), "Choose a recovery task.")
-        return check_set(first, second, gib, mode == "restore", notify)
+        return check_set(first, second, gib, mode == "restore", notify,
+                         earlier_kit=kit if allow_earlier is True else None)
