@@ -471,7 +471,7 @@ const paperwork = (() => {
   return {setup, render, clear};
 })();
 
-submit('add-person', () => update(d => {
+submit('add-person', () => !busy && canLeaveLearning('add a profile') && update(d => {
   d.people.push({name: el('person').value, devices: [], pauses: [], lists: []});
 }, plan.people.length, () => {
   el('add-person').reset();
@@ -773,13 +773,18 @@ function editedMilestones() {
   return learningPeriod().goals.some((goal, i) => ['task', 'target', 'stage'].some(field =>
     el('goal-' + field + '-' + i).value !== goal[field]));
 }
-function canChangePeriod() {
-  const draft = editedMilestones() || el('task').value || el('target').value || el('first-review').value ||
-    el('work-entry').dataset.dirty;
-  return !draft || confirm('Discard unsaved milestones, term dates and work entries to change teaching years?');
+function hasHandoverDraft() {
+  return [...el('handover').querySelectorAll('input')].some(field => field.value);
+}
+
+function canLeaveLearning(action) {
+  const draft = el('work-entry').dataset.dirty || hasHandoverDraft() ||
+    el('task').value || el('target').value || el('first-review').value ||
+    (learningPeriod()?.goals?.length && editedMilestones());
+  return !draft || confirm('Discard unsaved learning entries and handover details to ' + action + '?');
 }
 el('period-view').onchange = event => {
-  if (busy || !canChangePeriod()) {
+  if (busy || !canLeaveLearning('change teaching years')) {
     event.target.value = earlierPeriod;
     return;
   }
@@ -792,7 +797,7 @@ el('period-view').onchange = event => {
 };
 submit('period-form', () => {
   previewPeriod();
-  if (earlierPeriod || el('period-commit').disabled || !canChangePeriod()) return;
+  if (earlierPeriod || el('period-commit').disabled || !canLeaveLearning('change teaching years')) return;
   const first = el('period-first').value, next = el('period-next').value;
   const chosen = repeats();
   update((_, person) => {
@@ -1336,6 +1341,7 @@ function workForm(goalIndex = 0, index = -1, record = null) {
   el('work-message').textContent = '';
 }
 el('work-new').onclick = () => {
+  if (busy || !canReplaceEntry('Clear this unsaved work entry? Saved records will stay unchanged.')) return;
   workForm();
   el('work-goal').focus();
 };
@@ -1475,7 +1481,7 @@ el('work-list').onchange = showSharingOptions;
 el('work-phase').onchange = el('work-sharing').onchange = el('handover').oninput =
   el('work-tasks').onchange = el('work-marks').onchange = previewWork;
 el('work-clear-copy').onclick = () => {
-  if ([...el('handover').querySelectorAll('input')].some(field => field.value) &&
+  if (hasHandoverDraft() &&
       !confirm('Discard the handover details and clear your selection? Saved work will stay unchanged.')) return;
   for (const box of el('work-list').querySelectorAll('input:checked')) box.checked = false;
   el('work-recipient').selectedIndex = 0;
@@ -2359,7 +2365,7 @@ function render() {
   el('people').replaceChildren();
   plan.people.forEach((p, i) => {
     const pick = button(p.name, () => {
-      if (busy || siteBusy || weekBusy) return;
+      if (busy || siteBusy || weekBusy || !canLeaveLearning('select this profile')) return;
       activeMac = p.devices.find(enrolled)?.mac;
       el('pair-both').checked = false;
       earlierPeriod = '';

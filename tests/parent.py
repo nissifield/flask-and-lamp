@@ -661,6 +661,14 @@ def check(browser, directory):
         page.check("#work-list article:first-child input")
         page.fill("#task", "Private draft")
         page.fill("#person", "Adult")
+        # Adding a profile also switches learners. A cancelled switch must not
+        # save a new profile or erase the work and handover still being written.
+        page.once("dialog", lambda dialog: dialog.dismiss())
+        page.press("#person", "Enter")
+        expect(page.locator("#work-note")).to_have_value("Private draft")
+        expect(page.locator("#handover-questions")).to_have_value("Private question")
+        expect(page.locator("#person")).to_have_value("Adult")
+        page.once("dialog", lambda dialog: dialog.accept())
         page.click("#add-person button")
         expect(page.locator("#heading")).to_have_text("Adult")
         expect(page.locator("#work-note")).to_have_value("")

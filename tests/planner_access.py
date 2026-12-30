@@ -77,6 +77,14 @@ def check(page, directory):
         jump("week-panel", "#week-panel > summary")
         jump("work-ref", "#work-ref")
         page.fill("#work-ref", "Private draft")
+        page.fill("#work-feedback", "Unfinished learner feedback")
+        for target in ("#work-new", "#people button[aria-current]", "#people button:last-child"):
+            page.once("dialog", lambda dialog: dialog.dismiss())
+            page.press(target, "Enter")
+            expect(page.locator("#heading")).to_have_text("Ari")
+            expect(page.locator("#work-ref")).to_have_value("Private draft")
+            expect(page.locator("#work-feedback")).to_have_value("Unfinished learner feedback")
+        assert path.read_bytes() == saved
         jump("work-history-title", "#work-history-title")
         action = page.get_by_role("button", name="Edit record", exact=True)
         expect(action).to_have_accessible_description("Select Trial two · Practice task 46")
@@ -143,8 +151,11 @@ def check(page, directory):
         expect(preview).to_contain_text("Repeat the count")
         assert all(text not in preview.text_content() for text in
                    ("Try again?", "Tutor", "0%", "Trial two", "Private storage"))
+        page.fill("#work-feedback", "Discard this private response")
         jump("people", "#people button[aria-current]")
+        page.once("dialog", lambda dialog: dialog.accept())
         page.locator("#people button").last.press("Enter")
+        expect(page.locator("#work-feedback")).to_have_value("")
         expect(picker).to_have_accessible_name("Jump to · Lou")
         expect(page.locator("#work-sharing")).to_be_empty()
         expect(page.locator("#work-sharing-count")).to_be_empty()
