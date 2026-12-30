@@ -74,7 +74,7 @@ Keep the original classroom volume, certificate volume and login file together t
 | What you see | Next safe step |
 | --- | --- |
 | Existing account file, occupied ports or existing storage | Use option 3 on the original computer, from the original folder and Linux account. If the owner or service is unclear, ask the original installer to identify it before proceeding. |
-| You deliberately paused this HTTPS installation | From the same directory, use `podman-compose -f compose.yaml -f compose.https.yaml start` to restart those existing containers. Wait for startup. Choose **Check this computer** or use menu option **3**. |
+| You deliberately paused this HTTPS installation | In the original folder, run `timeout 180s podman-compose -f compose.yaml -f compose.https.yaml start --wait`. Allow up to three minutes. If it succeeds, choose **Check this computer** or menu option **3**. If it fails, stop and keep the original files. |
 | **Configured classroom found** | If you set up a blank classroom yourself, use the account you created in the browser. Keep the original certificate and School profile. If you expected demo logins, stop and check the original login file with the owner. |
 | Certificate missing, changed or unverified | Keep the saved certificate and existing trust settings. Have the original owner check both volumes and [certificate recovery](classroom-https.md#recovery). Never accept a replacement to clear a warning. |
 | Option 3 identifies an existing local HTTP preview | Use the printed loopback address only on that computer with fictional accounts. For earlier HTTP installations keep using the original start and stop commands. [Switch to HTTPS](classroom-https.md) before sharing. |
@@ -94,14 +94,16 @@ Try this with a demo classroom and fictional accounts on a spare computer. Save 
    podman-compose -f compose.yaml -f compose.https.yaml stop
    ```
 
-2. Disconnect the internet, restart the computer and sign in with the same Linux account. Open Terminal in the same folder. Start the existing containers and wait for the classroom to become ready.
+2. Disconnect the internet, restart the computer and sign in with the same Linux account. Stay signed in to Linux while using the classroom. Open Terminal in the original folder. The command waits up to three minutes for both services before opening the menu.
 
    ```sh
-   podman-compose -f compose.yaml -f compose.https.yaml start
-   python3 classroom/start.py
+   timeout 180s podman-compose -f compose.yaml -f compose.https.yaml start --wait &&
+   python3 -B classroom/start.py
    ```
 
-3. Choose **3**. Check both HTTPS ports and compare the fingerprint with the original. In the School profile, reopen the downloaded lesson as the learner. Sign out, then use the parent account to find the same score in **Coach → Quizzes**. Sign out again.
+   Keep `timeout 180s` at the start. On Ubuntu, this stops the menu from opening if the wait expires. The built-in time limit in podman-compose 1.6.0 can report success while the services are still starting.
+
+3. If startup fails or times out, stop. Keep the original volumes and certificate and [check the installation](#return-or-recover). Once the menu opens, choose **3**. Check both HTTPS ports and compare the fingerprint with the original. In the School profile, reopen the downloaded lesson as the learner. Sign out, then use the parent account to find the same score in **Coach → Quizzes**. Sign out again.
 4. If the classroom, certificate or score is missing, stop and use the table above. Keep the original volumes. Do not run a new installation.
 
 ## Manual checks for a helper

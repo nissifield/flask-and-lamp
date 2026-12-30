@@ -69,7 +69,7 @@ files. The trusted ZIP comparison catches that change. A normal check without
 With `--kit`, expect **Original ZIP checksum, manifest and all files match**. Even an extra Python cache file can fail this check. Keep the folder unchanged. Run Python with `-B` to avoid writing new cache files. Keep downloads, notes and configuration files elsewhere. Adding a local network `.env` override inside this folder will break verification. On a mismatch, leave the original untouched and check a fresh extraction with the helper.
 
 For a new classroom, open the extracted folder and follow the
-[setup wizard](parent-setup.md). Choose **Blank classroom**. The wizard checks the local manifest and loads both images. It does not compare with the original ZIP. Skip the numbered Demo installer.
+[setup wizard](parent-setup.md). Choose **Blank classroom**. The wizard checks the local manifest and loads both images. It does not compare with the original ZIP. Skip the numbered Demo installer. Keep using the extracted **Flask-and-Lamp** folder. Running the ordinary source copy separately can try to download the images again.
 
 For a recovery rehearsal, skip the wizard. A helper can run this command from the checked folder.
 

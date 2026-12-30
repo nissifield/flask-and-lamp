@@ -85,8 +85,9 @@ networks:
                 compare_planner(stage / "planner/plan.json", home / "profiles/original-week.txt")
                 release_test_agents(home)
             invoke(*provider, "up", "-d", "--wait", "--wait-timeout", "180")
-            invoke(sys.executable, "-B", "classroom/certificate.py", "--project", project, "--host", HOST,
-                   "--output", str(ca))
+            verify = (sys.executable, "-B", "classroom/certificate.py", "--project", project,
+                      "--host", HOST, "--output", str(ca))
+            invoke(*verify)
             # Hold an unused planner port so the check never contacts a household planner.
             with socket.socket() as unused:
                 unused.bind(("127.0.0.1", 0))
@@ -118,6 +119,14 @@ networks:
             browser_test(accounts, coach=project == target, base=f"https://{HOST}:8080",
                          env=private_browser, score=50)
             print("HTTPS browser and saved issuer checks passed", flush=True)
+            if project == source:
+                # Restart the original pair without recreating it, as in the parent guide.
+                issuer = ca.read_bytes()
+                invoke(*provider, "stop")
+                invoke("timeout", "180s", *provider, "start", "--wait")
+                invoke(*verify)
+                assert ca.read_bytes() == issuer
+                print("Both services ready after restart with the original issuer", flush=True)
         finally:
             invoke(*provider, "down")
         if project == source:

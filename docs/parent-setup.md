@@ -21,7 +21,8 @@
 Sign in to the same Linux account. Open **Applications** and search for
 **Flask and Lamp Classroom**. The shortcut checks the running classroom and
 its saved certificate. It cannot create a new classroom or restart a stopped
-one. Leave the original folder in place.
+one. Leave the original folder in place. Keep this Linux account signed in
+and the computer awake during lessons.
 
 When you see **Welcome back**, read the report. Use your existing School
 profile and logins. Leave an already trusted certificate in place. If setup

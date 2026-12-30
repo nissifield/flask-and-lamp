@@ -54,7 +54,7 @@ python3 -B classroom/start.py --create blank
 
 [Verify the certificate and finish privately](assisted-setup.md#finish-privately). The first person to finish becomes administrator. Import classroom resources through **Device → Channels → Import**. The [planner’s lesson packs](own-materials.md#import-a-lesson-pack) are separate.
 
-To pause, sign out and run `podman-compose -f compose.yaml -f compose.https.yaml stop`. To resume, use the same Linux account and folder. Run `podman-compose -f compose.yaml -f compose.https.yaml start`, wait for the services and run `python3 -B classroom/start.py --check` again. Stop on any warning. Never run the Demo installer or its retry on a blank classroom.
+To pause, sign out and run `podman-compose -f compose.yaml -f compose.https.yaml stop`. To resume, use the same Linux account and folder. Stay signed in to Linux. Run `timeout 180s podman-compose -f compose.yaml -f compose.https.yaml start --wait`. Only after that succeeds, run `python3 -B classroom/start.py --check` again. Stop on any warning. Never run the Demo installer or its retry on a blank classroom.
 
 ## Family hub
 

@@ -140,7 +140,7 @@ Check the fingerprint before typing **SAVE**. Enter cancels. Before the first ex
 
 **Manual option.** Omit both location flags from the check and omit `--write-receipt` from the save command. Keep the output private. After success, copy exactly four lines to a private text file (mode 0600) away from the backups. Start with `revision`, followed by the classroom, TLS and planner checksum lines in that order. Leave out the prompts and reminders.
 
-After the attempt, restart the original project with `podman-compose -p flask-and-lamp -f compose.yaml -f compose.https.yaml start`. After startup, run `python3 -B classroom/start.py --check` and check the original certificate and a known result. A blank installation uses its own administrator login. Restore only previously enabled writers. Arrange a separate outage before rehearsing a restore.
+After the attempt, restart the original project with `timeout 180s podman-compose -p flask-and-lamp -f compose.yaml -f compose.https.yaml start --wait`. If the command fails or times out, keep the original volumes and certificate and stop. After a successful start, run `python3 -B classroom/start.py --check` and check the original certificate and a known result. A blank installation uses its own administrator login. Restore only previously enabled writers. Arrange a separate outage before rehearsing a restore.
 
 ## Check the three copies before restoring
 
@@ -228,7 +228,7 @@ python3 -B classroom/backup.py backup flask-and-lamp_classroom "$HOME/private-ba
 For HTTPS, [save the matching certificate volume](classroom-https.md#recovery) while the project is still stopped. The timer below covers the classroom volume only. For the default local HTTPS installation, restart the same containers, wait for readiness and check both ports.
 
 ```sh
-podman-compose -f compose.yaml -f compose.https.yaml start
+timeout 180s podman-compose -f compose.yaml -f compose.https.yaml start --wait &&
 PORTAL_SCHEME=https PORTAL_IP=localhost CURL_CA_BUNDLE="$HOME/.local/share/flask-and-lamp/classroom.crt" sh tests/smoke.sh
 ```
 
@@ -334,7 +334,7 @@ podman volume export flask-and-lamp_classroom > "$backup_dir/classroom.tar"
 tar -tf "$backup_dir/classroom.tar" | grep -E '(^|/)(db.sqlite3|\.node_id)$'
 ```
 
-Confirm both files are listed. For a backup only, resume with `podman-compose start`. To rehearse a restore, leave the original stopped. Choose a fresh project name for each trial. [Podman import](https://docs.podman.io/en/latest/markdown/podman-volume-import.1.html) merges contents, so the commands below import only if creation of a new volume succeeds.
+Confirm both files are listed. For a backup only, resume with `timeout 180s podman-compose start --wait`. To rehearse a restore, leave the original stopped. Choose a fresh project name for each trial. [Podman import](https://docs.podman.io/en/latest/markdown/podman-volume-import.1.html) merges contents, so the commands below import only if creation of a new volume succeeds.
 
 ```sh
 trial=lamp-rehearsal
