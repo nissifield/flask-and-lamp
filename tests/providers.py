@@ -185,7 +185,16 @@ def collection_exercise(page, home):
         page.fill('#work-feedback', 'Keep the gap the same.')
         page.fill('#work-next', 'Repeat three times')
         page.fill('#work-followup', '2028-03-13')
+        # Saving this response will clear the tutor handover. A parent can
+        # cancel first to review the copy without losing either draft.
+        page.once('dialog', lambda dialog: dialog.dismiss())
         page.press('#work-save', 'Enter')
+        expect(page.locator('#handover-questions')).to_have_value(question)
+        expect(page.locator('#work-feedback')).to_have_value('Keep the gap the same.')
+        assert current() == dict(baseline, providers=correction['units'])
+        page.once('dialog', lambda dialog: dialog.accept())
+        page.press('#work-save', 'Enter')
+        expect(page.locator('#handover-questions')).to_have_value('')
         expect(page.locator('#work-list article')).to_have_count(3)
         records = current()['people'][0]['goals'][0]['records']
         assert records[:2] == goal['records'] and records[2]['score'] is None
@@ -284,9 +293,10 @@ def exercise(page):
         page.select_option('#teach-who', '')
         expect(title).to_have_value('')
         expect(ref).to_have_value('')
-        saved.locator(":scope > details > summary").click()
-        saved.locator("summary", has_text="Which bridge").click()
+        # Saving the week must leave the current lesson open for the next activity.
+        expect(saved.locator(":scope > details")).to_have_js_property("open", True)
         plan_lesson = saved.get_by_text('Plan this lesson').first
+        expect(plan_lesson).to_be_visible()
         plan_lesson.click()
         title.fill('A private change')
         page.select_option('#teach-who', 'Sibling')
@@ -301,7 +311,7 @@ def exercise(page):
         assert task['name'] == 'Private profile' and task['material'] == 'paper-bridges v1.0.0 / compare-two-shapes'
         page.select_option('#teach-person', 'Sibling')
         expect(page.locator('#teach-output')).not_to_contain_text(task['task'])
-        saved.locator(':scope > details > summary').click()
+        expect(saved.get_by_text('Remove pack')).to_be_visible()
         page.once('dialog', lambda dialog: dialog.accept())
         saved.get_by_text('Remove pack').click()
         expect(saved).to_contain_text('No packs')

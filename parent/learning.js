@@ -276,12 +276,24 @@ const learningWeek = (() => {
     get('apply').hidden = false;
     (learner ? box : get('apply')).focus();
   }
+  function replaceWeek(next, after) {
+    savePlan(draft => {
+      if (next) draft.week = next;
+      else delete draft.week;
+    }, saved => {
+      // Keep the current learner's editors and their unsaved changes intact.
+      if (saved.week) plan.week = saved.week;
+      else delete plan.week;
+      render();
+      const person = plan.people[selected], period = learningPeriod(person);
+      refreshWeekViews(person, period);
+      resetPractice(period?.goals || []);
+      after();
+    });
+  }
   function save(next, message, after = () => {}) {
     const previous = plan.week;
-    update(d => {
-      if (next) d.week = next;
-      else delete d.week;
-    }, selected, () => {
+    replaceWeek(next, () => {
       undo = {week:previous};
       get('undo').hidden = false;
       note(message);
@@ -856,10 +868,11 @@ const learningWeek = (() => {
       try { window.print(); } finally { document.body.classList.remove('print-week'); }
     };
     get('undo').onclick = () => {
-      if (undo) update(d=>{
-        if (undo.week) d.week = undo.week;
-        else delete d.week;
-      },selected,()=>{ undo=null; get('undo').hidden=true; note('Last change undone.'); });
+      if (undo) replaceWeek(undo.week, () => {
+        undo = null;
+        get('undo').hidden = true;
+        note('Last change undone.');
+      });
     };
   }
   function discardPractice() {

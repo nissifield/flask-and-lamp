@@ -216,6 +216,74 @@ def check_attempts(page, directory):
         server.wait()
 
 
+def check_week_drafts(page, directory):
+    expected = sample()
+    expected["week"] = dict(start="2028-04-01", days=[0, 2, 3], review=3, tasks=[
+        dict(task="Count books", name="Lou", day=0, mode="Fixed", minutes=15,
+             material="", done=True, optional=False)])
+    expected = validate(expected)
+    path = Path(directory) / ".local/share/flask-and-lamp/parent/plan.json"
+    path.parent.mkdir(mode=0o700, parents=True)
+    path.write_text(json.dumps(expected))
+    path.chmod(0o600)
+    drafts = {"#work-ref": "Ari draft", "#work-feedback": "Unfinished feedback",
+              "#goal-task-0": "Revised milestone"}
+    prompts = []
+
+    def confirm(dialog):
+        prompts.append(dialog.message)
+        if len(prompts) == 1:
+            dialog.dismiss()
+        else:
+            dialog.accept()
+
+    def check_drafts():
+        for field, value in drafts.items():
+            assert page.input_value(field) == value, field
+        assert json.loads(path.read_text()) == expected
+
+    server, link = start()
+    page.on("dialog", confirm)
+    try:
+        page.goto(link)
+        page.select_option("#jump-to", "work-ref")
+        page.press("#planner-jump button", "Enter")
+        for field, value in drafts.items():
+            page.fill(field, value)
+        page.select_option("#jump-to", "week-panel")
+        page.press("#planner-jump button", "Enter")
+        page.select_option("#teach-person", "Lou")
+        page.locator("#teach-output").get_by_role("button", name="Reopen", exact=True).press("Enter")
+        expect(page.locator("#teach-note")).to_contain_text("Activity updated.")
+        expected["week"]["tasks"][0]["done"] = False
+        check_drafts()
+        page.press("#teach-undo", "Enter")
+        expect(page.locator("#teach-note")).to_contain_text("Last change undone.")
+        expected["week"]["tasks"][0]["done"] = True
+        check_drafts()
+        assert not prompts
+
+        page.select_option("#jump-to", "goal-task-0")
+        page.press("#planner-jump button", "Enter")
+        before = path.read_bytes()
+        page.press("#goal-task-0", "Enter")
+        assert len(prompts) == 1
+        check_drafts()
+        assert path.read_bytes() == before
+        page.press("#goal-task-0", "Enter")
+        expect(page.locator("#goal-stage-0")).to_be_focused()
+        assert len(prompts) == 2
+        expected["people"][0]["goals"][0]["task"] = drafts["#goal-task-0"]
+        assert json.loads(path.read_text()) == expected
+        expect(page.locator("#work-ref")).to_have_value("")
+        expect(page.locator("#work-feedback")).to_have_value("")
+        page.press("#logout", "Enter")
+    finally:
+        page.remove_listener("dialog", confirm)
+        server.terminate()
+        server.wait()
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw, tempfile.TemporaryDirectory() as home:
         browser = pw[os.getenv("LAMP_BROWSER", "chromium")].launch()
@@ -226,5 +294,7 @@ if __name__ == "__main__":
             check(page, home)
         with tempfile.TemporaryDirectory() as attempts, patch.dict(os.environ, HOME=attempts):
             check_attempts(page, attempts)
+        with tempfile.TemporaryDirectory() as week, patch.dict(os.environ, HOME=week):
+            check_week_drafts(page, week)
         browser.close()
     print("Planner shortcuts, private printing, keyboard focus and draft protection passed")

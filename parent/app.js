@@ -61,8 +61,8 @@ function scopeNote(record) {
 }
 
 el('control-device').onchange = () => {
-  if (weekBusy || siteBusy || busy) {
-    el('control-device').value = activeMac;
+  if (weekBusy || siteBusy || busy || !canLeaveLearning({switching: 'select this device'})) {
+    el('control-device').value = activeMac || '';
     return;
   }
   activeMac = el('control-device').value;
@@ -175,7 +175,10 @@ async function savePlan(change, apply) {
   }
 }
 
-function update(change, next = selected, done = () => {}) {
+function update(change, next = selected, done = () => {}, edit) {
+  // A full redraw replaces the learning editors. Check before any write,
+  // excluding only the editor whose contents this change will save.
+  if (busy || !canLeaveLearning(edit)) return;
   return savePlan((draft, person) => {
     change(draft, person);
     if (draft.week && plan.people[selected]) {
@@ -471,19 +474,19 @@ const paperwork = (() => {
   return {setup, render, clear};
 })();
 
-submit('add-person', () => !busy && canLeaveLearning('add a profile') && update(d => {
+submit('add-person', () => update(d => {
   d.people.push({name: el('person').value, devices: [], pauses: [], lists: []});
 }, plan.people.length, () => {
   el('add-person').reset();
   el(plan.people.length === 1 ? 'jump-to' : 'heading').focus();
-}));
+}, {switching: 'add a profile'}));
 el('rename').onclick = () => {
   const name = prompt('Profile name', plan.people[selected].name);
   if (name !== null) update((_, p) => { p.name = name; });
 };
 el('remove').onclick = () => {
   if (confirm('Remove this profile, its learning plan, personal weekly tasks, schedules and device assignments? Removing the last profile clears the working week. Shared lists will stay.')) {
-    update(d => d.people.splice(selected, 1));
+    update(d => d.people.splice(selected, 1), selected, undefined, {switching: 'remove this profile'});
   }
 };
 function deviceStatus(text, failed = false) {
@@ -537,7 +540,7 @@ el('forget').onclick = async () => {
     newDevices.clear();
     deviceStatus('');
     el('add-device').reset();
-    render();
+    render({controlsOnly: true});
   } catch (error) {
     warn(error);
   } finally {
@@ -660,7 +663,7 @@ function renderDevices(person) {
       const manage = button('Manage', () => {
         if (weekBusy || siteBusy || busy) return;
         activeMac = d.mac;
-        render();
+        render({controlsOnly: true});
         el(weekly ? 'live-title' : 'active-sites').focus();
         el(weekly ? 'live-week' : 'live-sites').scrollIntoView({block: 'center'});
       });
@@ -769,22 +772,23 @@ el('period-cancel').onclick = () => {
   showPeriod(plan.people[selected]);
   el('period-start').querySelector('summary').focus();
 };
-function editedMilestones() {
-  return learningPeriod().goals.some((goal, i) => ['task', 'target', 'stage'].some(field =>
+function editedMilestones(exclude = -1) {
+  return (learningPeriod()?.goals || []).some((goal, i) => i !== exclude && ['task', 'target', 'stage'].some(field =>
     el('goal-' + field + '-' + i).value !== goal[field]));
 }
 function hasHandoverDraft() {
   return [...el('handover').querySelectorAll('input')].some(field => field.value);
 }
 
-function canLeaveLearning(action) {
-  const draft = el('work-entry').dataset.dirty || hasHandoverDraft() ||
-    el('task').value || el('target').value || el('first-review').value ||
-    (learningPeriod()?.goals?.length && editedMilestones());
-  return !draft || confirm('Discard unsaved learning entries and handover details to ' + action + '?');
+function canLeaveLearning({switching, savingWork, savingMilestone} = {}) {
+  const draft = (!savingWork && el('work-entry').dataset.dirty) || hasHandoverDraft() ||
+    (switching && (el('task').value || el('target').value || el('first-review').value)) ||
+    editedMilestones(savingMilestone);
+  return !draft || confirm('Discard other unsaved learning entries and handover details to ' +
+    (switching || 'save this change') + '?');
 }
 el('period-view').onchange = event => {
-  if (busy || !canLeaveLearning('change teaching years')) {
+  if (busy || !canLeaveLearning({switching: 'change teaching years'})) {
     event.target.value = earlierPeriod;
     return;
   }
@@ -797,7 +801,7 @@ el('period-view').onchange = event => {
 };
 submit('period-form', () => {
   previewPeriod();
-  if (earlierPeriod || el('period-commit').disabled || !canLeaveLearning('change teaching years')) return;
+  if (earlierPeriod || el('period-commit').disabled) return;
   const first = el('period-first').value, next = el('period-next').value;
   const chosen = repeats();
   update((_, person) => {
@@ -811,7 +815,7 @@ submit('period-form', () => {
     el('portfolio').open = false;
     previewTerm();
     el('period-current').focus();
-  });
+  }, {switching: 'change teaching years'});
 });
 
 const breaks = [];
@@ -1375,7 +1379,7 @@ submit('work-entry', () => {
     el('work-goal').selectedIndex = goal;
     el('work-message').textContent = (index < 0 ? 'Saved ' : 'Updated ') + record.ref;
     el('work-message').focus();
-  });
+  }, {savingWork: true});
 });
 
 function describeWork(record, {marks, feedback, followup}) {
@@ -2285,14 +2289,19 @@ submit('planner-jump', () => {
 });
 el('jump-back').onclick = () => el('jump-to').focus();
 
+function refreshWeekViews(person, period) {
+  // A changed week invalidates dated previews, even if the learner stays the same.
+  datedReport.reset(person, period);
+  adultTransfer.reset(person, period);
+  shortcuts(person, period?.goals || []);
+}
+
 function showGoals(person) {
   showPeriod(person);
   previewTerm();
   const period = learningPeriod(person);
   const goals = period?.goals || [];
-  datedReport.reset(person, period);
-  adultTransfer.reset(person, period);
-  shortcuts(person, goals);
+  refreshWeekViews(person, period);
   showPortfolio(goals);
   const pending = goals.filter(g => g.stage !== 'Complete').sort((a, b) => a.target.localeCompare(b.target));
   const summary = !goals.length ? 'No milestones recorded.' :
@@ -2346,26 +2355,28 @@ function showGoals(person) {
       event.preventDefault();
       update((_, p) => {
         Object.assign(learningPeriod(p).goals[i], {task: task.value, target: target.value, stage: stage.value});
-      }, selected, () => el(stage.id).focus());
+      }, selected, () => el(stage.id).focus(), {savingMilestone: i});
     };
     for (const action of form.querySelectorAll('button')) action.setAttribute('aria-describedby', task.id);
     el('milestones').append(form);
   });
 }
 
-function render() {
-  paperwork.render();
-  providerLibrary.render();
-  learningWeek.render();
+function render({controlsOnly = false} = {}) {
   const person = plan.people[selected];
-  showGoals(person);
+  if (!controlsOnly) {
+    paperwork.render();
+    providerLibrary.render();
+    learningWeek.render();
+    showGoals(person);
+  }
   selectControls();
   el('pair-option').hidden = !person?.devices.some(d => !enrolled(d));
   el('dns-note').textContent = '';
   el('people').replaceChildren();
   plan.people.forEach((p, i) => {
     const pick = button(p.name, () => {
-      if (busy || siteBusy || weekBusy || !canLeaveLearning('select this profile')) return;
+      if (busy || siteBusy || weekBusy || !canLeaveLearning({switching: 'select this profile'})) return;
       activeMac = p.devices.find(enrolled)?.mac;
       el('pair-both').checked = false;
       earlierPeriod = '';
@@ -3042,7 +3053,7 @@ async function weekAction(action) {
     proposed = approval = null;
     el('week-line').value = '';
     el('weekly').close();
-    render();
+    render({controlsOnly: true});
     if (action === 'pause' && weekly.state !== 'paused') {
       warn(Error('The router did not confirm this pause. Check the device and router before retrying.'));
     }
@@ -3365,7 +3376,7 @@ async function siteAction(action) {
     el('sites-line').value = '';
     el('sites').close();
     siteToken = siteProposal = null;
-    render();
+    render({controlsOnly: true});
     if (action === 'enable') el('live-sites').scrollIntoView({block: 'center'});
   } catch (error) {
     if (!key) return;
