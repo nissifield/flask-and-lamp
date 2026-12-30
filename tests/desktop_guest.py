@@ -1,0 +1,109 @@
+"""Run inside a disposable Ubuntu guest under Xvfb with the actual installed .deb."""
+import argparse
+from datetime import date
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import threading
+
+APP = Path("/usr/lib/flask-and-lamp")
+
+
+def test(revision, returning):
+    import bootstrap
+    from playwright.sync_api import sync_playwright, expect
+
+    home = Path.home()
+    receipt = home / ".review-fixture"
+    config = json.loads((APP / "release.json").read_text())
+    assert config["revision"] == revision
+    assert Path("/usr/share/applications/flask-and-lamp.desktop").is_file()
+    if returning:
+        assert receipt.read_text() == revision
+        assert os.listdir("/sys/class/net") == ["lo"]
+    else:
+        assert not receipt.exists()
+        assert not list((home / ".local/share").glob("flask-and-lamp*"))
+        assert not bootstrap.BASE.exists()
+        assert not subprocess.check_output(["podman", "ps", "-aq"])
+        assert not subprocess.check_output(["podman", "images", "-q"])
+        assert not subprocess.check_output(["podman", "volume", "ls", "-q"])
+    print("STEP installer", revision[:8], "upstream", config["upstream"], "reboot", returning)
+    bootstrap.preflight(config)
+    root = bootstrap.install(config, print, threading.Event())
+    os.chdir(root)
+    # The real launcher execs a separate process after installing.
+    sys.modules.pop("portable", None)
+    sys.path.insert(0, str(root / "classroom"))
+    import desktop
+    import desktop_family as family
+    import live_demo as demo
+    from present import planner, profile
+    assert family.portable.ROOT == root
+    sys.path.append(str(root / "tests"))
+    from pilot import browser_test
+    assert family.start(existing=returning) == "empty"
+    family.stop()
+    assert family.start(existing=True) == "empty"
+    family.stop()
+    print("STEP blank setup, stop and immediate open")
+    folder = desktop.EXAMPLE
+    demo.start(folder=folder)
+    ca = folder / "classroom.crt"
+    saved = home / "example-issuer.crt"
+    if returning:
+        assert saved.read_bytes() == ca.read_bytes()
+    else:
+        saved.write_bytes(ca.read_bytes())
+    with profile(folder) as command:
+        screenshot = home / "example.png"
+        subprocess.run([*command, "--headless", "--screenshot", str(screenshot), demo.BASE + "/"],
+                       timeout=60, capture_output=True, check=True)
+        assert screenshot.stat().st_size > 10000
+    with sync_playwright() as pw, planner(folder) as link:
+        browser = pw.chromium.launch()
+        page = browser.new_page()
+        with page.expect_response(lambda r: r.url.endswith("/open") and r.status == 200):
+            page.goto(link)
+        expect(page.locator("#heading")).to_have_text("Alex")
+        page.press("#learning > summary", "Enter")
+        task = "Check the saved example"
+        if not returning:
+            page.fill("#task", task)
+            page.fill("#target", date.today().isoformat())
+            with page.expect_response(lambda r: r.url.endswith("/save") and r.status == 200):
+                page.press("#add-goal button", "Enter")
+        expect(page.locator("#learning")).to_contain_text(task)
+        browser.close()
+    # Use a dedicated Chromium trust database only in this disposable test account.
+    trust = home / "chromium-fixture"
+    if not returning:
+        for db in (trust / ".pki/nssdb", trust / ".local/share/pki/nssdb"):
+            db.mkdir(mode=0o700, parents=True)
+            cmd = ["certutil", "-d", "sql:" + str(db)]
+            subprocess.run([*cmd, "-N", "--empty-password"], check=True)
+            subprocess.run([*cmd, "-A", "-n", "Guest", "-t", "C,,", "-i", ca], check=True)
+    env = dict(os.environ, HOME=str(trust), XDG_DATA_HOME=str(trust / ".local/share"),
+               XDG_CONFIG_HOME=str(trust / ".config"))
+    for coach in (False, True):
+        browser_test(demo.accounts(folder), coach, base=demo.BASE, env=env,
+                     score=50, revisit=returning, books=False)
+    demo.stop(folder)
+    print("STEP example, planner, learner and coach 50 percent")
+    if not returning:
+        receipt.write_text(revision)
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--disposable-guest", action="store_true", required=True)
+    cli.add_argument("--revision", required=True)
+    cli.add_argument("--reboot", action="store_true")
+    args = cli.parse_args()
+    if (not __debug__ or not os.getuid() or not Path("/run/lamp-disposable-guest").is_file()
+            or subprocess.run(["systemd-detect-virt", "--vm"], capture_output=True).returncode):
+        raise SystemExit("Only run on a fresh disposable virtual machine.")
+    sys.path.insert(0, str(APP))
+    test(args.revision, args.reboot)
