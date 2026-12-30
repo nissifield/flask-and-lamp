@@ -92,6 +92,9 @@ def wrap_export(*args, **kwargs):
     result = export(*args, **kwargs)
     if scenario == 'interrupted':
         raise KeyboardInterrupt
+    if scenario.endswith('-unmounted'):
+        # The empty folder is still there, but the chosen drive disappeared.
+        Path.is_mount = lambda path: False
     if scenario == 'edited':
         plan = Path(sys.argv[sys.argv.index('--plan') + 1])
         plan.write_bytes(plan.read_bytes() + b' ')
@@ -108,16 +111,18 @@ helper.backup.backup = wrap_export
 helper.backup.receipt = wrap_write
 raise SystemExit(helper.main())
 """
-    for scenario in ("interrupted", "edited", "damaged", "existing"):
+    for scenario in ("interrupted", "edited", "damaged", "existing", "backup-unmounted", "receipt-unmounted"):
         base = folder / scenario
         copies = base / "backups"
         copies.mkdir(parents=True)
         work = base / "plan.json"
         work.write_bytes(planner.read_bytes())
         receipt = base / "private-marker"
+        mount = next(p for p in base.parents if p.is_mount())
+        option = "--mount" if scenario == "backup-unmounted" else "--receipt-mount"
         result = run(sys.executable, "-B", "-c", script, ROOT / "classroom", scenario, "save",
                      copies, key, "--project", project, "--required-gib", "1", "--plan", work,
-                     "--write-receipt", receipt, data=b"SAVE\n", success=False)
+                     "--write-receipt", receipt, option, mount, data=b"SAVE\n", success=False)
         assert b"revision " not in result and b"Private receipt saved" not in result
         assert b"private-marker" not in result and b"Alex" not in result
         if scenario == "edited":
@@ -126,7 +131,12 @@ raise SystemExit(helper.main())
             assert receipt.read_text() == "keep this earlier record"
         else:
             assert not receipt.exists()
-        assert len(list(copies.iterdir())) == (1 if scenario == "interrupted" else 3)
+        if scenario == "receipt-unmounted":
+            assert b"Receipt drive unconfirmed" in result
+        if scenario == "backup-unmounted":
+            assert b"Backup drive unconfirmed" in result
+        stopped_early = scenario == "interrupted" or scenario.endswith("-unmounted")
+        assert len(list(copies.iterdir())) == (1 if stopped_early else 3)
 
 
 def interrupted_staging(stage, project, folder, planner, lesson):
@@ -264,6 +274,26 @@ def check(folder):
         shared.chmod(0o755)
         locations = (*CLI, "check", "--backup-dir", copies, "--write-receipt")
         assert b"Receipt name available" in run(*locations, private / "new")
+        mount = next(p for p in copies.parents if p.is_mount())
+        expected = ("--mount", mount, "--receipt-mount", mount)
+        # Only Git and GnuPG are available for the read-only check. No Podman service is needed.
+        (folder / "gpg").symlink_to(shutil.which("gpg"))
+        preview = subprocess.run([*locations, private / "new", *expected, "--required-gib", "1"],
+                                 env=dict(os.environ, PATH=str(folder)), check=True, capture_output=True)
+        assert b"Receipt name available" in preview.stdout
+        for option, value, message in (
+                ("--mount", copies, b"Backup drive unconfirmed"),
+                ("--receipt-mount", private, b"Receipt drive unconfirmed"),
+                ("--mount", "/proc", b"Backup drive unconfirmed"),
+                ("--receipt-mount", "/proc", b"Receipt drive unconfirmed"),
+                ("--required-gib", "99999999", b"Check backup space"),
+                ("--required-gib", "0", b"Check backup space")):
+            assert message in run(*locations, private / "new", option, value, success=False)
+        run(*CLI, "check", "--receipt-mount", mount, success=False)
+        run(*save, "--receipt-mount", mount, data=b"SAVE\n", success=False)
+        result = run(*save, "--write-receipt", private / "new", "--receipt-mount", private,
+                     data=b"SAVE\n", success=False)
+        assert b"Receipt drive unconfirmed" in result and not list(copies.iterdir())
         assert not (private / "new").exists()
         for invalid in (occupied, link, shared / "file", copies / "file", outer / "file", folder / "missing/file"):
             run(*locations, invalid, success=False)
@@ -275,7 +305,7 @@ def check(folder):
         separate = folder / "second-set"
         separate.mkdir()
         result = subprocess.run([*CLI, "save", separate, key, "--project", project, "--plan", planner,
-                                 "--required-gib", "1", "--write-receipt", automatic.relative_to(folder)],
+                                 "--required-gib", "1", "--write-receipt", automatic.relative_to(folder), *expected],
                                 cwd=folder, input=b"SAVE\n", capture_output=True, check=True).stdout
         assert b"Private receipt saved" in result and b"revision " not in result and b".gpg" not in result
         assert automatic.stat().st_mode & 0o777 == 0o600

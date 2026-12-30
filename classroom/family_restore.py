@@ -84,18 +84,32 @@ def receipt_files(folder, lines):
     return files
 
 
-def checked_folder(args):
+def check_mount(folder, mount, label):
+    if mount is None:
+        return
+    if (not mount.is_mount() or not folder.resolve().is_relative_to(mount.resolve())
+            or folder.stat().st_dev != mount.stat().st_dev):
+        print(f"{label} drive unconfirmed. Reconnect the intended drive and check its mount point and folder.")
+        raise ValueError
+
+
+def checked_folder(args, *, check_space=True):
+    check_mount(args.folder, args.mount, "Backup")
     folder = backup.private(args.folder)
-    if args.mount and (not args.mount.is_mount() or not folder.is_relative_to(args.mount.resolve())):
-        raise ValueError
-    if args.action == "save" and shutil.disk_usage(folder).free < args.required_gib * 2**30:
-        raise ValueError
+    if check_space and args.action in ("check", "save") and args.required_gib is not None:
+        if args.required_gib < 1 or shutil.disk_usage(folder).free < args.required_gib * 2**30:
+            print("Check backup space. Choose a positive GiB target and a drive with at least that much free.")
+            raise ValueError
     return folder
 
 
-def receipt_target(path, folder):
+def receipt_target(path, folder, mount):
+    check_mount(path.parent, mount, "Receipt")
     parent = backup.private(path.parent)
     if parent.is_relative_to(folder) or os.path.lexists(path):
+        raise ValueError
+    if shutil.disk_usage(parent).free < 4096:
+        print("Receipt drive low on space. Choose trusted storage with room for a new receipt.")
         raise ValueError
     return parent.stat()
 
@@ -112,7 +126,7 @@ def save(args, folder, volume, commit):
     receipt = args.write_receipt
     if receipt is not None:
         try:
-            receipt_dir = receipt_target(receipt, folder)
+            receipt_dir = receipt_target(receipt, folder, args.receipt_mount)
         except (OSError, ValueError):
             print("No copies made. Choose a new receipt name in an existing private folder outside Git and the backups.")
             return 1
@@ -138,13 +152,19 @@ def save(args, folder, volume, commit):
         except (OSError, ValueError, subprocess.SubprocessError):
             print(f"No copies made. Check the original {label} exists and the classroom is stopped.")
             return 1
-    # The selected drive and available space may have changed during confirmation.
+
+    def confirm_destinations(*, before_first=False):
+        # Apply the overall free-space budget before the first export only.
+        current = checked_folder(args, check_space=before_first)
+        if current != folder or not os.path.samestat(destination, current.stat()):
+            raise ValueError
+        if receipt is not None:
+            target = receipt_target(receipt, folder, args.receipt_mount)
+            if not os.path.samestat(receipt_dir, target):
+                raise ValueError
+
     try:
-        folder = checked_folder(args)
-        if not os.path.samestat(destination, folder.stat()):
-            raise ValueError
-        if receipt is not None and not os.path.samestat(receipt_dir, receipt_target(receipt, folder)):
-            raise ValueError
+        confirm_destinations(before_first=True)
     except (OSError, ValueError):
         print("No copies made. Check the original backup drive, receipt location and available space.")
         return 1
@@ -152,6 +172,7 @@ def save(args, folder, volume, commit):
     lines = ["revision " + commit]
     for name in (volume, volume + "_tls"):
         lines.append(" ".join(backup.backup(name, folder, args.fingerprint, create=False, quiet=True)))
+        confirm_destinations()
     lines.append(certificate.run(sys.executable, "-B", str(PLANNER), "backup", str(folder),
                                  args.fingerprint, "--plan", plan, capture=True))
     for path, digest in receipt_files(folder, lines):
@@ -161,15 +182,12 @@ def save(args, folder, volume, commit):
     if planner_stamp(args.plan) != original:
         print("The saved planner changed during backup. Keep all files. Stop edits and repeat the full backup.")
         return 1
-    if not os.path.samestat(destination, backup.private(args.folder).stat()):
-        raise ValueError
+    confirm_destinations()
     record = "\n".join(lines)
     if receipt is None:
         print(record)
         print("Keep these four lines independently.")
     else:
-        if not os.path.samestat(receipt_dir, receipt_target(receipt, folder)):
-            raise ValueError
         backup.receipt(receipt, record, replace=False)
         print("Private receipt saved. Keep it separate. Verify the three copies with the recovery key.")
     print("Copy offline .lamp, .lamp-plan, .lamp-state and .lamp-family files, originals and settings separately.")
@@ -285,15 +303,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("compare", help="compare restored records with a private checklist")
-    check = commands.add_parser("check", help="check the checkout and tools before scheduling downtime")
-    check.add_argument("--backup-dir", type=Path, help="check the private backup folder with --write-receipt")
-    check.add_argument("--write-receipt", type=Path, metavar="NEW_FILE",
-                       help="check the proposed receipt location without writing anything")
-    for mode in ("save", "verify", "stage"):
-        action = commands.add_parser(mode)
-        action.add_argument("folder", type=Path, help="existing private backup directory")
-        action.add_argument("--required-gib", type=int, required=True, help="chosen free space requirement")
+    for mode, description in (
+        ("check", "check tools and optional destinations before scheduling downtime"),
+        ("save", "make three encrypted copies while services are stopped"),
+        ("verify", "open the three copies without creating volumes"),
+        ("stage", "restore to a new isolated project without starting it"),
+    ):
+        action = commands.add_parser(mode, help=description)
+        action.add_argument("--required-gib", type=int, required=mode != "check", help="chosen free space requirement")
         action.add_argument("--mount", type=Path, help="require this backup drive to be mounted")
+        if mode in ("check", "save"):
+            action.add_argument("--receipt-mount", type=Path, help="require this receipt drive to be mounted")
+        if mode == "check":
+            action.add_argument("--backup-dir", dest="folder", type=Path,
+                                help="check the private backup folder with --write-receipt")
+            action.add_argument("--write-receipt", type=Path, metavar="NEW_FILE",
+                                help="check the proposed receipt location without writing anything")
+            continue
+        action.add_argument("folder", type=Path, help="existing private backup directory")
         if mode == "save":
             action.add_argument("fingerprint", help="full public recovery fingerprint")
             action.add_argument("--project", default=certificate.PROJECT)
@@ -321,11 +348,12 @@ def main():
             print("Install GnuPG before using guided recovery. See docs/recovery.md.")
             return 1
         if args.action == "check":
-            if args.backup_dir is not None or args.write_receipt is not None:
-                if args.backup_dir is None or args.write_receipt is None:
+            locations = (args.folder, args.write_receipt, args.mount, args.receipt_mount, args.required_gib)
+            if any(value is not None for value in locations):
+                if args.folder is None or args.write_receipt is None:
                     parser.error("Use --backup-dir and --write-receipt together for the location check.")
                 try:
-                    receipt_target(args.write_receipt, backup.private(args.backup_dir))
+                    receipt_target(args.write_receipt, checked_folder(args), args.receipt_mount)
                 except (OSError, ValueError):
                     print("Check both private folders and choose a new receipt name outside the backup folder.")
                     return 1
@@ -344,6 +372,8 @@ def main():
             return 1
         folder = checked_folder(args)
         if args.action == "save":
+            if args.receipt_mount is not None and args.write_receipt is None:
+                parser.error("Use --receipt-mount with --write-receipt.")
             if not re.fullmatch("[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", args.fingerprint):
                 raise ValueError
             return save(args, folder, args.project + "_classroom", commit)

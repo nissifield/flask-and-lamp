@@ -106,15 +106,23 @@ Before copying, write down what you expect to recover. Use the [fictional before
 If you started from an ordinary source ZIP, keep that folder and the running installation intact. Do not initialise a new repository or substitute a different revision. Have a helper identify the exact original version and compare it with a separate trusted Git checkout. If unsure, use the individual backup procedures for the [classroom](#encrypted-podman-backups), [certificate volume](classroom-https.md#recovery) and [planner](parent-planner.md#encrypted-planner-snapshot).
 
 1. Use the same host account. Keep the [recovery key](#encrypted-podman-backups) and its passphrase off the backup host. Independently verify the full public fingerprint with the key holder. Secure a second copy of the original **public** `classroom.crt` and note the source revision and image versions. Keep a known good older set.
-2. Set `BACKUP_DIR` to an existing private folder (mode 0700) outside Git on mounted storage and `RECOVERY_FINGERPRINT` to that public fingerprint. The destination must support private Linux permissions and hard links. Allow enough space for all copies, growth and previous versions. The example stops below 8 GiB free. Choose your own threshold after checking the actual size. Add `--mount "$DRIVE"` for a removable disk.
+2. Set `BACKUP_DIR` to an existing private folder (mode 0700) outside Git on mounted storage and `RECOVERY_FINGERPRINT` to that public fingerprint. The destination must support private Linux permissions and hard links. Allow enough space for all copies, growth and previous versions. The example stops below 8 GiB free. Choose your own threshold after checking the actual size.
 3. Before arranging downtime, save the current plan and run `python3 -B parent/plan_backup.py check`. This checks the saved planner’s permissions and format. It also checks the 1 MiB limit for compact JSON, which the upgrade reader alone cannot verify. If you keep the file elsewhere, add `--plan "$PLAN"` to both the check and save commands. Relative paths start from the directory where you run the command. Choose the original file directly. A shortcut or symbolic link will fail the check. If you have no planner, use the individual [classroom](#encrypted-podman-backups) and [certificate](classroom-https.md#recovery) instructions.
 4. Set `RECEIPT` to a **new file name** on separate trusted storage. Use an existing private folder (mode 0700) outside Git and outside the backup folder. This drive also needs hard links. Check both locations before taking the classroom offline.
 
+**Removable drives.** Add the same options to both the **check** and **save** commands below. Use the exact mount point shown by Linux for each drive. Omit the option for a local folder.
+
+- For the backups, add `--mount "$DRIVE"`.
+- For the receipt, add `--receipt-mount "$RECEIPT_DRIVE"`.
+
 ```sh
-python3 -B classroom/family_restore.py check --backup-dir "$BACKUP_DIR" --write-receipt "$RECEIPT"
+python3 -B classroom/family_restore.py check --backup-dir "$BACKUP_DIR" \
+  --write-receipt "$RECEIPT" --required-gib 8
 ```
 
-The check writes nothing. Confirm both drives are mounted, separate and writable. If the check fails, leave the classroom running and correct the problem.
+The check writes nothing. If a drive is missing or the folder is on a different filesystem, reconnect the intended drive and check the paths. If space is low, use a larger drive. Keep the classroom running until the check passes.
+
+The example checks for 8 GiB free on the backup drive and 4 KiB for the receipt. The helper cannot estimate how large your copies will be or reserve space. Check both drives are writable and physically separate. A mount point cannot identify which disk you connected, prove a receipt is genuine or guarantee recovery.
 
 5. Agree downtime. Sign out, stop [planner writers](upgrade.md#before-the-outage) and keep the whole project stopped until copying ends. Do not allow edits or automatic restarts. For the default project, run the stop command, check that it succeeded, then run the save command.
 
@@ -124,7 +132,7 @@ python3 -B classroom/family_restore.py save "$BACKUP_DIR" "$RECOVERY_FINGERPRINT
   --write-receipt "$RECEIPT" --required-gib 8
 ```
 
-Check the fingerprint before typing **SAVE**. Enter cancels. Before the first export the guide checks the saved planner, confirms both volumes exist and are stopped, and checks the backup folder, requested mount and free space again. Keep the drive connected and the source files unchanged throughout copying. These checks cannot prevent an interruption later.
+Check the fingerprint before typing **SAVE**. Enter cancels. Before the first export the guide checks the saved planner, confirms both volumes exist and are stopped, and checks the backup folder, requested mount and free space again. The helper rechecks both locations between copies and before issuing the receipt. Keep the drives connected and the source files unchanged throughout copying. An interruption can still leave partial copies.
 
 **Private receipt saved** means the helper wrote a new owner-only file (mode 0600) after reading back all three encrypted files and checking their checksums. It does not replace an existing receipt. Keep the receipt, public certificate and recovery key away from the backup drive. [Open the three copies with the recovery key](#check-the-three-copies-before-restoring) before relying on them.
 
