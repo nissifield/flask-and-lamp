@@ -1,0 +1,84 @@
+# Two adults try Office on one computer
+
+This optional preview uses fictional accounts and files. It starts a temporary Nextcloud and Euro-Office on the same Linux desktop and deletes the workspace on normal exit. **Keep real documents, family records and passwords out.** Run it separately from the classroom. Ordinary teaching needs none of these tools.
+
+## Prepare the lab once
+
+An administrator needs Linux on AMD64, local rootless Podman with memory and CPU limits, OpenSSL, NSS `certutil`, Python with venv, curl and a working sandboxed Chromium desktop. The automated print check also needs LibreOffice and Poppler's `pdftotext`. The three cached container images total about 4.6 GB on the test machine. Leave extra space for downloads, Chromium and temporary data. The editor and Files containers have 2400 MiB and 1200 MiB limits respectively. Allow additional memory for the browser, proxy and host. These figures describe the test, not a supported hardware minimum.
+
+Run from the checkout in a personal shell. These preparation commands download third-party software. Read the [Nextcloud integration notes](https://nextcloud.com/blog/how-to-install-euro-office/), [connector listing](https://apps.nextcloud.com/apps/eurooffice) and [document server release](https://github.com/nextcloud-releases/Office-DocumentServer/releases/tag/v9.3.10) first. Keep the cache outside the checkout and any synced folder. Do not run as root.
+
+```sh
+umask 077
+cache="$HOME/.cache/flask-RC5-operator"
+mkdir -p "$cache"
+python3 -m venv "$cache/venv"
+. "$cache/venv/bin/activate"
+python -m pip install playwright==1.66.1 python-docx==1.2.0 openpyxl==3.1.5 python-pptx==1.0.2 Pillow==12.3.0
+python -m playwright install chromium
+
+# Use the same exact image digests as the local launcher.
+python - <<'PY'
+from workspace.runtime.lab import NEXT, DOCS, PROXY
+import subprocess
+for image in (NEXT, DOCS, PROXY):
+    subprocess.run(["podman", "--remote=false", "pull", image], check=True)
+PY
+
+curl -q --proto '=https' -fsSL --compressed \
+  https://apps.nextcloud.com/api/v1/platform/33.0.12/apps.json -o "$cache/apps.json"
+curl -q --proto '=https' -fsSL \
+  https://github.com/nextcloud-releases/eurooffice/releases/download/v11.0.7/eurooffice-v11.0.7.tar.gz \
+  -o "$cache/eurooffice-v11.0.7.tar.gz"
+```
+
+The launcher checks the archive digest, the connector certificate and revocation list against the pinned Nextcloud image, and the App Store signature before unpacking. Nextcloud also checks app integrity. If verification fails or a release disappears, stop. Do not extract by hand, bypass trust or substitute a newer package.
+
+## Try the preview
+
+Activate the same virtual environment on later visits. Leave ports 18443 and 19443 free on 127.0.0.54. Do not forward them or add a system certificate. Start with the check, then [follow the guided steps](workspace.md).
+
+```sh
+python workspace/try_office.py --check
+python workspace/try_office.py --try docx
+```
+
+Choose `xlsx` or `pptx` instead of `docx` to try a different file. The temporary browser profiles know the private names and trust the temporary CA. Do not browse other sites, upload personal files or save downloads. Close the trial using its terminal.
+
+## After a crash or power failure
+
+Use the same Linux account. Check `podman --remote=false ps -a` and `podman --remote=false network ls`. Look for an abandoned network named `lamp-test-` followed by twelve random hex digits. Verify the time, exact names and images. Leave other runs alone. If unsure, stop here.
+
+Replace the example below with **that one network name**. Close only its trial windows first. These commands discard this run's edits. Skip a command if the matching resources have already gone.
+
+```sh
+run=lamp-test-0123456789ab
+podman --remote=false stop --ignore "$run-proxy" "$run-files" "$run-office"
+podman --remote=false rm --ignore "$run-proxy" "$run-files" "$run-office"
+podman --remote=false network rm "$run"
+```
+
+Use the file manager to check your temporary directory (usually `/tmp`). Delete only the folder beginning with the same exact run name and matching time. It holds trial certificates and temporary browser trust. Browser tools can also leave temporary profiles. Do not share raw logs, reuse a profile or run a system-wide prune.
+
+## Reproduce the engineering check
+
+```sh
+python tests/workspace_runtime.py
+python tests/workspace_coedit.py
+python tests/workspace_revisions.py
+```
+
+The engineering run used Fedora Linux 45 on AMD64 with 8 logical CPUs, 15.3 GiB of RAM, rootless Podman 6.2.1 and Playwright Chromium 161.0.8219.4 in headless mode. A single reading during the spreadsheet test showed about 385 MB for Files, 671 MB for the editor and 24 MB for the proxy. This excludes the browser and is neither a peak nor a sizing recommendation.
+
+The second test runs on desktop Chromium at a fixed viewport. It verifies file access before sharing, rejection of duplicate uploads, a file-only edit grant, exclusion of an uninvited account and revocation after both editors close. Each writer sees two participants and edits a different cell or slide title. The test downloads the saved revisions from Files over verified HTTPS, reopens them in LibreOffice and checks four PDF pages. A changed canvas layout can move the click targets. Inspect the saved results before updating the test.
+
+When editing slide titles, click outside the title and check both views before closing. In one early run the downloaded second title was incomplete even though the editor showed a save message. The check now waits for the changed thumbnail on both screens and verifies each downloaded title.
+
+**Compatibility limits.** In the test build, Euro-Office kept the Word field named Span with value 12 but dropped its plain-text restriction. The normal strict file check still rejects that change. The browser comparison reports this one exception separately. The sheet showed the total 8, yet its chart bars were missing in the browser. Chart XML and printed labels alone cannot establish visual fidelity. This preview cannot establish suitability for official forms, accessible use, mobile editing, printed output, Microsoft Office or family use.
+
+## What runs
+
+* Nextcloud 33.0.12 with SQLite, Euro-Office connector 11.0.7 and document server 9.3.10 use disposable storage. The lab creates no persistent volumes, opens no classroom files and uses no live accounts.
+* The Caddy proxy binds only to loopback. Files and the editor use separate private HTTPS origins and leaf certificates. The proxy uses HTTP inside the isolated network. The editor signs requests and allows callbacks only to the Files origin. Public link sharing and resharing are off.
+* Containers start from cached images with pulling disabled on an internal network without DNS or a default route. Temporary browser contexts restrict web requests to the two lab origins. This does not disconnect the computer or isolate other desktop apps.
+* Chat, calls, learners, public access, lasting storage, updates and recovery are outside this test. See [the remaining validation work](workspace-validation.md).
