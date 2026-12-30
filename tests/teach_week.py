@@ -1,5 +1,6 @@
 """Run the paper-first week with a fictional family and an isolated planner."""
 import os
+import re
 import tempfile
 
 from playwright.sync_api import sync_playwright, expect
@@ -228,12 +229,12 @@ def private(page):
         expect(output).not_to_contain_text('use a worked example')
         page.click('#teach-add > summary')
 
-        def add(who, title, mode, optional=False, support='', at=''):
+        def add(who, title, mode, optional=False, support='', at='', materials=''):
             page.select_option('#teach-who', who)
             if at:
                 page.fill('#teach-at', at)
             page.fill('#teach-name', title)
-            page.fill('#teach-material', title + ' kit')
+            page.fill('#teach-material', materials or title + ' kit')
             if support:
                 page.select_option('#teach-support', support)
                 page.fill('#teach-alternative', 'Private practice with counters')
@@ -251,10 +252,18 @@ def private(page):
         expect(page.locator('#teach-adapt')).to_be_hidden()
         expect(page.locator('#teach-alternative')).to_have_value('')
         expect(page.locator('#teach-support')).to_have_value('')
-        add('Robin', 'Botany', 'Adult help', at='09:00')
+        # A short Kolibri label and a paper supply share the same learner sheet.
+        expect(page.locator('#teach-material')).to_have_accessible_description(re.compile('Kolibri'))
+        reference = 'Kolibri quiz Q9'
+        add('Robin', 'Botany', 'Adult help', at='09:00', materials='Paper copy, ' + reference)
         expect(output).to_contain_text('09:00')
         expect(page.locator('#teach-at')).to_have_value('')
-        page.get_by_label('Robin · Botany kit').select_option('oral')
+        expect(page.get_by_label('Robin · ' + reference)).to_have_value('gather')
+        with page.expect_download() as mixed:
+            page.click('#teach-save')
+        sheet = mixed.value.path().read_text()
+        assert all(item in sheet for item in ('Robin', 'Willow Bend 3', 'Botany', 'Paper copy', reference))
+        page.get_by_label('Robin · Paper copy').select_option('oral')
         expect(output).to_contain_text('explain aloud')
         page.select_option('#teach-person', '')
         expect(supplies).to_have_count(3)
@@ -263,9 +272,9 @@ def private(page):
             page.click('#teach-save')
         shared = group.value.path().read_text()
         assert 'borrow or take turns' in shared
-        assert all(word not in shared for word in ('Robin', 'Botany', 'explain aloud'))
+        assert all(word not in shared for word in ('Robin', 'Botany', 'Paper copy', reference, 'explain aloud'))
         page.select_option('#teach-person', 'Robin')
-        expect(page.get_by_label('Robin · Botany kit')).to_have_value('oral')
+        expect(page.get_by_label('Robin · Paper copy')).to_have_value('oral')
         add('Sam', 'Choir', 'Fixed')
         add('Sam', 'Clay', 'Together', True, 'Try with prompts')
         expect(output).to_contain_text('Private practice with counters')
@@ -308,7 +317,8 @@ def private(page):
         report = result.value.path().read_text()
         assert 'Choir kit' in report and 'Willow Bend 3' in report
         assert 'borrow or take turns' in report and '[x] Shared' in report
-        excluded = ('Robin', 'Botany', 'Clay', 'use paper instead', 'explain aloud', 'use a worked example')
+        excluded = ('Robin', 'Botany', 'Paper copy', reference, 'Clay', 'use paper instead',
+                    'explain aloud', 'use a worked example')
         assert all(word not in report for word in excluded)
         page.evaluate('window.print = () => { window.printed = document.body.innerText; }')
         page.press('#teach-print', 'Enter')

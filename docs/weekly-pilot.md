@@ -24,7 +24,9 @@ Compare the usual process with the preview. Use a disposable test copy, fictiona
 
 ## Prepare one set of materials
 
-1. Preview the week. A Willow Bend paper bridge week lists its supplies once across five activities. When adding an activity, separate the supplies with commas. Write the quantity and item together, such as “two books”. Keep each digital reference on its own and avoid commas inside a reference.
+**Mix paper and Kolibri.** Under **For whom?**, choose the learner first. In **Materials or resource reference**, try “two sheets of paper, Kolibri quiz Q7”. Use a short lesson or quiz label the learner recognises. **Shared only** puts it on every learner’s sheet. Leave out coach links, report links, login details and private notes. Assign the work in Kolibri and [check the result separately](parent-planner.md#compare-a-kolibri-result-with-paper-work).
+
+1. Preview the week. A Willow Bend paper bridge week lists its supplies once across five activities. Separate items with commas. Keep the quantity with the item, such as “two books”. Avoid commas inside a reference.
 2. Select **Shared only** for a group copy or one learner for a private copy. Choose the whole week or one day. **Essentials only** leaves optional materials out too.
 3. Open **Gather materials and choose alternatives**. Mark items ready as you pack. If something is missing, choose an alternative. For a shared laptop, let learners take turns. Without books for the bridge, discuss an example on paper and plan to build later. Check an assessment arrangement with the adult responsible before changing anything.
 4. Read the count and check the actual quantity available. Matching item descriptions are grouped within the same learner or within shared activities. The list does not add quantities or know what is in the cupboard. A choice changes only the activities shown. Shared changes appear on every learner’s copy. If different days need different arrangements, select one day before making a change.
