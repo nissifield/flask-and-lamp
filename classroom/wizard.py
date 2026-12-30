@@ -20,7 +20,15 @@ import portable
 
 ROOT = certificate.ROOT
 PAGE = Path(__file__).with_suffix(".html")
+OFFICE_GUIDE = ROOT / "docs/workspace.md"
 IDLE = 15 * 60
+
+
+def office_guide_available():
+    try:
+        return OFFICE_GUIDE.is_file() and not OFFICE_GUIDE.is_symlink() and not OFFICE_GUIDE.parent.is_symlink()
+    except OSError:
+        return False
 
 
 def run(*args):
@@ -172,7 +180,16 @@ class Handler(BaseHTTPRequestHandler):
         return self.headers.get_all("Host") == [self.server.address]
 
     def do_GET(self):
-        if self.path != "/" or not self.local():
+        if not self.local():
+            return self.respond(404)
+        # One public, read-only guide. Do not serve other checkout paths.
+        if self.path == "/docs/workspace.md" and office_guide_available():
+            try:
+                guide = OFFICE_GUIDE.read_bytes()
+            except OSError:
+                return self.respond(404)
+            return self.respond(200, guide)
+        if self.path != "/":
             return self.respond(404)
         page = PAGE.read_bytes()
         if self.server.session.return_only:
@@ -226,7 +243,7 @@ class Handler(BaseHTTPRequestHandler):
                 message = ("The public certificate could not be matched to this check. "
                            "Keep your original files and trust settings. Check again before signing in.")
         payload = dict(stage=session.stage, message=message, idle=IDLE, certificate=public,
-                       portable=session.portable, returning=session.return_only)
+                       portable=session.portable, returning=session.return_only, officeGuide=office_guide_available())
         return 200, json.dumps(payload).encode(), "application/json"
 
 

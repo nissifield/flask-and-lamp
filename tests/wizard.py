@@ -1,4 +1,5 @@
 """Exercise setup with a temporary home and simulated classroom checks."""
+from contextlib import closing
 from http.client import HTTPConnection
 import hashlib
 import json
@@ -76,6 +77,37 @@ class Wizard(unittest.TestCase):
         self.session.last -= wizard.IDLE
         self.request("check", 410)
         self.run_setup.assert_not_called()
+
+    def test_office_guide_is_read_only_and_local(self):
+        def get(path, **headers):
+            worker = threading.Thread(target=self.server.handle_request)
+            worker.start()
+            try:
+                with closing(HTTPConnection(self.server.address, timeout=2)) as client:
+                    client.request("GET", path, headers=headers)
+                    response = client.getresponse()
+                    self.assertEqual(response.getheader("Content-Type"), "text/plain; charset=utf-8")
+                    return response.status, response.read()
+            finally:
+                worker.join()
+
+        path = "/docs/workspace.md"
+        self.assertEqual(get(path), (200, wizard.OFFICE_GUIDE.read_bytes()))
+        self.assertEqual(get(path, Host="elsewhere.example")[0], 404)
+        for other in ("/docs/", "/docs/parent-setup.md", path + "?start=1"):
+            self.assertEqual(get(other)[0], 404)
+        missing = self.home / "missing.md"
+        with patch.object(wizard, "OFFICE_GUIDE", missing):
+            self.assertEqual(get(path)[0], 404)
+            missing.symlink_to(wizard.PAGE)
+            self.assertEqual(get(path)[0], 404)
+        self.assertEqual(self.session.stage, "start")
+        self.run_setup.assert_not_called()
+        unavailable = Mock()
+        unavailable.is_file.side_effect = PermissionError
+        with patch.object(wizard, "OFFICE_GUIDE", unavailable):
+            self.assertEqual(self.request("check"), "choose")
+            self.assertEqual(get(path)[0], 404)
 
     def test_workspace_stays_off_even_after_check(self):
         self.assertEqual(self.request("check"), "choose")

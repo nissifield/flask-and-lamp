@@ -23,6 +23,13 @@ summary{cursor:pointer;font-weight:bold}
 #workspace{margin:1rem 0;padding:.85rem 1rem;background:#fff;border:1px solid #acbdb5;border-radius:.6rem}
 #workspace label,#workspace details{margin:0;padding:0;border:0}
 #workspace p{margin:.4rem 0}
+#workspace details{border-top:1px solid #acbdb5;margin-top:.65rem}
+#workspace details[open]{padding-bottom:.4rem}
+#workspace summary:focus-visible{outline-offset:1px}
+#workspace a{margin-top:.45rem}
+#start-choice label{cursor:pointer}
+#start-choice label:has(:checked){border-color:#115750;background:#ebf5ee}
+#start-choice label span{display:block;margin:.2rem 0 0 1.85rem}
 #workspace summary{color:#115750;padding:.5rem 0}
 #workspace dl{margin:.7rem 0;display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr))}
 #workspace dl div{border-top:1px solid #acbdb5;padding-top:.4rem}
@@ -45,18 +52,23 @@ summary{cursor:pointer;font-weight:bold}
 <progress aria-label="Setup in progress"></progress> <span id="elapsed" role="timer"></span>
 <p>Keep this tab and the launcher window open. Downloads can take several minutes. We can’t predict the finish time. If interrupted, wait for the current task to finish before checking again.</p>
 </div>
+<fieldset id="start-choice" hidden>
+<legend>How would you like to start?</legend>
+<label><input type="radio" name="mode" value="blank" checked> <b>Blank classroom</b><span>Bring your own resources. Finish your administrator login privately right away.</span></label>
+<label id="trial"><input type="radio" name="mode" value="demo"> <b>Try the demo</b><span>Download three books and create fictional accounts. The sample activities demonstrate the software.</span></label>
+</fieldset>
 <pre id="report" hidden></pre>
 <button id="check">Check this computer</button>
+<section id="choose" hidden>
+<p id="summary" aria-live="polite"></p>
+<button id="install">Set up blank classroom</button>
+</section>
 <section id="workspace" aria-labelledby="workspace-label" hidden>
 <label><input type="checkbox" id="collaboration" disabled autocomplete="off" aria-describedby="workspace-status">
 <b id="workspace-label">Add collaborative documents, chat and video</b></label>
-<p id="workspace-status"><b>Unavailable.</b> Shared editing and calls would need extra services. Continue with just the classroom when its checks pass.</p>
-<details>
+<p id="workspace-status"><b>Unavailable in setup.</b> Minimum requirements for collaboration are unknown. The classroom works without it. Setup adds no workspace services or accounts.</p>
+<details id="compare">
 <summary>Compare requirements with this computer</summary>
-<dl>
-<div><dt>Minimum</dt><dd>Unknown for collaboration</dd></div>
-<div><dt>Recommended</dt><dd>Unknown for collaboration</dd></div>
-</dl>
 <h2>Your computer</h2>
 <dl id="hardware">
 <div><dt>Operating system</dt><dd>Unknown</dd></div>
@@ -64,21 +76,26 @@ summary{cursor:pointer;font-weight:bold}
 <div><dt>Installed memory</dt><dd>Unknown</dd></div>
 <div><dt>Free classroom storage</dt><dd>Unknown</dd></div>
 </dl>
-<p>These local readings cannot tell us whether editing and calls will work together. If a reading is missing, check your system settings or ask a helper.</p>
-<h2>What still needs testing</h2>
-<p><b>At home</b> · Download size, setup time and extra space for files, updates and backups are unknown. Internet needs and upload and download speeds are untested.</p>
-<p><b>For each participant</b> · Supported browsers, video quality and the number of simultaneous editors and callers are unknown. Sharing sound or video would need a microphone or camera.</p>
-<p>Setup runs no speed test and never uses your camera or microphone. The option stays off until hardware needs, safety, recovery and guided setup are verified. No extra software or accounts are added.</p>
+<p>For a small classroom trial, aim for 4 GiB memory and 20 GiB free. These are planning figures for the classroom alone. Check any missing readings in your system settings.</p>
+<h2>Shared editing and calls</h2>
+<dl id="workspace-limits">
+<div><dt>Minimum</dt><dd>Unknown for collaboration</dd></div>
+<div><dt>Recommended</dt><dd>Unknown for collaboration</dd></div>
+</dl>
+<p><b>Host computer</b> · We still need to measure download size, setup time, processing power and space for files, updates and backups.</p>
+<p><b>Participants</b> · Supported browsers, connection speeds, group size and call quality are unverified. Wait for measurements before buying equipment.</p>
+<p>Setup runs no speed test and never uses your camera or microphone.</p>
 </details>
-</section>
-<section id="choose" hidden>
-<fieldset>
-<legend>How would you like to start?</legend>
-<label><input type="radio" name="mode" value="blank" checked> <b>Blank classroom</b><br>Bring your own resources. Finish your administrator login privately right away.</label>
-<label id="trial"><input type="radio" name="mode" value="demo"> <b>Try the demo</b><br>Download three books and create fictional accounts. The sample activities demonstrate the software.</label>
-</fieldset>
-<p id="summary"></p>
-<button id="install">Set up blank classroom</button>
+<details id="office">
+<summary>Try the office preview with a copy</summary>
+<p>Adults only. Use fictional records. Keep your original file unchanged.</p>
+<p>Open a copy in your desktop office app. Make a change, save it and reopen the copy to check your work. Nothing here uploads the file to a classroom.</p>
+<p>Live editing is a separate test for adults on a disposable system. Keep learners out. Chat and video are unavailable in this preview.</p>
+<div id="office-guide" hidden>
+<p>In <b>docs/workspace.md</b>, find <b>Try the RC5 office preview</b>.</p>
+<a class="secondary" href="/docs/workspace.md" target="_blank" rel="noopener noreferrer">Read the guide (text, new tab)</a>
+</div>
+</details>
 </section>
 <section id="ready" hidden>
 <h2>Before you sign in</h2>
@@ -108,7 +125,9 @@ const el = id => document.getElementById(id);
 const key = location.hash.slice(1);
 history.replaceState(null, "", "/");
 let portable = false;
-function showWorkspace(visible, report='') {
+function showWorkspace(visible, report='', guide=false) {
+  el('office-guide').hidden = !visible || !guide;
+  el('compare').open = el('office').open = false;
   el('workspace').hidden = !visible;
   el('collaboration').checked = false;
   el('collaboration').disabled = true;
@@ -149,7 +168,7 @@ function expire() {
   el('intro').hidden = false;
   el('report').textContent = el('status').textContent = '';
   el('trust').checked = false;
-  for(const id of ['check','requirements','choose','ready','open','report','finish']) el(id).hidden = true;
+  for(const id of ['check','requirements','start-choice','choose','ready','open','report','finish']) el(id).hidden = true;
   el('heading').focus();
 }
 function keepOpen(event) {
@@ -164,7 +183,7 @@ async function step(action) {
   clearTimeout(expiry);
   const installing = action === "blank" || action === "demo";
   if(installing) window.addEventListener('beforeunload',keepOpen);
-  for(const id of ['choose','ready','check','report','intro']) el(id).hidden = true;
+  for(const id of ['start-choice','choose','ready','check','report','intro','requirements']) el(id).hidden = true;
   el('finish').disabled = true;
   el('heading').textContent = installing ? 'Setting up your classroom' : action==='finish' ? 'Closing setup' : 'Checking this computer';
   el('status').textContent = 'Please wait…';
@@ -195,10 +214,11 @@ async function step(action) {
     portable = data.portable;
     el('heading').textContent = {choose:'Choose your classroom',paused:'Setup paused',ready:'Classroom verified',done:'Setup closed'}[state];
     el('status').textContent = state==='done' ? 'You can close this tab. Closing setup leaves a running classroom in place.' : '';
-    showWorkspace(action==='check' && !data.returning && ['choose','paused'].includes(state), data.message);
+    if(state==='choose') el('status').textContent = 'Classroom check passed. Nothing installed yet. Read the report before you continue.';
+    showWorkspace(action==='check' && !data.returning && ['choose','paused'].includes(state), data.message, data.officeGuide);
     el('report').textContent = data.message;
     el('report').hidden = !data.message;
-    el('requirements').hidden = !['choose','paused'].includes(state);
+    el('start-choice').hidden = state!=='choose';
     el('choose').hidden = state!=='choose';
     el('ready').hidden = state!=='ready';
     if(state==='ready') certificateCopy(data.certificate);

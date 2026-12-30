@@ -64,9 +64,19 @@ The wizard does not install system packages, set up a browser profile, change tr
 
 ## Optional collaboration
 
-**Add collaborative documents, chat and video** is off and unavailable. A future workspace would let approved people edit a file together or talk during a lesson. It needs extra services. Continue with the classroom by itself when its checks pass.
+**Add collaborative documents, chat and video** stays off. You can set up a classroom without it. Checking this computer or reading the guide will not start an office service, create an account or change your classroom choice.
 
-During a new setup, choose **Check this computer**, then **Compare requirements with this computer**. An assistant or terminal user can read the same local measurements with `python3 -B classroom/start.py --check`. This does not select, download or start any collaboration service.
+### Try a local copy
+
+After **Check this computer**, look below the classroom setup button for **Try the office preview with a copy**. Choose **Read the guide** to open the local text in another tab, or go straight to [Try the RC5 office preview](workspace.md#try-the-rc5-office-preview) in the project folder. You can read the guide without setting up a classroom.
+
+Use an adult account and fictional records. Open a copy in your desktop office app, make a change, save and reopen it. Check the change and keep the original. This does not put your file in the classroom or planner.
+
+Live editing has a separate test for adults on a disposable system. Leave learners out of the trial. Chat and video are unavailable.
+
+### Check this computer
+
+During a new setup, choose **Check this computer**, then **Compare requirements with this computer**. If setup pauses, follow the classroom report first. An assistant or terminal user can read the same local measurements with `python3 -B classroom/start.py --check`. This does not select, download or start any collaboration service.
 
 | What to compare | Minimum for collaboration | Recommended for collaboration | Your computer |
 | --- | --- | --- | --- |
