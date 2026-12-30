@@ -1,14 +1,14 @@
 """Validate an extracted, trusted local kit with disposable records and real Podman."""
 import argparse
-from pathlib import Path
-from unittest.mock import patch
 from datetime import date
-
-from playwright.sync_api import expect
 import os
+from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from unittest.mock import patch
+
+from playwright.sync_api import expect
 
 
 def test_kit(kit):
@@ -100,6 +100,26 @@ def test_kit(kit):
                     assert demo.start(folder=folder) == data and ca.read_bytes() == original
                     demo.stop(folder)
                     assert demo.start(folder=folder) == data and ca.read_bytes() == original
+            # Conflicting files and a changed trust root must block launch.
+            pending = folder / "pending.json"
+            demo.save(pending, data)
+            try:
+                demo.start(folder=folder)
+            except ValueError as error:
+                assert "Conflicting" in str(error)
+            else:
+                raise AssertionError("Accepted conflicting classroom records")
+            pending.unlink()
+            ca.write_text("damaged")
+            try:
+                demo.start(folder=folder)
+            except ValueError:
+                assert ca.read_text() == "damaged"
+            else:
+                raise AssertionError("Replaced the saved certificate")
+            finally:
+                ca.write_bytes(original)
+            print("Conflicting setup and damaged certificate refused.")
             with profile(folder) as command:
                 subprocess.run([*command, "--headless", "--screenshot", str(home / "firefox.png"), demo.BASE + "/"],
                                check=True, timeout=60, capture_output=True)

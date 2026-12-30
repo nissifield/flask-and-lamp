@@ -198,14 +198,16 @@ def retry_import(folder, data, progress):
             "Unexpected presentation records. Keep the files and check with the owner.")
     identity = find_service(name + "-class")
     if identity:
-        status, = inspect_pair(dict(data, **{"class": identity}), only_class=True)
+        status, = inspect_pair({**data, "class": identity}, only_class=True)
         if status == "running":
             pod("stop", identity)
     check_ports()
     progress("Keeping the unfinished import and retrying with a fresh example…")
     archive = folder / ("unfinished-" + name)
     archive.mkdir(mode=0o700, exist_ok=True)
-    require(not archive.is_symlink(), "Check the private presentation folder.")
+    info = archive.lstat()
+    require(stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid() and not info.st_mode & 0o077,
+            "Check the private presentation folder.")
     login = folder / "accounts.json"
     if login.exists():
         accounts(folder)
@@ -222,7 +224,8 @@ def start(progress=print, folder=DATA):
         images = {k: v["id"] for k, v in manifest["images"].items()}
         state = folder / "session.json"
         pending = folder / "pending.json"
-        require(not (state.exists() and pending.exists()), "Conflicting presentation records. Check with the owner.")
+        require(not state.is_symlink() and not pending.is_symlink() and not (state.exists() and pending.exists()),
+                "Conflicting presentation records. Check with the owner.")
         if state.exists() or pending.exists():
             initial = not state.exists()
             data = private(pending if initial else state)

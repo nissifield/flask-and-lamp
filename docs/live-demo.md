@@ -6,8 +6,8 @@ This opens a real local Kolibri classroom. It keeps its own records on this comp
 
 ## Before sharing your screen
 
-1. In the verified, extracted kit choose **Open Live Classroom.sh** and **Run as a program**, or use the installed **Flask and Lamp RC9 Live** shortcut. Keep this folder in place.
-2. Select **Open live classroom**. Wait for Firefox. The app checks the package and opens a temporary browser profile for this classroom. Never continue through a certificate warning.
+1. For the separate **blank family classroom**, use **Start Flask and Lamp.sh** and choose the blank option. For this **fictional presentation**, in the verified, extracted kit choose **Open Live Classroom.sh** and **Run as a program**, or use the installed **Flask and Lamp RC9 Live** shortcut. Keep this folder in place.
+2. Select **Open live classroom**. Wait for Firefox. The app checks the package and opens a temporary browser profile for this classroom. Never continue through a certificate warning. After the first successful launch, **Add to applications** creates a personal shortcut. Skip this if you already have one.
 3. Keep the sign-in window private. Choose **learner**, **parent** or **admin** and show the password briefly. Escape hides it. Share the browser window only. Sign out between roles. Do not share the login panel, private planner links or desktop.
 4. Try the whole flow before the meeting. A submitted quiz stays submitted. To preserve a fresh attempt for a meeting, rehearse the lesson and stop before submitting or use a separate fictional learner. Keep other people's information out of the example.
 
@@ -27,7 +27,7 @@ Keep the digital quiz and paper activity distinct. Classroom results do not auto
 
 Save work, sign out of both tools and close all demo Firefox windows. Choose **Stop classroom** in the launcher. Reopening keeps classroom progress and the plan. Downloaded files stay on the computer. Unsaved browser work disappears when you close the temporary profile. If the planner locks, reopen the presentation.
 
-If setup stops, keep the files. Reopen the original kit under the same account. Do not reinstall over an unfamiliar classroom. A partial initial import, changed certificate or missing service needs a technical review. Do not remove volumes or accept a new certificate as a shortcut.
+If setup stops, keep the files. Reopen the original kit under the same account. Do not reinstall over an unfamiliar classroom. If the first lesson import stopped, choose **Open live classroom** again. The app keeps the unfinished import separately and retries. This may use extra disk space. If the lessons already finished, the app continues setup. If only one service is running, choose **Stop classroom**, then open it again. A changed certificate, missing saved service or conflicting records need a technical review. Do not remove volumes or accept a new certificate as a shortcut.
 
 ## Technical scope
 

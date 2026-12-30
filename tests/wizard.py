@@ -237,6 +237,23 @@ class Wizard(unittest.TestCase):
         command = next(line[5:] for line in self.entry.read_text().splitlines() if line.startswith("Exec="))
         subprocess.run(shlex.split(command), cwd=self.home, check=True)
 
+    def test_presentation_keeps_family_shortcut_separate(self):
+        wizard.install_shortcut()
+        original = self.entry.read_bytes()
+        entry = self.entry.with_name("flask-and-lamp-rc9-live.desktop")
+        for _ in range(2):
+            wizard.install_shortcut(presentation=True)
+        self.assertEqual(self.entry.read_bytes(), original)
+        command = next(line[5:] for line in entry.read_text().splitlines() if line.startswith("Exec="))
+        self.assertEqual(shlex.split(command), ["/bin/sh", str(wizard.ROOT / "Open Live Classroom.sh")])
+        self.assertIn("Terminal=false", entry.read_text())
+        if shutil.which("desktop-file-validate"):
+            subprocess.run(["desktop-file-validate", entry], check=True)
+        entry.write_text("another app")
+        with self.assertRaises(ValueError):
+            wizard.install_shortcut(presentation=True)
+        self.assertEqual(entry.read_text(), "another app")
+
     def test_never_replace_another_entry_or_follow_links(self):
         self.entry.parent.mkdir(parents=True)
         self.entry.write_text("another app")
