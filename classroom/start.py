@@ -8,6 +8,7 @@ import sys
 
 import certificate
 from certificate import PROJECT, run
+from install import MANAGE
 import preflight
 import portable
 import family_status
@@ -48,7 +49,7 @@ def login_file():
 
 def classroom_state(secure):
     compose = COMPOSE if secure else PREVIEW
-    reply = run(*compose, "exec", "-T", "kolibri", "kolibri", "manage", "shell",
+    reply = run(*compose, "exec", "-T", "kolibri", *MANAGE, "shell",
                 data=STATUS, capture=True, timeout=90)
     results = [line for line in reply.splitlines() if line.startswith("LAMP_")]
     if len(results) != 1 or results[0] not in ("LAMP_READY", "LAMP_EMPTY"):

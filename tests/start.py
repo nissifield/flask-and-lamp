@@ -18,6 +18,77 @@ import start
 import wizard
 
 
+class ManagementIdentity(unittest.TestCase):
+    """Run the in-container launcher with a fictional ID and a stand-in for Kolibri."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.node = self.root / '.node_id'
+        self.example = b'11111111-1111-4111-8111-111111111111'
+        command = self.root / 'kolibri'
+        command.write_text("""#!/bin/sh
+set -eu
+test "$MORANGO_NODE_ID" = "$EXPECTED"
+test "$MORANGO_SYSTEM_ID" = "$EXPECTED"
+test "$#" = 3 && test "$1" = manage && test "$2" = shell && test "$3" = 'two words; $literal' || exit 2
+IFS= read -r line
+test "$line" = 'fictional input'
+echo 'Simulated command failure' >&2
+exit 9
+""")
+        command.chmod(0o700)
+
+    def invoke(self):
+        with patch.object(install, 'execute') as execute:
+            install.manage('shell', 'two words; $literal', stdin='fictional input\n')
+        argv, options = execute.call_args
+        self.assertEqual(argv[:len(install.MANAGE)], install.MANAGE)
+        self.assertEqual(argv[0], 'python')
+        self.assertEqual(install.MANAGE[-1], '/kolibri/.node_id')
+        command = [sys.executable, *argv[1:]]
+        command[len(install.MANAGE) - 1] = str(self.node)
+        env = dict(PATH=str(self.root), EXPECTED=self.example.decode(),
+                   MORANGO_SYSTEM_ID='wrong', MORANGO_NODE_ID='wrong')
+        return subprocess.run(command, input=options['stdin'].encode(), env=env,
+                              capture_output=True, timeout=5)
+
+    def test_supplies_saved_identity_and_preserves_stdin_arguments_and_errors(self):
+        for contents in (self.example, self.example + b'\n'):
+            self.node.write_bytes(contents)
+            result = self.invoke()
+            self.assertEqual(result.returncode, 9)
+            self.assertEqual(result.stdout, b'')
+            self.assertEqual(result.stderr, b'Simulated command failure\n')
+            self.assertEqual(self.node.read_bytes(), contents)
+
+    def test_missing_or_bad_identity_stops_without_fallback(self):
+        def refused():
+            result = self.invoke()
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stdout, b'')
+            self.assertIn(b'saved classroom identity', result.stderr)
+            self.assertNotIn(self.example, result.stderr)
+
+        refused()
+        self.assertFalse(self.node.exists())
+        for contents in (b'', b'invalid', self.example[:-1], self.example.replace(b'4111', b'1111'),
+                         self.example + b'\nmore',
+                         self.example + b'\n\n', self.example + b'\xff'):
+            self.node.write_bytes(contents)
+            refused()
+            self.assertEqual(self.node.read_bytes(), contents)
+        self.node.unlink()
+        other = self.root / 'other'
+        other.write_bytes(self.example)
+        self.node.symlink_to(other)
+        refused()
+        self.node.unlink()
+        os.mkfifo(self.node)
+        refused()
+
+
 class Guide(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -101,7 +172,7 @@ class Guide(unittest.TestCase):
                 self.cert.write_text(self.roots[1])
             if self.interrupt == 'smoke':
                 raise subprocess.CalledProcessError(1, command, stderr='secret-fixture')
-        elif command == (*(start.COMPOSE if self.https else start.PREVIEW), 'exec', '-T', 'kolibri', 'kolibri', 'manage', 'shell'):
+        elif command == (*(start.COMPOSE if self.https else start.PREVIEW), 'exec', '-T', 'kolibri', *install.MANAGE, 'shell'):
             self.assertEqual(kwargs['input'], start.STATUS)
             value = 'secret-fixture\n' + self.state
         elif command == (sys.executable, 'classroom/install.py'):
