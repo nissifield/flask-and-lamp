@@ -48,7 +48,8 @@ def check(browser, folder, family):
 
 
 if __name__ == "__main__":
-    with TemporaryDirectory() as home, patch.dict(os.environ, HOME=home), sync_playwright() as pw:
+    # Resolve the installed Chromium executable before isolating the family home.
+    with sync_playwright() as pw, TemporaryDirectory() as home, patch.dict(os.environ, HOME=home):
         browser = pw.chromium.launch()
         check(browser, Path(home) / ".local/share/flask-and-lamp", True)
         check(browser, Path(home) / "example", False)
