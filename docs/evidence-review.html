@@ -100,7 +100,7 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 <header class="screen">
 <div><p class="kicker">Victoria · Family records</p>
 <h1>Learning in practice</h1>
-<p>Collect a few dated examples for one learner. Describe what you taught, what happened and what you’ll try next. Print only the examples you choose.</p></div>
+<p><b>Preview · Use invented records only.</b> Describe what happened for one learner and print only the examples you choose. Anyone with a printout, PDF or unencrypted file can read it.</p></div>
 <svg viewBox="0 0 180 146" aria-hidden="true">
 <path fill="#21564a" d="M8 31Q8 20 19 20H65L83 34H161Q172 34 172 45V125H8Z"/>
 <path fill="#fffdf3" d="M36 8H138V112H36Z" transform="rotate(-6 87 60)"/>
@@ -117,7 +117,8 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 <section class="screen" id="child">
 <p class="kicker">01 · Private workspace</p>
 <h2>Whose work is this?</h2>
-<p>Works offline. Nothing is uploaded or saved automatically. Each learner’s entries stay in this tab until reset or reload. Save a private working file before closing. Everyone with access to the tab can switch learners.</p>
+<p>Works offline. Nothing is uploaded or saved automatically. Anyone using this tab can switch learners. Make a private copy for each learner before resetting, reloading or leaving. Your browser may give no warning.</p>
+<p id="copyAdvice" role="status"></p>
 <div class="grid">
 <label>Current learner<select id="who"></select></label>
 <label>Private label · never printed<input id="nickname" maxlength="45" autocomplete="off" spellcheck="false"></label>
@@ -149,6 +150,10 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 <div class="row"><button id="save">Save current learner</button></div>
 <label>Open a saved JSON copy as a separate learner<input id="load" type="file" accept=".json,application/json"></label>
 </details>
+<div id="copyCheck" class="notice" hidden>
+<p>Find the download and reopen it in a second tab. Check the learner, latest changes and any pictures. If anything is missing, keep this tab open and try again.</p>
+<button id="checkedCopy">I reopened and checked this learner’s copy</button>
+</div>
 <details><summary>Optional introduction for the review copy</summary>
 <label>Teaching approach and routine<textarea id="context" rows="3" maxlength="700" autocomplete="off" placeholder="How often did you teach? Which interests shaped the activities?"></textarea></label>
 <p class="muted">Only printed if selected in step 4. Leave names and sensitive personal details out.</p>
@@ -202,8 +207,8 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 <label>What does this sample show?
 <textarea id="observation" required maxlength="600" rows="3" placeholder="Give a concrete example. What changed since an earlier attempt?"></textarea></label>
 <details id="support"><summary>Paper, file or photo</summary>
-<label>Private reference<span>Use a short label. Avoid names, web addresses and full file paths.</span>
-<input id="reference" maxlength="120" placeholder="Blue folder · sheet 7"></label>
+<label>Private reference<span>Use a short label and version for a paper or document copy you keep offline. Leave out names, links and file paths. Only the label is recorded.</span>
+<input id="reference" maxlength="120" placeholder="Blue folder · sheet 7 · revision 2"></label>
 <label>Optional local picture<span>Choose a cropped JPEG or PNG of the work, up to 4 MiB. Remove faces, names and locations first. Plain JSON excludes pictures. To keep a resized copy, choose pictures when saving an encrypted backup.</span>
 <input type="file" accept="image/png,image/jpeg" id="photo"></label>
 <div id="imagebox" hidden>
@@ -231,6 +236,7 @@ img{max-width:100%;display:block;max-height:16rem;object-fit:contain;margin:.65r
 <p id="error" role="alert" hidden></p>
 <div class="row"><button type="submit" id="add" class="primary">Add sample</button><button id="draft" type="submit" formnovalidate>Keep private draft</button><button type="button" id="cancel">Clear form</button></div>
 </form>
+<p><button id="privateCopy" hidden>Protect this learner’s copy</button></p>
 </section>
 <section id="choose">
 <p class="kicker">03 · Select for review</p>
@@ -328,7 +334,9 @@ function fitMessage() {
   revealFocus();
 }
 window.addEventListener('resize', fitMessage);
-const status = text => {
+let copyMessage = false;
+const status = (text,aboutCopy=false) => {
+  copyMessage = aboutCopy;
   clearPassphraseError();
   banner.textContent = text;
   banner.scrollTop = 0;
@@ -343,8 +351,57 @@ const formatDate = value => new Intl.DateTimeFormat('en-AU',{
   day:'numeric',month:'long',year:'numeric',timeZone:'UTC'
 }).format(new Date(value + 'T00:00:00Z'));
 
+// A browser can request a download without telling us whether a file was kept.
+// Track each learner separately. Only an adult can acknowledge a reopened copy.
+const pendingCopies = new Set(), requested = new Set();
+function warnBeforeLeaving(event) {
+  event.preventDefault();
+  event.returnValue = true;
+}
+function copyAdvice() {
+  const pending = pendingCopies.has(child);
+  const check = requested.has(child) && !dirty;
+  const others = pendingCopies.size - Number(pending);
+  const message = dirty ? 'Copies leave out unfinished changes. Finish the sample or clear the form first.' :
+    check ? 'Download requested. Check this learner’s file below before leaving.' :
+    pending ? 'Changes in this tab only. Make a separate private copy for this learner.' : '';
+  const advice = (message + (others ? ' Switch to each of the other learners marked “check copy”.' : '')).trim();
+  if (by('copyAdvice').textContent !== advice) by('copyAdvice').textContent = advice;
+  by('copyAdvice').classList.toggle('notice', !!advice);
+  by('copyCheck').hidden = !check;
+  by('privateCopy').hidden = dirty || !pending || !subtle;
+  if (dirty || pendingCopies.size) window.addEventListener('beforeunload',warnBeforeLeaving);
+  else window.removeEventListener('beforeunload',warnBeforeLeaving);
+}
+function showLearners() {
+  by('who').replaceChildren(...children.map((c,i)=>
+    new Option(c.label + (pendingCopies.has(c) ? ' · check copy' : ''),String(i))));
+  by('who').value = String(children.indexOf(child));
+  copyAdvice();
+}
+function changed(person = child) {
+  if (copyMessage) status('');
+  requested.delete(person);
+  pendingCopies.add(person);
+}
+function unfinished() {
+  if (copyMessage) status('');
+  dirty = true;
+  copyAdvice();
+}
+by('privateCopy').onclick = () => {
+  by('backup').open = true;
+  by('secret').focus();
+};
+by('checkedCopy').onclick = () => {
+  if (dirty || !requested.delete(child)) return;
+  pendingCopies.delete(child);
+  showLearners();
+  status('You marked this learner’s copy as checked. The organiser cannot verify your storage.',true);
+  by('who').focus();
+};
 function allowDiscard() {
-  return !dirty || confirm('Discard the unfinished sample? Saved entries in this tab will remain.');
+  return !dirty || confirm('Discard the unfinished sample? Other entries stay in this tab only. Cancel to finish the form first.');
 }
 function approved() {
   const ready = by('ack').checked && !by('ack').disabled;
@@ -384,7 +441,7 @@ function preview() {
   const target = by('preview');
   target.replaceChildren();
   if (!selected.length) {
-    target.append(node('p','Select one or more saved samples to see the exact contents here.'));
+    target.append(node('p','Select one or more samples to see the exact contents here.'));
     return;
   }
   target.append(node('p','Home education · Selected evidence','kicker'),node('h2','Learning in practice'));
@@ -478,7 +535,7 @@ function addCriterion(values = {}) {
     cancelPending();
     row.remove();
     renumber();
-    dirty = true;
+    unfinished();
     invalidate();
     (next?.querySelector('input') || by('criterionAdd')).focus();
   }));
@@ -488,7 +545,7 @@ function addCriterion(values = {}) {
 }
 by('criterionAdd').onclick = () => {
   cancelPending();
-  dirty = true;
+  unfinished();
   invalidate();
   addCriterion().focus();
 };
@@ -512,7 +569,7 @@ const tokenId = id => typeof id==='string' && /^[a-zA-Z0-9_-]{12,64}$/.test(id);
 const validDate = date => typeof date==='string' && /^\d{4}-\d\d-\d\d$/.test(date) &&
   !date.startsWith('0000') && new Date(date+'T00:00:00Z').toISOString().slice(0,10)===date;
 const plain = (s,max) => typeof s === 'string' && s.length <= max && !/[\u0000-\u0008\u000b-\u001f\u202a-\u202e\u2066-\u2069]/.test(s);
-const actualSources = ['Paper','Oral','Practical','Kolibri'];
+const actualSources = ['Paper','Oral','Practical','Kolibri','Office file'];
 function validLink(item) {
   if (!exact(item,['learnerId','activityId','id','source','plannedDate','goal','checkedDate']) ||
       (item.plannedDate!=='' && !validDate(item.plannedDate)) || !plain(item.goal,1200) ||
@@ -594,8 +651,8 @@ function previewTransfer() {
   for (const part of [r.title,r.goal,r.areas.join(' · '),r.resources,r.activity,r.observation])
     if (part) preview.append(node('p',part));
   if (existing) {
-    by('adultMessage').textContent = 'Already linked here. Compare with the saved version below. Keep it, edit the saved copy or choose Another attempt for new learning.';
-    preview.append(node('strong','Saved in this tab'),node('p',[existing.date,existing.title,existing.link.goal,
+    by('adultMessage').textContent = 'Already linked here. Compare with the entry below. Keep it, edit it or choose Another attempt for new learning.';
+    preview.append(node('strong','Already in this tab'),node('p',[existing.date,existing.title,existing.link.goal,
       existing.resources,existing.activity,existing.observation].filter(Boolean).join(' · ')));
     return;
   }
@@ -648,13 +705,12 @@ by('adultUse').onclick = () => {
     if (!attach || !by(key).value) by(key).value = r[key];
   if (!attach || !boxes.some(box=>box.checked))
     boxes.forEach((box,i)=>box.checked = r.areas.includes(areas[i]));
-  if (source==='Kolibri') by('kind').value='App extract';
-  dirty = true;
+  if (source==='Kolibri' || source==='Office file') by('kind').value='App extract';
+  unfinished();
   by('adult').open = false;
   by('date').focus();
   status('Check the actual date, teaching and observation. This form is unsaved. Reopen the transfer panel for another record.');
 };
-window.addEventListener('pagehide',forgetTransfer);
 
 // Accept the planner's own compact export. Re-encoding also catches duplicate keys.
 function parseDay(text) {
@@ -719,11 +775,10 @@ by('dayUse').onclick=()=>{
   setLink({learnerId:'',activityId:'',id:'',source:'My Lamp',plannedDate:date,goal:'',checkedDate:''});
   by('date').value=date;
   by('title').value=title;
-  dirty=true;
+  unfinished();
   by('date').focus();
   status('Check the actual date. Describe the teaching and your observations before saving. No work was marked complete.');
 };
-window.addEventListener('pagehide',forgetDay);
 // A cleared value can still have browser editing history. Start a fresh control
 // when a new sample or learner replaces the previous one.
 function freshTextField(field) {
@@ -755,6 +810,7 @@ function clearForm(keepTransfer=false) {
   by('add').textContent = 'Add sample';
   by('editTitle').textContent = 'Add a sample';
   imageState();
+  copyAdvice();
 }
 // Start from the common teaching only. No reference, image or individual field is carried across.
 function shareActivity(s) {
@@ -785,8 +841,10 @@ function shareActivity(s) {
     const drafts = targets.map(()=>({sharedId,draft:true,link:null,date:s.date,title:s.title,
       kind:s.kind,activity:s.activity,resources:s.resources,areas:[...s.areas],
       observation:'',reference:'',judgement:'',next:'',note:'',criteria:[]}));
+    if (!s.sharedId) changed();
     s.sharedId = sharedId;
-    targets.forEach((c,i)=>c.samples.push(drafts[i]));
+    targets.forEach((c,i)=>{c.samples.push(drafts[i]); changed(c);});
+    showLearners();
     clearChoices();
     render();
     status('Private drafts added in this tab. Switch to each learner, edit their draft and save a separate file for each learner.');
@@ -889,7 +947,7 @@ function render() {
       for (const row of s.criteria) addCriterion(row);
       by('rubric').open = !!(s.criteria.length || s.next || s.judgement);
       by('editTitle').textContent = 'Edit sample';
-      by('add').textContent = s.draft ? 'Complete sample' : 'Save changes';
+      by('add').textContent = s.draft ? 'Complete sample' : 'Apply changes';
       s.picked = s.showObservation = s.includeCriteria = s.includePicture = false;
       render();
       by('date').focus();
@@ -905,17 +963,20 @@ function render() {
       by('rubric').open = !!s.criteria.length;
       by('editTitle').textContent = 'Another attempt';
       by('add').textContent = 'Add new attempt';
-      dirty = true;
+      unfinished();
       clearChoices();
       render();
       by('date').focus();
       status('Earlier work kept. Add a new date, activity and observation. Previous judgements and feedback were left behind.');
     }));
     actions.append(button('Remove',label,()=>{
-      if (!confirm('Remove this sample from this tab? Saved files will stay unchanged.')) return;
+      const action = editing === s && dirty ? 'Discard your unfinished edit and remove' : 'Remove';
+      if (!confirm(action + ' this sample from this tab? Saved files will stay unchanged.')) return;
       cancelPending();
       if (editing === s) clearForm();
       child.samples.splice(child.samples.indexOf(s),1);
+      changed();
+      showLearners();
       if (transfer) previewTransfer();
       render();
       status('Sample removed.');
@@ -936,8 +997,7 @@ function switchTo(person) {
   if (child) clearChoices();
   clearForm();
   child = person;
-  by('who').replaceChildren(...children.map((c,i)=>new Option(c.label,String(i))));
-  by('who').value = String(children.indexOf(child));
+  showLearners();
   freshTextField(by('nickname'));
   freshTextField(by('context'));
   by('nickname').value = child.label;
@@ -967,13 +1027,13 @@ by('who').onchange = () => {
   switchTo(children[Number(by('who').value)]);
   status('Switched learner. Print choices cleared.');
 };
-by('nickname').oninput = cancelPending;
+by('nickname').oninput = () => {cancelPending(); changed(); copyAdvice(); invalidate();};
 by('nickname').onchange = () => {
   forgetDay();
   forgetTransfer();
   child.label = uniqueLabel(by('nickname').value.trim() || child.label,child);
   by('nickname').value = child.label;
-  by('who').selectedOptions[0].text = child.label;
+  showLearners();
   invalidate();
 };
 by('new').onclick = () => {
@@ -982,11 +1042,27 @@ by('new').onclick = () => {
   by('nickname').select();
   status('New workspace. Use initials or another short label.');
 };
-by('context').oninput = () => {cancelPending(); child.context = by('context').value; preview();};
-by('clear').onclick = () => {
-  if (!confirm('Clear every learner, picture, unfinished sample and print choice in this tab? Saved files will remain.')) return;
+by('context').oninput = () => {
+  cancelPending();
+  child.context = by('context').value;
+  if (!pendingCopies.has(child) || requested.has(child)) {
+    changed();
+    showLearners();
+  }
+  preview();
+};
+function clearWorkspace() {
+  pendingCopies.clear();
+  requested.clear();
   children.length = 0;
   register(blank());
+}
+by('clear').onclick = () => {
+  const count = pendingCopies.size;
+  const warning = (dirty ? 'Your unfinished sample will be lost. ' : '') +
+    (count ? count + (count === 1 ? ' learner has' : ' learners have') + ' unchecked changes. Cancel to check each copy first. ' : '');
+  if (!confirm(warning + 'Clear every learner, picture and print choice in this tab? Downloaded files will remain.')) return;
+  clearWorkspace();
   status('All learners cleared from this tab. Check saved files and print jobs separately.');
   by('nickname').focus();
 };
@@ -996,7 +1072,7 @@ function error(message) {
 }
 by('sample').oninput = () => {
   cancelPending();
-  dirty = true;
+  unfinished();
   by('error').hidden = true;
   invalidate();
 };
@@ -1040,11 +1116,13 @@ by('sample').onsubmit = e => {
   if (!editing && child.samples.length >= 200) return error('This workspace holds 200 samples. Save a working file before starting a new collection.');
   if (editing) child.samples[child.samples.indexOf(editing)] = entry;
   else child.samples.push(entry);
+  changed();
   clearForm(true);
+  showLearners();
   if (transfer) previewTransfer();
   render();
-  status(entry.draft ? 'Private draft in this tab only. Edit to complete or save a private copy before leaving.' : inRange(entry) ? 'Saved in this tab. Tick the sample in step 3 if you want it printed.' :
-    'Saved outside the review range. Choose Show all dates to see it.');
+  status((entry.draft ? 'Private draft' : 'Sample') + ' in this tab only. Make a private copy before leaving. ' +
+    (!inRange(entry) ? 'Choose Show all dates to see it.' : entry.draft ? 'Edit to complete.' : 'Select it in step 3 to print.'));
   by('date').focus();
 };
 by('cancel').onclick = () => {
@@ -1056,7 +1134,7 @@ by('cancel').onclick = () => {
 by('detach').onclick = () => {
   cancelPending();
   imageState();
-  dirty = true;
+  unfinished();
   invalidate();
 };
 by('photo').onchange = async () => {
@@ -1064,7 +1142,8 @@ by('photo').onchange = async () => {
   by('photo').value = '';
   if (!file) return;
   const token = ++generation;
-  dirty = loading = true;
+  loading = true;
+  unfinished();
   by('add').disabled = true;
   // Keep the previous picture and description together until a replacement decodes.
   by('imagebox').hidden = true;
@@ -1125,10 +1204,11 @@ by('save').onclick = () => {
     status('Finish adding or clear the unfinished sample before saving your file.');
     return;
   }
+  requested.delete(child);
+  copyAdvice();
   try {
     const file = new Blob([JSON.stringify(workingCopy())],{type:'application/json'});
-    downloadFile(file,'private-learning-records.json');
-    status('Private file prepared. Check your downloads and keep this copy secure. Images stay out.');
+    offerCopy(file,'private-learning-records.json',false);
   } catch {
     status('Could not prepare a file that will reopen. Check the 4 MiB limit and pasted text for special control characters.');
   }
@@ -1147,8 +1227,22 @@ function downloadFile(file,name) {
   const link = node('a');
   link.href = url;
   link.download = name;
-  link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  try {link.click();}
+  finally {setTimeout(()=>URL.revokeObjectURL(url),10000);}
+}
+function offerCopy(file,name,includePictures) {
+  try {
+    downloadFile(file,name);
+  } catch {
+    status('Could not start the download. Keep this tab open, check browser permissions and try again.');
+    return;
+  }
+  const missing = !includePictures && child.samples.some(s=>s.picture);
+  if (pendingCopies.has(child) && !missing) requested.add(child);
+  copyAdvice();
+  status('Download requested. ' + (missing ? 'Pictures are missing. Include them in an encrypted backup.' :
+    'Find the file and reopen it in another tab before leaving. If missing, retry.') +
+    (name.endsWith('.json') ? ' Anyone with this JSON file can read it.' : ''),true);
 }
 // Versioned binary envelope. The browser supplies all key derivation and authenticated encryption.
 const subtle = window.crypto?.subtle;
@@ -1185,11 +1279,12 @@ function clearAccess() {
 function backupScope() {
   const count = child.samples.filter(s=>s.picture).length;
   const samples = child.samples.length;
-  by('backupScope').textContent = samples + (samples === 1 ? ' saved sample · ' : ' saved samples · ') + count +
+  by('backupScope').textContent = samples + (samples === 1 ? ' entry in this tab · ' : ' entries in this tab · ') + count +
     (count === 1 ? ' picture attached.' : ' pictures attached.') + ' Use a private reference for video and large files.';
 }
 by('noCrypto').hidden = !!subtle;
-window.addEventListener('pagehide', clearAccess);
+// Do not let Back reveal the previous learner in a cached page.
+window.addEventListener('pagehide', () => {clearWorkspace(); status('');});
 by('backup').ontoggle = () => { if (!by('backup').open) clearAccess(); };
 async function derive(secret, salt, purpose) {
   const input = await subtle.importKey('raw',utf8.encode(secret),'PBKDF2',false,['deriveKey']);
@@ -1268,6 +1363,10 @@ async function backupAction(opening) {
     return;
   }
   const include = by('withPictures').checked;
+  if (!opening) {
+    requested.delete(child);
+    copyAdvice();
+  }
   clearAccess();
   const token = operation;
   by('backupControls').disabled = true;
@@ -1284,9 +1383,7 @@ async function backupAction(opening) {
     } else {
       const blob = await protect(secret,packRecords(include));
       if (token !== operation) return;
-      downloadFile(blob,'private-learning-backup.lamp');
-      status('Encrypted backup prepared ' + (include ? 'with attached pictures.' : 'without pictures.') +
-        ' Check your downloads and reopen a copy before closing.');
+      offerCopy(blob,'private-learning-backup.lamp',include);
     }
   } catch {
     if (token !== operation) return;
