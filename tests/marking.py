@@ -413,6 +413,22 @@ def practice_plan(page, home):
         expect(preview).to_be_hidden()
         expect(first).to_be_hidden()
         page.emulate_media(media="screen")
+        prompts = []
+
+        def stay(dialog):
+            prompts.append(dialog.message)
+            dialog.dismiss()
+
+        page.once("dialog", stay)
+        page.locator("#people button").last.press("Enter")
+        page.once("dialog", stay)
+        page.select_option("#period-view", "2027-01-01")
+        assert len(prompts) == 2 and all("practice schedule" in text for text in prompts)
+        expect(page.locator("#period-view")).to_have_value("")
+        expect(first.get_by_label("Start time")).to_have_value("14:45")
+        expect(first.get_by_label("Materials")).to_have_value("Recorder, Ruler")
+        expect(preview).to_contain_text("Try a stronger fold")
+        assert json.loads(path.read_text()) == initial
         # Changing the available days keeps the typed details and forces another preview.
         page.locator("#teach-days input").nth(0).uncheck()
         expect(second.locator("select")).to_have_value("2")
@@ -456,7 +472,7 @@ def practice_plan(page, home):
         server.wait()
 
 
-def saved_week(page, home, full):
+def saved_week(page, home, scenario):
     """One learner's new practice must not displace the rest of the household."""
     baseline = sample("Current project")
     sheet = baseline["week"]
@@ -464,8 +480,12 @@ def saved_week(page, home, full):
     sheet["tasks"].append(dict(task="Another activity", name="Lou", day=2, mode="Adult help",
                                at="14:30", minutes=30, material="Private supplies", supplies=["ready"],
                                done=False, optional=False, alternative="Private alternative"))
-    if full:
+    if scenario == "full":
         sheet["tasks"].extend(dict(sheet["tasks"][0], task="Entry " + str(i)) for i in range(58))
+    elif scenario == "late":
+        sheet.update(days=[4, 6], windows={"4": "Afternoon"}, review=6)
+        for task in sheet["tasks"]:
+            task["day"] = 4
     path = Path(home) / ".local/share/flask-and-lamp/parent/plan.json"
     path.parent.mkdir(parents=True, mode=0o700)
     path.write_text(json.dumps(validate(baseline)))
@@ -480,18 +500,26 @@ def saved_week(page, home, full):
         expect(page.locator("#practice-start")).to_be_focused()
         expect(page.locator("#practice-previous")).to_be_disabled()
         page.locator("#practice-list select").nth(1).select_option("Practise")
+        target = "2028-04-14"
+        if scenario == "late":
+            target = "2028-04-09"
+            page.fill("#practice-target", target)
         page.check("#practice-week")
-        if full:
-            expect(page.locator("#practice-timetable")).to_contain_text("60 activities")
+        reason = {"full": "60 activities", "late": "No teaching day falls on or before " + target}.get(scenario)
+        if reason:
+            expect(page.locator("#practice-timetable")).to_contain_text(reason)
             assert json.loads(path.read_text()) == baseline
         page.press("#practice-save", "Enter")
         expect(page.locator("#practice-message")).to_contain_text("Added 1 practice milestone")
-        baseline["people"][0]["goals"].append(dict(task="Try a stronger fold", target="2028-04-14", stage="Planned"))
+        baseline["people"][0]["goals"].append(dict(task="Try a stronger fold", target=target, stage="Planned"))
         assert json.loads(path.read_text()) == baseline
         apply = page.locator("#teach-apply")
-        if full:
+        if reason:
             expect(apply).to_be_hidden()
-            expect(page.locator("#teach-note")).to_contain_text("60 activities")
+            expect(page.locator("#practice-message")).to_be_focused()
+            expect(page.locator("#practice-message")).to_contain_text("Saved but not scheduled")
+            expect(page.locator("#practice-message")).to_contain_text(reason)
+            expect(page.locator("#teach-slots")).to_be_empty()
             return
         preview = page.locator("#teach-preview")
         expect(apply).to_have_text("Add practice to saved week")
@@ -675,11 +703,11 @@ if __name__ == "__main__":
                 page.set_default_timeout(4500)
                 exercise(page, home, apply_week)
                 page.context.close()
-        for full in (False, True):
+        for scenario in ("normal", "full", "late"):
             with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, HOME=home):
                 page = browser.new_page(viewport={"width": 320, "height": 740})
                 page.set_default_timeout(4500)
-                saved_week(page, home, full)
+                saved_week(page, home, scenario)
                 page.context.close()
         with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, HOME=home):
             page = browser.new_page(viewport={"width": 320, "height": 740})

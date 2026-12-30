@@ -791,11 +791,11 @@ function hasHandoverDraft() {
 }
 
 function canLeaveLearning({switching, savingWork, savingMilestone} = {}) {
-  const schedule = learningWeek.hasMilestoneDraft();
+  const schedule = learningWeek.scheduleDraft();
   const draft = schedule || (!savingWork && el('work-entry').dataset.dirty) || hasHandoverDraft() ||
     (switching && (el('task').value || el('target').value || el('first-review').value)) ||
     editedMilestones(savingMilestone);
-  const message = schedule ? 'Discard the unsaved milestone schedule and any other unsaved learning entries' :
+  const message = schedule ? 'Discard the unsaved ' + schedule + ' and any other unsaved learning entries' :
     'Discard other unsaved learning entries and handover details';
   return !draft || confirm(message + ' to ' + (switching || 'save this change') + '?');
 }
@@ -1762,13 +1762,14 @@ function previewPractice() {
     [person.name, countLabel(tasks.length, 'new milestone'), 'Review on ' + target.value].join(' · ');
   el('practice-save').disabled = !!problem;
   const goals = tasks.map(task => ({task, stage:'Planned', target:target.value}));
+  let blocked = '';
   if (schedule && !problem) {
     const box = node('div');
     box.id = 'practice-timetable';
-    learningWeek.practiceSummary(box,start,goals,+el('practice-minutes').value);
+    blocked = learningWeek.practiceSummary(box,start,goals,+el('practice-minutes').value);
     preview.append(node('h3','Suggested week · nothing saved yet'),box);
   }
-  return goals;
+  return {goals, blocked};
 }
 el('practice-start').oninput = showPractice;
 el('practice-previous').onclick = () => {
@@ -1783,7 +1784,7 @@ el('practice-list').onchange = el('practice-list').oninput = el('practice-target
 el('practice-week').onchange = el('practice-minutes').oninput = previewPractice;
 el('practice-save').onclick = () => {
   if (busy || earlierPeriod || el('practice-review').hidden) return;
-  const additions = previewPractice();
+  const {goals:additions, blocked} = previewPractice();
   if (el('practice-save').disabled) return;
   if (marking || el('work-entry').dataset.dirty || editedMilestones()) {
     el('practice-message').textContent = 'Finish your milestone edits, work entry or review sequence first.';
@@ -1794,9 +1795,10 @@ el('practice-save').onclick = () => {
   const start = dateOffset(el('practice-start').value, 7), minutes = +el('practice-minutes').value;
   update((_, person) => person.goals.push(...additions), selected, () => {
     el('practice-review').open = true;
-    el('practice-message').textContent = 'Added ' + countLabel(additions.length, 'practice milestone') + '.';
+    el('practice-message').textContent = 'Added ' + countLabel(additions.length, 'practice milestone') + '.' +
+      (blocked ? ' Saved but not scheduled. ' + blocked + ' Use Plan from current milestones to schedule later.' : '');
     el('practice-message').focus();
-    if (schedule) learningWeek.previewPractice(start, additions, minutes);
+    if (schedule && !blocked) learningWeek.previewPractice(start, additions, minutes);
   });
 };
 

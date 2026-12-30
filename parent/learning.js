@@ -165,10 +165,13 @@ const learningWeek = (() => {
       };
     }
   }
-  function hasMilestoneDraft() {
-    return !!milestones?.slots.length;
+  function scheduleDraft(saving) {
+    if (milestones?.slots.length && saving !== milestones) return 'milestone schedule';
+    if (practice?.edited && saving !== practice) return 'practice schedule';
+    return '';
   }
   function showDays(event) {
+    if (event && event.target !== get('template') && practice && schedule() === practice) practice.edited = true;
     preview = null;
     get('apply').hidden = true;
     get('preview').replaceChildren();
@@ -361,22 +364,21 @@ const learningWeek = (() => {
     const append = plan.week?.start === start;
     const days = plan.week?.days || defaultDays;
     const eligible = byReview(start,days,target);
-    if (append && plan.week.tasks.length + goals.length > 60) {
-      box.textContent = 'This week can hold 60 activities. You can save the milestones now and schedule them later.';
-      return;
-    }
-    if (!eligible.length) {
-      box.textContent = 'No teaching day falls on or before ' + target + '. Choose a later review date or save just the milestones.';
-      return;
+    const blocked = append && plan.week.tasks.length + goals.length > 60 ? 'This week can hold 60 activities.' :
+      !eligible.length ? 'No teaching day falls on or before ' + target + '.' : '';
+    if (blocked) {
+      box.textContent = blocked + ' You can save the milestones now and schedule them later.';
+      return blocked;
     }
     const tasks = goals.map(({task},i) => activity(name,task,minutes,suggestedDay(eligible,i)));
     const sheet = append ? {...plan.week, tasks:[...plan.week.tasks,...tasks]} :
       {start, days, tasks, review:plan.week?.review ?? days.at(-1), windows:plan.week?.windows};
     describeWeek(box,sheet,tasks,{name,target},append);
+    return '';
   }
   function replaceWeek(next, after) {
-    if (hasMilestoneDraft() && (next !== preview || schedule() !== milestones) &&
-        !confirm('Discard the unsaved milestone schedule and change the saved week?')) return;
+    const draft = scheduleDraft(next === preview ? schedule() : null);
+    if (draft && !confirm('Discard the unsaved ' + draft + ' and change the saved week?')) return;
     savePlan(draft => {
       if (next) draft.week = next;
       else delete draft.week;
@@ -1060,5 +1062,5 @@ const learningWeek = (() => {
     if (!goalsByTerm.has(title)) goalsByTerm.set(title, []);
     goalsByTerm.get(title).push(objective);
   }
-  return {render,offer,clear,goalsByTerm,practiceSummary,previewPractice,discardPractice,currentMilestones,hasMilestoneDraft};
+  return {render,offer,clear,goalsByTerm,practiceSummary,previewPractice,discardPractice,currentMilestones,scheduleDraft};
 })();

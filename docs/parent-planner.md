@@ -498,6 +498,8 @@ Under **Review work and prepare a handover**, open **Review the week and choose 
 
 **Adding to the saved week.** When the first date matches, the preview shows that learner’s whole week, including shared activities and days without new practice. Check which items are new, saved or done. Daily totals and warnings account for everyone without showing another learner’s details. **Add practice to saved week** keeps existing activities, completion marks, fixed events and other learners’ plans. The week can hold 60 activities. After saving, use **Gather materials and choose alternatives** to check quantities or arrange turns.
 
+**If practice does not fit.** A full week or an early review date can leave no space for practice. You can still save the milestones. **Saved but not scheduled** means the week has not changed. Use **Plan from current milestones** when you have a day available before the review date.
+
 **Starting a different week.** The preview includes only the new practice. **Replace family week** replaces the household sheet, including fixed events and sibling tasks. Keep a copy first. Cancelling that change keeps the saved milestones, original attempts and current week. If you have no saved week, choose **Save this week**.
 
 ### Review several submissions
