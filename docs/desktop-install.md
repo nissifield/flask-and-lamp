@@ -48,3 +48,17 @@ Choose **Start a blank classroom**, then **Open classroom** and **Group learning
 - To remove the software, stop both classrooms first. Use Ubuntu’s software manager to remove **Flask and Lamp** and, if installed, **Set up Flask and Lamp offline**. Removing packages leaves local user files and classroom storage behind. Keep them until recovery is confirmed.
 
 [Send feedback](guides/feedback.md) with the edition, computer type, time taken, where you needed help and what happened. Leave out names, passwords, private links, work samples and files.
+
+## Check your download
+
+Use the official release page. Pick the file matching your computer and compare its SHA-256 digest with the published value using your usual download verification tool. A mismatch means you should stop. Ubuntu may display the local package as a third-party download. Do not disable security checks.
+
+For a helper who wants to verify the release signature, use the public key from the reviewed source at `installer/rc91-signing.asc`. Check its full fingerprint separately. For RC9.1 this is `EEA4 2C27 25BB AD9F FFFC 36CA D191 9F03 C1E8 9BE8`. Use a clean temporary keyring with GnuPG. Download the detached signature, installer and checksum list into a new folder with the public key.
+
+```sh
+gpg --dearmor --output rc91.gpg rc91-signing.asc
+gpgv --keyring ./rc91.gpg SHA256SUMS.asc SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+```
+
+Confirm the installer itself is listed as OK. A signature verifies the origin of the checksum list when the public key is trusted. Report a missing signature, withdrawn key or unexpected change before installing. Use the current release page to check for withdrawals or replacement instructions. This key is specific to RC9.1.

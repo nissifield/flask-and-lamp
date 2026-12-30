@@ -24,6 +24,8 @@ LIMIT = 2 * 1024 * 1024
 
 def review_group(name, source):
     """Route files to reviewers without inferring ownership or terms."""
+    if name == "installer/rc91-signing.asc":
+        return "public release verification key"
     if name in CREDITS:
         return "notices"
     if name in source["archives"]:
@@ -129,6 +131,9 @@ def review(path, expected, source):
         for name in sorted(tracked):
             data = compose.encode() if name == "compose.yaml" else git("cat-file", "blob", revision + ":" + name)
             require(files[name] == sha256(data).hexdigest(), "Packaged file differs from reviewed source: " + name)
+            if name == "installer/rc91-signing.asc":
+                require(files[name] == "66215809e7dfc3b6c63fae953306e75242aed453583e52cba8a9e344ec67fa33",
+                        "Review the exact public release key before shipping.")
             groups[name] = review_group(name, source)
             if name.endswith(".md"):
                 # These guides use inline links. Some fragments select a worksheet
