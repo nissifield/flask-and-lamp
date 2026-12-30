@@ -12,7 +12,24 @@ For the published **RC3** download, use its [versioned guide](https://github.com
 
 ## Where the evidence applies
 
-Checks on 30 December 2026 used fictional accounts. The [development build b030c6f](https://github.com/nissifield/flask-and-lamp/tree/b030c6f353ca0051cef5ab580a686de441a60fd1) passed the [Ubuntu x86-64 and ARM64 jobs](https://github.com/nissifield/flask-and-lamp/actions/runs/52622415322). These jobs do not establish performance on a physical Raspberry Pi.
+### Private RC4 review · 30 December 2026
+
+The team tested [2db4eda](https://github.com/nissifield/flask-and-lamp/tree/2db4edaa1e45a143690896bff8b4a725ed66f7d6) with fictional accounts. The [Android build and Ubuntu x86-64 and ARM64 checks](https://github.com/nissifield/flask-and-lamp/actions/runs/52660779388) passed. The ARM64 kit and a physical Raspberry Pi still need testing.
+
+For the classroom trial, Ubuntu Server 24.04.5 LTS virtual machines shared one Fedora 45 laptop. Each had three x86-64 virtual CPUs and 5 GiB memory. Rootless Podman 4.9.3 and podman-compose 1.6.0 were already installed. The laptop browser used local port forwarding and a temporary trust profile. An independent parent still needs to try Ubuntu Desktop, certificate setup and a physical USB drive.
+
+| Family task | What the team checked | What to do or check next |
+| --- | --- | --- |
+| Start offline | The [private kit](https://github.com/nissifield/flask-and-lamp/issues/173) set up a blank classroom without internet or cached images. The ZIP was 240.1 MiB and extracted to 244.7 MiB. | [Prepare the tools first](portable-kit.md#before-you-start). Allow extra space for imported images, lessons and backups. |
+| Return after a restart | After an [offline reboot](https://github.com/nissifield/flask-and-lamp/issues/111) the team restarted the demo manually. The lesson, book and 50% quiz result were still available. | [Start the existing classroom](first-run.md#check-the-saved-result-after-a-restart). Automatic startup is unverified. If the certificate differs, [stop and check](first-run.md#return-or-recover). |
+| Recover work | With the first virtual machine off, an [offline replacement](https://github.com/nissifield/flask-and-lamp/issues/107) rejected an old plan. A matching restore recovered both learners, two attempts, the original certificate and quiz score. | [Compare the records](recovery-check.md) on separate hardware. Keep photos, drafts and paper separately. |
+| Use the browser or a screen reader | The extracted review copy passed 15 test suites in each of Chromium, Firefox and WebKit. On Fedora, Firefox 162.0.2 and Orca 51.2 announced [successful and failed evidence imports](https://github.com/nissifield/flask-and-lamp/issues/219) with automatic page reading off. | A person still needs to [listen and check reading order](family-trial.md#observer-checks). |
+| Use a phone | On a physical Pixel 6 Pro with Android 17 and WebView 159, scripted tests in temporary apps covered rotation, paperwork, record selection and Android Files. | [Independent checks](https://github.com/nissifield/flask-and-lamp/issues/131) remain for TalkBack, browser downloads and the on-screen keyboard. |
+| Print a review | The team checked 336 pages in 51 PDFs. A printer driver rendered five A4 or Letter pages, including a selected review. No paper was printed. | Check [real printouts](weekly-pilot.md), both sides, page order and private details before sharing. |
+
+### Earlier development checks
+
+The [development build b030c6f](https://github.com/nissifield/flask-and-lamp/tree/b030c6f353ca0051cef5ab580a686de441a60fd1) passed the [Ubuntu x86-64 and ARM64 jobs](https://github.com/nissifield/flask-and-lamp/actions/runs/52622415322) on 30 December 2026. These jobs do not establish performance on a physical Raspberry Pi.
 
 The test laptop was a Dell XPS 13 9310 running Fedora 45, x86-64, Python 3.15.3, Podman 6.2.1 and podman-compose 1.6.0. The [preflight check](../classroom/preflight.py) reported eight logical processors, 15.3 GiB memory and 353 GiB free. It passed the trial budget and flagged both limits when asked for 32 GiB memory and 500 GiB free. This checks the warnings only. A low-memory computer still needs a real trial.
 
