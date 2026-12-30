@@ -1,4 +1,4 @@
-# Flask and Lamp
+# Flask and Lamp · Family Preview RC7
 
 **Plan the week, teach together and keep a record of what each child learned.**
 
@@ -57,9 +57,9 @@ Use a separate test account. RC4 and earlier cannot reopen plans containing Offi
 
 In the extracted RC7 folder, open `docs/educator-demo.html` in your browser. Try a fictional lesson, print the learner page and choose which observations to share. [Follow the five-minute walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc7/docs/educator-demo.md).
 
-**[Earlier standalone family demo](docs/demo/README.md)** · [Watch the 90-second video](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/paper-bridge.mp4) · [Watch the 32-second short](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/paper-bridge-short.mp4) · [Transcripts and captions](docs/demo/paper-bridge.md)
+**[Try the RC7 educator demo](docs/demo/README.md)** · [Watch the 90-second video](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/paper-bridge.mp4) · [Watch the 32-second short](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/paper-bridge-short.mp4) · [Transcripts and captions](docs/demo/paper-bridge.md)
 
-Extract the separate demo ZIP and open `index.html`. Move a lesson, try an internet filter and approve extra time in My Lamp. The demo simulates device controls and leaves your network unchanged.
+The recordings show an earlier preview. To try simulated internet filters and My Lamp time requests, use the [archived family tour](docs/demo/README.md#earlier-standalone-tour). The tour leaves your network unchanged.
 
 [![Two books, six pencils and a paper bridge. Play the 90-second Flask and Lamp demo.](docs/demo/paper-bridge.png)](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/paper-bridge.mp4)
 

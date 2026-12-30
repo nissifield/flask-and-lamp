@@ -1,28 +1,29 @@
-# Try Flask and Lamp
+# Try Flask and Lamp · Family Preview RC7
 
-**[Download the interactive family demo](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/family-demo.zip)** · [Download its checksum](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/family-demo.zip.sha256)
+**[Download RC7 (ZIP)](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc7.zip)** · [Five-minute walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc7/docs/educator-demo.md) · [Parent and educator guides](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc7/docs/guides/README.md)
 
-1. Extract the whole folder and open `index.html` in your browser. Choose **Presenter guide** for a ten-minute tour.
-2. Try the household filters, reading exception, bedtime and My Lamp time requests. These examples change no real device or network.
-3. Move the bridge challenge to Wednesday. Find a printable activity, switch to the adult guide or try the quiz. Browse the co-op tools and compare both attempts in the Victorian review or Philippine school portfolio.
+1. Extract the whole ZIP. Open `docs/educator-demo.html` in your browser.
+2. Try the paper bridge challenge. Print the learner page and choose which observations to share.
+3. Open `docs/start-here.html` to try another activity or find the offline Office guide.
 
-The browser examples run locally after download. Enter fictional information only. Screens are independent and downloads stay on your device. The browser week is a simulation. For the full planner and optional temporary Kolibri classroom, see the Linux instructions in the ZIP.
+Use fictional details. The demonstration works offline after download. The full planner and classroom need [separate setup](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc7/docs/README.md).
 
-**[Smaller educator demo](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/educator-demo-source.zip)** · For the lesson and paperwork alone, extract this smaller ZIP and open `docs/educator-demo.html`. Neither ZIP is a production installation.
+## Earlier standalone tour
+
+The [archived downloads](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc7/docs/demo/README.md) include a separate interactive family demo. Extract that demo ZIP and open `index.html`. Choose **Presenter guide** to try simulated filters, bedtime rules and My Lamp time requests. Nothing changes on your device or network.
 
 ## Recorded demonstrations
 
-[Play the full video](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/paper-bridge.mp4) · [Play the vertical short](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/paper-bridge-short.mp4) · [Full MP4 in this repository](paper-bridge.mp4) · [Short MP4 in this repository](paper-bridge-short.mp4)
-
+The videos show earlier preview builds. Use the [RC7 walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc7/docs/educator-demo.md) to follow the lesson in this release.
 
 | Choose a recording | Text and captions |
 | --- | --- |
-| [Paper bridge demonstration](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/paper-bridge.mp4) · 90 sec | [Transcript](paper-bridge.md) · [Captions](paper-bridge-en.vtt) |
-| [Educator invitation](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc3/paper-bridge-short.mp4) · 32 sec | [Transcript](paper-bridge.md#short-transcript) · [Captions](paper-bridge-short-en.vtt) |
+| [Paper bridge demonstration](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/paper-bridge.mp4) · 90 sec | [Transcript](paper-bridge.md) · [Captions](paper-bridge-en.vtt) |
+| [Educator invitation](https://raw.githubusercontent.com/nissifield/flask-and-lamp/main/docs/demo/paper-bridge-short.mp4) · 32 sec | [Transcript](paper-bridge.md#short-transcript) · [Captions](paper-bridge-short-en.vtt) |
 | [Plan and review a family week](learning-week.mp4) · 2 min 18 sec | [Transcript](learning-week.md) · [Captions](learning-week.vtt) |
 | [Pause home internet and keep reading](flask-and-lamp.mp4) · 75 sec | [Transcript below](#transcript) · [Captions](flask-and-lamp.vtt) |
 
-The recordings show different preview builds and fictional households. Use the [guide for your version](../README.md) for current instructions. The lessons and assessments demonstrate the tools.
+The households are fictional. The lessons and assessments demonstrate the tools.
 
 ## What happens to homework when the internet pauses?
 
