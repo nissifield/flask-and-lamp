@@ -8,6 +8,8 @@ export GDK_BACKEND=x11
 for test in ubuntu_installer fedora_installer desktop_offline desktop_lifecycle desktop_interrupt; do
     /usr/bin/python3 -B "tests/$test.py"
 done
+xvfb-run -a --server-args="-screen 0 1024x768x24 -nolisten tcp" \
+    /usr/bin/python3 -B tests/desktop_folder_privacy.py
 for scale in 1 2; do
     GDK_SCALE=$scale xvfb-run -a --server-args="-screen 0 1366x768x24 -nolisten tcp" \
         /usr/bin/python3 -B tests/desktop_ui.py

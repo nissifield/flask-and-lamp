@@ -24,6 +24,8 @@ Use a trusted computer with encrypted storage. Match the revision on your receip
 
 Select the dated **Family backup** and **Recovery key** folders together. Choose **Verify only**. Enter the phrase in the GnuPG prompt when asked. This opens the three files in private temporary storage without importing them. Compare separate files yourself.
 
+Use **Browse** to choose a folder or paste the full local folder path. At high zoom, paste the path if the browser does not fit. These folder choices stay out of the desktop Recent list. Any old entries remain there.
+
 ## Earlier desktop backups
 
 RC10.1 can check and restore backups from these published x86-64 desktop builds.

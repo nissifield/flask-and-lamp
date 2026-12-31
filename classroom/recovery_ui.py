@@ -49,6 +49,51 @@ def summary():
     return f"Installed revision {revision[:12]}  ·  Last desktop backup {stamp}"
 
 
+class FolderField(Gtk.Box):
+    """Pick a local directory without publishing it to the desktop Recent list."""
+
+    def __init__(self, parent, name):
+        super().__init__(spacing=6)
+        self.path = Gtk.Entry()
+        self.path.set_placeholder_text("Full folder path")
+        self.path.get_accessible().set_name(name)
+        self.pack_start(self.path, True, True, 0)
+        self.browse = Gtk.Button.new_with_label("Browse…")
+        self.browse.get_accessible().set_name("Browse for " + name)
+        self.browse.connect("clicked", self.choose, parent, name)
+        self.add(self.browse)
+
+    def get_filename(self):
+        text = self.path.get_text()
+        return text if os.path.isabs(text) else None
+
+    def choose(self, button, parent, name):
+        # FileChooserButton and FileChooserDialog register accepted folders in
+        # recently-used.xbel. Keep the widget local, without changing GTK settings.
+        dialog = Gtk.Dialog(title=name, transient_for=parent, modal=True)
+        dialog.add_buttons("Cancel", Gtk.ResponseType.CANCEL, "Choose folder", Gtk.ResponseType.OK)
+        picker = Gtk.FileChooserWidget(action=Gtk.FileChooserAction.SELECT_FOLDER,
+                                       local_only=True, create_folders=False)
+        picker.set_current_folder(self.get_filename() or str(Path.home()))
+        dialog.get_content_area().pack_start(picker, True, True, 0)
+        screen = parent.get_display().get_monitor_at_window(parent.get_window()).get_workarea()
+        dialog.set_default_size(min(740, screen.width - 32), min(500, screen.height - 80))
+        try:
+            dialog.get_child().show_all()
+            minimum, _ = dialog.get_child().get_preferred_size()
+            if minimum.width > screen.width - 32 or minimum.height > screen.height - 80:
+                parent.report("The folder browser needs more space. Paste the full folder path or reduce zoom.")
+                self.path.grab_focus()
+                return
+            dialog.show_all()
+            if dialog.run() == Gtk.ResponseType.OK:
+                selected = picker.get_filename()
+                if selected:
+                    self.path.set_text(selected)
+        finally:
+            dialog.destroy()
+
+
 class Window(Gtk.Window):
     def __init__(self, mode):
         super().__init__(title=TITLES[mode] + " · Flask and Lamp")
@@ -137,8 +182,7 @@ class Window(Gtk.Window):
         self.form.pack_start(widget, False, False, 0)
 
     def choose(self, name):
-        picker = Gtk.FileChooserButton.new(name, Gtk.FileChooserAction.SELECT_FOLDER)
-        picker.set_local_only(True)
+        picker = FolderField(self, name)
         self.field(name, picker)
         return picker
 
@@ -192,7 +236,7 @@ class Window(Gtk.Window):
         first = self.first.get_filename()
         second = self.second.get_filename() if mode != "update" else None
         if not first or (mode != "update" and not second):
-            return self.report("Choose each required folder.")
+            return self.report("Choose each required folder or enter its full path.")
         phrase = self.phrase.get_text() if mode == "backup" else ""
         if mode == "backup" and (len(phrase.strip()) < 16 or phrase != self.again.get_text()):
             return self.report("Enter the same phrase twice. Use at least 16 characters.")
