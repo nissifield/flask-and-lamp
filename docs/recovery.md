@@ -1,6 +1,8 @@
 # Back up or move a classroom
 
-Use this guide for **main**. For the published preview, use the [RC8 recovery steps](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc8/docs/recovery.md). Start with fictional records. A working sign-in page alone cannot tell you whether a learner’s work survived.
+**Installed the RC9.1.1 desktop app?** Use [desktop backup and recovery](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-recovery.md) and keep both folders with the matching installer. For a manual RC9.1.1 setup, use [the source guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/recovery.md).
+
+The instructions below are for `main`. Start with fictional records. A working sign-in page alone cannot tell you whether a learner’s work survived.
 
 ## What to keep
 
