@@ -26,10 +26,10 @@ We welcome families of all beliefs. Respect the project’s Christian inspiratio
 
 ## Review the materials inventory
 
-Check the exact version you are reviewing. The command below gets the published RC9.1.1 source. For the older files on `main` or a development branch, replace the tag with that branch name. Start in an empty location.
+Check the exact version you are reviewing. The command below gets the published RC9.2 source. For the older files on `main` or a development branch, replace the tag with that branch name. Start in an empty location.
 
 ```sh
-git clone --single-branch --branch family-preview-rc9.1.1 https://github.com/nissifield/flask-and-lamp.git lamp-review
+git clone --single-branch --branch family-preview-rc9.2 https://github.com/nissifield/flask-and-lamp.git lamp-review
 cd lamp-review
 git rev-parse --short HEAD
 python3 -B tests/review_inventory.py

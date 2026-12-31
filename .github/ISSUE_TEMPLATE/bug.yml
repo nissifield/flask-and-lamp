@@ -32,4 +32,4 @@ body:
     id: version
     attributes:
       label: Which version did you use, if known?
-      placeholder: "For example, RC9.1.1 desktop, main, or a branch and short commit"
+      placeholder: "For example, RC9.2 desktop, main, or a branch and short commit"

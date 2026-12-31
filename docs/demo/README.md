@@ -1,6 +1,6 @@
-# Try Flask and Lamp · Family Preview RC9.1.1
+# Try Flask and Lamp · Family Preview RC9.2
 
-**[Download RC9.1.1 (ZIP)](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc9.1.1.zip)** · [Five-minute walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/educator-demo.md) · [Parent and educator guides](../README.md)
+**[Download RC9.2 (ZIP)](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc9.2.zip)** · [Five-minute walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/educator-demo.md) · [Parent and educator guides](../README.md)
 
 1. Extract the whole ZIP. Open `docs/educator-demo.html` in your browser.
 2. Try the paper bridge challenge. Print the learner page and choose which observations to share.
@@ -10,11 +10,11 @@ Use fictional details. The demonstration works offline after download. The full 
 
 ## Earlier standalone tour
 
-The [archived downloads](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/demo/README.md) include a separate interactive family demo. Extract that demo ZIP and open `index.html`. Choose **Presenter guide** to try simulated filters, bedtime rules and My Lamp time requests. Nothing changes on your device or network.
+The [archived downloads](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/demo/README.md) include a separate interactive family demo. Extract that demo ZIP and open `index.html`. Choose **Presenter guide** to try simulated filters, bedtime rules and My Lamp time requests. Nothing changes on your device or network.
 
 ## Recorded demonstrations
 
-The videos show earlier preview builds. Use the [RC9.1.1 walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/educator-demo.md) to follow the lesson in this release.
+The videos show earlier preview builds. Use the [RC9.2 walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/educator-demo.md) to follow the lesson in this release.
 
 | Choose a recording | Text and captions |
 | --- | --- |
