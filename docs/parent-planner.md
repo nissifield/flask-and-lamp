@@ -79,7 +79,9 @@ Save your current file and check that you can open it before changing location. 
 
 ## Open a private session
 
-If the browser and planner are on the **same computer**, run this from the repository with Python 3.10 or newer. No SSH tunnel is needed.
+**Ubuntu desktop app.** For a demonstration, choose **Try a fictional example** or **Reopen fictional example** and switch to the planner tab. Alex and Sam have separate example records. For your installed family classroom, finish setup, close its Firefox window and choose **Parent planner** in the launcher. Save, sign out and close that window to return. Use the launcher again if the session expires. The fictional example cannot pair a phone or apply router controls.
+
+**From source.** Use a separate test account. A different source folder under the same account can open the same saved family plan. On the **same computer**, run this from the project folder with Python 3.10 or newer. No SSH tunnel is needed.
 
 ```sh
 python3 parent/dashboard.py
@@ -314,7 +316,9 @@ See the [pilot checklist](family-appliance.md) before testing actual network cha
 
 ### Encrypted planner snapshot
 
-The classroom archive excludes the planner. Make a separate snapshot before starting another teaching year. This command protects `plan.json`, including all years, private records, the working week, provider library and device assignments stored there. It excludes account passwords, pairing secrets, router keys, active approvals and service files. For a complete system change, also preserve the full state described in [upgrade and recovery](upgrade.md).
+In the **Ubuntu desktop app**, [Back up](desktop-recovery.md) includes the saved family plan. It excludes the fictional example, downloaded files and separate evidence. Back up those files separately.
+
+**From source**, the classroom volume archive alone excludes the planner. Make a separate snapshot before starting another teaching year. This command protects `plan.json`, including all years, private records, the working week, provider library and device assignments stored there. It excludes account passwords, pairing secrets, router keys, active approvals and service files. For a complete system change, also preserve the full state described in [upgrade and recovery](upgrade.md).
 
 Close the planner and stop writers. Use an existing private directory outside Git on mounted backup storage, owned by you with mode 0700. Set `BACKUP_DIR` to that directory and `RECOVERY_FINGERPRINT` to the verified full fingerprint of the [independent recovery key](recovery.md#encrypted-podman-backups). The server needs only the public key.
 
@@ -418,7 +422,7 @@ Include any timing reminder the learner needs. Tick the privacy check and choose
 
 ### Keep a document, spreadsheet or presentation
 
-For a practice run, open [Try Office files offline](office-start.html) from the extracted folder. Back up the planner first. RC4 and earlier builds cannot open a plan with an **Office file** record. Use the same version on the desktop and phone.
+For a practice run, use the planner tab in the fictional example. If you have the extracted source folder, you can also open [Try Office files offline](office-start.html). Back up the planner first. RC4 and earlier builds cannot open a plan with an **Office file** record. Use the same version on the desktop and phone.
 
 1. Choose the learner, then **Record work**. Open **Work with a document, spreadsheet or presentation**. Download a blank DOCX, XLSX or PPTX in a desktop browser, or work on a copy you already have.
 2. Save the edited copy in your private folder. Choose it in the planner, check the milestone, type a short task reference and set the status. Save the record. The planner stores a private fingerprint. Keep and back up each actual file yourself.
@@ -448,9 +452,13 @@ The selected copy omits the profile name, device details and planner-only notes.
 
 Open **Learning plan and progress → Review work and prepare a handover → Compare a Kolibri quiz or lesson** on the learner’s profile. Create a milestone first if needed. In the local classroom, sign in separately as the authorised coach and choose the class. Check **Coach → Quizzes** for a submission or **Coach → Lessons** for progress. Confirm the individual learner before recording anything. You never need to give the planner a classroom password, roster, screenshot or report upload.
 
-**Reopen a report in the browser.** In Kolibri Coach, choose a class and open a quiz or lesson summary. Before choosing a learner, copy the address. Under **Reopen a quiz or lesson report**, paste it and check the computer shown on the link. Only open a classroom you recognise. Sign in if needed and verify the learner. The planner never fetches results. The address clears on cancelling the comparison, changing profiles or signing out. Clear the clipboard and close the other tab on a shared computer.
+**Installed family classroom.** Save, sign out and close the planner window. Choose **Reopen classroom** in the launcher, check the report privately, sign out and close the classroom window. Choose **Parent planner** to return.
 
-This shortcut recognises English Kolibri 0.19.5 summary links on HTTPS port 8080 using localhost, 127.0.0.1 or a private home IPv4 address. For other installations and the Android app use your classroom bookmark. Stop if there is a certificate warning.
+**Fictional example.** Switch to the classroom tab, choose **Open classroom** and sign in as **parent**. The quiz belongs to Sample Learner. Keep this result separate from Alex and Sam in the planner.
+
+**Browser planner started from source.** In Kolibri Coach, choose a class and open a quiz or lesson summary. Before choosing a learner, copy the address. Under **Reopen a quiz or lesson report**, paste it and check the computer shown on the link. Only open a classroom you recognise. Sign in if needed and verify the learner. The planner never fetches results. The address clears on cancelling the comparison, changing profiles or signing out. Clear the clipboard and close the other tab on a shared computer.
+
+This shortcut recognises English Kolibri 0.19.5 summary links on HTTPS port 8080 using localhost, 127.0.0.1 or a private home IPv4 address. For other server addresses and the Android app, use your trusted classroom bookmark. Stop if there is a certificate warning.
 
 1. Choose a milestone. Enter a short task title and the edition and attempt if known. Use the same wording as on the paper so the references can be compared. Keep personal details out of references.
 2. Record what you actually saw and the work date, when known. Enter a whole percentage only if reported. A submitted quiz showing 0% gets a zero. A submitted but unmarked quiz keeps a blank score. A started or completed lesson has no score here. Choose **No attempt seen** for an absent result, or **Unknown or stale** when you cannot confirm it. Those choices and an unknown date allow inspection only.
@@ -560,6 +568,8 @@ An offline description, a paper note or a short excerpt checked by an adult is s
 The declaration stays with one work record in the private planner and protected backups. All adults with planner access can read it. Keep it out of the feedback field if it should remain private. Declarations are excluded from printouts, reports, learner views and exported files. Use **Edit record** to correct an entry. Empty both reference fields to remove one link, or choose **Clear declaration and references**, then **Save correction** to remove the whole declaration. Existing backups remain separate.
 
 ### Use a provider pack
+
+**Trying the fictional example?** Open **Provider library → Saved packs → Paper bridges** and continue at step 3. The example already includes this pack. Importing the same edition again will stop as a duplicate.
 
 Download a [compatible pack](provider-format.md) or the [fictional example](../portal/sample-provider.json) as a JSON file. Updates are manual. Keep private guides and learner records separate. Everyone with planner access can see saved lessons.
 

@@ -1,5 +1,7 @@
 # Give the classroom a name
 
+Use this guide only for a separately managed Compose installation. Keep the [desktop app](desktop-install.md) and [portable ZIP](portable-kit.md) local and unchanged.
+
 Already happy with the address in your bookmark? Skip this guide. To add a name, [choose one option](#choose-one-name), then [check both ports](#apply-and-check). To undo the change, follow step 4 there.
 
 A household with a working [HTTPS classroom](classroom-https.md) can use one memorable name for both the classroom and its embedded resources. The IP address and localhost continue to use the classroom’s private certificate authority (CA). These options leave the planner, Android gateway, port bindings and DNS settings alone.

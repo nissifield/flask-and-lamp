@@ -2,9 +2,11 @@
 
 The starter lessons, assessments and PDFs are demonstrations only. Use fictional records. To skip the samples, [start with your own materials](own-materials.md).
 
+**Installed the Ubuntu app?** Follow the [published RC9.1.1 guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) or the [RC9.2 development guide](desktop-install.md). The app opens a temporary Firefox window. The setup commands and manual certificate steps below are for a separate installation from source.
+
 ## Try the offline demo
 
-In the downloaded project, open [docs/start-here.html](start-here.html) in a browser and choose **Try a lesson on paper**. Use twelve marks, counters or a pencil for **A picnic for everyone**. Your browser’s print command prints just the learner activity, even when the adult notes are open. You can also save a PDF. No account, internet or setup is needed.
+In the extracted source folder, open [docs/start-here.html](start-here.html) in a browser and choose **Try a lesson on paper**. Use twelve marks, counters or a pencil for **A picnic for everyone**. Your browser’s print command prints just the learner activity, even when the adult notes are open. You can also save a PDF. No account, internet or setup is needed.
 
 ## Decide where work belongs
 
@@ -17,13 +19,15 @@ In the downloaded project, open [docs/start-here.html](start-here.html) in a bro
 
 These records stay separate. You can [compare a classroom result with paper work](parent-planner.md#compare-a-kolibri-result-with-paper-work) yourself. No cloud account, subscription, AI assistant or device controls are required.
 
-**Using an AI assistant?** [Copy the setup prompt](../README.md#optional-setup-with-an-ai-assistant) for a demo or blank classroom. [Check an existing installation](assisted-setup.md#if-the-check-finds-an-existing-classroom) before starting again. The menu below works without AI.
+**Setting up from source with an AI assistant?** [Copy the setup prompt](../README.md#optional-setup-with-an-ai-assistant) for a demo or blank classroom. [Check an existing installation](assisted-setup.md#if-the-check-finds-an-existing-classroom) before starting again. The menu below works without AI.
 
 ## Choose a classroom path
 
-**First time?** Start on one computer. Follow the [Ubuntu checklist](ubuntu-setup.md) to check memory and storage and install the tools. See the [equipment table](pilot-support.md) for what has been tested. For guided recovery use a Git checkout or a complete verified kit. A source ZIP lacks the revision history needed for that check.
+**Using the Ubuntu app?** Return to the [desktop instructions for your version](release-candidate.md).
 
-- **Browser setup on this development build.** Follow [Open your first classroom](parent-setup.md). Choose **Try the demo** for the sample quiz or **Blank classroom** to add your own materials. A [portable USB kit](portable-kit.md) offers **Blank** only. Verify it before extraction.
+**Setting up from source?** Start on one computer. Follow the [Ubuntu checklist](ubuntu-setup.md) to check memory and storage and install the tools. See the [equipment table](pilot-support.md) for what has been tested. For guided recovery use a Git checkout or a complete verified kit. A source ZIP lacks the revision history needed for that check.
+
+- **Browser setup from source or a verified USB kit.** Follow [Open your first classroom](parent-setup.md). Choose **Try the demo** for the sample quiz or **Blank classroom** to add your own materials. The [portable ZIP](portable-kit.md) offers **Blank** only. Verify it before extraction.
 - **Terminal setup.** Use the menu below for the demo classroom. Choose just one setup method.
 - **Returning?** Use the original Linux account and project folder. [Reopen the wizard](parent-setup.md#come-back-tomorrow) or use menu option **3** for a guided demo or a configured blank classroom. For a [manual blank installation](setup-reference.md#set-up-a-blank-classroom-manually-instead), follow its restart instructions. Confirm the classroom works here before [adding another device](classroom-https.md).
 
@@ -71,7 +75,7 @@ Keep using fictional accounts. [Rehearse recovery](recovery.md) before relying o
 
 ## Return or recover
 
-Keep the original classroom volume, certificate volume and login file together throughout troubleshooting. The guide never resets accounts or removes a volume.
+For the Ubuntu app, follow [desktop troubleshooting](guides/help.md#i-cant-connect). For a source installation, keep the original classroom volume, certificate volume and login file together throughout troubleshooting. The guide never resets accounts or removes a volume.
 
 **Account check paused?** Before suggesting a sign-in, the wizard checks for an active administrator. If `accounts.json` exists, it also checks that the original demo usernames `admin`, `parent` and `learner` are active in the same classroom. It does not read passwords or test sign-in.
 
@@ -140,10 +144,10 @@ Use these steps only if you have confirmed this is an empty installation and hav
    COMPOSE_FILE=compose.yaml:compose.https.yaml python3 classroom/install.py
    ```
 
-2. Save the initial logins from `~/.local/share/flask-and-lamp/accounts.json` privately. Keep administrator, coach and learner logins separate. Change passwords before real use. The file contains only the initial passwords.
+2. Save the initial logins from `~/.local/share/flask-and-lamp/accounts.json` privately. Keep administrator, coach and learner logins separate. Keep this trial to fictional data. The file contains only the initial passwords.
 3. On the same computer, follow [Trust this classroom](#trust-this-classroom) and [See a first result](#see-a-first-result).
 4. Try the downloaded lesson again with internet disconnected and the local server running. Public practice pages, including [the garden unit](../portal/garden.html), do not record progress.
-5. Check the [parent guide](../portal/guide.html) before adding real accounts. Back up and test a restore before changing the network or upgrading.
+5. Check the [parent guide](../portal/guide.html) before trying more fictional accounts. Back up and test a restore before changing the network or upgrading.
 
 If download stops before accounts are created, check the internet connection and free space. Check for an existing facility or account file first. Retry the starter only on a confirmed unconfigured classroom. If account creation was interrupted or the state is unclear, keep the volume and account file together, stop changes and inspect a recovery copy. Do not paste logs or credentials into issues.
 

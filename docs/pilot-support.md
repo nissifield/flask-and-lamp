@@ -1,16 +1,21 @@
 # What families can try and what still needs testing
 
-For a first lesson, use the [offline activity](start-here.html). For saved progress, follow [first run](first-run.md). The classroom works independently of the phone apps and router controls. Keep a paper copy ready if a device is unavailable.
+For a first lesson, use the [offline activity](start-here.html). For saved progress on one computer, use the [published RC9.1.1 installer](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md). For a manual setup, follow [first run](first-run.md). The classroom works independently of the phone apps and router controls. Keep a paper copy ready if a device is unavailable.
 
 [Match your download to its guide](release-candidate.md). The [RC4 review](https://github.com/nissifield/flask-and-lamp/pull/206) and [support checks](https://github.com/nissifield/flask-and-lamp/issues/66) cover the versions named below. See [RC5 Office results](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc5) and [RC6 setup checks](https://github.com/nissifield/flask-and-lamp/issues/226) separately.
 
 ## Will my computer work?
 
 - **For paper and offline tools**, download the complete folder before disconnecting. Open the HTML files in a current browser. Use a PDF reader for printouts. Keep a separate copy of saved work.
-- **For a small classroom trial**, start with [Ubuntu Desktop 24.04 LTS on x86-64](ubuntu-setup.md), a regular account, Python 3.10 or newer, rootless Podman, podman-compose 1.6.0 and current Firefox. Budget 4 GiB of memory and 20 GiB free after setup, plus room for extra books, updates and a backup on a different drive. These are planning figures. We have not established a minimum.
-- **For another device**, use the same trusted home network and [set up HTTPS](classroom-https.md). Check both ports, 8080 and 8081. The host must stay on. A local classroom can serve installed lessons without internet. Getting software, downloading new content and following external links may need internet.
+- **For the installed app**, use a fresh Ubuntu Desktop 24.04 LTS x86-64 test computer with Firefox, 4 GiB of memory and 20 GiB free for a small trial. Allow extra space for backups. Stay online through first setup. The example can then run offline.
+- **For a manual classroom trial**, start with [Ubuntu Desktop 24.04 LTS on x86-64](ubuntu-setup.md), a regular account, Python 3.10 or newer, rootless Podman, podman-compose 1.6.0 and current Firefox. Budget 4 GiB of memory and 20 GiB free after setup, plus room for extra books, updates and a backup on a different drive. These are planning figures. We have not established a minimum.
+- **For another device on a manual setup**, use the same trusted home network and [set up HTTPS](classroom-https.md). Check both ports, 8080 and 8081. The host must stay on. A local classroom can serve installed lessons without internet. Getting software, downloading new content and following external links may need internet.
 
 ## Where the evidence applies
+
+### RC9 desktop trials
+
+[RC9.1.1 desktop recovery](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-recovery.md) requires the same release. [RC9.2](desktop-install.md) is a private development build with checks for earlier backups. Read the [desktop review and limitations](handoff.md#review-this-development-copy) before testing. The following sections record earlier work.
 
 ### RC6 setup and recovery
 
@@ -43,7 +48,7 @@ The test laptop was a Dell XPS 13 9310 running Fedora 45, x86-64, Python 3.15.3,
 | --- | --- | --- |
 | Start the classroom | On the laptop, the private 240 MiB kit supplied both images to an empty Podman store. The extracted folder used 244.6 MiB before image import. The classroom restarted with the same certificate. | Allow extra space for imported images and records. A clean computer and a physical USB transfer still need testing. [First run](first-run.md) |
 | Recover work | From that extracted kit, a separate project reopened the plan, the original certificate and a 50% quiz result. An older planner copy stopped the restore before staging. | The test used one laptop. [Rehearse on separate hardware](recovery.md) and open original photos and offline files too. |
-| See a saved score on a phone | On a Pixel 6 Pro with Android 17 and WebView 159, the learner saw 50% before and after a classroom restart. Closing and reopening returned to sign-in. The adult saw the same result on the laptop. | This used USB forwarding and a temporary app with the test certificate. Check home Wi-Fi and the signed builds separately. [Test details](handoff.md#combined-build-under-review) |
+| See a saved score on a phone | On a Pixel 6 Pro with Android 17 and WebView 159, the learner saw 50% before and after a classroom restart. Closing and reopening returned to sign-in. The adult saw the same result on the laptop. | This used USB forwarding and a temporary app with the test certificate. Check home Wi-Fi and the signed builds separately. [Test details](handoff.md#earlier-combined-build-review) |
 | Select one learner’s work | At [384e5b9](https://github.com/nissifield/flask-and-lamp/commit/384e5b9cc01d891ca8d31ad304c7815a201d7c2c) the Pixel planner retained a draft through rotation. The preview excluded feedback until chosen. Changing learners removed the choice. | The planner used fictional replies. Review the [selected copy](parent-planner.md) before sharing. Check the learner and remove private notes. |
 | Reopen a family draft | In a test WebView the Pixel recovered an encrypted copy in memory and omitted private notes in the preview. At b030c6f three updated tools passed passphrase error and focus checks at 200% text in both orientations. | Try an actual saved file on a second device. Keep the original and passphrase separately. [Recover a draft](educator-demo.md) |
 | Read and print | The Pixel rendered 336 pages in 51 PDFs. Desktop checks covered 13 edition pairs and found at least 14 points of clearance. | Check physical A4 and Letter sheets, duplex order and readability. Turn off browser headers and footers. [Paper workflow](weekly-pilot.md) |

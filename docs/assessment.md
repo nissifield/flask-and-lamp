@@ -2,6 +2,8 @@
 
 This exercise demonstrates paper and digital review with fictional records. Use the classroom portal while the server is running, or [prepare a matching offline pair](#keep-a-matching-key) before leaving.
 
+To try the recorded quiz in the Ubuntu app, choose [Try a fictional example](live-demo.md). A blank family classroom has no assigned starter quiz. Printing the sample sheet does not create one.
+
 ## Choose the right paper copy
 
 | What you need | What to open |

@@ -4,9 +4,9 @@
 
 **[Download the published RC9.1.1 Ubuntu installer](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc9.1.1/flask-and-lamp-rc9.1.1-ubuntu24.04-amd64.deb)** · [RC9.1.1 installation guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.1.1) · [Give feedback](docs/guides/feedback.md)
 
-[RC9.2 test guide](docs/desktop-install.md) · [Open RC9.2 work](https://github.com/nissifield/flask-and-lamp/milestone/2)
+[RC9.2 test guide](docs/desktop-install.md) · [RC9.2 milestone](https://github.com/nissifield/flask-and-lamp/milestone/2)
 
-**Fresh installation only.** Use a separate Ubuntu 24.04 x86-64 test computer with Firefox. Leave earlier installations and their backups intact. Check the download using the guide, then open the `.deb` in App Center. Then open **Flask and Lamp** from Applications and choose the fictional example or a blank classroom. Stay online for the first setup. The example lesson and quiz can then run offline.
+**Published RC9.1.1 installer · Fresh installation only.** Use a separate Ubuntu 24.04 x86-64 test computer with Firefox. Leave earlier installations and their backups intact. Check the download using the guide, then open the `.deb` in App Center. Open **Flask and Lamp** from Applications and choose **Install and open**. Try the fictional example or a blank classroom. Stay online for the first setup. The example lesson and quiz can then run offline.
 
 Flask and Lamp is a free, open-source platform for home education. Run it on your own computer. Bring your own materials, plan for different ages, combine paper lessons with a digital classroom and prepare a review for one learner. You choose what to teach and what to share.
 
@@ -19,13 +19,13 @@ Flask and Lamp is a free, open-source platform for home education. Run it on you
 
 ## About Flask and Lamp
 
-Use the downloaded tools offline. Run the classroom on your home network or connect through a [private Tailscale network](docs/classroom-https.md#optional-private-tailscale-access). Local use requires no subscription, cloud account or AI service.
+Use the downloaded tools offline. The desktop trial runs on one computer. A separately configured classroom can run on a home network or over a [private Tailscale network](docs/classroom-https.md#optional-private-tailscale-access). Local use requires no subscription, cloud account or AI service.
 
 **Trying the paper tools without installing?** Extract the source ZIP and open `docs/start-here.html`. Parents can try a paper activity. Educators can edit a lesson and see which observations a family chooses to share. Neither demo needs installation or an account. [Give feedback](docs/guides/feedback.md) using invented details.
 
 Try the [offline recovery checklist](docs/recovery-check.html) after restoring fictional records. Check every file before switching computers. The organiser now blocks a known sibling’s transfer before showing the activity titles. Check the learner yourself if there is no link yet.
 
-[Match your download to its guide](docs/release-candidate.md) · [Developer source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc9.1.1.zip) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.1.1) · [Follow RC9.1.1 testing](https://github.com/nissifield/flask-and-lamp/issues/173)
+[Match your download to its guide](docs/release-candidate.md) · [Developer source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc9.1.1.zip) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.1.1) · [Follow RC9.1.1 testing](https://github.com/nissifield/flask-and-lamp/issues/257)
 
 ## How it helps your family
 
@@ -43,7 +43,7 @@ Inspired by Christian faith, Flask and Lamp takes its name from Jesus’ parable
 2. Open `docs/start-here.html` in your browser. Try **A picnic for everyone** with a pencil and twelve marks.
 3. Choose **Record the lesson and review it**. Add an invented observation and download an encrypted copy. Reopen the file in a second tab and check each learner’s work before closing the first.
 
-This example needs no account, server or internet after download. You can also [print a blank week](materials/planning/family-week.pdf) or [browse the demonstration PDFs](materials/README.md). For classroom setup and recovery, [use Git](#guides-and-setup).
+This example needs no account, server or internet after download. You can also [print a blank week](materials/planning/family-week.pdf) or [browse the demonstration PDFs](materials/README.md). For digital lessons, [choose the right setup](#guides-and-setup).
 
 ## Try Office files
 
@@ -114,13 +114,14 @@ For a tutor, [prepare a handover](docs/parent-planner.md#prepare-an-educator-han
 
 Use a separate Linux account or test computer. A new folder alone can still open an existing family plan. [Browse guides by task](docs/README.md).
 
+- **Ubuntu desktop installer.** Use the [published RC9.1.1 instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) or the [RC9.2 test guide](docs/desktop-install.md). [Return to your classroom](docs/guides/administrator.md#return-to-the-classroom) from Applications using the same account.
 - **Planner only.** In the extracted source folder or checkout, run `python3 -B parent/dashboard.py` with Python 3.10 or newer. Copy the [one-time link](docs/parent-planner.md#open-a-private-session) from the terminal into a browser on that computer. Keep the terminal open. No classroom is needed.
-- **New classroom.** Ask a helper to [prepare Ubuntu](docs/ubuntu-setup.md) and check out the exact [reviewed tag or revision](docs/release-candidate.md#review-an-exact-revision) with Git. An ordinary source ZIP lacks the history needed for guided recovery. Follow the [setup wizard](docs/parent-setup.md) and verify the HTTPS certificate before signing in. Stop on a browser warning.
-- **Existing classroom.** Keep the original account, folder and storage. [Reopen the classroom](docs/parent-setup.md#come-back-tomorrow) or [review recovery options](docs/recovery.md) before changing anything. The [USB kit](docs/portable-kit.md) remains a separate private trial.
+- **Manual setup from source.** Ask a helper to [prepare Ubuntu](docs/ubuntu-setup.md) and check out the exact [reviewed tag or revision](docs/release-candidate.md#review-an-exact-revision) with Git. An ordinary source ZIP lacks the history needed for guided recovery. Follow the [setup wizard](docs/parent-setup.md) and verify the HTTPS certificate before signing in. Stop on a browser warning.
+- **Existing manual setup.** Keep the original account, folder and storage. [Reopen the classroom](docs/parent-setup.md#come-back-tomorrow) or [review recovery options](docs/recovery.md) before changing anything. The [USB kit](docs/portable-kit.md) remains a separate private trial.
 
 ### Optional setup with an AI assistant
 
-**AI assistance is optional.** If you already use an assistant on your computer, try this setup prompt.
+This optional prompt is for a manual Git checkout. Skip it if you installed the desktop app.
 
 ```text
 Help me set up Flask and Lamp from this Git checkout.
@@ -138,7 +139,7 @@ An assistant without computer access can walk you through the steps. You can use
 
 ## Private access away from home
 
-With your home server and remote device online, you can use [Tailscale for the classroom](docs/classroom-https.md#optional-private-tailscale-access) and [pair the Android apps](docs/android.md#pair-over-tailscale). Set up classroom access and app pairing separately. Allow only trusted devices and keep the classroom off the public internet.
+For a separately configured home server, keep both devices online. You can use [Tailscale for the classroom](docs/classroom-https.md#optional-private-tailscale-access) and [pair the Android apps](docs/android.md#pair-over-tailscale). Set up classroom access and app pairing separately. Allow only trusted devices and keep the classroom off the public internet.
 
 ## Optional Android apps and home network controls
 
@@ -153,7 +154,8 @@ With a compatible setup, the [parent app](docs/android.md) and [My Lamp](docs/my
 - Keep the classroom on your private network. Never forward its ports to the internet. Keep personal files out of the shared resource library. Keep independent households on separate installations.
 - Adults decide how to assess work. The planner can record a [private note about AI assistance](docs/parent-planner.md#record-an-optional-declaration-about-assistance). It does not send submissions to an AI service for marking.
 - [Check what to leave out of a support request](docs/private-sharing.md).
-- [Check the classroom, certificate and planner backups](docs/recovery.md#check-the-three-files-against-a-receipt). Keep offline evidence, photos and Office files separately. Protect the backups and [practise restoring fictional records](docs/recovery-check.md) before relying on them.
+- **Desktop installer.** Use the backup guide for [RC9.1.1](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-recovery.md) or [RC9.2](docs/desktop-recovery.md). Keep the installer and both backup folders. The example classroom and separate downloads are excluded.
+- **Manual setup.** [Check the classroom, certificate and planner backups](docs/recovery.md#check-the-three-files-against-a-receipt). Keep offline evidence, photos and Office files separately. Protect the backups and [practise restoring fictional records](docs/recovery-check.md) before relying on them.
 
 ## What’s next
 

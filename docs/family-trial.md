@@ -6,6 +6,8 @@ Use a separate copy of this worksheet for each adult. This is a proposed rehears
 
 Complete the [candidate review](pilot-review.md), including privacy and recovery. **Wait for the owner’s approval before inviting anyone.** Then ask four to six adult volunteers across several households. Include a newcomer to self-hosting, new and experienced home educators and a mixed-age routine. Offer a general or Christian lesson without recording personal beliefs. Explain withdrawal, deletion and support. Obtain informed consent before proceeding.
 
+**Choose the installation before testing.** This full worksheet uses the source setup. Use the [desktop checks](desktop-testing.md) for an installed package and record those results separately. In the Ubuntu app, use the fictional example for the quiz and a separate family classroom with invented records for recovery. A family backup excludes the example’s planner and score.
+
 Use fictional profiles on a disposable test computer. For the second-device check, use a separate disposable Git installation and [isolated test network](classroom-https.md#switch-an-existing-classroom). Keep the recovery exercise on the default one-computer setup. Provide a clean replacement computer, protected test drive, spare browser profile and independent test recovery key. Keep the key separate from the backup drive. Keep the household network and live records out of the exercise. Label demonstration files clearly.
 
 Agree on a deletion date before taking notes. Use a random session code. Never record names, contact details, device identifiers, personal photos, recordings, credentials or logs on this sheet. Use a fictional picture without people or location data.

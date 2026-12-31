@@ -6,14 +6,19 @@
 
 Use Ubuntu Desktop 24.04 LTS on an x86-64 PC with Firefox and permission to install software. Plan for 4 GiB of memory and 20 GiB of free space for a small trial. Allow extra space for backups.
 
-**Keep your original classroom.** RC9.2 installs a separate launcher. Use another test computer or a fresh desktop account. Never run two classrooms on the same ports. Stop the old one before starting a new one. To return to the old one, stop RC9.2 and use the original account and launcher. Changes do not copy back.
+**Keep your original classroom.** RC9.2 has its own launcher. Use another test computer or a fresh desktop account. The online and offline editions of RC9.2 share a package name. Use only one edition on each test computer. Never run two classrooms on the same ports. Stop the old one before starting a new one. To return to the old one, stop RC9.2 and use the original account and launcher. Changes do not copy back.
 
 ## Check and open the installer
 
-1. If you have an RC9.2 test package, get its full SHA-256 value from the trusted person or release page that supplied it. A source ZIP alone cannot install the classroom.
-2. Open [Check download](check-download.html) from the extracted folder in your browser. Choose the `.deb`, paste the 64-character value and choose **Check download**. The file stays on your computer. A match only confirms the file matches the value. If the source is uncertain, the page reports an error or the values differ, stop and ask for help.
-3. In **Files**, open the package with **App Center**. Review the requested changes. Stop if it proposes removing your previous classroom. Choose **Install** and approve Ubuntu’s prompt privately.
-4. In Applications, open **Flask and Lamp RC9.2** and choose **Install and open**. Stay online until the example opens for the first time. The software downloads the classroom and local web server. The example can then run offline.
+1. Get the RC9.2 test package and confirm its SHA-256 value with the trusted person who supplied it. A source ZIP alone cannot install the classroom.
+2. For packages up to 256 MiB, open [Check download](check-download.html) from the matching extracted source folder in your browser. Choose the `.deb`, paste the 64-character value and choose **Check download**. The file stays on your computer. A match only confirms the file matches the value. If the source is uncertain, the page reports an error or the values differ, stop and ask for help.
+3. For a larger package, ask a helper to run `sha256sum` in Terminal with the path to the package in quotes. Compare all 64 characters with the trusted value. Stop on any difference.
+4. In **Files**, open the verified package with **App Center**. Review the requested changes. Stop if it proposes removing your previous classroom. Choose **Install** and approve Ubuntu’s prompt privately.
+
+### Open the installed app
+
+- **Online installer.** In Applications, open **Flask and Lamp RC9.2** and choose **Install and open**. Stay online until the example opens for the first time. The software downloads the classroom and local web server. The example can then run offline.
+- **Private offline test package.** Open **Set up Flask and Lamp RC9.2 offline** in Applications, choose **Install offline** and approve the system prompt privately. When ready, choose **Open Flask and Lamp RC9.2**, then **Install and open**. On later visits use **Flask and Lamp RC9.2**. If setup reports an existing or different build, stop and keep it. The [portable ZIP](portable-kit.md) has its own instructions.
 
 If you cancel a download, reopen the app to retry. Do not delete previous installations or bypass certificate warnings.
 
@@ -24,7 +29,7 @@ Choose **Try a fictional example**. Expect a separate temporary Firefox window. 
 1. In Firefox choose **Open classroom**. Sign in as **learner**, open **The Good Samaritan** and finish the activity. Return to class and submit **Who is my neighbor?**
 2. Sign out. Sign in as **parent** and check the score in the Family class. The submitted result stays saved.
 3. In the planner tab, open **Learning plan and progress**. Enter a fictional goal and date, then choose **Add milestone**. Classroom results do not automatically enter the planner.
-4. Sign out, close the example Firefox windows and choose **Stop example**. Restart the computer and open **Flask and Lamp** again. Choose **Reopen fictional example**. Look for the score and saved goal.
+4. Sign out, close the example Firefox windows and choose **Stop example**. Restart the computer and open **Flask and Lamp RC9.2** again. Choose **Reopen fictional example**. Look for the score and saved goal.
 
 ## Try a blank classroom
 
@@ -34,7 +39,7 @@ Choose **Start a blank classroom**, then **Open classroom** and **Group learning
 
 ## Keep work safe
 
-- **Back up** saves the family classroom, certificates and saved planner. Save a plan first. Use two private drives, one for encrypted copies and one for the recovery key and receipt. Keep your recovery phrase separately. There is no reset.
+- [**Back up**](desktop-recovery.md) saves the family classroom, certificates and saved planner. Save a plan first. Use two private drives, one for encrypted copies and one for the recovery key and receipt. Keep your recovery phrase separately. There is no reset.
 - Keep [offline evidence and original files](guides/recovery.md), Office attempts and settings separately. The family backup excludes the fictional example.
 - On a clean, isolated replacement with RC9.2, choose **Restore my classroom** and select the two matching dated folders. Choose **Verify only** first. Keep the original server off. Recovery checks the accounts without opening the classroom. It stays stopped until you choose **Reopen classroom**. The app then checks both HTTPS addresses before sign-in. If the backup was made before creating an administrator, choose **Reopen classroom** in private and finish account setup. If a restore is interrupted, keep both backup folders and the partial installation intact. Use a fresh target for a new attempt. After restoring, check actual records with the [recovery checklist](recovery-check.html).
 - **Updates** compares an extracted candidate kit. It cannot install or undo an update. Keep the original installer and a verified backup before changing versions.

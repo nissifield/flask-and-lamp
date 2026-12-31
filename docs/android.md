@@ -10,6 +10,8 @@ Use this app on an **adult’s phone** to open the private planner, review reque
 
 ## Install the pilot
 
+This is an optional setup from the source folder. The Ubuntu desktop installer does not install the phone service. The fictional example cannot pair a phone or control a router.
+
 For an existing installation, [compare the signed update with the installed APK](android-upgrade.md) before changing anything on the phone.
 
 Use Android 9 or newer with a current Android System WebView and a screen lock. The APK is locally signed and has no automatic updates. Use a build from your trusted server. From the laptop, replace the account and folder with yours.

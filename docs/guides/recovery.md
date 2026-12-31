@@ -30,11 +30,13 @@ Keep another protected copy away from the computer. To [check a group of files](
 
 ## Back up a classroom and planner
 
-Ask the person who runs the computer to [check what needs protecting](../recovery.md#where-are-our-records). A planner on its own needs a [planner backup](../parent-planner.md#encrypted-planner-snapshot).
+**Ubuntu desktop app.** Follow the [published RC9.1.1 guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) or the [RC9.2 desktop recovery guide](../desktop-recovery.md). Save a family plan first. **Back up** covers the family classroom, certificates and saved planner. It excludes the fictional example. Keep the two dated folders on separate private drives, store the recovery phrase separately and check the copies with **Verify only**. Save offline files separately.
+
+**Source or USB setup.** Ask the person who runs the computer to [check what needs protecting](../recovery.md#where-are-our-records). A planner on its own needs a [planner backup](../parent-planner.md#encrypted-planner-snapshot).
 
 ### Make and check the three copies
 
-For the default HTTPS classroom and planner, [check both destinations and make three encrypted copies](../recovery.md#make-the-three-copies). Check the backup drive and separate receipt location **before stopping the classroom**. Keep both connected until copying finishes.
+For the default source or USB classroom and planner, [check both destinations and make three encrypted copies](../recovery.md#make-the-three-copies). Check the backup drive and separate receipt location **before stopping the classroom**. Keep both connected until copying finishes.
 
 The copies cover the classroom, certificate storage and saved planner. Keep offline files, login details, the public certificate and device settings separately.
 
@@ -42,7 +44,9 @@ Keep the four-line receipt apart from the backup drive. It is different from the
 
 ## Recover on another computer
 
-Practise with fictional records first. [Stage a restore](../recovery.md#stage-on-a-replacement-host) and [compare the records in isolation](../recovery.md#isolated-comparison). Keep the original classroom off while its copy runs.
+Practise with fictional records first. For the installed Ubuntu app, use **Restore my classroom** on a fresh computer following [the desktop guide for your version](../release-candidate.md). Keep the original classroom off.
+
+For a source or USB installation, [stage a restore](../recovery.md#stage-on-a-replacement-host) and [compare the records in isolation](../recovery.md#isolated-comparison). Keep the original classroom off while its copy runs.
 
 Use the [before-and-after checklist](../recovery-check.md). In the downloaded folder, open [the offline results page](../recovery-check.html) to mark each check and print a private copy. Open a book, check lesson completion and compare the quiz score, moved activity and both attempts at a task. Reopen each learner’s separate backups, drafts and original photos.
 

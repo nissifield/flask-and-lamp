@@ -34,16 +34,16 @@ Open **Protect or reopen a backup with pictures** and [save and test a separate 
 
 For paper planning, open `materials/planning/family-week.pdf`. For a saved week, use the private planner. Anyone who opens the planner can see every profile.
 
-**Before trying the planner**, use a separate test computer or Linux account. A different folder alone can still open your existing plan. Use Python 3.10 or newer.
+**Before trying the planner**, use a separate test computer or Linux account. A different folder alone can still open your existing plan. The source setup requires Python 3.10 or newer.
 
-1. [Open a private planner session](../parent-planner.md#open-a-private-session). Keep the terminal open and the link private.
+1. In the Ubuntu app, use **Parent planner** for your family classroom or the planner tab in the fictional example for sample work. These plans stay separate. From a source folder, [open a private planner session](../parent-planner.md#open-a-private-session) and keep the terminal open. Keep planner links private.
 2. Under **Household**, enter a made-up name in **New profile** and choose **Add profile**.
 3. Open **Plan my week**. A new week replaces the household’s working sheet. [Back up the planner](recovery.md#back-up-a-classroom-and-planner) first if you need that week. **Save sheet as text** makes a readable copy of the displayed sheet.
 4. Under **Set dates and choose a starting plan**, set a start date, select two available days and choose a review day. Pick **Empty week**, then **Preview week**. Check the dates and choose **Save this week**.
 5. Open **Add an activity or record a new experience**. Under **For whom?**, choose the learner first. Enter the activity, day and minutes, then **Add to week**.
 6. To reschedule, choose another day beside the activity and select **Move**. Check **Sheet for** before **Print this sheet**. Learner sheets include names.
 
-Check **Saved at** and the changed entry. **Finish** marks a task done for the week. It does not create evidence. For a shared activity, record each learner’s response separately.
+Check **Saved at** and the changed entry. **Finish** marks a task done for the week. It does not create evidence. For a shared activity, record each learner’s response separately. Sign out and close the planner before sharing the computer.
 
 - **Keeping progress in the planner?** [Add a goal](../parent-planner.md#review-learning-with-one-learner), then [record the attempt](../parent-planner.md#return-paper-review-and-hand-over). Use **Record another attempt** for later work. **Save correction** changes the earlier entry.
 - **Writing a document or making slides?** In your extracted folder, open [Try Office files offline](../office-start.html). Use a separate test account and your own editor. Back up the plan and each file separately. RC4 and earlier cannot open a plan with Office records.
@@ -58,7 +58,7 @@ In the browser planner, under **Household**, open **Where do you need to prepare
 
 ## Check a digital result
 
-1. With the [demo classroom running](administrator.md), have the [learner](learner.md) submit a quiz and sign out. Sign in as `parent`. Check **Coach → Quizzes** for **Sample Learner**.
+1. In the [demo classroom](administrator.md), try the [learner steps](learner.md), submit a quiz and sign out. Sign in as `parent`. Check **Coach → Quizzes** for **Sample Learner**.
 2. To [compare the result manually](../parent-planner.md#compare-a-kolibri-result-with-paper-work), open the learner’s **Learning plan and progress → Review work and prepare a handover → Compare a Kolibri quiz or lesson**. Choose a milestone or add one first.
 3. Enter the result and choose **Compare with saved work**. If you already recorded this attempt, use **Draft private source note** and review the correction. For a new attempt, confirm it is separate, choose **Prepare separate attempt**, check it and choose **Save record**. Sign out of the classroom and planner separately.
 

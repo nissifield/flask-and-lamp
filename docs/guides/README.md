@@ -1,8 +1,8 @@
 # Flask and Lamp guides
 
-**RC8 source preview.** Follow these guides with the files in this folder. If you have a different download, [find its matching guide](../release-candidate.md). GitHub links need internet.
+**Trying the Ubuntu app?** Follow the [published RC9.1.1 guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) or the [RC9.2 development guide](../desktop-install.md). [Find another version](../release-candidate.md). GitHub links need internet.
 
-**First visit?** Extract the whole folder, open `docs/start-here.html` in a browser and choose **Try a lesson on paper**. Use fictional details. The lessons, assessments and PDFs demonstrate the software. Families can choose general or Christian resources and bring their own materials.
+**Trying it without installing?** Extract the whole source ZIP, open `docs/start-here.html` in a browser and choose **Try a lesson on paper**. Use fictional details. The lessons, assessments and PDFs demonstrate the software. Families can choose general or Christian resources and bring their own materials.
 
 ## Start with one task
 
@@ -24,6 +24,6 @@
 
 - **Paper and offline files** work without a connection. The organiser and family demo keep edits in the open tab. [Save and test each file](recovery.md) before closing it.
 - **The private planner** needs a running planner session. Saved changes stay in the owner’s Linux account. Anyone with access to the planner can see every profile.
-- **Digital lessons** need the classroom computer running. Connect to it locally to use imported lessons without internet. Results stay in Kolibri under the learner’s login.
+- **Digital lessons** need the classroom computer running. Once the example has downloaded, you can use it on that computer without internet. Results stay in Kolibri. The desktop example has its own planner and scores, separate from the family classroom.
 
 The three tools keep separate records. You can use them without phone controls, AI or a subscription. [Find more guides by task](../README.md).

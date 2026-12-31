@@ -1,5 +1,7 @@
 # Set up a classroom with an AI assistant
 
+**Using the Ubuntu desktop installer?** [Choose the matching desktop guide](release-candidate.md) and open the app from Applications. These commands are for a separate Git installation. Running them in the same account can conflict with the installed classroom.
+
 Use the [copyable prompt](../README.md#optional-setup-with-an-ai-assistant) in an assistant you trust on the Linux computer that will run the classroom. If the assistant cannot run commands, it can guide you one step at a time. [Set up without AI](first-run.md#choose-a-classroom-path) at any time. The classroom works without an AI account.
 
 Use a [trusted Git checkout](ubuntu-setup.md#get-the-project-folder) for these commands. Keep [the instructions for that revision](release-candidate.md) with it. For a [portable kit](portable-kit.md), verify it first and use the local wizard. That wizard loads the bundled software before starting Blank.

@@ -2,7 +2,9 @@
 
 *Flask and Lamp · Development preview* · [All guides](README.md) · [Share an idea for improving Flask and Lamp](feedback.md)
 
-Showing the software? [Try the five-minute demo](../educator-demo.md). Publishing your own materials? [Choose what works on paper, on screen or both](../provider-design.md).
+Showing the software? [Try the five-minute browser demo](../educator-demo.md). For a live quiz, use the [Ubuntu app’s fictional example](administrator.md#try-the-ubuntu-desktop-app). Show only the relevant tab. Pause sharing before displaying credentials or entering passwords. Sample scores persist after restarting.
+
+Publishing your own materials? [Choose what works on paper, on screen or both](../provider-design.md).
 
 Practise a tutor or co-op handover with fictional work. Use a paper copy. The parent keeps the family records and logins.
 

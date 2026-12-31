@@ -1,5 +1,7 @@
 # Back up or move a classroom
 
+**Installed from a desktop package?** Use the [RC9.1.1 recovery guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-recovery.md) or [RC9.2 test build recovery guide](desktop-recovery.md). The terminal steps below cover separately managed installations. Everyone should [check separate files](#check-separate-files).
+
 **Choose the task that matches your records.** Use fictional data for this preview. Follow the recovery guide from the version that made the backups. Earlier guides include [RC5](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc5/docs/recovery.md), [RC4](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc4/docs/recovery.md), [RC3](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/recovery.md) and [RC2](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/recovery.md). Commands can differ.
 
 - **I use paper or offline tools.** [Find the parent rows](#where-are-our-records). Save a private copy. [Check separate files](#check-separate-files) and reopen them on another device. No server commands are needed.

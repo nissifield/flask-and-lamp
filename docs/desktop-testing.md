@@ -14,6 +14,11 @@ Test the packaged build on a clean Ubuntu desktop. Follow the [installation guid
 
 ### Packaged desktop rehearsal
 
-Use `tests/desktop_guest.py` only inside a disposable virtual machine. Install the actual Ubuntu package and provide the test tools separately. Run the script under Xvfb with `--disposable-guest --revision` followed by the full Git revision. The harness requires the disposable guest marker in `/run`. It drives **Install and open**, checks a blank classroom, opens the fictional example, saves a planner goal and checks the learner and coach result. Reboot without the installer or a network adapter and repeat with `--reboot`. This checks the installed software. Record App Center and human trials separately.
+Use `tests/desktop_guest.py` only in a disposable VM. Install the actual Ubuntu package and supply the test tools separately. Use a regular account with an empty Podman store and Python assertions enabled.
+
+1. Confirm the marker file `/run/lamp-disposable-guest` exists in the VM. Run the script under Xvfb with `--disposable-guest --revision` followed by the full Git revision.
+2. The script drives **Install and open**, checks a blank classroom, opens the fictional example, saves a planner goal and checks the learner and coach result.
+3. Keep the installed app. Detach the installer media and all network adapters, then reboot. The VM must see only the loopback interface.
+4. Recreate the marker in the VM. Repeat the command in the same account with `--reboot` added. Record App Center and human trials separately.
 
 When testing recovery, check that both classroom services remain stopped and neither classroom address is listening until the parent chooses **Reopen classroom**. Repeat with an interruption, a failed account check and a failed save. Keep the original records and confirm they still verify.

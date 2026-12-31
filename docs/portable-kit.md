@@ -1,5 +1,7 @@
 # Bring the classroom home on a USB drive
 
+**Check the file type first.** This guide covers the portable classroom ZIP. For an Ubuntu `.deb`, including the private RC9.2 offline test package, follow the [desktop guide](desktop-install.md).
+
 This developer preview prepares a **new blank classroom** on a Linux computer that
 already has the required tools. It does not move family records, install Linux,
 download learning channels or set up optional services. Keep the original ZIP
@@ -16,7 +18,7 @@ Already have a kit? [Check the copy](#helper--check-the-copy-before-anyone-opens
   Confirm the free space in both the installation folder and Podman's storage.
 - This is a private rehearsal. Do not publish or redistribute the bundle until
   the [rights review](permissions.md) covers the final ZIP, container layers,
-  credits and corresponding source. No signed installer is available.
+  credits and corresponding source. This ZIP has no installer signature.
 
 ## Helper — make the kit
 

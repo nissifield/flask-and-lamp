@@ -1,5 +1,7 @@
 # Prepare an Ubuntu computer for the first classroom
 
+**Installing a desktop package (`.deb`)?** Follow the [published RC9.1.1 instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) or the [RC9.2 test guide](desktop-install.md). Skip the commands below. They prepare a separate Git checkout or portable ZIP.
+
 Use this checklist once, **before creating a classroom**. If a classroom may already exist, go to [Return or recover](first-run.md#return-or-recover). Ask a trusted helper to prepare the computer if you are unfamiliar with installing software. You can [try the paper demo](first-run.md#try-the-offline-demo) while they work.
 
 ## Get the project folder
@@ -7,10 +9,9 @@ Use this checklist once, **before creating a classroom**. If a classroom may alr
 Choose one path and keep its instructions with that version.
 
 - **Paper or offline example.** Open the [materials](../materials/README.md) or extract a source ZIP. Activity kits omit the installer. An ordinary source ZIP lacks the revision information needed for guided recovery.
-- **Earlier releases.** Use the checklist for your exact tag, such as [RC5](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc5/docs/ubuntu-setup.md), [RC4](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc4/docs/ubuntu-setup.md) or [RC3](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/ubuntu-setup.md). RC3 predates the guided certificate download.
-- **Earlier Family Preview RC2.** Use the [RC2 setup checklist](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/ubuntu-setup.md). Its terminal menu predates this branch’s browser wizard.
-- **Family Preview RC8.** Follow the steps below with a [verified RC8 Git checkout](release-candidate.md#review-an-exact-revision). Keep its exact revision for recovery. You can download the public repository without a GitHub account.
-- **Private USB trial.** Prepare the tools below, then [check the portable kit](portable-kit.md#helper--check-the-copy-before-anyone-opens-it). Skip the Git download. Only a new blank classroom is offered.
+- **Current source trial.** Follow the steps below in a new account with a trusted, reviewed Git revision. Keep the exact checkout for recovery. You can download the public repository without a GitHub account.
+- **Earlier releases.** [Match the version to its guide](release-candidate.md). Use the checklist inside that version. Earlier versions can have different menus and certificate steps.
+- **Private portable ZIP trial.** Prepare the tools below, then [check the portable kit](portable-kit.md#helper--check-the-copy-before-anyone-opens-it). Skip the Git download. Only a new blank classroom is offered.
 
 ## Choose a trial computer
 
@@ -38,7 +39,7 @@ pipx install podman-compose==1.6.0
 pipx ensurepath
 ```
 
-Close Terminal and open a new one. **Using a USB kit?** [Verify the ZIP and extracted folder](portable-kit.md#helper--check-the-copy-before-anyone-opens-it) and skip the Git download. For a verified kit or a trusted checkout, go to [Check the tools](#check-the-tools).
+Close Terminal and open a new one. **Using a portable ZIP?** [Verify the ZIP and extracted folder](portable-kit.md#helper--check-the-copy-before-anyone-opens-it) and skip the Git download. For a verified kit or a trusted checkout, go to [Check the tools](#check-the-tools).
 
 For a new Git checkout of this preview, ask the helper for the **full 40-character revision** they reviewed. Stop if it is unavailable. In a new location, run the first line and paste the revision when prompted. Then run the Git commands. Keep existing installations untouched.
 

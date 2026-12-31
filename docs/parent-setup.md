@@ -1,6 +1,8 @@
 # Open your first classroom
 
-**New classroom?** Use fictional records. The examples demonstrate the software. Ask a helper to [prepare one Linux computer](ubuntu-setup.md). The browser wizard is a development preview. If you downloaded [Family Preview RC2](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc2/docs/first-run.md), use its terminal menu.
+**Using the installed Ubuntu app?** Follow the [desktop guide for your version](release-candidate.md). The app opens its own Firefox window. Skip the script and manual certificate steps on this page.
+
+**Using a source folder or verified portable ZIP?** This guide covers the browser wizard. Ask a helper to [prepare one Linux computer](ubuntu-setup.md). Use fictional records. The examples demonstrate the software.
 
 **Used this before?** [Reopen your classroom](#come-back-tomorrow) or [recover your records](recovery.md). Keep the original folder, Linux account and certificate. Never start a new classroom to repair an old one.
 
@@ -18,7 +20,7 @@
 
 ## Come back tomorrow
 
-Sign in to the same Linux account. Open **Applications** and search for
+For the [Ubuntu desktop app](guides/administrator.md#return-to-the-classroom), use its original launcher. For the browser wizard, sign in to the same Linux account. Open **Applications** and search for
 **Flask and Lamp Classroom**. The shortcut checks the running classroom and
 its saved certificate. It cannot create a new classroom or restart a stopped
 one. Leave the original folder in place. Keep this Linux account signed in
@@ -51,7 +53,7 @@ to locate the entry. Keep your classroom, certificates and project folder.
 
 ## Setup warnings
 
-**Temporary trial only** means setup could not identify this version for guided backup and recovery. A source ZIP still works for a temporary demonstration with fictional data. For a lasting classroom, start with a [trusted Git checkout](ubuntu-setup.md) or a [verified portable kit](portable-kit.md). Ask a helper to install GnuPG if it is missing. Setup does not make a backup.
+**Temporary trial only** means setup could not identify this version for guided backup and recovery. A source ZIP still works for a temporary demonstration with fictional data. To test guided recovery, start with a [trusted Git checkout](ubuntu-setup.md) or a [verified portable kit](portable-kit.md). Ask a helper to install GnuPG if it is missing. Setup does not make a backup.
 
 **The public certificate could not be matched** means you should keep the original files and browser trust settings. Ask the owner to [check the certificate](classroom-https.md#recovery). Never replace an existing certificate to silence a warning.
 

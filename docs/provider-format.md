@@ -98,8 +98,8 @@ Prepare a new template for the corrected file before marking that edition. Do no
 
 ## Review a family import
 
-1. Choose a file in **Provider library** and select **Preview pack**. Check the publisher, rights, each lesson and any changes. Select only the units you need. **Clear** cancels before saving.
-2. Tick the confirmation and choose **Save pack locally**. Replacing a unit updates the edition label on all its worksheets. Saved work, marks and weekly references stay as recorded.
+1. In the [private planner](parent-planner.md#open-a-private-session), choose a downloaded JSON file in **Provider library** and select **Preview pack**. Check the publisher, rights, each lesson and any changes. Select only the units you need. **Clear** cancels before saving.
+2. Tick the confirmation and choose **Save pack locally**. New worksheets from a replaced unit show its new edition. Existing downloads and printouts stay unchanged. Saved work, marks and weekly references stay as recorded.
 3. Use **Undo last library change** in the same session to reverse the latest library change. Keep the original files and matching guides for earlier reprints.
 
 ### If the import stops

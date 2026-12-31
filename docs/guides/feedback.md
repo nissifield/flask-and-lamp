@@ -16,7 +16,7 @@ What made a lesson easier or harder? One example from home, a group or the demo 
 
 Children, ask a trusted adult to post for you. No account? A parent or educator can post with your permission.
 
-Sign in to GitHub and choose a form.
+Include the version you tried, the type of computer and whether you needed help. For the [published Ubuntu installer trial](https://github.com/nissifield/flask-and-lamp/issues/257), add your example to the existing discussion. For a different topic, sign in to GitHub and choose a form.
 
 - [Suggest an improvement](https://github.com/nissifield/flask-and-lamp/issues/new?template=suggestion.yml) by describing the task and what would make it easier.
 - [Report a bug](https://github.com/nissifield/flask-and-lamp/issues/new?template=bug.yml) if something broke. Tell us where, what you tried, what you expected and what happened.

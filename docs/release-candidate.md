@@ -4,8 +4,9 @@ Use fictional records and a separate Linux account or test computer. A new folde
 
 | Which files do I have? | Where to start |
 | --- | --- |
-| **RC9.2 development build** | [Try the Ubuntu desktop build and check an earlier backup](desktop-install.md). Keep the original installation and both backup folders. |
+| **RC9.2 development build · private review** | [Try the Ubuntu desktop build and check an earlier backup](desktop-install.md). [Verify both backup folders](desktop-recovery.md) and keep the original installation. Recovery leaves the classroom stopped until you choose **Reopen classroom**. |
 | **[RC9.1.1 desktop preview](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.1.1)** | [Install on Ubuntu Desktop](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) for the fictional lesson and a separate blank classroom. Start online. Use only test records. The developer ZIP does not include a desktop installer. |
+| **[RC9.1 desktop preview](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.1)** | Keep the [original installer and guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1/docs/desktop-install.md) with any RC9.1 backups. For a new trial use RC9.1.1. |
 | **[RC9 source preview](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9)** | The [presenter guide](live-demo.md) describes the earlier private rehearsal. For the downloadable installer choose RC9.1.1. |
 | **RC8 source preview** | Use a separate test account. [Check restored records](recovery-check.html) and [review the handover](pilot-review.md). See [RC8 release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc8) and [remaining checks](https://github.com/nissifield/flask-and-lamp/issues/244). |
 | **[Family Preview RC7](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc7)** | [Check all editable copies](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc7/docs/recovery-check.md) and [compare versions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc7/docs/upgrade.md). See [RC7 checks and limits](https://github.com/nissifield/flask-and-lamp/issues/240). Use fictional records only. |
@@ -25,6 +26,8 @@ The [planner](parent-planner.md#open-a-private-session) can run from an extracte
 
 ## What to compare
 
+For the Ubuntu desktop app, use the installer and recovery guides above. The table below covers a manual setup from source.
+
 | Family task | What this candidate brings together | What still needs attention |
 | --- | --- | --- |
 | Start a lesson | [First run](first-run.md), offline starter, Ubuntu prerequisites and local HTTPS | Manual Firefox trust and a second household device. Verify on a clean desktop after reboot. |
@@ -34,6 +37,17 @@ The [planner](parent-planner.md#open-a-private-session) can run from an extracte
 | Share material | [Approved terms](permissions.md), printable credits, original source and both offline kits | Verify individual fonts, images, book editions, external packages, attribution, source delivery and exact distribution rights under [#116](https://github.com/nissifield/flask-and-lamp/issues/116). |
 
 ## Review an exact revision
+
+For **RC9.1.1**, [check the installer](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md#check-your-download) before opening it. If you need the source for a manual setup, use a separate test account and run the following in a new location.
+
+```sh
+git clone --single-branch --branch family-preview-rc9.1.1 https://github.com/nissifield/flask-and-lamp.git lamp-rc911
+git -C lamp-rc911 rev-parse HEAD
+```
+
+Compare the result with [the published source](https://github.com/nissifield/flask-and-lamp/tree/052fa1d411307a9ed02bfcecdd3d542bedc7ee77). Stop if it differs. For **RC9.2** record the full revision supplied with the private test package. The development branch can move after a build.
+
+### Earlier source checks
 
 For **RC8**, extract the [source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc8.zip) for offline practice. For a new classroom rehearsal, [prepare Ubuntu](ubuntu-setup.md#get-the-project-folder) and use a separate test account. Run `git clone --single-branch --branch family-preview-rc8 https://github.com/nissifield/flask-and-lamp.git lamp-rc8`. Compare `git -C lamp-rc8 rev-parse HEAD` with the full commit in the [RC8 release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc8). Stop if they differ. Keep this checkout for guided recovery.
 

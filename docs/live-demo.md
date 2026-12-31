@@ -1,15 +1,15 @@
 # Live classroom for an educator or church meeting
 
-RC9 development build · Private adult rehearsal · Use invented work only.
-
-This opens a real local Kolibri classroom. It keeps its own records on this computer. The three demonstration lessons and six-question quiz come from the existing local resources. There is no online book download. The sample material illustrates the tools and is not a complete curriculum.
+**For adults using invented work only.** Show a lesson, a learner’s quiz attempt and the result a coach sees. This runs a real Kolibri classroom on your computer. The sample lessons demonstrate the tools. For a short meeting without an installation, use the [offline paper bridge demonstration](educator-demo.md).
 
 ## Before sharing your screen
 
-1. For the separate **blank family classroom**, use **Start Flask and Lamp.sh** and choose the blank option. For this **fictional presentation**, in the verified, extracted kit choose **Open Live Classroom.sh** and **Run as a program**, or use the installed **Flask and Lamp RC9 Live** shortcut. Keep this folder in place.
-2. Select **Open live classroom**. Wait for Firefox. The app checks the package and opens a temporary browser profile for this classroom. Never continue through a certificate warning. After the first successful launch, **Add to applications** creates a personal shortcut. Skip this if you already have one.
-3. Keep the sign-in window private. Choose **learner**, **parent** or **admin** and show the password briefly. Escape hides it. Share the browser window only. Sign out between roles. Do not share the login panel, private planner links or desktop.
-4. Try the whole flow before the meeting. A submitted quiz stays submitted. To preserve a fresh attempt for a meeting, rehearse the lesson and stop before submitting or use a separate fictional learner. Keep other people's information out of the example.
+- **Ubuntu desktop app.** Open Flask and Lamp from Applications. [Check your version](release-candidate.md) if the buttons differ. Choose **Try a fictional example** or **Reopen fictional example**. The blank family classroom has separate records and no sample accounts.
+- **Private RC9 presentation kit.** This requires the [prepared kit](portable-kit.md) with both classroom images. The GitHub source ZIP alone cannot run it. In the verified, extracted kit, choose **Open Live Classroom.sh → Run as a program** or the **Flask and Lamp RC9 Live** shortcut. Choose **Open live classroom**. After the first launch, **Add to applications** creates the shortcut. Keep the folder in place.
+
+Wait for the separate Firefox window. Stop on any certificate warning. Keep the launcher private. Pause sharing before choosing **learner** or **parent** and **Show for 30 seconds**. Press **Escape** in the launcher to hide the password. Share only the relevant browser tab or window. Keep private planner links out of view.
+
+Rehearse before the meeting. A submitted quiz stays submitted. To keep the first attempt available, stop before submitting it during rehearsal.
 
 ## Ten minutes with the group
 
@@ -17,15 +17,21 @@ This opens a real local Kolibri classroom. It keeps its own records on this comp
 | --- | --- | --- |
 | 0–2 | Open the lesson editor tab. Try the paper bridge and preview the learner printout. Compare the levels and adult guide in the mixed-age tab. | What would a volunteer need to teach this? |
 | 2–3 | Use the co-op tab to plan a gathering. Discuss shared equipment and permissions. | What can the church lend to a family without internet? |
-| 3–5 | Open the planner tab. Choose Alex, record work and check the saved record. The evidence organiser is a separate tab. Bring a file across manually and check the learner before selecting any evidence. | Which details should stay with the family? |
+| 3–5 | Open the planner tab. Choose Alex, record work and check the saved record. The evidence organiser is a separate tab. Use the [planner transfer](parent-planner.md#transfer-to-offline-evidence) and check the learner before selecting any evidence. | Which details should stay with the family? |
 | 5–8 | In the classroom tab choose **Open classroom**. Sign in as **learner**. Open **The Good Samaritan**, finish the activity, return to the class and submit **Who is my neighbor?**. Sign out. | Which answer would you revisit? |
 | 8–10 | Sign in as **parent**. Find the quiz in the Family class and show Sample Learner’s result. Sign out. | Would one teacher or ministry leader like to try this with us for 20 minutes? |
 
-Keep the digital quiz and paper activity distinct. Classroom results do not automatically populate the planner. The planner uses separate example profiles and cannot change a router. Online collaboration and real network controls are outside this demonstration.
+Sample Learner is a classroom account. Alex and Sam are separate planner examples. Do not copy that quiz score to either profile. The planner cannot change a router in this demonstration. Online collaboration and real network controls are outside its scope.
 
 ## Finish and return
 
-Save work, sign out of both tools and close all demo Firefox windows. Choose **Stop classroom** in the launcher. Reopening keeps classroom progress and the plan. Downloaded files stay on the computer. Unsaved browser work disappears when you close the temporary profile. If the planner locks, reopen the presentation.
+Save work, sign out of the planner and classroom, then close all example Firefox windows. In the Ubuntu app choose **Stop example**. In the original RC9 presentation kit choose **Stop classroom**.
+
+Stopping preserves classroom progress and the saved plan. Closing the temporary browser discards unsaved work. Check Downloads separately. The desktop family backup excludes the example. If the planner locks, close the example windows and reopen the example from the launcher.
+
+For setup or recovery in the installed app, follow the [matching desktop guide](release-candidate.md). The instructions below apply only to the original presentation kit.
+
+## Original RC9 presentation kit
 
 If setup stops, keep the files. Reopen the original kit under the same account. Do not reinstall over an unfamiliar classroom. If the first lesson import stopped, choose **Open live classroom** again. The app keeps the unfinished import separately and retries. This may use extra disk space. If the lessons already finished, the app continues setup. If only one service is running, choose **Stop classroom**, then open it again. A changed certificate, missing saved service or conflicting records need a technical review. Do not remove volumes or accept a new certificate as a shortcut.
 

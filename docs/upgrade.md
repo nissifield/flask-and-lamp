@@ -1,5 +1,7 @@
 # Upgrade a planner that already has learner work
 
+**Ubuntu desktop installer** · Start with [the app’s update and recovery checks](desktop-recovery.md#before-an-update) for RC9.2 or [your published version’s guide](release-candidate.md). The comparisons below are for Git checkouts and portable kits.
+
 **Start with a copy.** Keep the current installation running while a helper compares [two Git checkouts](#compare-two-releases-without-stopping-the-classroom) or [two portable kits](#compare-two-portable-kits). These commands inspect the software. They do not install it or roll it back.
 
 1. [Check what an older planner can reopen](#know-the-one-way-step) before saving an Office record, new year, publisher collection, evidence transfer or paperwork preference.

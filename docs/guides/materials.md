@@ -17,7 +17,7 @@ Use the sample lessons, PDFs and assessments for demonstration only. Check the f
 
 On the running classroom’s home page, choose **Print starter review**. Choose **Questions only** if the learner already has the readings. Select **Larger type** if helpful. Choose **Print or save PDF**, match A4 or US Letter in the print settings and check the last question.
 
-For a matching answer guide, an adult can run this command from the project folder on a private computer.
+For a matching answer guide, an adult with the corresponding source files can run this command from the extracted project folder on a private computer.
 
 ```sh
 python3 classroom/assessment.py

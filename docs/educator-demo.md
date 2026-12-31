@@ -1,12 +1,12 @@
 # Show one lesson to an educator
 
-**RC8 adult testing.** Use invented details. You can try the lesson, print a copy and review the family example without a classroom or account. If an entry needs changing, the editor opens at that field. The learning goal and instructions each save as one paragraph. Put each material and question on its own line.
+**For adults using invented details.** Try a paper lesson, print a copy and prepare a family review. This exercise works offline. Following official links needs internet.
 
-When finished, save any files you need, choose **End session** and check Downloads on shared computers. [Give feedback](guides/feedback.md) with the version, the step you tried and what happened. Leave out names, screenshots and work samples.
+- **Without installing anything**, extract the whole [source folder](release-candidate.md#start-with-a-lesson). Open [the lesson editor](educator-demo.html) in a desktop browser. No account is needed.
+- **In the Ubuntu app**, choose **Try a fictional example** or **Reopen fictional example**. Switch to the lesson editor tab. For the quiz and coach report, follow the [live classroom walkthrough](live-demo.md).
+- **For the standalone RC3 download**, use the [archived walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/educator-demo.md).
 
-Use the walkthrough from the same [source folder](release-candidate.md#start-with-a-lesson) as the demonstration. For the earlier standalone RC3 download, use the [archived walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc3/docs/educator-demo.md).
-
-[Open the offline demonstration](educator-demo.html) in a desktop browser. In a ZIP, extract the whole folder first. Use invented records and keep the browser window private. No installation, classroom account or internet connection is needed for the demonstration. Following an official link needs internet.
+The editor saves the goal and instructions as one paragraph each. Put each material and question on its own line. If an entry needs changing, the editor opens at that field.
 
 ## A five-minute meeting
 
@@ -50,5 +50,7 @@ See [DepEd Order 001, s. 2022, including Annexes 1–4](https://www.deped.gov.ph
 4. Close the test tab. Choose **Clear family draft** before starting another learner. Keep original work samples and the public lesson separately. Printed pages, PDFs, text and lesson files are unencrypted.
 
 **Handing the device to someone else?** Choose **End session** and confirm. Look for **Session ended. Only the example lesson remains.** This clears lesson edits, family answers, file choices and print selections in this tab. Close other tabs separately. Check Downloads, collect printouts and clear any shared clipboard. Ending the session cannot recall a file you have shared.
+
+[Give feedback](guides/feedback.md) with the version, the step you tried and what happened. Leave out names, screenshots and work samples.
 
 The preview prepares supporting drafts. It cannot confirm registration, replace official forms, assess coverage, submit to a school or guarantee approval. A single activity demonstrates the workflow. Use the school’s or authority’s latest instructions. The single-lesson reader accepts the format written by this editor. Use the full provider tools for collections and larger packs.

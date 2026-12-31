@@ -1,10 +1,10 @@
 # What still needs review
 
-Use the [open issues](https://github.com/nissifield/flask-and-lamp/issues?q=is%3Aissue+is%3Aopen) for current decisions. Track [RC5 Office testing](https://github.com/nissifield/flask-and-lamp/issues/225) and [RC6 setup work](https://github.com/nissifield/flask-and-lamp/issues/226) separately. [Choose the right source version](release-candidate.md) for each check.
+Use the [open issues](https://github.com/nissifield/flask-and-lamp/issues?q=is%3Aissue+is%3Aopen) for current decisions. For the desktop app, see the [RC9.2 milestone](https://github.com/nissifield/flask-and-lamp/milestone/2), [desktop checks](desktop-testing.md) and [published installer feedback](https://github.com/nissifield/flask-and-lamp/issues/257). Earlier results for [RC5 Office testing](https://github.com/nissifield/flask-and-lamp/issues/225) and [RC6 setup work](https://github.com/nissifield/flask-and-lamp/issues/226) apply to their own builds. [Choose the right source version](release-candidate.md) for each check.
 
 [The RC4 review](rc4-review.md) and [release decision](https://github.com/nissifield/flask-and-lamp/issues/213) apply only to that revision. Keep independent findings under [#67](https://github.com/nissifield/flask-and-lamp/issues/67).
 
-## What to try in the combined build
+## What to try in the manual setup
 
 Use this checkout and invented learners. The [older standalone demos](demo/README.md) show earlier builds.
 

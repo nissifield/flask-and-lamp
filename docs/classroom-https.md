@@ -1,5 +1,7 @@
 # Encrypted classroom on the home LAN
 
+**Ubuntu desktop installer** · The [desktop app](desktop-install.md) opens its own temporary Firefox profile on this computer. Leave its certificate and network settings alone. The commands here are for a separate Compose installation.
+
 **On one computer?** [Verify the classroom in a separate browser profile](first-run.md#trust-this-classroom). Leave network settings alone.
 
 **Adding a device?** [Choose the connection](#choose-the-right-setup), [check the public certificate](#check-the-public-certificate) and [open a lesson on the second device](#open-the-classroom). For a warning or unexpected change, [stop and check recovery](#recovery). [Tailscale](#optional-private-tailscale-access) is optional.
@@ -98,6 +100,8 @@ python3 tests/pilot.py --https-browser 127.0.0.29 --ca "$ca" --accounts "$dispos
 ```
 
 ## Optional private Tailscale access
+
+**This shares the existing classroom and its records.** Use a separate installation with fictional accounts for a demonstration.
 
 First verify the existing LAN classroom with HTTPS, complete Kolibri setup and save its public CA as above. Keep the LAN Compose files and address unchanged. A separate Caddy process uses the same Kolibri service, lessons and CA. Each process can present its own address certificate to numeric clients that omit the TLS server name. Both routes still require the usual classroom sign-in for private lessons. Sign in separately on each address.
 

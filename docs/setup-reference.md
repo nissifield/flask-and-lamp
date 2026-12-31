@@ -1,5 +1,7 @@
 # Detailed setup and reference
 
+**Installed from an Ubuntu `.deb`?** [Choose your desktop guide](release-candidate.md). The commands below are for a separate source installation. Keep the app and its saved classroom in their original desktop account.
+
 [Prepare Linux](ubuntu-setup.md) · [Start on one computer](#start-on-one-computer) · [Reopen or recover](first-run.md#return-or-recover) · [Add another device](#other-devices-and-families) · [Back up or update](#data-and-maintenance)
 
 ## Flask and Lamp
@@ -10,7 +12,7 @@ Use fictional accounts. This guide matches the files in this checkout. If you ha
 
 The optional Demo uses [Kolibri](https://learningequality.org/kolibri/about-kolibri/) for digital lessons, quizzes and reports. Sample lessons, activities and PDFs demonstrate the software. To use your own resources, [start with an empty classroom](#set-up-a-blank-classroom-manually-instead) or [plan a week](own-materials.md). Downloaded lessons work without internet while the classroom is running. Another device also needs a connection to the classroom computer.
 
-[Watch the family demo](demo/flask-and-lamp.mp4) · [Transcript and captions](demo/README.md) · [Preview the learner dashboard](../portal/preview/learner.png) · [Preview the parent report](../portal/preview/report.png)
+[Watch the earlier family demo](demo/flask-and-lamp.mp4) · [Transcript and captions](demo/README.md) · [Preview the learner dashboard](../portal/preview/learner.png) · [Preview the parent report](../portal/preview/report.png)
 
 ## Start on one computer
 

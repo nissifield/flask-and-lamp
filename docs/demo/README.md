@@ -1,6 +1,6 @@
 # Try Flask and Lamp
 
-**This checkout** · Open `docs/educator-demo.html` from the extracted source folder. Follow the [five-minute walkthrough](../educator-demo.md) with invented records. The [offline Office walkthrough](../office-start.html) needs the desktop planner.
+**This checkout** · Open `docs/educator-demo.html` from the extracted source folder. Follow the [five-minute walkthrough](../educator-demo.md) with invented records. The [offline Office guide](../office-start.html) opens on its own. Use the planner to record and compare attempts. To demonstrate the installed classroom, use the [presenter guide](../live-demo.md).
 
 ## Archive · standalone RC3 demos
 

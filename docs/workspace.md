@@ -2,9 +2,9 @@
 
 ## Try Office files offline
 
-Start with [the short family guide](office-start.html) in your extracted folder. Use invented records and keep the private planner running. You need no shared workspace, internet connection or subscription. Live editing is a separate trial for adults. Chat, video and learner access remain unavailable. No minimum or recommended hardware for the complete suite has been established.
+In the Ubuntu app choose **Try a fictional example** or **Reopen fictional example**, then switch to the planner tab. If you have the extracted source folder, start with [the short family guide](office-start.html). Use invented records and keep the private planner running. You need no shared workspace, internet connection or subscription. Live editing is a separate trial for adults. Chat, video and learner access remain unavailable. No minimum or recommended hardware for the complete suite has been established.
 
-1. Use a separate test account. Back up existing plans first. RC4 and earlier cannot open plans with Office records. Open the [private planner](parent-planner.md) in a desktop browser. Choose one fictional learner and a milestone.
+1. Use a separate test account. Back up existing plans first. RC4 and earlier cannot open plans with Office records. In the [private planner](parent-planner.md#open-a-private-session), choose one fictional learner and a milestone. In the example, Alex already has a paper bridge milestone.
 2. Go to **Record work → Work with a document, spreadsheet or presentation**. Choose a blank file or use a copy of an existing DOCX, XLSX or PPTX. Use your usual editor. Save a new copy for each attempt. Print from the editor for a paper lesson.
 3. Choose the saved copy in the planner. The browser calculates a fingerprint on this device. Check the work date, the task reference and the status. Choose **Assigned** for planned work. Review what the learner actually did before recording an attempt or mark. Select **Save record**.
 4. Choose **Edit record** and select a copy to compare it. Even resaving the same words can change the file. A match identifies identical bytes only. Use **Record submission** or **Record another attempt** for revisions.
@@ -35,7 +35,7 @@ The trial starts with a blank file and has no automatic transfer to the planner.
 
 ## Decision for [#157](https://github.com/nissifield/flask-and-lamp/issues/157)
 
-Trial one separately managed workspace, starting with Nextcloud Files and Talk plus **one** editor. Open the selected file or room in a separate browser tab. A separate sign-in adds a step but lets families keep teaching during upgrades. Embedding the suite and sharing sign-in would couple classroom availability, browser cookies and identity recovery to another application. Defer both. A link to a manually administered server would leave parents to manage accounts, updates and recovery themselves. Reject that as a turnkey installation.
+**Proposed design.** Test a separately managed workspace with Nextcloud Files and Talk plus **one** editor. The current trial covers file editing only. Open the selected file or room in a separate browser tab. A separate sign-in adds a step but lets families keep teaching during upgrades. Embedding the suite and sharing sign-in would couple classroom availability, browser cookies and identity recovery to another application. Defer both. A link to a manually administered server would leave parents to manage accounts, updates and recovery themselves. Reject that as a turnkey installation.
 
 ```text
 Browser ── classroom HTTPS ── portal ── Kolibri ── classroom volume

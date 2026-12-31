@@ -9,8 +9,8 @@ Use a fictional learner first. Keep the parent app on an adult’s device. Scree
 ## What a child sees
 
 - **Today’s learning** opens a private checklist from a local file. You can use it without pairing or internet.
-- **Internet is on** shows time until the next approved pause. **No time limit set** means there is no upcoming scheduled pause. A parent can still pause access manually. The daily budget appears separately.
-- **Internet paused** shows the expected return time. The server applies changes on the router, so the transition may take another timer cycle. If the current state cannot be verified, the app reports it as unavailable.
+- **Internet is on** shows the time until the next scheduled pause. With no upcoming pause, look for **No scheduled pause** if there is a daily budget, or **No time limit set** otherwise. A parent can still pause access manually.
+- **Internet paused** shows the expected return time or **No end time set**. The server applies changes on the router, so the transition may take another timer cycle. If the current state cannot be verified, the app reports it as unavailable.
 - **Open classroom** opens the local Kolibri sign-in screen. Use a learner account. The classroom stays reachable during a home internet pause. Sign out in Kolibri before closing. Closing clears the app’s classroom cookies. This does not install a certificate in Android’s global trust store.
 - **Today’s screen time** shows minutes left when a daily budget is set. Website settings, categories, domains and counts stay in the parent planner. The router continues filtering during approved extensions.
 

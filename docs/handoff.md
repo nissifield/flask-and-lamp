@@ -4,7 +4,11 @@ For family instructions, [choose a guide](README.md). Use fictional records and 
 
 ## Review this development copy
 
-Check [new setup and returning classrooms](parent-setup.md) and [the offline Office guide](office-start.html) in the RC8 source preview. Keep existing plans and personal files separate from the test account. For comparison, use the [published RC7 source and results](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc7). Keep test results tied to the exact revision.
+Keep [published RC9.1.1](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.1.1) and [RC9.2 development](desktop-install.md) results separate. Record the full commit, package version and installation method. For manual setup use [the source wizard](parent-setup.md). The [Office trial](office-start.html) is optional.
+
+**RC9.2 desktop review, 31 December 2026.** [a80d491](https://github.com/nissifield/flask-and-lamp/tree/a80d4910a50cce5d0c9c3bb2fc3607d5e68422d2) passed [four hosted jobs](https://github.com/nissifield/flask-and-lamp/actions/runs/52870263847). Disposable Ubuntu guests exercised launcher protection, earlier backup imports, interrupted restores and keyboard navigation at two scales. Restored services stayed stopped until **Reopen classroom**. Repeat [desktop checks](desktop-testing.md) on the package being reviewed.
+
+These checks used fictional data. A previous submitted score was absent from the earlier backup samples. Still check an actual saved result, independent setup, physical printing, screen readers and recovery on replacement hardware. Keep the offline USB experiment private.
 
 - Check [the latest review priorities](issue-review.md), [tested devices and limits](pilot-support.md), [the review checklist](pilot-review.md) and [the release guide](release-candidate.md).
 - Keep [privacy review](review.md), [permissions](permissions.md), [package evidence](package-evidence.md) and independent trials open. The [optional workspace](workspace-validation.md) remains disabled.
@@ -20,7 +24,7 @@ On 30 December 2026 we used [b708196](https://github.com/nissifield/flask-and-la
 
 This exercise used virtual storage. Test the [separate evidence files](recovery-check.md) and an independent recovery on physical equipment before relying on either. Repeat the test for each candidate. The [RC4 tracker](https://github.com/nissifield/flask-and-lamp/issues/213) records later runs.
 
-## Combined build under review
+## Earlier combined build review
 
 On 30 December 2026 we tested [b030c6f](https://github.com/nissifield/flask-and-lamp/tree/b030c6f353ca0051cef5ab580a686de441a60fd1) from [PR #206](https://github.com/nissifield/flask-and-lamp/pull/206). Record a fresh result for each later candidate. See the [host, phone and capacity results](pilot-support.md#where-the-evidence-applies).
 

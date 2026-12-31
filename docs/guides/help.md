@@ -10,7 +10,7 @@
 
 **The score is missing.** Only a submitted classroom quiz creates a quiz result. Sign out of the learner account. As the parent, check the class and learner under **Coach → Quizzes**. Leave missing results unscored.
 
-**The plan is missing.** Open the planner with the original Linux account. For an expired link, save work, stop the planner with Ctrl+C and [start a new session](../parent-planner.md#open-a-private-session). Stop if the expected profile is missing.
+**The plan is missing.** Use the original Linux account. In the Ubuntu app, check whether you saved it in the fictional example or in **Parent planner**. For an expired link from a terminal session, save work, stop the planner with Ctrl+C and [start a new session](../parent-planner.md#open-a-private-session). Stop if the expected profile is missing.
 
 **An activity is missing.** Check **Sheet for** and **Show**. Clear **Essentials only** to include optional work. To schedule a [saved lesson](materials.md#try-an-educators-lesson-pack), use **Plan this lesson**, then **Add to week**.
 
@@ -30,9 +30,11 @@
 
 ## I can’t connect
 
-**Certificate warning.** Stop before signing in. Check the address, clock and Firefox profile. Ask the administrator to [verify the certificate](administrator.md#check-the-certificate-before-signing-in). Never bypass the warning.
+**Installed Ubuntu app.** Use the original launcher and Linux account. **Retry setup** resumes an interrupted blank setup. **Check and repair** checks the original family services. If a certificate warning appears, a previous classroom disappears or a restore stops halfway, stop and keep all files. Follow [the desktop guide for your version](../release-candidate.md).
 
-**Classroom unavailable.** Use the original account and folder. Follow [the restart steps](administrator.md#return-to-the-classroom). For a 502 error, interrupted setup or missing storage, see [Return or recover](../first-run.md#return-or-recover).
+**Certificate warning in a source or USB setup.** Stop before signing in. Check the address, clock and Firefox profile. Ask the administrator to [verify the certificate](administrator.md#check-the-certificate-before-signing-in). Never bypass the warning.
+
+**Source or USB classroom unavailable.** Use the original account and folder. Follow [the restart steps](administrator.md#return-to-the-classroom). For a 502 error, interrupted setup or missing storage, see [Return or recover](../first-run.md#return-or-recover).
 
 **A second device won’t connect.** `localhost` means the device you’re using. Ask the administrator for the [verified home network address](../classroom-https.md#open-the-classroom).
 

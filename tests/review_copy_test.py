@@ -10,7 +10,7 @@ import warnings
 from zipfile import ZipFile, ZipInfo
 
 import review_copy as review
-from preview_links import PROJECT, RAW, check_page
+from preview_links import PROJECT, RAW, check_page, valid_tag
 
 
 class ReviewCopy(unittest.TestCase):
@@ -30,6 +30,20 @@ class ReviewCopy(unittest.TestCase):
                          (tag + "/kit", "family-preview-rc7/kit"), ("tag/" + tag, "tag/old")):
             with self.subTest(change=old), self.assertRaises(ValueError):
                 check(text.replace(old, new))
+
+    def test_patch_release_links(self):
+        for suffix in ("8", "9.1", "9.1.1"):
+            self.assertTrue(valid_tag("family-preview-rc" + suffix))
+        for suffix in ("", "0", "9.", "9..1", "9.1.1-dev", "9.1.1.1"):
+            self.assertFalse(valid_tag("family-preview-rc" + suffix))
+        tag = "family-preview-rc9.1.1"
+        text = (f"# Preview RC9.1.1\n[Download RC9.1.1 (ZIP)]({PROJECT}/archive/refs/tags/{tag}.zip)\n"
+                f"[Notes]({PROJECT}/releases/tag/{tag})\n"
+                f"[Ubuntu]({PROJECT}/releases/download/{tag}/flask-and-lamp-rc9.1.1-ubuntu24.04-amd64.deb)")
+        self.assertEqual(check_page("README.md", text, tag, set()), 3)
+        for part in ("/download/family-preview-rc9.1.1", "lamp-rc9.1.1"):
+            with self.subTest(part=part), self.assertRaises(ValueError):
+                check_page("README.md", text.replace(part, part[:-2]), tag, set())
 
     def test_committed_source(self):
         revision = review.git("rev-parse", "HEAD").decode().strip()
