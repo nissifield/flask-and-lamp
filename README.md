@@ -1,31 +1,6 @@
-# Flask and Lamp · Family Preview RC10.1
+# Flask and Lamp
 
 **Plan the week, teach together and keep a record of what each child learned.**
-
-**[Ubuntu Desktop 24.04 (.deb)](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc10.1/flask-and-lamp-rc10.1-ubuntu24.04-amd64.deb)** · **[Fedora Linux 45 (.rpm)](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc10.1/flask-and-lamp-rc10.1-fedora45-x86_64.rpm)** · **[RC10.1 activities and source (ZIP)](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc10.1.zip)**
-
-[Check the download and try a lesson](docs/README.md#check-the-download) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc10.1) · [Give feedback](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10.1/docs/guides/feedback.md)
-
-> [!IMPORTANT]
-> **For adults testing with fictional records only.** The lessons, activities, PDFs and assessments demonstrate the software. They do not form a curriculum. Keep the preview separate from real family records.
-
-**Try a lesson without installing anything.** Extract the whole RC10.1 ZIP and open `docs/start-here.html` in a browser. It works offline after download. GitHub’s **Code** button on `main` gives you an earlier version.
-
-**Try the classroom.** Use a fresh test account on an x86-64 PC with Firefox, permission to install software and internet through first setup. Plan for 4 GiB of memory and 20 GiB free. After setup, reopen the example offline. The [offline USB installer](https://github.com/nissifield/flask-and-lamp/issues/251) remains a private trial.
-
-**Moving from RC10?** Keep the original installation and both backup folders. [Try the backup](docs/README.md#try-an-earlier-desktop-backup) in a fresh account on a clean computer running the same operating system. Changes do not copy back.
-
-## The RC10.1 launcher
-
-Choosing a My Lamp day file or recovery folder no longer adds its location to the desktop’s recent files list. Existing entries remain. Blank Office files receive a numbered filename only after saving finishes.
-
-| Choose | Try it |
-| --- | --- |
-| **Learning tools** | Print a week, try a form or prepare a review for one learner. Save your evidence before closing the temporary Firefox window. |
-| **Office files** | Save a blank Word, Excel or PowerPoint file to edit in your own app. A separate [two-adult editing trial](#try-office-files) needs extra setup. |
-| **Phones and family controls** | Rehearse a website rule or pause and check a My Lamp day file. The rehearsal leaves your router and phones unchanged. |
-
-## About Flask and Lamp
 
 Flask and Lamp is a free, open-source homeschooling platform you can run at home. It brings weekly planning, printable activities, a digital classroom and learning records together on your own computer.
 
@@ -35,7 +10,10 @@ Use your own materials, plan a project with trusted families or prepare a progre
 
 **Planned** · Families may eventually share resources between independent communities or choose a hosted service. Neither feature has a release date.
 
-[Try a paper lesson](#try-it-offline) · [Try Office files](#try-office-files) · [Educator walkthrough](#the-paper-bridge-challenge) · [Find your guide](docs/README.md)
+[Download the preview](#flask-and-lamp--family-preview-rc101) · [Try a paper lesson](#try-it-offline) · [Try Office files](#try-office-files) · [Educator walkthrough](#the-paper-bridge-challenge) · [Find your guide](docs/README.md)
+
+> [!IMPORTANT]
+> **For adults testing with fictional records only.** The lessons, activities, PDFs and assessments demonstrate the software. They do not form a curriculum. Keep the preview separate from real family records.
 
 ![An earthen flask and an oil lamp resting on books](docs/images/flask-and-lamp-family-banner.png)
 
@@ -187,6 +165,28 @@ With a compatible setup, the [parent app](https://github.com/nissifield/flask-an
 Parents, educators and developers are welcome. Help us check a local form, test a printout, try a screen reader or improve a guide. To suggest support for another country, [open an issue](https://github.com/nissifield/flask-and-lamp/issues/new) with the country, the task a parent needs to complete and a public link to the official guidance. Leave out children’s information.
 
 [Contributing guide](CONTRIBUTING.md) · [Report a security or privacy concern privately](SECURITY.md)
+
+## Flask and Lamp · Family Preview RC10.1
+
+**[Ubuntu Desktop 24.04 (.deb)](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc10.1/flask-and-lamp-rc10.1-ubuntu24.04-amd64.deb)** · **[Fedora Linux 45 (.rpm)](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc10.1/flask-and-lamp-rc10.1-fedora45-x86_64.rpm)** · **[RC10.1 activities and source (ZIP)](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc10.1.zip)**
+
+[Check the download and try a lesson](docs/README.md#check-the-download) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc10.1) · [Give feedback](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10.1/docs/guides/feedback.md)
+
+**Try a lesson without installing anything.** Extract the whole RC10.1 ZIP and open `docs/start-here.html` in a browser. It works offline after download. GitHub’s **Code** button on `main` gives you an earlier version.
+
+**Try the classroom.** Use a fresh test account on an x86-64 PC with Firefox, permission to install software and internet through first setup. Plan for 4 GiB of memory and 20 GiB free. After setup, reopen the example offline. The [offline USB installer](https://github.com/nissifield/flask-and-lamp/issues/251) remains a private trial.
+
+**Moving from RC10?** Keep the original installation and both backup folders. [Try the backup](docs/README.md#try-an-earlier-desktop-backup) in a fresh account on a clean computer running the same operating system. Changes do not copy back.
+
+## The RC10.1 launcher
+
+Choosing a My Lamp day file or recovery folder no longer adds its location to the desktop’s recent files list. Existing entries remain. Blank Office files receive a numbered filename only after saving finishes.
+
+| Choose | Try it |
+| --- | --- |
+| **Learning tools** | Print a week, try a form or prepare a review for one learner. Save your evidence before closing the temporary Firefox window. |
+| **Office files** | Save a blank Word, Excel or PowerPoint file to edit in your own app. A separate [two-adult editing trial](#try-office-files) needs extra setup. |
+| **Phones and family controls** | Rehearse a website rule or pause and check a My Lamp day file. The rehearsal leaves your router and phones unchanged. |
 
 ## Licences
 
