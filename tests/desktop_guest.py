@@ -60,7 +60,48 @@ bootstrap.main()
         trial.wait(timeout=10)
 
 
-def test(revision, returning):
+def check_resources(family, returning):
+    """Exercise a supplied disposable bundle with separately provisioned approvals."""
+    import desktop_resources as ui
+    from desktop_resources import Gtk
+
+    plan = family.record_path().parent / "parent/plan.json"
+    previous = json.loads(plan.read_text())
+    if not returning:
+        assert not previous.get("providers")
+        w = ui.Window()
+
+        def click(button):
+            assert button.is_sensitive()
+            button.clicked()
+            end = time.monotonic() + 30
+            while w.busy:
+                assert time.monotonic() < end
+                while Gtk.events_pending():
+                    Gtk.main_iteration()
+                time.sleep(0.02)
+
+        w.mode.set_active(1)
+        w.source.path.set_text("/var/tmp/Resources")
+        click(w.check)
+        assert w.choices and not w.selected(), w.status.get_text()
+        click(w.choices[0][2])
+        assert not w.confirm.is_sensitive()
+        click(w.agree)
+        click(w.confirm)
+        assert "Saved" in w.status.get_text(), w.status.get_text()
+        before = plan.read_bytes()
+        click(w.check)
+        assert not w.choices and plan.read_bytes() == before
+        w.destroy()
+    data = json.loads(plan.read_text())
+    assert [unit["id"] for unit in data.pop("providers")] == ["paper-bridges"]
+    previous.pop("providers", None)
+    assert data == previous and not plan.stat().st_mode & 0o077
+    print("STEP verified optional resource in private family planner, reboot", returning)
+
+
+def test(revision, returning, resources=False):
     import bootstrap
     from playwright.sync_api import sync_playwright, expect
 
@@ -107,6 +148,8 @@ def test(revision, returning):
     assert family.start(existing=True) == "empty"
     family.stop()
     print("STEP blank setup, stop and immediate open")
+    if resources:
+        check_resources(family, returning)
     folder = desktop.EXAMPLE
     demo.start(folder=folder)
     ca = folder / "classroom.crt"
@@ -167,9 +210,11 @@ if __name__ == "__main__":
     cli.add_argument("--disposable-guest", action="store_true", required=True)
     cli.add_argument("--revision", required=True)
     cli.add_argument("--reboot", action="store_true")
+    cli.add_argument("--resources", action="store_true",
+                     help="Check the signed paper-bridges test bundle on both boots.")
     args = cli.parse_args()
     if (not __debug__ or not os.getuid() or not Path("/run/lamp-disposable-guest").is_file()
             or subprocess.run(["systemd-detect-virt", "--vm"], capture_output=True).returncode):
         raise SystemExit("Only run on a fresh disposable virtual machine.")
     sys.path.insert(0, str(APP))
-    test(args.revision, args.reboot)
+    test(args.revision, args.reboot, args.resources)

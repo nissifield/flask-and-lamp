@@ -4,6 +4,7 @@
 
 - **Fedora Linux 45** · Follow the [RPM installation guide](fedora-install.md) for this separate x86-64 preview.
 - **Published Ubuntu installer** · Follow the [RC10.1 installation guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10.1/docs/desktop-install.md) on a fresh test computer.
+- **Development trial** · [Install offline from USB](offline-desktop-kit.md) or [prepare optional free resources](free-resources.md). These steps require the separate test build.
 - **Desktop recovery** · Use the [desktop guide](desktop-install.md) and [desktop backup instructions](desktop-recovery.md) for RC10.1.
 - **Paper or browser demo** · Extract the whole [RC10.1 source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc10.1.zip) or use this checkout and open `docs/start-here.html` in your browser. The ZIP has no desktop installer. Open HTML files locally to use them.
 

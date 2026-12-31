@@ -19,11 +19,25 @@ def valid_tag(tag):
 def check_page(page, text, tag, files):
     version = tag.removeprefix("family-preview-").upper()
     leading = text.split("\n## ", 1)[0]
+    family_first = page == "README.md" and text.startswith("# Flask and Lamp\n")
+    if family_first:
+        sections = re.findall(r"^## (.+)$", text, flags=re.MULTILINE)
+        heading = f"Flask and Lamp · Family Preview {version}"
+        launcher = f"The {version} launcher"
+        if sections[-3:] != [heading, launcher, "Licences"] or sections.count(heading) != 1 or sections.count(launcher) != 1:
+            raise ValueError("Keep the preview and launcher together just before Licences")
+        anchor = re.sub(r"[^a-z0-9 -]", "", heading.lower()).replace(" ", "-")
+        if f"](#{anchor})" not in leading or "fictional records" not in leading:
+            raise ValueError("Check the project introduction, preview link and fictional-records warning")
+        leading = text.split("## " + heading + "\n", 1)[1].split("\n## ", 1)[0]
+        for ext in (".deb", ".rpm"):
+            if f"{ext})" not in leading:
+                raise ValueError(f"Missing {ext} download in preview section")
     archive = f"{PROJECT}/archive/refs/tags/{tag}.zip"
     downloads = re.findall(r"\[([^\]]+)\]\(([^)]+)\)", leading)
     if not any(version in title.split() and url == archive for title, url in downloads):
         raise ValueError(f"{page}: missing prominent {version} ZIP link or incorrect label")
-    if page != "docs/README.md" and not leading.splitlines()[0].endswith(f" {version}"):
+    if not family_first and page != "docs/README.md" and not leading.splitlines()[0].endswith(f" {version}"):
         raise ValueError(f"{page}: check the preview heading")
     if page == "README.md" and f"]({PROJECT}/releases/tag/{tag})" not in leading:
         raise ValueError(f"{page}: check the release notes link")
