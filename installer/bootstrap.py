@@ -22,7 +22,7 @@ sys.path.insert(0, str(APP))
 import portable
 from portable import require
 
-TITLE = "Flask and Lamp RC10"
+TITLE = "Flask and Lamp RC10.1"
 # Keep the same per-account revision lock and guard as RC9.1 and RC9.1.1.
 # Both launchers must see the other's revision before accessing shared data.
 BASE = Path.home() / ".local/opt/flask-and-lamp"
@@ -124,7 +124,7 @@ def check_base(base, root):
             builds = ", ".join(other[:3])
             raise ValueError(f"An earlier version has files in this account (build {builds}). "
                              "Keep them. Use its original launcher if available. If it is missing, ask for help "
-                             "with the exact installer for that build. Try RC10 on another computer or "
+                             "with the exact installer for that build. Try RC10.1 on another computer or "
                              "a separate desktop account.")
     if not os.path.lexists(root):
         # An older kit may have been removed while leaving personal records.
@@ -133,7 +133,7 @@ def check_base(base, root):
             require(not os.path.lexists(share / name),
                     "Existing classroom files found. Keep them and use the original installation. "
                     "If it is missing, ask for help recovering it. Do not delete the files or start over. "
-                    "Try RC10 on another computer or a separate desktop account.")
+                    "Try RC10.1 on another computer or a separate desktop account.")
 
 
 @contextmanager

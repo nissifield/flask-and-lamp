@@ -181,7 +181,7 @@ def check_set(copies, recovery, gib, restore, notify, *, earlier_kit=None):
     notice = ""
     if not lines or lines[0] != "revision " + installed:
         need(earlier_kit is not None, "Use the installer matching your receipt. For an earlier backup "
-             "from RC9.1, RC9.1.1, RC9.2 or RC10, select Use an earlier desktop backup.")
+             "from RC9.1, RC9.1.1, RC9.2 or RC10.1, select Use an earlier desktop backup.")
         try:
             expected = family_restore.earlier_source(lines, earlier_kit)
         except ValueError as exc:

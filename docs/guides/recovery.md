@@ -30,7 +30,7 @@ Keep another protected copy away from the computer. To [check a group of files](
 
 ## Back up a classroom and planner
 
-**Ubuntu desktop app.** Follow the [published RC9.1.1 guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) or the [RC10 desktop recovery guide](../desktop-recovery.md). Save a family plan first. **Back up** covers the family classroom, certificates and saved planner. It excludes the fictional example. Keep the two dated folders on separate private drives, store the recovery phrase separately and check the copies with **Verify only**. Save offline files separately.
+**Ubuntu desktop app.** Follow the [published RC9.1.1 guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) or the [RC10.1 desktop recovery guide](../desktop-recovery.md). Save a family plan first. **Back up** covers the family classroom, certificates and saved planner. It excludes the fictional example. Keep the two dated folders on separate private drives, store the recovery phrase separately and check the copies with **Verify only**. Save offline files separately.
 
 **Source or USB setup.** Ask the person who runs the computer to [check what needs protecting](../recovery.md#where-are-our-records). A planner on its own needs a [planner backup](../parent-planner.md#encrypted-planner-snapshot).
 

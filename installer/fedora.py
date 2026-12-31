@@ -10,7 +10,7 @@ import zipfile
 import ubuntu
 from ubuntu import portable, PACKAGE
 
-VERSION = "0.10.0~rc1"
+VERSION = "0.10.1~rc1"
 DEPENDENCIES = (
     "system-release(45)", "python3", "python3-gobject", "gtk3", "python3-tkinter",
     "python3-pyyaml", "python3-dotenv", "firefox", "nss-tools", "podman >= 5",
@@ -25,7 +25,7 @@ def spec(revision, release_hash):
     return f"""Name: {PACKAGE}
 Version: {VERSION}
 Release: 1.g{revision[:12]}.fc45
-Summary: Flask and Lamp RC10 desktop classroom for Fedora Linux 45
+Summary: Flask and Lamp RC10.1 desktop classroom for Fedora Linux 45
 License: AGPL-3.0-only AND CC-BY-SA-4.0 AND GPL-2.0-only
 URL: https://github.com/nissifield/flask-and-lamp/tree/{revision}
 ExclusiveArch: x86_64

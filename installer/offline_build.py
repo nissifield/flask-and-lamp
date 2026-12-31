@@ -96,7 +96,7 @@ done""")
     packages = repo / "Packages"
     write(packages, control)
     write(repo / "Release", f"""Origin: Flask and Lamp
-Label: Flask and Lamp RC10 offline
+Label: Flask and Lamp RC10.1 offline
 Date: {formatdate(usegmt=True)}
 Architectures: amd64 all
 SHA256:
@@ -120,7 +120,7 @@ def build(application, runtime, output, signer):
         tree = work / "app"
         write(tree / f"usr/share/applications/{PACKAGE}-offline.desktop", f"""[Desktop Entry]
 Type=Application
-Name=Set up Flask and Lamp RC10 offline
+Name=Set up Flask and Lamp RC10.1 offline
 Comment=Install the classroom from the local kit
 Exec={BASE}/offline.py
 Icon=applications-education
@@ -139,8 +139,8 @@ Priority: optional
 Maintainer: Flask and Lamp <noreply@github.com>
 Installed-Size: {size}
 Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-3.0, pkexec, gpgv
-Description: Local offline software collection for Flask and Lamp RC10
- Open Set up Flask and Lamp RC10 offline in Applications to install the classroom
+Description: Local offline software collection for Flask and Lamp RC10.1
+ Open Set up Flask and Lamp RC10.1 offline in Applications to install the classroom
  without downloading the software again. Requires Ubuntu Desktop 24.04 with Firefox.
 """)
         for f in (tree, *tree.rglob("*")):

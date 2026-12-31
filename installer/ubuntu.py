@@ -17,8 +17,8 @@ import portable
 import bootstrap
 
 # This trial must not replace the launcher used by a previous household.
-PACKAGE = "flask-and-lamp-rc10"
-VERSION = "0.10.0~rc1-1"
+PACKAGE = "flask-and-lamp-rc101"
+VERSION = "0.10.1~rc1-1"
 
 # The wheel contains unmodified Python source. Do not run pip on a family computer.
 COMPOSE_WHEEL = "98e48af25d44c10ecef948163bfcca002e32aa8bbb7e66593fbd4faff7270c30"
@@ -97,9 +97,9 @@ def replacement_guard(release_hash):
 then
     exit 0
 fi
-echo 'Flask and Lamp RC10 cannot replace a different or unconfirmed build.' >&2
+echo 'Flask and Lamp RC10.1 cannot replace a different or unconfirmed build.' >&2
 echo 'Keep the installed launcher and records. Use the exact original installer for repairs.' >&2
-echo 'Try a different RC10 build on a separate computer.' >&2
+echo 'Try a different RC10.1 build on a separate computer.' >&2
 exit 1
 """
 
