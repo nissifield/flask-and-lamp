@@ -85,7 +85,7 @@ def spec(revision):
     return f"""Name: {PACKAGE}-offline
 Version: {fedora.VERSION}
 Release: 1.g{revision[:12]}.fc45
-Summary: Flask and Lamp RC10.1 local installation kit for Fedora 45
+Summary: Flask and Lamp RC10.2 local installation kit for Fedora 45
 License: AGPL-3.0-only AND CC-BY-SA-4.0
 URL: https://github.com/nissifield/flask-and-lamp/tree/{revision}
 ExclusiveArch: x86_64
@@ -156,7 +156,7 @@ def build(kit, compose_wheel, runtime, signer, output):
         ubuntu.write(root / "offline.py", Path(offline.__file__).read_bytes(), 0o755)
         ubuntu.write(payload / f"usr/share/applications/{PACKAGE}-offline.desktop", f"""[Desktop Entry]
 Type=Application
-Name=Set up Flask and Lamp RC10.1 offline
+Name=Set up Flask and Lamp RC10.2 offline
 Comment=Install the classroom from the local kit
 Exec={BASE}/offline.py
 Icon=applications-education

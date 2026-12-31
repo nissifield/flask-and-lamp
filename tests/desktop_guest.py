@@ -10,7 +10,7 @@ import threading
 import time
 import zipfile
 
-APP = Path("/usr/lib/flask-and-lamp-rc101")
+APP = Path("/usr/lib/flask-and-lamp-rc102")
 
 
 def graphical_install():
@@ -109,7 +109,7 @@ def test(revision, returning, resources=False):
     receipt = home / ".review-fixture"
     config = json.loads((APP / "release.json").read_text())
     assert config["revision"] == revision
-    assert Path("/usr/share/applications/flask-and-lamp-rc101.desktop").is_file()
+    assert Path("/usr/share/applications/flask-and-lamp-rc102.desktop").is_file()
     if returning:
         assert receipt.read_text() == revision
         assert os.listdir("/sys/class/net") == ["lo"]

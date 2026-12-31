@@ -85,7 +85,8 @@ EARLIER_DESKTOP = {
     "052fa1d411307a9ed02bfcecdd3d542bedc7ee77": "RC9.1.1",
     "a80d4910a50cce5d0c9c3bb2fc3607d5e68422d2": "RC9.2 for Ubuntu",
     "16495b5497d2ab852817615c3d95b8e9c39782c4": "RC9.2 for Fedora",
-    # Both published RC10 packages have the same classroom manifest and receipt revision.
+    # Each release shares one receipt revision between its Ubuntu and Fedora packages.
+    "efc973cc55cdb249ba699a85bcb545eda88900a8": "RC10.1 (Ubuntu or Fedora)",
     "e94723750199795ce9b8a0fa41f86f1739668c36": "RC10 (Ubuntu or Fedora)",
 }
 DESKTOP_IMAGES = {

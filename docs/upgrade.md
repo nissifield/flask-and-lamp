@@ -1,6 +1,6 @@
 # Upgrade a planner that already has learner work
 
-**Ubuntu desktop installer** · Start with [the app’s update and recovery checks](desktop-recovery.md#before-an-update) for RC10.1 or [your published version’s guide](release-candidate.md). The comparisons below are for Git checkouts and portable kits.
+**Ubuntu desktop installer** · Start with [the app’s update and recovery checks](desktop-recovery.md#before-an-update) for RC10.2 or [your published version’s guide](release-candidate.md). The comparisons below are for Git checkouts and portable kits.
 
 **Start with a copy.** Keep the current installation running while a helper compares [two Git checkouts](#compare-two-releases-without-stopping-the-classroom) or [two portable kits](#compare-two-portable-kits). These commands inspect the software. They do not install it or roll it back.
 

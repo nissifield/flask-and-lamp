@@ -28,10 +28,10 @@ We welcome families of all beliefs. Respect the project’s Christian inspiratio
 
 ## Review the materials inventory
 
-Check the exact version you are reviewing. The command below gets the published RC10.1 source. For the older files on `main` or a development branch, replace the tag with that branch name. Start in an empty location.
+Check the exact version you are reviewing. The command below gets the published RC10.2 source. For the older files on `main` or a development branch, replace the tag with that branch name. Start in an empty location.
 
 ```sh
-git clone --single-branch --branch family-preview-rc10.1 https://github.com/nissifield/flask-and-lamp.git lamp-review
+git clone --single-branch --branch family-preview-rc10.2 https://github.com/nissifield/flask-and-lamp.git lamp-review
 cd lamp-review
 git rev-parse --short HEAD
 python3 -B tests/review_inventory.py
@@ -44,7 +44,7 @@ For an independent check, extract `materials/pilot/bridge-kit.zip`, disconnect f
 ## Send a pull request
 
 1. Fork the repository on GitHub. Create a short-lived topic branch in your fork from the agreed base. No collaborator access is needed.
-2. Target **`main`** for the public homepage and changes to files maintained there. For preview work, agree on the development branch with the maintainer first. Start your branch there and use it as the PR base. The RC10.1 desktop work is on `development/rc101-maintenance`.
+2. Target **`main`** for the public homepage and changes to files maintained there. For preview work, agree on the development branch with the maintainer first. Start your branch there and use it as the PR base. The RC10.2 desktop work is on `development/rc102-release`.
 3. Keep one purpose per PR. Check your public commit name and [email privacy settings](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address) before committing. Stage specific files, check `git diff --cached` and run `git diff --cached --check`. Check generated files and their metadata too. Push only your topic branch to your fork.
 4. Open a PR to the agreed base. Link the issue, explain the family task, list checks and call out anything untested. If AI assisted, describe what you personally verified. Keep private material out of prompts and submissions.
 
@@ -52,7 +52,7 @@ For an independent check, extract `materials/pilot/bridge-kit.zip`, disconnect f
 
 - **Documentation and print** — Follow changed links, try the steps and compare the affected learner and adult editions. Distinguish preview from a physical print.
 - **Setup or internet pauses** — From the repository root, run `python3 -B tests/preflight.py` for setup or `python3 -B tests/weekly.py` for device schedules. Both work without a running classroom.
-- **Weekly learning planner** — On the development branch, check the [learning-week test](https://github.com/nissifield/flask-and-lamp/blob/development/rc101-maintenance/tests/teach_week.py) and its Playwright run in CI.
+- **Weekly learning planner** — On the development branch, check the [learning-week test](https://github.com/nissifield/flask-and-lamp/blob/development/rc102-release/tests/teach_week.py) and its Playwright run in CI.
 - **Classroom or app changes** — Add a regression check using fictional data. Follow the [test instructions](docs/handoff.md#reproduce-the-family-pilot) in a disposable environment. A fresh checkout can still share the default Compose project and volumes. Never test installation, reset or restore against a family’s classroom. Ask for help if your setup cannot run a check.
 
 A first-time fork may wait for a maintainer to approve the workflow run. On `main`, GitHub requires an up-to-date PR, resolved review threads and passing Android and both Podman jobs. Address requests on the same branch. The maintainer [reviews contributions and handles merging](docs/maintaining.md).

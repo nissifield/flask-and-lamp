@@ -10,12 +10,12 @@ import subprocess
 import sys
 import tempfile
 
-PACKAGE = "flask-and-lamp-rc101"
+PACKAGE = "flask-and-lamp-rc102"
 ROOT = Path(f"/usr/lib/{PACKAGE}-offline")
 APP = Path("/usr/lib") / PACKAGE / "bootstrap.py"
 SOURCES = ROOT / "offline.list"
 INVENTORY = "offline-files.json"
-OPEN = "_Open Flask and Lamp RC10.1"
+OPEN = "_Open Flask and Lamp RC10.2"
 FIREFOX_REQUIRED = ("This computer needs a Firefox codec outside the kit. Keep installed codecs. "
                     "Use a stock Fedora 45 Workstation with Firefox already installed.")
 CONFLICT = ("The installed app is online, incomplete or from a different build. "
@@ -142,11 +142,11 @@ def main():
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk, GLib
 
-    win = Gtk.Window(title="Flask and Lamp RC10.1 · Offline setup")
+    win = Gtk.Window(title="Flask and Lamp RC10.2 · Offline setup")
     win.set_border_width(28)
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
     win.add(box)
-    box.pack_start(Gtk.Label(label="Set up Flask and Lamp RC10.1 on this computer", xalign=0), False, False, 0)
+    box.pack_start(Gtk.Label(label="Set up Flask and Lamp RC10.2 on this computer", xalign=0), False, False, 0)
     status = Gtk.Label(xalign=0, selectable=True, wrap=True, max_width_chars=52)
     status.set_text("Install the classroom and its required software from this kit. "
                     "This needs computer administrator approval. The classroom runs under your own account. "
@@ -165,7 +165,7 @@ def main():
         except GLib.Error:
             ok = False
         if ok and ready():
-            status.set_text("Ready. Open Flask and Lamp RC10.1 from your applications after a restart.")
+            status.set_text("Ready. Open Flask and Lamp RC10.2 from your applications after a restart.")
             action.set_label(OPEN)
         elif os.path.lexists(APP.parent):
             status.set_text(CONFLICT)

@@ -1,16 +1,10 @@
-# Flask and Lamp · Family Preview RC10.1
+# Flask and Lamp
 
 **Plan the week, teach together and keep a record of what each child learned.**
 
-[Download RC10.1](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc10.1) · [Ubuntu 24.04](docs/desktop-install.md) · [Fedora 45](docs/fedora-install.md) · [Backups](docs/desktop-recovery.md) · [Give feedback](docs/guides/feedback.md)
-
-**Try it on a fresh x86-64 computer or a separate desktop account with Firefox.** Keep earlier installations and backups. Stay online for first setup. Open **Flask and Lamp RC10.1** and try the fictional classroom or start blank. Reopen the example offline after setup. The USB installer is still a private test.
-
-**In the launcher** · [Learning tools](docs/desktop-tools.html) brings together lesson planning, printable activities and evidence for review. **Office files** creates local files for your editor. **Phones and family controls** lets you practise without changing a phone or router. These tools are optional. Keep downloaded files separately.
-
 Flask and Lamp is a free, open-source platform for home education. Run it on your own computer. Bring your own materials, plan for different ages, combine paper lessons with a digital classroom and prepare a review for one learner. You choose what to teach and what to share.
 
-[Try it offline](#try-it-offline) · [Try Office files](#try-office-files) · [See the educator demo](#the-paper-bridge-challenge) · [Find your guide](docs/README.md)
+[Download RC10.2](#flask-and-lamp--family-preview-rc102) · [Try it offline](#try-it-offline) · [Try Office files](#try-office-files) · [See the educator demo](#the-paper-bridge-challenge) · [Find your guide](docs/README.md)
 
 > [!IMPORTANT]
 > **Desktop preview · Use fictional records only.** The included lessons, activities, PDFs, quizzes, assessments and answer guides demonstrate the software. They do not form a complete curriculum. Use your own materials for teaching and grading. Keep test work separate from household records.
@@ -25,7 +19,7 @@ Use the downloaded tools offline. The desktop trial runs on one computer. A sepa
 
 Try the [offline recovery checklist](docs/recovery-check.html) after restoring fictional records. Check every file before switching computers. The organiser now blocks a known sibling’s transfer before showing the activity titles. Check the learner yourself if there is no link yet.
 
-[Match your download to its guide](docs/release-candidate.md) · [Developer source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc10.1.zip) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc10.1) · [Follow the RC10 desktop work](https://github.com/nissifield/flask-and-lamp/issues/268)
+[Match your download to its guide](docs/release-candidate.md) · [Developer source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc10.2.zip) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc10.2) · [Follow the RC10 desktop work](https://github.com/nissifield/flask-and-lamp/issues/268)
 
 ## How it helps your family
 
@@ -116,7 +110,7 @@ For a tutor, [prepare a handover](docs/parent-planner.md#prepare-an-educator-han
 
 Use a separate Linux account or test computer. A new folder alone can still open an existing family plan. [Browse guides by task](docs/README.md).
 
-- **Ubuntu desktop installer.** Use the [published RC10.1 instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10.1/docs/desktop-install.md). [Return to your classroom](docs/guides/administrator.md#return-to-the-classroom) from Applications using the same account.
+- **Ubuntu desktop installer.** Use the [published RC10.2 instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10.2/docs/desktop-install.md). [Return to your classroom](docs/guides/administrator.md#return-to-the-classroom) from Applications using the same account.
 - **Planner only.** In the extracted source folder or checkout, run `python3 -B parent/dashboard.py` with Python 3.10 or newer. Copy the [one-time link](docs/parent-planner.md#open-a-private-session) from the terminal into a browser on that computer. Keep the terminal open. No classroom is needed.
 - **Manual setup from source.** Ask a helper to [prepare Ubuntu](docs/ubuntu-setup.md) and check out the exact [reviewed tag or revision](docs/release-candidate.md#review-an-exact-revision) with Git. An ordinary source ZIP lacks the history needed for guided recovery. Follow the [setup wizard](docs/parent-setup.md) and verify the HTTPS certificate before signing in. Stop on a browser warning.
 - **Existing manual setup.** Keep the original account, folder and storage. [Reopen the classroom](docs/parent-setup.md#come-back-tomorrow) or [review recovery options](docs/recovery.md) before changing anything. The [USB kit](docs/portable-kit.md) remains a separate private trial.
@@ -156,7 +150,7 @@ With a compatible setup, the [parent app](docs/android.md) and [My Lamp](docs/my
 - Keep the classroom on your private network. Never forward its ports to the internet. Keep personal files out of the shared resource library. Keep independent households on separate installations.
 - Adults decide how to assess work. The planner can record a [private note about AI assistance](docs/parent-planner.md#record-an-optional-declaration-about-assistance). It does not send submissions to an AI service for marking.
 - [Check what to leave out of a support request](docs/private-sharing.md).
-- **Desktop installer.** Use the backup guide for [RC9.1.1](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-recovery.md) or [RC10.1](docs/desktop-recovery.md). Keep the installer and both backup folders. The example classroom and separate downloads are excluded.
+- **Desktop installer.** Use the backup guide for [RC9.1.1](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-recovery.md) or [RC10.2](docs/desktop-recovery.md). Keep the installer and both backup folders. The example classroom and separate downloads are excluded.
 - **Manual setup.** [Check the classroom, certificate and planner backups](docs/recovery.md#check-the-three-files-against-a-receipt). Keep offline evidence, photos and Office files separately. Protect the backups and [practise restoring fictional records](docs/recovery-check.md) before relying on them.
 
 ## What’s next
@@ -174,6 +168,29 @@ With a compatible setup, the [parent app](docs/android.md) and [My Lamp](docs/my
 Parents, educators and developers are welcome. Help us check a local form, test a printout, try a screen reader or improve a guide. To suggest support for another country, [open an issue](https://github.com/nissifield/flask-and-lamp/issues/new) with the country, the task a parent needs to complete and a public link to the official guidance. Leave out children’s information.
 
 [Contributing guide](CONTRIBUTING.md) · [Report a security or privacy concern privately](SECURITY.md)
+
+## Flask and Lamp · Family Preview RC10.2
+
+**[Ubuntu Desktop 24.04 (.deb)](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc10.2/flask-and-lamp-rc10.2-ubuntu24.04-amd64.deb)** · **[Fedora Linux 45 (.rpm)](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc10.2/flask-and-lamp-rc10.2-fedora45-x86_64.rpm)** · **[RC10.2 activities and source (ZIP)](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc10.2.zip)**
+
+[Check the download](docs/check-download.html) · [Try a lesson](docs/desktop-install.md) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc10.2) · [Give feedback](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10.2/docs/guides/feedback.md)
+
+**Try a lesson without installing anything.** Extract the whole RC10.2 ZIP and open `docs/start-here.html` in a browser. It works offline after download. GitHub’s **Code** button on `main` gives you an earlier version.
+
+**Try the classroom.** Use a fresh test account on an x86-64 PC with Firefox, permission to install software and internet through first setup. Plan for 4 GiB of memory and 20 GiB free. After setup, reopen the example offline. The [offline USB installer](https://github.com/nissifield/flask-and-lamp/issues/251) remains a private trial.
+
+**Moving from RC10 or RC10.1?** Keep the original installation and both backup folders. [Try the backup](docs/desktop-recovery.md#earlier-desktop-backups) in a fresh account on a clean computer running the same operating system. Changes do not copy back.
+
+## The RC10.2 launcher
+
+Try the fictional classroom or start blank. These optional tools are available from the launcher.
+
+| Choose | Try it |
+| --- | --- |
+| **[Include free resources](docs/free-resources.md)** | Prepare or import a separate folder from an independently approved free-only publisher. Paid or mixed collections are blocked. No publisher comes approved. |
+| **Learning tools** | Print a week, try a form or prepare a review for one learner. Save your evidence before closing the temporary Firefox window. |
+| **Office files** | Save a blank Word, Excel or PowerPoint file to edit in your own app. A separate [two-adult editing trial](#try-office-files) needs extra setup. |
+| **Phones and family controls** | Rehearse a website rule or pause and check a My Lamp day file. The rehearsal leaves your router and phones unchanged. |
 
 ## Licences
 

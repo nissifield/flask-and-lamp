@@ -1,6 +1,6 @@
 # Set up from an offline drive
 
-This private test build uses fictional records. The published RC10.1 installers still need internet during initial setup. This kit installs Flask and Lamp on a computer that already runs a supported desktop. It cannot install the operating system.
+This private test build uses fictional records. The published RC10.2 installers still need internet during initial setup. This kit installs Flask and Lamp on a computer that already runs a supported desktop. It cannot install the operating system.
 
 ## Before you start
 
@@ -17,8 +17,8 @@ Keep Firefox installed on Fedora, especially if using Cisco OpenH264. The kit do
 
 1. Ask the person who prepared the drive to verify the signed inventory and give you the manifest checksum separately. Copy the whole **Installers** folder locally. Copy any optional resource folders separately. Eject the drive and disconnect the network.
 2. Open the copied **START-HERE.html**. Choose your operating system. Check the file for your system. Stop on a mismatch, a missing signature, an unexpected software removal or an existing classroom.
-3. Open that installer with the desktop software installer. Approve the changes privately. Open **Set up Flask and Lamp RC10.1 offline**, then **Install offline**. If you stopped between these steps, reopen that setup app.
-4. Choose **Open Flask and Lamp RC10.1**, then **Install and open**. Start blank or try the fictional example. Check a learner result and saved goal after restarting without the drive.
+3. Open that installer with the desktop software installer. Approve the changes privately. Open **Set up Flask and Lamp RC10.2 offline**, then **Install offline**. If you stopped between these steps, reopen that setup app.
+4. Choose **Open Flask and Lamp RC10.2**, then **Install and open**. Start blank or try the fictional example. Check a learner result and saved goal after restarting without the drive.
 5. To [include free resources](free-resources.md), keep them outside **Installers** and use only an independently approved source. You can skip this entirely.
 
 If the graphical installer cannot check the file or asks to go online, stop. Ask your reviewer to confirm the matching desktop, dependency inventory and available storage. Never delete records to retry.

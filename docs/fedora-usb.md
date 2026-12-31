@@ -4,7 +4,7 @@ This is a private engineering trial for [issue 276](https://github.com/nissifiel
 
 ## What the computer supplies
 
-Use a traditional Fedora Workstation 45 x86-64 desktop with DNF5, Fedora signing keys, RPM, Python 3, GTK 3 Python bindings and gobject-introspection, pkexec and a working administrator prompt. Keep SELinux enforcing. The classroom runs under an ordinary user with rootless container support. Allow 4 GiB RAM and 20 GiB free. Use a clean system separate from any existing RC10.1 installation.
+Use a traditional Fedora Workstation 45 x86-64 desktop with DNF5, Fedora signing keys, RPM, Python 3, GTK 3 Python bindings and gobject-introspection, pkexec and a working administrator prompt. Keep SELinux enforcing. The classroom runs under an ordinary user with rootless container support. Allow 4 GiB RAM and 20 GiB free. Use a clean system separate from any existing RC10.2 installation.
 
 Keep Firefox on the test computer. The Fedora RPMs can supply Firefox where Fedora’s standard noopenh264 library meets its dependencies. If Cisco OpenH264 is installed but both Firefox and mozilla-openh264 are missing, the kit stops before unpacking. It never supplies Cisco codecs or requests their removal. Use stock Workstation with Firefox already configured.
 
@@ -22,7 +22,7 @@ python3 -B installer/fedora_offline.py --kit "$KIT" --compose-wheel "$WHEEL" \
   --runtime "$OUT/runtime" --signer "$SIGNER" --output "$OUT/private.rpm"
 ```
 
-The collector enables only Fedora and Updates. It includes python-unversioned-command alongside Python and Tk so a stock version lock can move with the selected Python packages. Check upgrades on the intended desktop image before sharing a result. The builder checks the Fedora 45 primary key fingerprint, vendor signatures, package inventory, classroom manifest and image identities. It checks both RPM signatures before returning the final digest. The folder `/usr/lib/flask-and-lamp-rc101-offline/` inside the outer RPM contains `PACKAGES.txt` and `offline-files.json` with the individual dependency and classroom hashes.
+The collector enables only Fedora and Updates. It includes python-unversioned-command alongside Python and Tk so a stock version lock can move with the selected Python packages. Check upgrades on the intended desktop image before sharing a result. The builder checks the Fedora 45 primary key fingerprint, vendor signatures, package inventory, classroom manifest and image identities. It checks both RPM signatures before returning the final digest. The folder `/usr/lib/flask-and-lamp-rc102-offline/` inside the outer RPM contains `PACKAGES.txt` and `offline-files.json` with the individual dependency and classroom hashes.
 
 ## Verify on a disconnected guest
 
@@ -39,6 +39,6 @@ rpmkeys --dbpath "$db" --define '_pkgverify_level all' --checksig --verbose "$rp
 
 Stop unless the expected fingerprint and successful signature and digest checks are present. A helper can install the verified package from local storage with `sudo dnf5 --no-plugins --disable-repo='*' install "$rpmfile"`. Review the transaction before approving. For local files DNF can report that it skipped an additional check for `@commandline`. The independent RPM signature checks are essential. Keep package policy enabled and stop if the system refuses the file.
 
-Remove the drive and follow the [offline setup steps](fedora-install.md#private-usb-trial). Setup verifies the installed wrapper files, checks the vendor and application signatures against separate temporary keyrings, then restricts DNF to the local repository. For unattended guest testing only, the second installation step is `sudo /usr/lib/flask-and-lamp-rc101-offline/offline.py --install`. Test the normal graphical approvals separately.
+Remove the drive and follow the [offline setup steps](fedora-install.md#private-usb-trial). Setup verifies the installed wrapper files, checks the vendor and application signatures against separate temporary keyrings, then restricts DNF to the local repository. For unattended guest testing only, the second installation step is `sudo /usr/lib/flask-and-lamp-rc102-offline/offline.py --install`. Test the normal graphical approvals separately.
 
 Record system edition, build, signature results, package changes, any retries and the result after restart. Distinguish virtual runs from physical USB and native desktop tests. Do not include household files or passwords.
