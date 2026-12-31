@@ -167,6 +167,7 @@ class FedoraOffline(unittest.TestCase):
 
     def test_packaging_modes(self):
         self.assertIn("/usr/bin/gpgv", fedora.DEPENDENCIES)
+        self.assertIn("gobject-introspection", fedora.DEPENDENCIES)
         spec = fedora.spec("1" * 40, "a" * 64, offline=True)
         self.assertNotIn("downloads pinned", spec)
         self.assertIn("Includes both classroom images", spec)

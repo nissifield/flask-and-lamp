@@ -9,7 +9,7 @@ Use a clean 64-bit Intel or AMD test computer with an administrator available, 4
 | Desktop | What should already be installed | What to open |
 | --- | --- | --- |
 | Ubuntu Desktop 24.04 LTS | Firefox, APT, gpgv, Python 3, GTK 3 with Python bindings and pkexec | Ubuntu-24.04-amd64.deb |
-| Fedora Workstation 45 | Firefox, DNF5, RPM with Fedora keys, gpgv, Python 3, GTK 3 with Python bindings and pkexec | Fedora-45-x86_64.rpm |
+| Fedora Workstation 45 | Firefox, DNF5, RPM with Fedora keys, gpgv, Python 3, GTK 3 with Python bindings, gobject-introspection and pkexec | Fedora-45-x86_64.rpm |
 
 Keep Firefox installed on Fedora, especially if using Cisco OpenH264. The kit does not carry Cisco codecs. Keep SELinux enforcing. Atomic desktops and ARM are outside this trial.
 

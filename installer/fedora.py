@@ -12,7 +12,7 @@ from ubuntu import portable, PACKAGE
 
 VERSION = "0.10.1~rc1"
 DEPENDENCIES = (
-    "system-release(45)", "python3", "python3-gobject", "gtk3", "python3-tkinter",
+    "system-release(45)", "python3", "python3-gobject", "gobject-introspection", "gtk3", "python3-tkinter",
     "python3-pyyaml", "python3-dotenv", "firefox", "nss-tools", "podman >= 5",
     "shadow-utils", "passt", "netavark", "aardvark-dns", "gnupg2", "gnupg2-gpg-agent",
     "gnupg2-gpgconf", "/usr/bin/gpgv", "(pinentry-qt or pinentry-gnome3)", "/usr/bin/curl",

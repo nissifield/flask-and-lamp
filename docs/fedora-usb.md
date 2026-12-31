@@ -4,7 +4,7 @@ This is a private engineering trial for [issue 276](https://github.com/nissifiel
 
 ## What the computer supplies
 
-Use a traditional Fedora Workstation 45 x86-64 desktop with DNF5, Fedora signing keys, RPM, Python 3, GTK 3 Python bindings, pkexec and a working administrator prompt. Keep SELinux enforcing. The classroom runs under an ordinary user with rootless container support. Allow 4 GiB RAM and 20 GiB free. Use a clean system separate from any existing RC10.1 installation.
+Use a traditional Fedora Workstation 45 x86-64 desktop with DNF5, Fedora signing keys, RPM, Python 3, GTK 3 Python bindings and gobject-introspection, pkexec and a working administrator prompt. Keep SELinux enforcing. The classroom runs under an ordinary user with rootless container support. Allow 4 GiB RAM and 20 GiB free. Use a clean system separate from any existing RC10.1 installation.
 
 Keep Firefox on the test computer. The Fedora RPMs can supply Firefox where Fedora’s standard noopenh264 library meets its dependencies. If Cisco OpenH264 is installed but both Firefox and mozilla-openh264 are missing, the kit stops before unpacking. It never supplies Cisco codecs or requests their removal. Use stock Workstation with Firefox already configured.
 
