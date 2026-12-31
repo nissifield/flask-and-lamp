@@ -15,7 +15,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("Atk", "1.0")
 gi.require_version("Gdk", "3.0")
-from gi.repository import Atk, Gdk, Gtk, Pango
+from gi.repository import Atk, Gdk, GLib, Gtk, Pango
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_DAY = 96 * 1024
@@ -122,7 +122,7 @@ class Window(Gtk.Window):
         self.label("Optional checks · No settings change here.")
         self.topic = Gtk.ComboBoxText()
         self.topic.get_accessible().set_name("Choose a device check")
-        for title in ("Try family filters", "Check a My Lamp day", "Set up a parent phone", "Restore access"):
+        for title in ("Try family filters", "Check a My Lamp day", "Plan parent phone setup", "Restore access"):
             self.topic.append_text(title)
         self.box.add(self.topic)
         self.topic.connect("changed", self.change)
@@ -232,7 +232,8 @@ class Window(Gtk.Window):
 
     def learner(self):
         self.label("In the private planner choose Plan my week, one date and one learner. "
-                   "Prepare a day for My Lamp, review the tasks and messages, then Save My Lamp day.")
+                   "Prepare a day for My Lamp, review the tasks and messages, then Save My Lamp day. "
+                   "Choose that JSON file here. A full plan or backup will not work.")
         if self.bounds.width < 720 or self.bounds.height < 510:
             # GTK's standard chooser is too wide on small, magnified desktops.
             self.day_path = self.field("Full path to my-lamp-day.json", 4096)
@@ -243,7 +244,8 @@ class Window(Gtk.Window):
             self.action("Choose a day file", self.choose)
         self.label("This checks the file format locally. Anyone with the file can read it. "
                    "Check the learner and remove private details yourself before sharing.")
-        self.label("Transfer only my-lamp-day.json to the right phone. In My Lamp 0.2.3 or later, "
+        self.label("Transfer only the day file you reviewed to the right phone. "
+                   "In the separately installed My Lamp 0.2.3 or later, "
                    "open Today’s learning → Choose my day. This works offline without pairing. "
                    "Record progress separately before leaving the checklist. Delete the copy after use.")
 
@@ -251,22 +253,29 @@ class Window(Gtk.Window):
         path = self.day_path.get_text()
         if path.startswith("~/"):
             path = str(Path.home() / path[2:])
+        self.day_path.set_text("")
         self.check_file(path if os.path.isabs(path) else None)
 
     def choose(self, *_):
         self.clear()
-        dialog = Gtk.FileChooserDialog(title="Choose a My Lamp day", transient_for=self,
-                                       action=Gtk.FileChooserAction.OPEN, modal=True, local_only=True)
+        # GtkFileChooserDialog adds accepted paths to the desktop's recent files,
+        # even in local-only mode. Keep file selection separate from accepting it.
+        dialog = Gtk.Dialog(title="Choose a My Lamp day", transient_for=self, modal=True)
         dialog.add_buttons("Cancel", Gtk.ResponseType.CANCEL, "Check file", Gtk.ResponseType.OK)
+        picker = Gtk.FileChooserWidget(action=Gtk.FileChooserAction.OPEN, local_only=True)
+        dialog.get_content_area().pack_start(picker, True, True, 0)
+        downloads = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD)
+        picker.set_current_folder(downloads if downloads and os.path.isdir(downloads) else str(Path.home()))
+        picker.connect("file-activated", lambda *_: dialog.response(Gtk.ResponseType.OK))
         files = Gtk.FileFilter()
         files.set_name("My Lamp day (.json)")
         files.add_pattern("*.json")
-        dialog.add_filter(files)
-        dialog.connect("map", lambda d: d.resize(min(900, self.bounds.width - 60),
-                                                  min(620, self.bounds.height - 100)))
+        picker.add_filter(files)
+        dialog.set_default_size(min(900, self.bounds.width - 60), min(620, self.bounds.height - 100))
         try:
+            dialog.show_all()
             if dialog.run() == Gtk.ResponseType.OK:
-                self.check_file(dialog.get_filename())
+                self.check_file(picker.get_filename())
         finally:
             dialog.destroy()
 
@@ -278,15 +287,19 @@ class Window(Gtk.Window):
         self.result.set_text(text)
 
     def parent(self):
-        self.label("For one trusted adult phone on home Wi-Fi. Use a signed parent app, Android 9+, "
-                   "an up-to-date WebView and a screen lock. Sign out of the desktop planner first.")
+        self.label("Preview only. The phone apps and service need separate setup. "
+                   "Use a signed parent app on one trusted adult phone with Android 9+, "
+                   "an up-to-date WebView, a screen lock and home Wi-Fi.")
         self.address = self.field("Server’s home IPv4 address", 64)
         self.address.set_placeholder_text("Example 192.168.1.42")
         self.address.connect("activate", self.prepare)
         self.action("Show setup command", self.prepare)
-        self.label("Preview only. Confirm the address belongs to your server. An adult can run this "
-                   "in a private terminal in the matching source folder. It downloads setup tools, "
-                   "installs the phone service and shows a private invitation. Keep port 8843 private.")
+        self.label("Ask the server owner to use a separate source copy of this release. Building "
+                   "apps in the installed folder can stop the launcher from opening. Read docs/android.md "
+                   "in the source copy. Confirm the address and sign out of the desktop planner.")
+        self.label("Run the command only in that source folder on the server, as the planner owner. "
+                   "It downloads setup tools, installs the phone service and shows a private "
+                   "invitation. Keep port 8843 private.")
         self.label("Choose Scan invitation within five minutes. Check the address before choosing Pair. "
                    "Keep the invitation off shared screens. If the phone is lost, revoke access on the "
                    "server with python3 parent/phone.py revoke. Forget this phone only clears local access.")

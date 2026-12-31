@@ -8,7 +8,20 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "classroom"))
-import desktop_devices as devices
+
+
+def setUpModule():
+    # Isolate GTK before it loads. A failed regression must never change real history.
+    global devices
+    home = TemporaryDirectory()
+    unittest.addModuleCleanup(home.cleanup)
+    private = patch.dict(os.environ, HOME=home.name, GSETTINGS_BACKEND="memory",
+                         XDG_DATA_HOME=home.name + "/data", XDG_CONFIG_HOME=home.name + "/config",
+                         XDG_CACHE_HOME=home.name + "/cache")
+    private.start()
+    unittest.addModuleCleanup(private.stop)
+    import desktop_devices as devices
+
 
 DAY = dict(schema="my-lamp-day-1", day="2028-02-29", assessment="", feedback="Private message",
            tasks=[dict(title="First title", minutes=15), dict(title="Second 🌱", minutes=25)])
@@ -24,6 +37,19 @@ class DayFile(unittest.TestCase):
         self.file.write_text(json.dumps(DAY))
         self.assertEqual(devices.day_summary(self.file), "Format checked · 2028-02-29 · Tasks 2 · 40 min")
         self.assertEqual(json.loads(self.file.read_text()), DAY)
+
+    def test_planner_and_android_samples(self):
+        # The browser and native export in tests/my_lamp_day.py use this same day.
+        day = dict(DAY, tasks=[dict(title=t, minutes=25) for t in ("Test the bridge", "Draw the span")],
+                   assessment="Explain on Thursday", feedback="Good work 🌱")
+        self.file.write_text(json.dumps(day, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        self.assertEqual(devices.day_summary(self.file), "Format checked · 2028-02-29 · Tasks 2 · 50 min")
+        # The Android document picker accepts arbitrary local names and trailing whitespace.
+        sample = (devices.ROOT / "tests/child_device/run.sh").read_text()
+        raw = next(line for line in sample.splitlines() if line.startswith('{"schema":"my-lamp-day-1"'))
+        renamed = self.file.with_name("Lamp123.json")
+        renamed.write_bytes((raw + "\n").encode().ljust(devices.MAX_DAY))
+        self.assertEqual(devices.day_summary(renamed), "Format checked · 2028-03-07 · Tasks 1 · 5 min")
 
     def test_rejects_private_fields_and_invalid_data(self):
         changes = [dict(schema="unknown"), dict(name="Adult"), dict(tasks=[]), dict(day="2027-02-29"),
@@ -106,26 +132,58 @@ class DeviceWindow(unittest.TestCase):
     def test_file_picker_and_recovery(self):
         w = self.window
         w.topic.set_active(1)
-        with TemporaryDirectory() as folder, patch.object(devices.Gtk, "FileChooserDialog") as dialog:
-            source = Path(folder) / "private-name.json"
-            source.write_text(json.dumps(DAY))
-            picker = dialog.return_value
-            picker.run.return_value = devices.Gtk.ResponseType.OK
-            picker.get_filename.return_value = str(source)
-            if hasattr(w, "day_path"):
-                w.day_path.set_text(str(source))
+        source = Path.home() / "private-name.json"
+        source.write_text(json.dumps(DAY))
+        gtk, glib = devices.Gtk, devices.GLib
+        self.assertEqual(glib.get_user_data_dir(), str(Path.home() / "data"))
+        manager = gtk.RecentManager.get_default()
+        if hasattr(w, "day_path"):
+            w.day_path.set_text(str(source))
             w.run_check.clicked()
-            self.assertIn("40 min", w.result.get_text())
-            picker.run.return_value = devices.Gtk.ResponseType.CANCEL
-            if hasattr(w, "day_path"):
-                w.day_path.set_text("")
-            else:
+            self.assertEqual(w.day_path.get_text(), "")
+        else:
+            # Exercise real GTK acceptance. A local-only FileChooserDialog still
+            # adds the chosen name to the user's desktop history.
+            run = gtk.Dialog.run
+
+            def select(dialog):
+                chooser = next(c for c in dialog.get_content_area().get_children()
+                               if isinstance(c, gtk.FileChooserWidget))
+                chooser.set_filename(str(source))
+                attempts = 0
+
+                def accept():
+                    nonlocal attempts
+                    attempts += 1
+                    if chooser.get_filename() == str(source):
+                        dialog.response(gtk.ResponseType.OK)
+                    elif attempts < 100:
+                        return True
+                    else:
+                        dialog.response(gtk.ResponseType.CANCEL)
+                    return False
+
+                glib.timeout_add(25, accept)
+                return run(dialog)
+
+            with patch.object(gtk.Dialog, "run", select):
                 w.run_check.clicked()
-            self.assertEqual(w.result.get_text(), "")
-            source.write_text("Private message")
-            w.check_file(source)
-            self.assertEqual(w.result.get_text(), "Could not check this file. Save a fresh My Lamp day "
-                             "from the planner and try again.")
+        self.assertIn("40 min", w.result.get_text())
+        # Let asynchronous GTK recent-file updates finish before checking.
+        glib.timeout_add(500, gtk.main_quit)
+        gtk.main()
+        self.assertFalse(manager.has_item(source.as_uri()))
+        history = Path(glib.get_user_data_dir()) / "recently-used.xbel"
+        if history.exists():
+            self.assertNotIn(source.name, history.read_text())
+        if not hasattr(w, "day_path"):
+            with patch.object(gtk.Dialog, "run", return_value=gtk.ResponseType.CANCEL):
+                w.run_check.clicked()
+                self.assertEqual(w.result.get_text(), "")
+        source.write_text("Private message")
+        w.check_file(source)
+        self.assertEqual(w.result.get_text(), "Could not check this file. Save a fresh My Lamp day "
+                         "from the planner and try again.")
         w.topic.set_active(3)
         for i, hint in enumerate(("Disable filter", "Resume now", "Retry", "Stop sharing")):
             w.problem.set_active(i)
