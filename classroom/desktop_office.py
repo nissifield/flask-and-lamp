@@ -1,6 +1,7 @@
 """Local blank files and a separate, opt-in two-adult trial on a prepared test PC."""
 import os
 from pathlib import Path
+import secrets
 import subprocess
 import sys
 from threading import Thread
@@ -27,7 +28,7 @@ READY = "River and Garden are connected. Use fictional text only. Try typing in 
 
 
 def open_office(notify):
-    notify("Use the Office files window to save a blank file. Live editing is off.")
+    notify("Use the Office files window to save a blank file or check the current trial status.")
     subprocess.run([sys.executable, "-I", "-B", str(Path(__file__).resolve())], cwd=ROOT,
                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                    check=True)
@@ -49,16 +50,24 @@ def save_blank(suffix):
         info = os.fstat(directory)
         if info.st_uid != os.geteuid() or info.st_mode & 0o077:
             raise PermissionError()
-        for number in range(1, 1001):
-            name = f"{TYPES[suffix][0]} {number}.{suffix}"
-            try:
-                fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=directory)
-            except FileExistsError:
-                continue
+        # Complete the write before exposing a numbered file. Never replace an existing copy.
+        pending = ".blank-" + secrets.token_hex(12)
+        fd = os.open(pending, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=directory)
+        try:
             with os.fdopen(fd, "wb") as output:
                 output.write(data)
-            return name
-        raise FileExistsError()
+                output.flush()
+                os.fsync(output.fileno())
+            for number in range(1, 1001):
+                name = f"{TYPES[suffix][0]} {number}.{suffix}"
+                try:
+                    os.link(pending, name, src_dir_fd=directory, dst_dir_fd=directory)
+                except FileExistsError:
+                    continue
+                return name
+            raise FileExistsError()
+        finally:
+            os.unlink(pending, dir_fd=directory)
     finally:
         os.close(directory)
 

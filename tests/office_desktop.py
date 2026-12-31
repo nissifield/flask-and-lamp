@@ -29,6 +29,16 @@ class Office(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
 
+    def test_launcher_points_to_current_status(self):
+        notify = Mock()
+        with patch.object(office.subprocess, "run") as launch:
+            result = office.open_office(notify)
+        launch.assert_called_once()
+        notify.assert_called_once()
+        self.assertIn("Office files window", notify.call_args.args[0])
+        self.assertNotIn("editing is off", notify.call_args.args[0])
+        self.assertIn("Office files closed", result)
+
     def test_save_three_types_no_replace_or_symlink(self):
         folder = self.home / office.FOLDER
         for suffix in ("docx", "xlsx", "pptx"):
@@ -146,6 +156,10 @@ class Office(unittest.TestCase):
             self.assertFalse(panel.get_visible())
             formats.set_active_id("pptx")
             path = self.home / office.FOLDER / "Presentation 1.pptx"
+            with patch.object(office.os, "fsync", side_effect=OSError("disk full")):
+                save.clicked()
+            self.assertIn("Could not save", status.get_text())
+            self.assertEqual(list(path.parent.iterdir()), [])
             save.clicked()
             self.assertIn("Saved " + path.name, status.get_text())
             check_package(path.read_bytes(), "pptx")
