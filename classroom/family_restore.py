@@ -78,11 +78,13 @@ def revision():
     return certificate.run("git", "rev-parse", "--verify", "HEAD", capture=True)
 
 
-# Both published Ubuntu desktop kits contain these exact platform images and
-# data handlers. Any change needs a fresh compatibility review and rehearsal.
+# Reviewed desktop releases use the same platform images and data handlers.
+# Any change needs a fresh compatibility review and rehearsal.
 EARLIER_DESKTOP = {
     "dd3a771811d77e33ed65e50f6a1f0a53727108e7": "RC9.1",
     "052fa1d411307a9ed02bfcecdd3d542bedc7ee77": "RC9.1.1",
+    "a80d4910a50cce5d0c9c3bb2fc3607d5e68422d2": "RC9.2 for Ubuntu",
+    "16495b5497d2ab852817615c3d95b8e9c39782c4": "RC9.2 for Fedora",
 }
 DESKTOP_IMAGES = {
     "kolibri": {

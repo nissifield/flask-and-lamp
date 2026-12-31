@@ -75,11 +75,39 @@ class Recovery(unittest.TestCase):
                 self.assertIn("Choose each required", window.status.get_text())
                 if mode in ("backup", "restore"):
                     self.assertFalse(window.earlier.get_active())
+                    self.assertIn("RC9.2", window.earlier.get_accessible().get_description())
+                if mode == "restore":
+                    window.earlier.set_active(True)
+                    with (patch.object(window.first, "get_filename", return_value="one"),
+                          patch.object(window.second, "get_filename", return_value="two"),
+                          patch.object(window, "confirm", return_value=False)):
+                        window.run(mode)
+                    self.assertFalse(window.earlier.get_active())
+                    self.assertIn("Cancelled", window.status.get_text())
                 if mode == "backup":
                     self.assertFalse(window.phrase.get_visibility())
                     self.assertFalse(window.again.get_visibility())
             finally:
                 window.destroy()
+
+    @unittest.skipUnless(os.environ.get("DISPLAY"), "Run under Xvfb for graphical checks")
+    def test_verifying_does_not_authorise_an_earlier_restore(self):
+        from recovery_ui import Window
+        window = Window("restore")
+        self.addCleanup(window.destroy)
+        window.earlier.set_active(True)
+        with (patch.object(window.first, "get_filename", return_value="one"),
+              patch.object(window.second, "get_filename", return_value="two"),
+              patch.object(window, "confirm", return_value=True),
+              patch("recovery_ui.Thread") as worker,
+              patch("recovery_ui.GLib.idle_add", side_effect=lambda callback, *args: callback(*args)),
+              patch.object(actions, "perform", return_value="Checked") as perform):
+            for mode, consent in (("verify", True), ("restore", False)):
+                window.run(mode)
+                worker.call_args.kwargs["target"]()
+                self.assertEqual(perform.call_args.args[0], mode)
+                self.assertIs(perform.call_args.kwargs["allow_earlier"], consent)
+                self.assertFalse(window.earlier.get_active())
 
     @unittest.skipUnless(os.environ.get("DISPLAY"), "Run under Xvfb for graphical checks")
     def test_interrupted_restore_keeps_verify_available(self):
@@ -114,13 +142,19 @@ class Recovery(unittest.TestCase):
     def test_only_reviewed_earlier_formats(self):
         restore = actions.family_restore
         kit = self.desktop_kit()
-        first, second = restore.EARLIER_DESKTOP
+        first = "a80d4910a50cce5d0c9c3bb2fc3607d5e68422d2"
+        second = "16495b5497d2ab852817615c3d95b8e9c39782c4"
+        self.assertEqual(restore.EARLIER_DESKTOP[first], "RC9.2 for Ubuntu")
+        self.assertEqual(restore.EARLIER_DESKTOP[second], "RC9.2 for Fedora")
         lines = ["revision " + first]
         self.assertEqual(restore.earlier_source(lines, kit), first)
         for invalid in (first[:-1], first + "0", "f" * 40):
             with self.assertRaises(ValueError):
                 restore.earlier_source(["revision " + invalid], kit)
-        for changes in (dict(revision=second), dict(architecture="arm64")):
+        for revision in restore.EARLIER_DESKTOP:
+            with self.assertRaises(ValueError):
+                restore.earlier_source(lines, {**kit, "revision": revision})
+        for changes in (dict(architecture="arm64"), dict(images={})):
             with self.assertRaises(ValueError):
                 restore.earlier_source(lines, {**kit, **changes})
         for section in (kit["files"], *kit["images"].values()):
@@ -132,6 +166,10 @@ class Recovery(unittest.TestCase):
               self.assertRaisesRegex(ValueError, "changed")):
             restore.receipt_files(self.home, ["revision " + second], earlier_desktop=snapshot)
 
+        with (patch.object(actions.portable, "verify", return_value={**kit, "revision": "d" * 40}),
+              self.assertRaisesRegex(ValueError, "changed")):
+            restore.receipt_files(self.home, lines, earlier_desktop=snapshot)
+
     def test_read_only_update_comparison(self):
         files = {name: "one" for name in ("parent/plan.py", "docs/evidence-review.html", "compose.yaml",
                  "compose.https.yaml", "Caddyfile", "classroom/certificate.py", "classroom/start.py", "portal/index.html",
@@ -142,6 +180,14 @@ class Recovery(unittest.TestCase):
             report = actions.compare(self.home)
             self.assertIn("Planner", report)
             self.assertIn("No changes applied", report)
+            self.assertNotIn("Later edits", report)
+        for revision, name in actions.family_restore.EARLIER_DESKTOP.items():
+            with patch.object(actions.portable, "verify", side_effect=[before, {**after, "revision": revision}]):
+                report = actions.compare(self.home)
+            self.assertIn(name, report)
+            self.assertIn("No changes applied", report)
+            self.assertIn("Later edits will be missing", report)
+            self.assertIn("fresh isolated computer", report)
         self.assertFalse(list(self.home.iterdir()))
 
     def test_unconfirmed_accounts_are_not_registered(self):
@@ -174,6 +220,12 @@ class Recovery(unittest.TestCase):
 
     def test_rc911_desktop_backup(self):
         self.round_trip("LAMP_READY", "052fa1d411307a9ed02bfcecdd3d542bedc7ee77")
+
+    def test_rc92_ubuntu_desktop_backup(self):
+        self.round_trip("LAMP_READY", "a80d4910a50cce5d0c9c3bb2fc3607d5e68422d2")
+
+    def test_rc92_fedora_desktop_backup(self):
+        self.round_trip("LAMP_READY", "16495b5497d2ab852817615c3d95b8e9c39782c4")
 
     def test_interrupted_after_record_copy(self):
         self.round_trip("LAMP_EMPTY", interrupt=True)
@@ -261,8 +313,13 @@ class Recovery(unittest.TestCase):
                 record = receipt.read_bytes()
                 installed.return_value = kit["revision"]
                 if earlier:
-                    with self.assertRaisesRegex(actions.Notice, "earlier backup"):
-                        actions.perform("verify", folder, key, 1, "", lambda _: None)
+                    with patch.object(actions, "gpg") as unlock:
+                        for mode in ("verify", "restore"):
+                            for consent in (False, "yes"):
+                                with self.assertRaisesRegex(actions.Notice, "earlier backup"):
+                                    actions.perform(mode, folder, key, 1, "", lambda _: None, allow_earlier=consent)
+                        unlock.assert_not_called()
+                    self.assertFalse(actions.family.restore_pending())
                     # CLI defaults remain strict, even with an accepted desktop source.
                     with self.assertRaises(ValueError):
                         actions.family_restore.receipt_files(folder, record.decode().splitlines())

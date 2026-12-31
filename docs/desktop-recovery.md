@@ -1,6 +1,6 @@
 # Protect the installed family classroom
 
-**RC9.2 desktop preview.** Use fictional records only. For another version, [choose the matching guide](release-candidate.md). The desktop backup covers the family classroom, its HTTPS certificates and the saved planner. It leaves the fictional example alone.
+**RC10 desktop preview.** Use fictional records only. For another version, [choose the matching guide](release-candidate.md). The desktop backup covers the family classroom, its HTTPS certificates and the saved planner. It leaves the fictional example alone.
 
 Keep your original files, photos, Office attempts, downloaded evidence, separate plan drafts, settings and passwords safe on their own. See [Check separate files](recovery.md#check-separate-files).
 
@@ -16,7 +16,7 @@ The two new folders have matching times in UTC. Store the **Recovery key** drive
 
 ## Check the copies
 
-Use a trusted computer with encrypted storage and the same installed revision. Choose the option for this computer.
+Use a trusted computer with encrypted storage. Match the revision on your receipt unless you are [moving an earlier desktop backup](#earlier-desktop-backups) to RC10. Choose the option for this computer.
 
 - **Back up** if you already have a family classroom.
 - **Restore my classroom** on a fresh computer.
@@ -24,11 +24,15 @@ Use a trusted computer with encrypted storage and the same installed revision. C
 
 Select the dated **Family backup** and **Recovery key** folders together. Choose **Verify only**. Enter the phrase in the GnuPG prompt when asked. This opens the three files in private temporary storage without importing them. Compare separate files yourself.
 
-For an RC9.1 or RC9.1.1 desktop backup, follow [Bring a backup from RC9.1 or RC9.1.1](desktop-install.md#bring-a-backup-from-rc91-or-rc911). Select the earlier backup option before each check and again before restoring.
+## Earlier desktop backups
+
+RC10 can check and restore backups from the published x86-64 desktop builds of RC9.1 and RC9.1.1 for Ubuntu and RC9.2 for Ubuntu or Fedora. This is a one-way trial. Stay on the same operating system for this test. A move between Ubuntu and Fedora has not been tested.
+
+Keep your original computer, installer and both dated folders. Stop the old classroom. On a fresh RC10 installation, follow the steps below. Tick **Use an earlier desktop backup** before **Verify only** and again before **Restore on new computer**. Check the version in the result. For an unrecognised backup, use the matching original installer. Never edit a receipt to force a match.
 
 ## Restore on a fresh computer
 
-1. Keep the original classroom off. Prepare an isolated replacement with encrypted storage and the exact installed revision listed in the receipt. Keep it disconnected from other devices. Do not set up a new blank classroom first.
+1. Keep the original classroom off. Prepare an isolated replacement with encrypted storage and the matching installer or RC10 as described above. Keep it disconnected from other devices. Do not set up a new blank classroom first.
 2. Choose **Restore my classroom**. Select the two matching folders. Leave room for the temporary uncompressed copies and restored records. Choose **Verify only** first.
 3. Choose **Restore on new computer** and confirm. The app imports the records, saves a readable planner and checks the accounts. **The classroom stays stopped.** Existing family records block replacement.
 4. Choose **Reopen classroom**. After the app checks both HTTPS addresses, use your original login. If you backed up before creating an administrator, finish first setup privately.
@@ -40,4 +44,10 @@ If restoration stops halfway, keep all copies and leave incomplete records isola
 
 **Updates** compares the installed files with an independently verified, extracted candidate kit. Select the folder containing `portable.json`. This comparison does not establish who supplied the kit or whether saved data will work. It does not apply an update.
 
-A helper can check [planner compatibility](upgrade.md#know-the-one-way-step) before switching versions. Keep the previous installer and its matching verified backup. Rehearse recovery on a separate computer first. If a change fails, keep the changed records isolated. Restore the previous version with its matching copies on a fresh target.
+A helper can check [planner compatibility](upgrade.md#know-the-one-way-step) before switching versions. Keep the previous installer and its matching verified backup. Rehearse recovery on a separate computer first.
+
+## Return to the earlier classroom
+
+1. Keep any new work separately. Changes made in RC10 do not copy back. Never open RC10 data in an older app.
+2. Stop RC10 and keep that computer isolated. Never run the two copies together.
+3. Reopen the untouched original classroom. If you lost it, install the earlier version on a fresh isolated computer and restore **its own matching backup**. Check the records again before reconnecting.
