@@ -1,5 +1,7 @@
 # From a blank computer to a first report
 
+**Installed the RC9.1.1 desktop app?** [Open the example or start a blank classroom](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md). The steps below are for the older manual setup on `main`.
+
 Use fictional records. The examples demonstrate the software. Use your own materials for teaching.
 
 ## Teach now, even offline
