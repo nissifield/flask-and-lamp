@@ -1,5 +1,7 @@
 """Check a default loopback Podman installation without changing it."""
 import argparse
+import ctypes
+import errno
 import os
 from pathlib import Path
 import platform
@@ -9,6 +11,21 @@ import subprocess
 import sys
 
 import certificate
+
+
+def check_file_watchers():
+    """Podman's DNS service can fail silently when Linux has no inotify slots."""
+    try:
+        probe = ctypes.CDLL(None, use_errno=True).inotify_init1
+    except (AttributeError, OSError):
+        return  # No reliable probe on this system.
+    fd = probe(os.O_CLOEXEC)
+    if fd >= 0:
+        os.close(fd)
+    elif ctypes.get_errno() in (errno.EMFILE, errno.ENFILE):
+        raise ValueError("Linux has no file watchers available for the classroom network. "
+                         "Save your work, close unused apps and try again. "
+                         "If this continues, ask a helper to check the Linux inotify limit.")
 
 
 def free(port):

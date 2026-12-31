@@ -1,4 +1,4 @@
-"""Exercise the standalone Ubuntu installer checker from file:// without a network."""
+"""Exercise the standalone desktop installer checker from file:// without a network."""
 import hashlib
 from pathlib import Path
 from shutil import copyfile
@@ -57,7 +57,10 @@ def test(page, url):
         page.set_viewport_size({"width": width, "height": 680})
         page.evaluate("zoom => document.documentElement.style.zoom = zoom", zoom)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    chooser.set_input_files(fixture("copy.deb", PAYLOAD + b"!"))
+    chooser.set_input_files(fixture("review.rpm"))
+    check.click()
+    expect(status).to_contain_text("Match.")
+    chooser.set_input_files(fixture("copy.rpm", PAYLOAD + b"!"))
     expect(status).to_have_text("Not checked yet.")
     expect(result).to_be_hidden()
     check.click()

@@ -1,4 +1,4 @@
-"""Run inside a disposable Ubuntu guest under Xvfb with the actual installed .deb."""
+"""Run inside a disposable guest under Xvfb with the actual installed desktop package."""
 import argparse
 from datetime import date
 import json
@@ -30,7 +30,8 @@ def fields(widget):
 
 def press():
     widgets = [z for w in Gtk.Window.list_toplevels() for z in fields(w)]
-    if not any(isinstance(z, Gtk.Label) and "Ubuntu Desktop 24.04" in z.get_text() for z in widgets):
+    label = "Fedora Linux 45" if Path("/etc/fedora-release").exists() else "Ubuntu Desktop 24.04"
+    if not any(isinstance(z, Gtk.Label) and label in z.get_text() for z in widgets):
         return True
     button = next(z for z in widgets if isinstance(z, Gtk.Button) and z.get_label() == "_Install and open")
     button.clicked()

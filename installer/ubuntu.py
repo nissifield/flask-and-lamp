@@ -87,7 +87,12 @@ case "$1" in
     upgrade) ;;
     *) exit 0 ;;
 esac
-if [ ! -L "$app" ] && [ ! -L "$app/release.json" ] && [ -f "$app/release.json" ] &&
+""" + replacement_guard(release_hash)
+
+
+def replacement_guard(release_hash):
+    """Shared check for exact repairs. The caller sets app to the system directory."""
+    return rf"""if [ ! -L "$app" ] && [ ! -L "$app/release.json" ] && [ -f "$app/release.json" ] &&
     printf '%s  %s\n' '{release_hash}' "$app/release.json" | /usr/bin/sha256sum --check --status -
 then
     exit 0
@@ -99,7 +104,7 @@ exit 1
 """
 
 
-def stage(folder, kit, wheel, config):
+def stage_payload(folder, kit, wheel, config):
     app = folder / "usr/lib" / PACKAGE
     docs = folder / "usr/share/doc" / PACKAGE
     portable.require(portable.checksum(wheel) == COMPOSE_WHEEL,
@@ -133,12 +138,22 @@ Wheel SHA-256: {COMPOSE_WHEEL}
 See COPYING.podman-compose and podman-compose.metadata.
 """)
     write(app / "release.json", json.dumps(config, indent=2, sort_keys=True) + "\n")
-    write(folder / "DEBIAN/preinst", preinstall(portable.checksum(app / "release.json")), 0o755)
     if not config["url"]:
         shutil.copyfile(kit, app / "classroom.zip")
         (app / "classroom.zip").chmod(0o644)
         portable.require(portable.checksum(app / "classroom.zip") == config["sha256"],
                          "The embedded kit changed while packaging.")
+    # Never bake the builder's private umask into system directory permissions.
+    for path in (folder, *folder.rglob("*")):
+        if path.is_dir():
+            path.chmod(0o755)
+
+
+def stage(folder, kit, wheel, config):
+    stage_payload(folder, kit, wheel, config)
+    app = folder / "usr/lib" / PACKAGE
+    write(folder / "DEBIAN/preinst", preinstall(portable.checksum(app / "release.json")), 0o755)
+    (folder / "DEBIAN").chmod(0o755)
     size = sum((item.stat().st_size + 1023) // 1024 for item in folder.rglob("*") if item.is_file())
     delivery = ("Downloads classroom images on first use." if config["upstream"] else
                 "Downloads the classroom kit on first use." if config["url"] else "Includes the classroom kit.")
@@ -156,10 +171,6 @@ Description: {bootstrap.TITLE} for Ubuntu Desktop 24.04 with Firefox
  Use a clean desktop account. This trial cannot upgrade an existing classroom.
  Removing the application keeps personal records.
 """)
-    # Never bake the builder's private umask into system directory permissions.
-    for path in (folder, *folder.rglob("*")):
-        if path.is_dir():
-            path.chmod(0o755)
 
 
 def package(work):
@@ -170,6 +181,15 @@ def package(work):
     subprocess.run(args, cwd=work, check=True)
 
 
+def prepare_online(kit, source_kit):
+    with zipfile.ZipFile(kit) as archive:
+        image_bytes = sum(archive.getinfo(portable.PREFIX + portable.archive_name(service)).file_size
+                          for service in portable.REPOS)
+    portable.require(image_bytes > 0, "Missing classroom images.")
+    portable.registry_kit(kit, source_kit)
+    return image_bytes
+
+
 def build(kit, output, compose_wheel, url=None, version=None, upstream=False):
     portable.require(not os.path.lexists(output) and output.suffix == ".deb", "Choose a new .deb file.")
     portable.require(not (upstream and url), "Choose one installation route.")
@@ -177,12 +197,8 @@ def build(kit, output, compose_wheel, url=None, version=None, upstream=False):
         work = Path(temp)
         image_bytes = 0
         if upstream:
-            with zipfile.ZipFile(kit) as archive:
-                image_bytes = sum(archive.getinfo(portable.PREFIX + portable.archive_name(service)).file_size
-                                  for service in portable.REPOS)
-            portable.require(image_bytes > 0, "Missing classroom images.")
             source_kit = work / "source-only.zip"
-            portable.registry_kit(kit, source_kit)
+            image_bytes = prepare_online(kit, source_kit)
             kit = source_kit
         config = metadata(kit, url, version, image_bytes)
         stage(work / "app", kit, compose_wheel, config)

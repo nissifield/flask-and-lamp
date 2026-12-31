@@ -2,7 +2,7 @@
 
 **Plan the week, teach together and keep a record of what each child learned.**
 
-**[Download the published RC9.2 Ubuntu installer](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc9.2/flask-and-lamp-rc9.2-ubuntu24.04-amd64.deb)** · [RC9.2 installation guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/desktop-install.md) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.2) · [Give feedback](docs/guides/feedback.md)
+**[Fedora 45 installation and testing](docs/fedora-install.md)** · **[Download the published RC9.2 Ubuntu installer](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc9.2/flask-and-lamp-rc9.2-ubuntu24.04-amd64.deb)** · [RC9.2 installation guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/desktop-install.md) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.2) · [Give feedback](docs/guides/feedback.md)
 
 [RC9.2 recovery guide](docs/desktop-recovery.md) · [RC9.2 milestone](https://github.com/nissifield/flask-and-lamp/milestone/2)
 

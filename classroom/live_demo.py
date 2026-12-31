@@ -264,6 +264,7 @@ def start(progress=print, folder=DATA):
             require(not any(x.name != "lock" for x in folder.iterdir()),
                     "Unfinished setup found. Keep the files and check docs/live-demo.md.")
         check_ports()
+        preflight.check_file_watchers()
         require(shutil.disk_usage(folder).free >= 2**31, "Free at least 2 GiB for the presentation.")
         progress("Checking the two classroom images…")
         for service, identity in images.items():

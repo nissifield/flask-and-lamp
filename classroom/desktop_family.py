@@ -274,6 +274,7 @@ def start(notify=print, *, existing=False, locked=False):
                         require(guided.check_classroom(True, allow_first=True) == "LAMP_EMPTY", CHANGED)
                 else:
                     check_unused()
+                    preflight.check_file_watchers()
                     setup = wizard.Setup()
                     setup.perform("check")
                     require(setup.portable and setup.stage == "choose",

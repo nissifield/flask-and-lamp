@@ -34,6 +34,11 @@ def check_page(page, text, tag, files):
         target = url.split("#", 1)[0]
         if target in (archive, f"{PROJECT}/releases/tag/{tag}"):
             count += 1
+        elif target.startswith(f"{PROJECT}/releases/download/") and target.endswith(".rpm"):
+            expected = f"{PROJECT}/releases/download/{tag}/flask-and-lamp-{version.lower()}-fedora45-x86_64.rpm"
+            if target != expected:
+                raise ValueError(f"{page}: expected {expected} for Fedora")
+            count += 1
         elif target.startswith(f"{PROJECT}/releases/download/") and target.endswith(".deb"):
             expected = f"{PROJECT}/releases/download/{tag}/flask-and-lamp-{version.lower()}-ubuntu24.04-amd64.deb"
             if target != expected:

@@ -32,15 +32,15 @@ footer{padding:.35rem .75rem}
 </head>
 <body>
 <header>
-<b>Flask and Lamp · Ubuntu Desktop</b>
+<b>Flask and Lamp · Ubuntu and Fedora</b>
 <h1>Check your download</h1>
 <p>Before installing, compare your file with the code published for it. This page works offline. It reads the file on your computer without uploading, saving or running it.</p>
 </header>
 <main>
 <form autocomplete="off" novalidate>
 <label for="file">1. Choose your installer</label>
-<p id="file-help">Choose the .deb file you downloaded. This checker accepts installers up to 256 MiB.</p>
-<input type="file" id="file" accept=".deb" aria-describedby="file-help" required>
+<p id="file-help">Choose your Ubuntu .deb or Fedora .rpm file. This checker accepts installers up to 256 MiB.</p>
+<input type="file" id="file" accept=".deb,.rpm" aria-describedby="file-help" required>
 <label for="expected">2. Paste the published SHA-256</label>
 <p id="code-help">On the official GitHub release page, find the SHA-256 for this exact installer and version. Copy all 64 letters and numbers without the filename.</p>
 <textarea id="expected" rows="2" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="code-help" required></textarea>
@@ -98,8 +98,8 @@ form.addEventListener('submit', async event => {
   if (running || !supported) return;
   invalidate();
   const selected = file.files[0];
-  if (!selected || !/\.deb$/i.test(selected.name))
-    return problem(file, 'Choose the Ubuntu installer ending in .deb.');
+  if (!selected || !/\.(deb|rpm)$/i.test(selected.name))
+    return problem(file, 'Choose an installer ending in .deb or .rpm.');
   if (!selected.size)
     return problem(file, 'Stop. The file is empty. Download the installer again.');
   if (selected.size > 256 * 1024 * 1024)

@@ -1,4 +1,4 @@
-"""First launch of the installed Ubuntu application. Run only as the desktop user."""
+"""First launch of the installed desktop application. Run only as the desktop user."""
 from contextlib import contextmanager
 import fcntl
 import hashlib
@@ -187,9 +187,14 @@ def open_ready(root, config, progress, cancelled):
 def preflight(config):
     os_version = platform.freedesktop_os_release()
     require(os.getuid() != 0, "Open Flask and Lamp from Applications under your regular desktop account.")
-    require(os_version.get("ID") == "ubuntu" and os_version.get("VERSION_ID") == "24.04"
-            and platform.machine() == "x86_64", "This edition needs Ubuntu Desktop 24.04 on an x86-64 computer.")
-    require(shutil.which("firefox"), "Install Firefox from Ubuntu App Center and open it once, then retry.")
+    editions = {"ubuntu-24.04": ("ubuntu", "24.04", "Ubuntu Desktop 24.04"),
+                "fedora-45": ("fedora", "45", "Fedora Linux 45")}
+    edition = config.get("platform", "ubuntu-24.04")
+    require(edition in editions, "Unknown desktop package. Check the original installer.")
+    distro, version, label = editions[edition]
+    require(os_version.get("ID") == distro and os_version.get("VERSION_ID") == version
+            and platform.machine() == "x86_64", f"This edition needs {label} on an x86-64 computer.")
+    require(shutil.which("firefox"), "Install the system version of Firefox and open it once, then retry.")
     root = target(BASE, config)
     check_base(BASE, root)
     if os.path.lexists(root):
@@ -212,7 +217,7 @@ def preflight(config):
                 probe.bind(("127.0.0.1", port))
             except OSError:
                 notes.append(f"Port {port} is busy. Check for an existing classroom before starting another.")
-    return (f"Ubuntu Desktop 24.04 · x86-64 · {os.cpu_count()} processors\n"
+    return (f"{label} · x86-64 · {os.cpu_count()} processors\n"
             f"{memory/GIB:.1f} GiB memory · {free/GIB:.1f} GiB free\n"
             f"Setup needs {required/GIB:.2f} GiB free. For a small trial plan for 4 GiB memory and 20 GiB free.\n\n"
             f"{route} Install for this user. Your classroom runs locally with no optional services."

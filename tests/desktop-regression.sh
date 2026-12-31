@@ -5,7 +5,7 @@ test "$(id -u)" -ne 0
 test "$(podman --remote=false info --format '{{.Host.Security.Rootless}}')" = true
 unset WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS
 export GDK_BACKEND=x11
-for test in ubuntu_installer desktop_offline desktop_lifecycle desktop_interrupt; do
+for test in ubuntu_installer fedora_installer desktop_offline desktop_lifecycle desktop_interrupt; do
     /usr/bin/python3 -B "tests/$test.py"
 done
 for scale in 1 2; do

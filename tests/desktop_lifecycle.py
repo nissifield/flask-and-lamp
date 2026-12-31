@@ -1,5 +1,6 @@
 """Installed desktop checks with fictional state and no real Podman operations."""
 import copy
+import errno
 import json
 import os
 import socket
@@ -12,6 +13,39 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "classroom"))
 import desktop_family as family
+import live_demo as demo
+
+
+class NetworkReadiness(unittest.TestCase):
+    def test_probe_releases_the_watcher_and_only_reports_exhaustion(self):
+        with patch.object(family.preflight.ctypes, "CDLL") as libc, \
+                patch.object(family.preflight.ctypes, "get_errno") as error, \
+                patch.object(os, "close") as close:
+            init = libc.return_value.inotify_init1
+            init.return_value = 7
+            family.preflight.check_file_watchers()
+            init.assert_called_once_with(os.O_CLOEXEC)
+            close.assert_called_once_with(7)
+            init.return_value = -1
+            for code in (errno.EMFILE, errno.ENFILE):
+                error.return_value = code
+                with self.assertRaisesRegex(ValueError, "close unused apps"):
+                    family.preflight.check_file_watchers()
+            error.return_value = errno.ENOSYS
+            family.preflight.check_file_watchers()
+            close.assert_called_once_with(7)
+
+    def test_exhausted_watchers_leave_example_unstarted(self):
+        with tempfile.TemporaryDirectory() as home, \
+                patch.object(demo, "verify_host"), patch.object(demo, "check_ports"), \
+                patch.object(demo.portable, "verify", return_value={"images": {}}), \
+                patch.object(demo.preflight, "check_file_watchers", side_effect=ValueError("file watchers")), \
+                patch.object(demo, "pod") as pod:
+            folder = Path(home) / "example"
+            with self.assertRaisesRegex(ValueError, "file watchers"):
+                demo.start(progress=lambda _: None, folder=folder)
+            self.assertFalse((folder / "pending.json").exists())
+            pod.assert_not_called()
 
 
 class ReturnPorts(unittest.TestCase):
@@ -55,6 +89,7 @@ class Household(unittest.TestCase):
         self.replace(family, "verified_kit", return_value=self.kit)
         self.replace(family, "issuer", return_value="4" * 64)
         self.replace(family.certificate, "run")
+        self.watchers = self.replace(family.preflight, "check_file_watchers")
         self.replace(family, "wait_for_ports")
         self.replace(family.subprocess, "run", return_value=subprocess.CompletedProcess([], 1))
         self.replace(family.wizard, "public_copy")
@@ -152,6 +187,18 @@ class Household(unittest.TestCase):
         with self.assertRaises(ValueError):
             family.start(notify=lambda _: None)
         self.assertFalse(self.actions)
+
+    def test_exhausted_watchers_pause_before_setup_without_blocking_return(self):
+        self.watchers.side_effect = ValueError("file watchers")
+        with patch.object(family.wizard, "Setup") as setup:
+            with self.assertRaisesRegex(ValueError, "file watchers"):
+                family.start(notify=lambda _: None)
+            setup.assert_not_called()
+        self.assertFalse(family.pending_path().exists())
+        self.install()
+        family.stop()
+        self.assertEqual(family.start(existing=True, notify=lambda _: None), "configured")
+        self.watchers.assert_called_once_with()
 
     def test_fresh_installer_records_owner_and_empty_plan(self):
         def setup(action):
