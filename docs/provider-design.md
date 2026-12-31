@@ -42,11 +42,11 @@ Keep private answers, private drafts, credentials and family work out of the rep
 
 ## Prepare the files
 
-Use the [RC10 publisher instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/provider-format.md) to check the format, build the pack and prepare the adult guide.
+Use the [RC10.1 publisher instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10.1/docs/provider-format.md) to check the format, build the pack and prepare the adult guide.
 
 A collection’s `publication.print` setting applies to a whole unit. Separate units with different printing permissions. When set to `false`, the tools disable sheet printing, sheet downloads, guide generation and scheduling for that unit. Standalone packs have no such switch.
 
-To try the existing demonstration, open the extracted [RC10 source](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc10) folder in a terminal with Python 3.10 or newer. Run these lines in order.
+To try the existing demonstration, open the extracted [RC10.1 source](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc10.1) folder in a terminal with Python 3.10 or newer. Run these lines in order.
 
 ```sh
 work=$(mktemp -d)
