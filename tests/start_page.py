@@ -71,15 +71,16 @@ def feedback(browser):
     assert links == re.findall(r"\]\((https://[^)]+)\)", source)
     expect(page.locator("main")).to_contain_text("GitHub posts are public")
     assert links[0].endswith("/security/policy")
+    assert links[1] == "https://github.com/nissifield/flask-and-lamp/issues/257"
     # An adult tabbing directly between public forms may skip the surrounding text.
-    for name in ("Suggest an improvement", "Report a bug"):
+    for name in ("published Ubuntu installer trial", "Suggest an improvement", "Report a bug"):
         action = page.get_by_role("link", name=name, exact=True)
         action.focus()
         expect(action).to_be_focused()
         expect(action).to_have_accessible_description(
             "GitHub posts are public. Use made-up details. Leave out names, photos, "
             "children’s work, screenshots and passwords.")
-    for link in links[1:]:
+    for link in links[2:]:
         form = link.split("?template=")[1]
         assert (PAGE.parents[1] / ".github/ISSUE_TEMPLATE" / form).is_file()
     # Browser engines differ in whether they emit events for local file navigation.
