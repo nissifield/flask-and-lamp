@@ -18,7 +18,7 @@ import bootstrap
 
 # This trial must not replace the launcher used by a previous household.
 PACKAGE = "flask-and-lamp-rc92"
-VERSION = "0.9.2~rc1-1"
+VERSION = "0.9.2~rc1-2"
 
 # The wheel contains unmodified Python source. Do not run pip on a family computer.
 COMPOSE_WHEEL = "98e48af25d44c10ecef948163bfcca002e32aa8bbb7e66593fbd4faff7270c30"
@@ -47,8 +47,7 @@ def write(path, data, mode=0o644):
     path.chmod(mode)
 
 
-def metadata(kit, url, version, image_bytes=0):
-    portable.require(re.fullmatch(r"[0-9][0-9a-z.+~-]{0,60}", version), "Invalid release version.")
+def metadata(kit, url, version=None, image_bytes=0):
     if url:
         parsed = urlsplit(url)
         portable.require(parsed.scheme == "https" and parsed.hostname and not parsed.username
@@ -58,6 +57,11 @@ def metadata(kit, url, version, image_bytes=0):
     with zipfile.ZipFile(kit) as source:
         raw = source.read(portable.PREFIX + "portable.json")
         manifest = json.loads(raw, object_pairs_hook=portable.unique_keys)
+        portable.require(re.fullmatch("[0-9a-f]{40}", manifest["revision"]), "Invalid source revision.")
+        # A fresh trial build must not be mistaken for an exact reinstall.
+        if version is None:
+            version = VERSION + "+g" + manifest["revision"][:12]
+        portable.require(re.fullmatch(r"[0-9][0-9a-z.+~-]{0,60}", version), "Invalid release version.")
         portable.require(manifest["architecture"] == "amd64", "Select a Linux amd64 kit.")
         portable.require("classroom/desktop.py" in manifest["files"], "Missing desktop launcher.")
         if image_bytes:
@@ -70,6 +74,29 @@ def metadata(kit, url, version, image_bytes=0):
     return dict(revision=manifest["revision"], version=version, url=url, size=kit.stat().st_size,
                 upstream=bool(image_bytes), image_bytes=image_bytes,
                 extracted=size, sha256=portable.checksum(kit), manifest=bootstrap.hash_bytes(raw))
+
+
+def preinstall(release_hash):
+    # Debian runs this before unpacking. Only read the system metadata, never
+    # inspect user homes or run code from an earlier installation as root.
+    return rf"""#!/bin/sh
+set -eu
+app=/usr/lib/{PACKAGE}
+case "$1" in
+    install) if [ ! -e "$app" ] && [ ! -L "$app" ]; then exit 0; fi ;;
+    upgrade) ;;
+    *) exit 0 ;;
+esac
+if [ ! -L "$app" ] && [ ! -L "$app/release.json" ] && [ -f "$app/release.json" ] &&
+    printf '%s  %s\n' '{release_hash}' "$app/release.json" | /usr/bin/sha256sum --check --status -
+then
+    exit 0
+fi
+echo 'Flask and Lamp RC9.2 cannot replace a different or unconfirmed build.' >&2
+echo 'Keep the installed launcher and records. Use the exact original installer for repairs.' >&2
+echo 'Try a different RC9.2 build on a separate computer.' >&2
+exit 1
+"""
 
 
 def stage(folder, kit, wheel, config):
@@ -106,6 +133,7 @@ Wheel SHA-256: {COMPOSE_WHEEL}
 See COPYING.podman-compose and podman-compose.metadata.
 """)
     write(app / "release.json", json.dumps(config, indent=2, sort_keys=True) + "\n")
+    write(folder / "DEBIAN/preinst", preinstall(portable.checksum(app / "release.json")), 0o755)
     if not config["url"]:
         shutil.copyfile(kit, app / "classroom.zip")
         (app / "classroom.zip").chmod(0o644)
@@ -142,7 +170,7 @@ def package(work):
     subprocess.run(args, cwd=work, check=True)
 
 
-def build(kit, output, compose_wheel, url=None, version=VERSION, upstream=False):
+def build(kit, output, compose_wheel, url=None, version=None, upstream=False):
     portable.require(not os.path.lexists(output) and output.suffix == ".deb", "Choose a new .deb file.")
     portable.require(not (upstream and url), "Choose one installation route.")
     with tempfile.TemporaryDirectory() as temp:
@@ -177,7 +205,7 @@ if __name__ == "__main__":
     route = make.add_mutually_exclusive_group()
     route.add_argument("--upstream", action="store_true", help="Fetch pinned images from the publishers on first use.")
     route.add_argument("--url", help="Use this public HTTPS kit URL instead of embedding the kit.")
-    make.add_argument("--version", default=VERSION)
+    make.add_argument("--version", help="Override the default build-specific Debian version.")
     options = vars(parser.parse_args())
     options.pop("action")
     try:

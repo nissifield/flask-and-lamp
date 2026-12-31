@@ -26,7 +26,7 @@ REV = "7" * 40
 URL = "https://example.invalid/classroom.zip"
 
 
-def kit(path, extra=None):
+def kit(path, extra=None, *, revision=REV):
     data = {name: (ROOT / name).read_bytes() for name in portable.REQUIRED}
     for name in ("installer/ubuntu.py", "installer/bootstrap.py", "portal/lamp.svg"):
         data[name] = (ROOT / name).read_bytes()
@@ -40,7 +40,7 @@ def kit(path, extra=None):
     data["compose.yaml"] = compose.encode()
     data.update(extra or {})
     files = {k: hashlib.sha256(v).hexdigest() for k, v in data.items()}
-    manifest = dict(format=portable.FORMAT, revision=REV, architecture="amd64", files=files, images=images)
+    manifest = dict(format=portable.FORMAT, revision=revision, architecture="amd64", files=files, images=images)
     data["portable.json"] = json.dumps(manifest).encode()
     with zipfile.ZipFile(path, "w") as z:
         for name, raw in data.items():
@@ -55,7 +55,7 @@ class DesktopPackage(unittest.TestCase):
         self.base = self.home / ".local/opt/flask-and-lamp"
         self.zip = self.home / "classroom.zip"
         kit(self.zip)
-        self.config = ubuntu.metadata(self.zip, None, ubuntu.VERSION)
+        self.config = ubuntu.metadata(self.zip, None)
         self.stop = Event()
         self.messages = []
         for obj, name, value in ((bootstrap, "APP", self.home), (portable, "architecture", lambda: "amd64")):
@@ -83,8 +83,11 @@ class DesktopPackage(unittest.TestCase):
             self.install()
         previous = self.base / ("b" * 40)
         previous.mkdir()
-        with self.assertRaisesRegex(ValueError, "earlier version"):
+        with self.assertRaisesRegex(ValueError, "earlier version") as caught:
             self.install()
+        self.assertIn(previous.name[:12], str(caught.exception))
+        self.assertIn("if available", str(caught.exception))
+        self.assertIn("exact installer", str(caught.exception))
         self.assertTrue(previous.is_dir())
         self.assertEqual(list(self.base.iterdir()), [previous])
 
@@ -222,7 +225,13 @@ class DesktopPackage(unittest.TestCase):
         self.assertIn("Name=Flask and Lamp RC9.2", ubuntu.DESKTOP)
         self.assertIn("/usr/bin/python3 -I -B /usr/lib/flask-and-lamp-rc92/bootstrap.py", ubuntu.DESKTOP)
 
-    def test_package_preserves_rc91_launcher_and_helpers(self):
+    def test_default_version_identifies_the_kit(self):
+        self.assertEqual(self.config["version"], "0.9.2~rc1-2+g" + REV[:12])
+        kit(self.zip, revision="a" * 40)
+        self.assertNotEqual(ubuntu.metadata(self.zip, None)["version"], self.config["version"])
+        self.assertEqual(ubuntu.metadata(self.zip, None, "1.0")["version"], "1.0")
+
+    def stage_package(self):
         wheel = self.home / "fixture.whl"
         with zipfile.ZipFile(wheel, "w") as archive:
             for name in ("podman_compose.py", "podman_compose-1.6.0.dist-info/licenses/LICENSE",
@@ -231,7 +240,49 @@ class DesktopPackage(unittest.TestCase):
         tree = self.home / "package"
         with patch.object(ubuntu, "COMPOSE_WHEEL", portable.checksum(wheel)):
             ubuntu.stage(tree, self.zip, wheel, self.config)
+        return tree
+
+    def test_refuse_replacing_a_private_rc92_build_before_unpack(self):
+        tree = self.stage_package()
+        script = tree / "DEBIAN/preinst"
+        self.assertTrue(os.access(script, os.X_OK))
+        # Redirect the installed package path to a disposable directory only.
+        text = script.read_text().replace("app=/usr/lib/" + ubuntu.PACKAGE, 'app="$PWD/installed"')
+        self.assertIn('app="$PWD/installed"', text)
+        installed = self.home / "installed"
+
+        def run(action):
+            return subprocess.run(["/bin/sh", "-s", "--", action], cwd=self.home, input=text,
+                                  text=True, capture_output=True, timeout=5)
+
+        self.assertEqual(run("install").returncode, 0)
+        self.assertNotEqual(run("upgrade").returncode, 0)
+        installed.mkdir()
+        metadata = installed / "release.json"
+        original = json.dumps(dict(self.config, version="0.9.2~rc1-1", revision="b" * 40))
+        metadata.write_text(original)
+        for action in ("install", "upgrade"):
+            result = run(action)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Keep the installed launcher", result.stderr)
+            self.assertEqual(metadata.read_text(), original)
+        self.assertEqual(run("abort-upgrade").returncode, 0)
+        # A matching version string alone cannot authorise a replacement.
+        metadata.write_text(json.dumps(dict(self.config, sha256="0" * 64), indent=2, sort_keys=True) + "\n")
+        self.assertNotEqual(run("upgrade").returncode, 0)
+        staged = tree / offline.APP.parent.relative_to("/") / "release.json"
+        metadata.unlink()
+        metadata.symlink_to(staged)
+        self.assertNotEqual(run("upgrade").returncode, 0)
+        metadata.unlink()
+        shutil.copyfile(staged, metadata)
+        self.assertEqual(run("upgrade").returncode, 0)
+        self.assertEqual(run("install").returncode, 0)
+
+    def test_package_preserves_rc91_launcher_and_helpers(self):
+        tree = self.stage_package()
         control = (tree / "DEBIAN/control").read_text()
+        self.assertIn(f"Version: {self.config['version']}\n", control)
         self.assertIn("Package: flask-and-lamp-rc92\n", control)
         self.assertNotRegex(control, r"(?m)^(Replaces|Conflicts|Breaks):")
         for path in (tree / "usr").rglob("*"):

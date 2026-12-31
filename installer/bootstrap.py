@@ -118,15 +118,21 @@ def check_base(base, root):
             require(stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid()
                     and not info.st_mode & 0o022, "Check your private application folders.")
     if base.is_dir():
-        other = any(re.fullmatch("[0-9a-f]{40}", p.name) and p != root.parent for p in base.iterdir())
-        require(not other, "An earlier version is installed. Open the original Flask and Lamp in Applications "
-                "to return to it. Keep its files. Try RC9.2 on another computer or a separate desktop account.")
+        other = sorted(p.name[:12] for p in base.iterdir()
+                       if re.fullmatch("[0-9a-f]{40}", p.name) and p != root.parent)
+        if other:
+            builds = ", ".join(other[:3])
+            raise ValueError(f"An earlier version has files in this account (build {builds}). "
+                             "Keep them. Use its original launcher if available. If it is missing, ask for help "
+                             "with the exact installer for that build. Try RC9.2 on another computer or "
+                             "a separate desktop account.")
     if not os.path.lexists(root):
         # An older kit may have been removed while leaving personal records.
         share = base.parent.parent / "share"
         for name in ("flask-and-lamp", "flask-and-lamp-example", "flask-and-lamp-rc9"):
             require(not os.path.lexists(share / name),
                     "Existing classroom files found. Keep them and use the original installation. "
+                    "If it is missing, ask for help recovering it. Do not delete the files or start over. "
                     "Try RC9.2 on another computer or a separate desktop account.")
 
 
