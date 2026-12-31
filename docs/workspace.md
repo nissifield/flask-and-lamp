@@ -2,7 +2,9 @@
 
 ## Try Office files offline
 
-In the Ubuntu app choose **Try a fictional example** or **Reopen fictional example**, then switch to the planner tab. If you have the extracted source folder, start with [the short family guide](office-start.html). Use invented records and keep the private planner running. You need no shared workspace, internet connection or subscription. Live editing is a separate trial for adults. Chat, video and learner access remain unavailable. No minimum or recommended hardware for the complete suite has been established.
+In the desktop app choose **Office files**. Select a document, spreadsheet or presentation, then **Save a blank file**. Find the numbered file in **Home → Flask and Lamp Office**. Rename it in Files and keep the extension. Edit the saved copy in your usual app and reopen it to check your changes. This works without a classroom, planner or internet connection.
+
+To practise recording an attempt, choose **Try a fictional example** or **Reopen fictional example**, then switch to the planner tab. If you have the extracted source folder, start with [the short family guide](office-start.html). Use invented records and keep the private planner running. You need no shared workspace, internet connection or subscription. Live editing is a separate trial for adults. Chat, video and learner access remain unavailable. No minimum or recommended hardware for the complete suite has been established.
 
 1. Use a separate test account. Back up existing plans first. RC4 and earlier cannot open plans with Office records. In the [private planner](parent-planner.md#open-a-private-session), choose one fictional learner and a milestone. In the example, Alex already has a paper bridge milestone.
 2. Go to **Record work → Work with a document, spreadsheet or presentation**. Choose a blank file or use a copy of an existing DOCX, XLSX or PPTX. Use your usual editor. Save a new copy for each attempt. Print from the editor for a paper lesson.
@@ -18,7 +20,9 @@ The browser checks basic packaging and size up to 16 MiB. Only use trusted docum
 
 The [workspace programme](https://github.com/nissifield/flask-and-lamp/issues/156) is experimental. Keep trials local, with adults operating fictional accounts only. No off-home access, hosted service or federation is in scope.
 
-An operator can [prepare the isolated Linux test computer](workspace-runtime.md) and run the commands below in the trial environment. Installing the classroom does **not** start these services. You can skip them entirely.
+A helper must [prepare the isolated Linux test computer](workspace-runtime.md) first. Open **Office files**, select a file type and tick **Show optional two-adult trial**. Choose **Check local setup**. If the tools are ready, select **Try editing together** and read the warning. Choose **Start trial** only for a disposable exercise. Wait for **River and Garden are connected** in the Office files window. Close either browser to discard the session.
+
+A helper can also use these commands in the trial environment. Installing the classroom does **not** start these services. You can skip them entirely.
 
 ```sh
 python workspace/try_office.py --check

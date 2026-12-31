@@ -6,7 +6,7 @@ This optional preview uses fictional accounts and files. It starts a temporary N
 
 **If a window disconnects, stop the trial.** After reconnecting, the editor showed “All changes saved” even though part of one person’s edit was missing in all three formats. For work you need to keep, use a separate copy in your desktop app.
 
-Wait until the terminal says **River and Garden are connected** before typing. After opening both editors, the trial gives both windows up to one minute to show two writers. If it cannot confirm both writers, or detects a connection loss during startup or editing, it stops both windows. A quick reconnect does not clear the warning. Check the terminal before starting again with a blank file. The trial cannot detect every stall or recover lost work.
+Wait until the Office files window or terminal says **River and Garden are connected** before typing. After opening both editors, the trial gives both windows up to one minute to show two writers. If it cannot confirm both writers, or detects a connection loss during startup or editing, it stops both windows. A quick reconnect does not clear the warning. Check the final message before starting again with a blank file. The trial cannot detect every stall or recover lost work.
 
 ## Prepare the lab once
 
@@ -42,14 +42,18 @@ The launcher checks the archive digest, the connector certificate and revocation
 
 ## Try the preview
 
-Activate the same virtual environment on later visits. Leave ports 18443 and 19443 free on 127.0.0.54. Do not forward them or add a system certificate. Start with the check, then [follow the guided steps](workspace.md).
+For the desktop trial, create the environment above with the system Python under the same test user as the desktop app. Keep the environment private. The app checks its location, ownership, permissions and Python interpreter before use. If the check fails, use the preparation steps on a separate test account. Keep using **Save a blank file** without the trial.
+
+Leave ports 18443 and 19443 free on 127.0.0.54. Do not forward them or add a system certificate. Follow the [desktop steps](workspace.md#separate-adult-trial). The check reads local prerequisites. The app checks again before each confirmed start. Each trial uses a fresh blank file, separate from anything saved in the desktop app.
+
+For a terminal trial, activate the same virtual environment on later visits. Start with the check.
 
 ```sh
 python workspace/try_office.py --check
 python workspace/try_office.py --try docx
 ```
 
-Choose `xlsx` or `pptx` instead of `docx` to try a different file. The temporary browser profiles know the private names and trust the temporary CA. Do not browse other sites, upload personal files or save downloads. Close the trial using its terminal.
+Choose `xlsx` or `pptx` instead of `docx` to try a different file. The temporary browser profiles know the private names and trust the temporary CA. Do not browse other sites, upload personal files or save downloads. Close either trial browser to discard the session, or press Enter in the terminal for a command-line trial.
 
 ## After a crash or power failure
 

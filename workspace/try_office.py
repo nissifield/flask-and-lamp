@@ -123,13 +123,16 @@ def writers_ready(pages, connections):
     return False
 
 
-def wait_for_finish(pages, connections):
+def wait_for_finish(pages, connections, connected=None):
     if (len(connections) != 2 or not all(c.opened and not c.lost for c in connections)
             or any(p.is_closed() for p in pages)):
         return False
-    print("River and Garden are connected. Use fictional text only. Try typing in each window.")
-    print("Press Enter here to discard this session. It also ends on a detected disconnect, "
-          "window close or after 15 minutes.", flush=True)
+    if connected:
+        connected()
+    else:
+        print("River and Garden are connected. Use fictional text only. Try typing in each window.")
+        print("Press Enter here to discard this session. It also ends on a detected disconnect, "
+              "window close or after 15 minutes.", flush=True)
     deadline = time.monotonic() + 900
     while not any(p.is_closed() for p in pages):
         if any(c.lost for c in connections):
@@ -145,7 +148,7 @@ def wait_for_finish(pages, connections):
     return not any(c.lost for c in connections)
 
 
-def open_pair(session, client, suffix):
+def open_pair(session, client, suffix, connected=None):
     from runtime.browser import editor, reader
     name, _, create = DOWNLOADS["/office/blank." + suffix]
     session.upload(name, create())
@@ -178,7 +181,7 @@ def open_pair(session, client, suffix):
             return False
         if session.dav("GET", name, "guest")[0] != 404:
             raise RuntimeError("The trial file was shared with an unrelated account")
-        return wait_for_finish(pages, connections)
+        return wait_for_finish(pages, connections, connected)
 
 
 def cancel(_signal, _frame):
@@ -212,6 +215,13 @@ def main():
     if not sys.stdin.isatty() or input("Type TRY to start, or press Enter to cancel. ").strip() != "TRY":
         print("Cancelled. Nothing started.")
         return 0
+    return run_confirmed(args.suffix)
+
+
+def run_confirmed(suffix, connected=None):
+    """Run after the caller checks prerequisites and gets explicit local consent."""
+    if suffix not in FORMATS:
+        raise ValueError("Choose a supported blank format.")
     if not ports_available():
         print("A trial port is unavailable. Leave other services alone. Check for an older trial using", GUIDE)
         return 1
@@ -220,7 +230,7 @@ def main():
         signal.signal(sig, cancel)
     print("Starting local Files and the editor. Checking the connector, permissions and both connections…", flush=True)
     with lab.running() as session, browser_for(session, headless=False) as client:
-        finished = open_pair(session, client, args.suffix)
+        finished = open_pair(session, client, suffix, connected)
     if not finished:
         print("Trial stopped. An editor connection was lost or could not be confirmed.")
         print("Edits may be incomplete. The temporary workspace was removed. Start again with a blank file.")
