@@ -4,6 +4,15 @@
 
 Start with paper or a browser. You can teach, record work and review it without a phone app or router controls. This checkout includes Android source code. An adult with technical experience must build and sign the apps for the household.
 
+## Try the desktop checks
+
+Open **Phones and family controls** on the desktop. Choose a check from the list. You can do this without a phone, internet access or a router connection.
+
+- **Try family filters** compares a fictional tablet, sibling and guest. Choose **Allow books.games.example**, then **Compare devices**. Try a pause and compare again. This only previews the rules.
+- **Check a My Lamp day** checks the file format, date, number of tasks and total time. On a small or magnified display, paste the full local file path. A file can pass this check and still contain a name or a message intended for another learner.
+- **Set up a parent phone** shows a command for your server’s private home address. It cannot check who owns the address. Confirm it on the server first. Only running the command starts setup. Read the [parent app instructions](../android.md#pair-one-parent-phone) before doing that.
+- **Restore access** suggests a next step based on what you see. Confirm the result on the device itself.
+
 ## Give a learner a day on a phone
 
 Use **My Lamp 0.2.3 or later** on the learner’s device. Keep the **Flask and Lamp** parent app on a trusted adult phone. The day checklist works without internet or pairing once you have the app and file.
@@ -31,5 +40,11 @@ An adult must first configure a supported OpenWrt router and the server timer. U
 On a spare device with manual pauses only, choose **Pause 30 minutes**. Try a new connection and check the local classroom. Confirm another device still works. Choose **Resume now** and check again. Weekly schedules, website filters and app limits have separate rules.
 
 Existing streams, mobile data, other networks, VPNs and IPv6 may still work. An ordinary Android phone cannot use the managed app suspension feature. Keep talking with learners about what to do if something unexpected appears.
+
+## If access does not return
+
+- **Internet pause** — Check the last router response. Use **Resume now** for a manual pause or **Disable schedule** for weekly hours. If you cannot reach the planner, follow the [offline recovery steps](../parent-planner.md#if-the-server-or-router-goes-offline). Website filters have a separate **Disable filter** button.
+- **Missing reply** — In My Lamp, **Retry** checks the same request. Wait for confirmation before asking again.
+- **Paused app** — On a managed test device, **Stop sharing** requests local release. Once connected, clear the app selection and apply the change. Check that the app opens. If access stays blocked, contact the administrator. See [My Lamp](../my-lamp.md) for limits and recovery.
 
 [Administrator guide](administrator.md) · [Troubleshooting](help.md)
