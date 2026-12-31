@@ -26,10 +26,10 @@ We welcome families of all beliefs. Respect the project’s Christian inspiratio
 
 ## Review the materials inventory
 
-Check the exact version you are reviewing. The command below gets the published RC10.1 source. For the older files on `main` or a development branch, replace the tag with that branch name. Start in an empty location.
+Check the exact version you are reviewing. The command below gets the published RC10.2 source. For the older files on `main` or a development branch, replace the tag with that branch name. Start in an empty location.
 
 ```sh
-git clone --single-branch --branch family-preview-rc10.1 https://github.com/nissifield/flask-and-lamp.git lamp-review
+git clone --single-branch --branch family-preview-rc10.2 https://github.com/nissifield/flask-and-lamp.git lamp-review
 cd lamp-review
 git rev-parse --short HEAD
 python3 -B tests/review_inventory.py
@@ -50,7 +50,7 @@ For an independent check, extract `materials/pilot/bridge-kit.zip`, disconnect f
 
 - **Documentation and print** — Follow changed links, try the steps and compare the affected learner and adult editions. Distinguish preview from a physical print.
 - **Setup or internet pauses** — From the repository root, run `python3 -B tests/preflight.py` for setup or `python3 -B tests/weekly.py` for device schedules. Both work without a running classroom.
-- **Weekly learning planner** — Check the [learning-week test](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10.1/tests/teach_week.py) and its Playwright run in CI.
+- **Weekly learning planner** — Check the [learning-week test](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10.2/tests/teach_week.py) and its Playwright run in CI.
 - **Classroom or app changes** — Add a regression check using fictional data. Use a disposable environment for [the full workflow](.github/workflows/check.yml). A fresh checkout can still share the default Compose project and volumes. Never test installation, reset or restore against a family’s classroom. Ask for help if your setup cannot run a check.
 
 A first-time fork may wait for a maintainer to approve the workflow run. On `main`, GitHub requires an up-to-date PR, resolved review threads and passing Android and both Podman jobs. Address requests on the same branch. The maintainer [reviews contributions and handles merging](docs/maintaining.md).
