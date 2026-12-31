@@ -322,7 +322,7 @@ class Recovery(unittest.TestCase):
                     with patch.object(actions, "gpg") as unlock:
                         for mode in ("verify", "restore"):
                             for consent in (False, "yes"):
-                                with self.assertRaisesRegex(actions.Notice, "earlier backup"):
+                                with self.assertRaisesRegex(actions.Notice, "earlier backup from a version listed above"):
                                     actions.perform(mode, folder, key, 1, "", lambda _: None, allow_earlier=consent)
                         unlock.assert_not_called()
                     self.assertFalse(actions.family.restore_pending())
