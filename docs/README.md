@@ -1,13 +1,13 @@
 # Find the right Flask and Lamp guide
 
-**[Download Family Preview RC9.2 (ZIP)](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc9.2.zip)** · [Ubuntu installer guide](#install-rc92-on-ubuntu) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.2)
+**[RC9.2 browser activities (ZIP)](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc9.2.zip)** · [Ubuntu installer guide](#install-rc92-on-ubuntu) · [Fedora installer guide](#install-rc92-on-fedora) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.2)
 
 **Use fictional records only.** Choose one way to try the preview.
 
 | I want to… | What to open |
 | --- | --- |
-| Try the classroom on one computer | [Download and check the RC9.2 installer](#install-rc92-on-ubuntu) for a fresh Ubuntu Desktop 24.04 x86-64 test machine with Firefox. Stay online through first setup. |
-| Save or recover the installed family classroom | Follow [desktop recovery](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/desktop-recovery.md). Keep both backup folders and the matching installer. Leave any older installation intact. |
+| Try the classroom on one computer | Choose [Ubuntu Desktop 24.04](#install-rc92-on-ubuntu) or [Fedora Linux 45](#install-rc92-on-fedora). Both need an x86-64 computer, Firefox and internet through first setup. |
+| Save or recover the Ubuntu classroom | Follow [desktop recovery](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/desktop-recovery.md). Keep both backup folders and the matching installer. Leave any older installation intact. |
 | Try a lesson without installing anything | Extract the whole RC9.2 ZIP. Open `docs/start-here.html` in a browser. Keep the folder together. |
 | Demonstrate a lesson or portfolio | Open `docs/educator-demo.html` from the extracted ZIP. Follow the [five-minute walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/educator-demo.md). |
 | Tell us what happened | [Give feedback](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/guides/feedback.md) without names, screenshots or private files. |
@@ -25,6 +25,16 @@ Use a separate test computer with Ubuntu Desktop 24.04 x86-64, Firefox, 4 GiB of
 For a separate trial, [start a blank classroom](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/desktop-install.md#try-a-blank-classroom). Keep older installations and both backup folders intact. To [try an RC9.1 or RC9.1.1 backup](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/desktop-install.md#bring-a-backup-from-rc91-or-rc911), use a fresh computer before creating any classroom. Keep the original classroom off. If recovery stops halfway, keep the partial installation isolated and retry only on a fresh target.
 
 [Repair, backup and removal](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/desktop-install.md#keep-work-safe) · [Share your experience](https://github.com/nissifield/flask-and-lamp/issues/257). GitHub posts are public. Leave out names, credentials, screenshots and files.
+
+## Install RC9.2 on Fedora
+
+Use a fresh test account on a traditional Fedora Linux 45 x86-64 desktop. The installer requests Fedora’s Firefox RPM. Atomic desktops and Flatpak Firefox are outside this trial. You need permission to install software. Stay online until the example opens. Keep existing classrooms and backups intact.
+
+1. Download the [Fedora 45 installer (.rpm)](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc9.2/flask-and-lamp-rc9.2-fedora45-x86_64.rpm) and the [Fedora download checker (source ZIP)](https://github.com/nissifield/flask-and-lamp/archive/d61640bfe65ada941c6b5319e417cefc3b1eb011.zip). The Ubuntu ZIP above checks only Ubuntu packages.
+2. Extract the Fedora ZIP. Open `docs/check-download.html` locally. Choose the `.rpm`, paste the Fedora SHA-256 from the [release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.2) and choose **Check download**. A match checks the file contents only. Stop if the code differs or you are unsure of the source.
+3. [Follow the Fedora setup guide](https://github.com/nissifield/flask-and-lamp/blob/d61640bfe65ada941c6b5319e417cefc3b1eb011/docs/fedora-install.md). In **Flask and Lamp RC9.2**, choose **Install and open**, then **Try a fictional example**. Stop at any certificate warning.
+
+**What we checked.** The installation test uses DNF on a Fedora 45 Cloud Base virtual machine with graphical test tools. We check Firefox certificate trust separately on Fedora KDE 45. Installation through GNOME Software or Discover and transfers between Ubuntu and Fedora remain unverified.
 
 ## If you downloaded the main branch
 
