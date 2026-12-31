@@ -7,8 +7,54 @@ from pathlib import Path
 import subprocess
 import sys
 import threading
+import time
 
 APP = Path("/usr/lib/flask-and-lamp-rc92")
+
+
+def graphical_install():
+    """Drive the installed GTK action inside its own isolated interpreter."""
+    launcher = r"""
+import sys
+sys.path.insert(0, sys.argv[1])
+import bootstrap
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib
+
+def fields(widget):
+    yield widget
+    if isinstance(widget, Gtk.Container):
+        for child in widget.get_children():
+            yield from fields(child)
+
+def press():
+    widgets = [z for w in Gtk.Window.list_toplevels() for z in fields(w)]
+    if not any(isinstance(z, Gtk.Label) and "Ubuntu Desktop 24.04" in z.get_text() for z in widgets):
+        return True
+    button = next(z for z in widgets if isinstance(z, Gtk.Button) and z.get_label() == "_Install and open")
+    button.clicked()
+    return False
+
+GLib.timeout_add(300, press)
+bootstrap.main()
+"""
+    trial = subprocess.Popen(["/usr/bin/python3", "-I", "-B", "-c", launcher, str(APP)])
+    try:
+        deadline = time.monotonic() + 300
+        while time.monotonic() < deadline:
+            assert trial.poll() is None
+            if b"classroom/desktop.py" in Path(f"/proc/{trial.pid}/cmdline").read_bytes().split(b"\0"):
+                time.sleep(2)
+                assert trial.poll() is None
+                print("STEP graphical Install and open handed over to the desktop")
+                return
+            time.sleep(0.5)
+        raise AssertionError("No desktop handover")
+    finally:
+        if trial.poll() is None:
+            trial.terminate()
+        trial.wait(timeout=10)
 
 
 def test(revision, returning):
@@ -32,6 +78,8 @@ def test(revision, returning):
         assert not subprocess.check_output(["podman", "volume", "ls", "-q"])
     print("STEP installer", revision[:8], "upstream", config["upstream"], "reboot", returning)
     bootstrap.preflight(config)
+    if not returning:
+        graphical_install()
     root = bootstrap.install(config, print, threading.Event())
     os.chdir(root)
     # The real launcher execs a separate process after installing.

@@ -11,3 +11,9 @@ The suite checks installer safeguards, desktop startup, interrupted recovery, ba
 ## Before distributing an installer
 
 Test the packaged build on a clean Ubuntu desktop. Follow the [installation guide](desktop-install.md) in App Center. Check first use, closing and reopening offline. Repeat with an earlier installation present and confirm that its launcher still works. Try a fictional backup from each supported version in a separate clean account. Compare the restored records with the originals. Record which checks used real hardware and which used virtual machines. Keep independent parent feedback separate from engineering results.
+
+### Packaged desktop rehearsal
+
+Use `tests/desktop_guest.py` only inside a disposable virtual machine. Install the actual Ubuntu package and provide the test tools separately. Run the script under Xvfb with `--disposable-guest --revision` followed by the full Git revision. The harness requires the disposable guest marker in `/run`. It drives **Install and open**, checks a blank classroom, opens the fictional example, saves a planner goal and checks the learner and coach result. Reboot without the installer or a network adapter and repeat with `--reboot`. This checks the installed software. Record App Center and human trials separately.
+
+When testing recovery, check that both classroom services remain stopped and neither classroom address is listening until the parent chooses **Reopen classroom**. Repeat with an interruption, a failed account check and a failed save. Keep the original records and confirm they still verify.
