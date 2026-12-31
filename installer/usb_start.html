@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en-AU"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Install offline · Flask and Lamp</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{font:1rem/1.55 system-ui,sans-serif;max-width:45rem;margin:auto;padding:clamp(.6rem,3vw,1.25rem);background:#dfebdc;color:#22371e;overflow-wrap:anywhere}
+header,main{padding:clamp(.9rem,4vw,1.6rem);border-radius:1rem;background:#fbfcf4}
+header{background:#344c2b;color:white;margin-bottom:1rem}
+h1{font:700 2rem/1.2 Georgia,serif;margin:.35rem 0}
+h2{font:700 1.3rem/1.3 Georgia,serif;margin:.9rem 0}
+p{margin:.5rem 0}label,summary{display:block;font-weight:650;margin-top:.8rem}
+input,select,button{font:inherit;max-width:100%;color:inherit;border:1px solid #63775d;border-radius:.5rem;padding:.6rem;min-height:44px;background:white}
+input,select{display:block;width:100%;margin:.4rem 0 .9rem}
+button{background:#344c2b;color:white;cursor:pointer}
+:focus-visible{outline:3px solid #ac4815;outline-offset:3px}
+#status{padding:.75rem;border-left:.35rem solid #63775d;background:#edf0e6}
+#status[data-state=stop]{background:#fff0ce;border-color:#95320d}
+details{border-top:1px solid #bbb;margin-top:1rem}summary{cursor:pointer;display:list-item}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#14523a}
+</style></head>
+<body><header><strong>Flask and Lamp · Private RC10.1 trial</strong>
+<h1>Set up your classroom offline</h1>
+Use fictional records only. Keep this test kit private.</header>
+<main>
+<h2>1. Check the computer</h2>
+<p>Use a clean desktop account on a 64-bit Intel or AMD computer with administrator access, 4 GiB of memory and 20 GiB free. Keep any earlier installation and backups. This kit installs the app on an existing system. It cannot start a computer.</p>
+<p>Copy the whole Installers folder to the computer. Open its local START-HERE.html. Eject the stick and disconnect Wi-Fi and Ethernet. Neither setup step needs internet.</p>
+<h2>2. Choose your system</h2>
+<p>Look under Settings → System → About. If your version is missing, stop and ask for help.</p>
+<label for="system">Installed operating system</label>
+<select id="system" autocomplete="off">
+<option value="">Choose a system</option>
+<option value="ubuntu" data-name="@UBUNTU_FILE@" data-size="@UBUNTU_SIZE@" data-hash="@UBUNTU_HASH@">Ubuntu Desktop 24.04 LTS</option>
+<option value="fedora" data-name="@FEDORA_FILE@" data-size="@FEDORA_SIZE@" data-hash="@FEDORA_HASH@">Fedora Workstation 45</option>
+</select>
+<p id="choice" aria-live="polite"></p>
+<p>Only use a kit supplied by a trusted reviewer. This local file check detects copying errors. Ask the reviewer to confirm the signed inventory independently before installing.</p>
+<label for="candidate">Select the copied installer</label>
+<input id="candidate" type="file" disabled autocomplete="off">
+<button id="check" disabled>Check installer</button>
+<p id="status" role="status">Enable JavaScript in a recent browser or ask a helper to verify the files.</p>
+<div id="install" hidden>
+<h2>3. Install and open</h2>
+<p id="method"></p>
+<p>Stop if asked to remove software or replace another build. Approve the system prompt privately. In Applications, open <strong>Set up Flask and Lamp RC10.1 offline</strong> and choose <strong>Install offline</strong>. If interrupted between steps, reopen that setup app.</p>
+<p>When ready, choose <strong>Open Flask and Lamp RC10.1</strong>, then <strong>Install and open</strong>. Never continue past a certificate warning.</p>
+<p>Start blank or try a fictional example. Save a planner goal and a quiz result. Stop the example and restart offline to check both.</p>
+</div>
+<h2>Optional free resources</h2>
+<p>You can skip this step. Keep resource folders separate from Installers. Choose <strong>Include free resources</strong> in the classroom launcher to review an approved folder. The receiving computer needs its own trusted approvals. Never copy approvals from a resource folder. Paid and mixed repositories are excluded.</p>
+<details><summary>For the person checking the kit</summary>
+<p>First compare the full SHA-256 of SHA256SUMS with the value obtained separately from the builder. Stop on any difference. Run the remaining checks from the copied Installers folder. All must pass.</p>
+<pre>sha256sum SHA256SUMS</pre>
+<pre>gpgv --keyring ./review.gpg SHA256SUMS.gpg SHA256SUMS
+sha256sum --strict --check SHA256SUMS</pre>
+<p>Private test key fingerprint<br><code>@KEY@</code></p>
+<p>Shared classroom SHA-256<br><code>@CLASSROOM@</code></p>
+<p>Ubuntu needs Firefox, Python 3, GTK 3 with Python bindings, pkexec, APT and gpgv. Fedora needs DNF5, RPM, Python 3, GTK 3 with Python bindings, pkexec and gpgv. Keep SELinux enforcing.</p>
+<p><a href="Ubuntu-packages.txt">Ubuntu inventory</a> · <a href="Fedora-packages.txt">Fedora inventory</a></p>
+</details>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const system = byId('system'), file = byId('candidate'), button = byId('check');
+const statusLine = byId('status'), install = byId('install');
+let revision = 0;
+function report(message, state = 'pending') {
+  statusLine.dataset.state = state;
+  statusLine.textContent = message;
+  install.hidden = state !== 'match';
+}
+function reset() {
+  revision++;
+  report('Not checked yet.');
+  button.disabled = !file.files.length || !system.value;
+}
+function choose() {
+  file.value = '';
+  file.disabled = !system.value;
+  const {name, size} = system.selectedOptions[0].dataset;
+  byId('choice').textContent = name ? name + ' · ' + Math.ceil(size / 1048576) + ' MiB' : '';
+  file.accept = name ? name.slice(-4) : '';
+  reset();
+}
+system.onchange = choose;
+file.onchange = reset;
+window.onpagehide = () => { system.value = ''; choose(); };
+button.onclick = async () => {
+  const token = ++revision, src = file.files[0];
+  const {name, size, hash} = system.selectedOptions[0].dataset;
+  if (!src || src.name !== name || src.size !== Number(size))
+    return report('Stop. Check your system and copy the exact file again.', 'stop');
+  button.disabled = true;
+  report('Checking the local file…');
+  try {
+    const bytes = await src.arrayBuffer();
+    if (token !== revision) return;
+    const sum = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    if (token !== revision) return;
+    if (Array.from(sum, b => b.toString(16).padStart(2, '0')).join('') !== hash)
+      return report('Stop. This copy differs from the kit. Ask for a fresh copy.', 'stop');
+    byId('method').textContent = 'Open ' + name + ' with ' +
+      (system.value === 'ubuntu' ? 'App Center' : 'Software') + ' and choose Install.';
+    report('The copied installer matches. Continue only after the independent check.', 'match');
+  } catch {
+    if (token === revision) report('Stop. The browser could not check this file. Ask a helper to verify it.', 'stop');
+  } finally {
+    if (token === revision) button.disabled = false;
+  }
+};
+choose();
+</script></body></html>
