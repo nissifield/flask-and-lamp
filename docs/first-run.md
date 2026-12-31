@@ -1,6 +1,6 @@
 # From a blank computer to a first report
 
-**Installed the RC9.2 desktop app?** [Open the example or start a blank classroom](README.md#install-rc92-on-ubuntu). The steps below are for the older manual setup on `main`.
+**Installed the RC10 desktop app?** [Open the example or start a blank classroom](README.md#try-a-lesson). The steps below are for the older manual setup on `main`.
 
 Use fictional records. The examples demonstrate the software. Use your own materials for teaching.
 

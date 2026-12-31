@@ -1,6 +1,6 @@
-# Try Flask and Lamp · Family Preview RC9.2
+# Try Flask and Lamp · Family Preview RC10
 
-**[Download RC9.2 (ZIP)](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc9.2.zip)** · [Five-minute walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/educator-demo.md) · [Parent and educator guides](../README.md)
+**[Download RC10 (ZIP)](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc10.zip)** · [Five-minute walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/educator-demo.md) · [Parent and educator guides](../README.md)
 
 1. Extract the whole ZIP. Open `docs/educator-demo.html` in your browser.
 2. Try the paper bridge challenge. Print the learner page and choose which observations to share.
@@ -8,13 +8,23 @@
 
 Use fictional details. The demonstration works offline after download. The full planner and classroom need [separate setup](../README.md).
 
+## Show the RC10 desktop tools
+
+After [installing RC10](../README.md#check-the-download), try these short demonstrations with invented details.
+
+1. Open **Learning tools** and choose **Practise the educator walkthrough**. Show one learner’s work in the evidence organiser. Save a protected copy and close the temporary Firefox window.
+2. In **Office files**, save a blank document and edit it in your own app. The optional two-adult trial needs a separate test setup.
+3. In **Phones and family controls**, choose **Try family filters**. Pause the example tablet and compare the two devices. This leaves the real network unchanged.
+
+Close private windows before sharing the screen. Leave passwords and downloaded files out of the presentation.
+
 ## Earlier standalone tour
 
-The [archived downloads](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/demo/README.md) include a separate interactive family demo. Extract that demo ZIP and open `index.html`. Choose **Presenter guide** to try simulated filters, bedtime rules and My Lamp time requests. Nothing changes on your device or network.
+The [archived downloads](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/demo/README.md) include a separate interactive family demo. Extract that demo ZIP and open `index.html`. Choose **Presenter guide** to try simulated filters, bedtime rules and My Lamp time requests. Nothing changes on your device or network.
 
 ## Recorded demonstrations
 
-The videos show earlier preview builds. Use the [RC9.2 walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/educator-demo.md) to follow the lesson in this release.
+The videos show earlier preview builds. Use the [RC10 walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/educator-demo.md) to follow the lesson in this release.
 
 | Choose a recording | Text and captions |
 | --- | --- |

@@ -1,44 +1,53 @@
 # Find the right Flask and Lamp guide
 
-**[RC9.2 browser activities (ZIP)](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc9.2.zip)** · [Ubuntu installer guide](#install-rc92-on-ubuntu) · [Fedora installer guide](#install-rc92-on-fedora) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.2)
+**[RC10 browser activities (ZIP)](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc10.zip)** · [Ubuntu installer guide](#install-rc10-on-ubuntu) · [Fedora installer guide](#install-rc10-on-fedora) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc10)
 
 **Use fictional records only.** Choose one way to try the preview.
 
 | I want to… | What to open |
 | --- | --- |
-| Try the classroom on one computer | Choose [Ubuntu Desktop 24.04](#install-rc92-on-ubuntu) or [Fedora Linux 45](#install-rc92-on-fedora). Both need an x86-64 computer, Firefox and internet through first setup. |
-| Save or recover the Ubuntu classroom | Follow [desktop recovery](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/desktop-recovery.md). Keep both backup folders and the matching installer. Leave any older installation intact. |
-| Try a lesson without installing anything | Extract the whole RC9.2 ZIP. Open `docs/start-here.html` in a browser. Keep the folder together. |
-| Demonstrate a lesson or portfolio | Open `docs/educator-demo.html` from the extracted ZIP. Follow the [five-minute walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/educator-demo.md). |
-| Tell us what happened | [Give feedback](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/guides/feedback.md) without names, screenshots or private files. |
+| Try the classroom on one computer | [Check the download](#check-the-download), install it, then [try a lesson](#try-a-lesson). |
+| Save or recover a desktop classroom | Follow [desktop recovery](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/desktop-recovery.md). Keep both backup folders and the matching installer. |
+| Try a lesson without installing anything | Extract the whole RC10 ZIP. Open `docs/start-here.html` in a browser. Keep the folder together. |
+| Demonstrate a lesson or portfolio | Open `docs/educator-demo.html` from the extracted ZIP. Follow the [five-minute walkthrough](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/educator-demo.md). |
+| Tell us what happened | [Give feedback](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/guides/feedback.md) without names, screenshots or private files. |
 
-## Install RC9.2 on Ubuntu
+## Check the download
 
-Use a separate test computer with Ubuntu Desktop 24.04 x86-64, Firefox, 4 GiB of memory and 20 GiB free. You need permission to install software. Stay online until the example opens. Three automated trials took about 3–5 minutes each, including startup and shutdown. Download time will vary. [See what was tested](https://github.com/nissifield/flask-and-lamp/issues/256).
+Use a fresh test account on an x86-64 PC with Firefox and permission to install software. Allow 4 GiB of memory and 20 GiB free for a small trial. Keep existing classrooms intact. Stay online until the example opens.
 
-1. Get the [RC9.2 installer](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc9.2/flask-and-lamp-rc9.2-ubuntu24.04-amd64.deb) and the [RC9.2 ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc9.2.zip). Extract the ZIP. Its README still points to RC9.1.1 and some guides call RC9.2 a development build. Use the [RC9.2 release page](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.2) for downloads and the [current homepage](https://github.com/nissifield/flask-and-lamp) for guidance.
-2. In the extracted folder, open `docs/check-download.html`. Choose the `.deb` file and paste the installer’s SHA-256 from the release page. Choose **Check download**. A match checks file contents only. Stop if you see an error, the values differ or you are unsure of the source.
-3. In **Files**, open the `.deb` with **App Center**, choose **Install** and approve Ubuntu’s prompt privately. Stop if it proposes removing another classroom. In Applications, open **Flask and Lamp RC9.2** and choose **Install and open**. Stop at any certificate warning.
-4. Choose **Try a fictional example**. Find the example passwords privately in the launcher. In Firefox, open the classroom as **learner**. Complete **The Good Samaritan** and submit **Who is my neighbor?** Sign out and sign in as **parent** to see the score.
-5. In the planner, open **Learning plan and progress**. Add a fictional goal and date, then choose **Add milestone**. Sign out, close the example windows and choose **Stop example**. Restart offline, open the app and choose **Reopen fictional example**. Check the goal and score.
+1. Download the [Ubuntu Desktop 24.04 installer (.deb)](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc10/flask-and-lamp-rc10-ubuntu24.04-amd64.deb) or the [Fedora Linux 45 installer (.rpm)](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc10/flask-and-lamp-rc10-fedora45-x86_64.rpm).
+2. On the [RC10 release page](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc10), find `SHA256SUMS`. Both installers use this list. Copy the 64 characters beside your exact filename.
+3. Extract the [RC10 ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc10.zip). Open `docs/check-download.html`. Choose your installer, paste the code and choose **Check download**. Stop if the values differ or the source is uncertain.
 
-For a separate trial, [start a blank classroom](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/desktop-install.md#try-a-blank-classroom). Keep older installations and both backup folders intact. To [try an RC9.1 or RC9.1.1 backup](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/desktop-install.md#bring-a-backup-from-rc91-or-rc911), use a fresh computer before creating any classroom. Keep the original classroom off. If recovery stops halfway, keep the partial installation isolated and retry only on a fresh target.
+A match checks the file contents only. A trusted helper can check the signature on `SHA256SUMS` with `SHA256SUMS.asc` and the public key `rc91-signing.asc`. Confirm the key fingerprint independently. Follow the instructions for this release.
 
-[Repair, backup and removal](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/desktop-install.md#keep-work-safe) · [Share your experience](https://github.com/nissifield/flask-and-lamp/issues/257). GitHub posts are public. Leave out names, credentials, screenshots and files.
+## Install RC10 on Ubuntu
 
-## Install RC9.2 on Fedora
+Open the verified `.deb` in **App Center**. Choose **Install** and approve Ubuntu’s prompt privately. Stop if it proposes removing an existing classroom. [Ubuntu setup and repair guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/desktop-install.md).
 
-Use a fresh test account on a traditional Fedora Linux 45 x86-64 desktop. The installer requests Fedora’s Firefox RPM. Atomic desktops and Flatpak Firefox are outside this trial. You need permission to install software. Stay online until the example opens. Keep existing classrooms and backups intact.
+## Install RC10 on Fedora
 
-1. Download the [Fedora 45 installer (.rpm)](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc9.2/flask-and-lamp-rc9.2-fedora45-x86_64.rpm) and the [Fedora download checker (source ZIP)](https://github.com/nissifield/flask-and-lamp/archive/16495b5497d2ab852817615c3d95b8e9c39782c4.zip). The Ubuntu ZIP above checks only Ubuntu packages.
-2. Extract the Fedora ZIP. Open `docs/check-download.html` locally. Choose the `.rpm`, paste the Fedora SHA-256 from the [release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.2) and choose **Check download**. A match checks the file contents only. Stop if the code differs or you are unsure of the source.
-3. [Follow the Fedora setup guide](https://github.com/nissifield/flask-and-lamp/blob/16495b5497d2ab852817615c3d95b8e9c39782c4/docs/fedora-install.md). In **Flask and Lamp RC9.2**, choose **Install and open**, then **Try a fictional example**. Stop at any certificate warning.
+Use a traditional Fedora Linux 45 desktop and Fedora’s Firefox RPM. Atomic desktops and Flatpak Firefox are outside this trial. Open the verified `.rpm` in your software installer. Stop if it refuses the file, reports a signature problem or proposes removing an existing classroom. A helper can use [the Fedora setup guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/fedora-install.md) for DNF. Installation through GNOME Software or Discover remains unverified.
 
-**What we checked.** The installation test uses DNF on a Fedora 45 Cloud Base virtual machine with graphical test tools. We check Firefox certificate trust separately on Fedora KDE 45. Installation through GNOME Software or Discover and transfers between Ubuntu and Fedora remain unverified.
+## Try a lesson
+
+1. In Applications, open **Flask and Lamp RC10**. Choose **Install and open**, then **Try a fictional example**. Stop at any certificate warning.
+2. Check the example passwords privately in the launcher. In Firefox choose **Open classroom**. Sign in as **learner**, complete **The Good Samaritan** and submit **Who is my neighbor?** Sign out and use **parent** to check the score.
+3. In the planner tab choose **Learning plan and progress**. Enter a fictional goal and date. Choose **Add milestone**. Scores do not automatically enter the planner.
+4. Sign out, close the example windows and choose **Stop example**. Restart offline. Open Flask and Lamp and choose **Reopen fictional example**. Check the goal and score.
+
+## Explore the launcher
+
+- **Learning tools** opens printable activities, practice forms and an evidence organiser. Save protected evidence before closing the temporary Firefox window. Back up your downloads and originals separately.
+- **Office files** saves blank documents, spreadsheets and presentations for your own editor. The [optional two-adult trial](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/workspace-runtime.md) needs extra setup and discards edits.
+- **Phones and family controls** lets you rehearse a pause, compare devices or check a My Lamp day file. The rehearsal changes no real rules. Anyone with the file can read it.
+
+For a separate trial choose **Start a blank classroom**. To restore instead, **leave the destination empty**. [Earlier desktop backups](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/desktop-recovery.md#earlier-desktop-backups) from RC9.1, RC9.1.1 or RC9.2 need a fresh computer. Keep the original classroom off. Select **Use an earlier desktop backup** before verifying and again before restoring. Transfers between Ubuntu and Fedora remain unverified. If recovery stops halfway, keep the partial installation isolated.
 
 ## If you downloaded the main branch
 
-The links below match the earlier files on `main`. For the weekly planner and classroom wizard, use the RC9.2 download and guides above.
+The links below match the earlier files on `main`. For the weekly planner and classroom wizard, use the RC10 download and guides above.
 
 | What would you like to do? | Start here on main |
 | --- | --- |
@@ -48,12 +57,12 @@ The links below match the earlier files on `main`. For the weekly planner and cl
 | Come back tomorrow | Use the same computer, user account and project folder. Follow [Return or recover](first-run.md#return-or-recover). |
 | Find a quiz result | [Open the classroom and switch from learner to parent](first-run.md#see-a-first-result). |
 | Organise a group | [Plan a mixed-age activity](mixed-age.md) or [agree on family boundaries](family-forms.md). |
-| Publish resources for families | [Design for paper and screen](provider-design.md). Use the [RC9.2 publisher tools](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/provider-format.md) to build a pack. |
+| Publish resources for families | [Design for paper and screen](provider-design.md). Use the [RC10 publisher tools](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/provider-format.md) to build a pack. |
 | Back up or move the classroom | [Check what to save](recovery.md) before stopping services. Keep paper records and downloads separately. |
 
 **Opening a file from GitHub?** Download and extract the [whole main folder](https://github.com/nissifield/flask-and-lamp/archive/refs/heads/main.zip) before opening a local HTML tool. Keep the folder structure intact. GitHub shows the source of HTML files.
 
-The [planner on main](parent-planner.md) handles device schedules and website rules. For lesson planning, use the [RC9.2 weekly planner](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/parent-planner.md#plan-a-family-week). Use a separate test account so an earlier version cannot change your working plan.
+The [planner on main](parent-planner.md) handles device schedules and website rules. For lesson planning, use the [RC10 weekly planner](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/parent-planner.md#plan-a-family-week). Use a separate test account so an earlier version cannot change your working plan.
 
 ## Offline or connected?
 
