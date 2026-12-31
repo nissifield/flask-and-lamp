@@ -1,6 +1,6 @@
 # Try Flask and Lamp on Ubuntu Desktop
 
-**RC9.2 is a development build for adults. Use invented names and work only.** For the published RC9.1.1 installer, use [its own guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md).
+**[RC9.2](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.2) is a preview for adults. Use invented names and work only.** For the published RC9.1.1 installer, use [its own guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md).
 
 ## Before you start
 
@@ -10,7 +10,7 @@ Use Ubuntu Desktop 24.04 LTS on an x86-64 PC with Firefox and permission to inst
 
 ## Check and open the installer
 
-1. Get the RC9.2 test package and confirm its SHA-256 value with the trusted person who supplied it. A source ZIP alone cannot install the classroom.
+1. Get the online installer and its SHA-256 value from the [RC9.2 release page](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.2). A source ZIP alone cannot install the classroom.
 2. For packages up to 256 MiB, open [Check download](check-download.html) from the matching extracted source folder in your browser. Choose the `.deb`, paste the 64-character value and choose **Check download**. The file stays on your computer. A match only confirms the file matches the value. If the source is uncertain, the page reports an error or the values differ, stop and ask for help.
 3. For a larger package, ask a helper to run `sha256sum` in Terminal with the path to the package in quotes. Compare all 64 characters with the trusted value. Stop on any difference.
 4. In **Files**, open the verified package with **App Center**. Review the requested changes. Stop if it proposes removing your previous classroom. Choose **Install** and approve Ubuntu’s prompt privately.

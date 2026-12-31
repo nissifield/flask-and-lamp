@@ -1,6 +1,6 @@
 # What families can try and what still needs testing
 
-For a first lesson, use the [offline activity](start-here.html). For saved progress on one computer, use the [published RC9.1.1 installer](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md). For a manual setup, follow [first run](first-run.md). The classroom works independently of the phone apps and router controls. Keep a paper copy ready if a device is unavailable.
+For a first lesson, use the [offline activity](start-here.html). For saved progress on one computer, use the [published RC9.2 installer](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.2). For a manual setup, follow [first run](first-run.md). The classroom works independently of the phone apps and router controls. Keep a paper copy ready if a device is unavailable.
 
 [Match your download to its guide](release-candidate.md). The [RC4 review](https://github.com/nissifield/flask-and-lamp/pull/206) and [support checks](https://github.com/nissifield/flask-and-lamp/issues/66) cover the versions named below. See [RC5 Office results](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc5) and [RC6 setup checks](https://github.com/nissifield/flask-and-lamp/issues/226) separately.
 
@@ -15,7 +15,7 @@ For a first lesson, use the [offline activity](start-here.html). For saved progr
 
 ### RC9 desktop trials
 
-[RC9.1.1 desktop recovery](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-recovery.md) requires the same release. [RC9.2](desktop-install.md) is a private development build with checks for earlier backups. Read the [desktop review and limitations](handoff.md#review-this-development-copy) before testing. The following sections record earlier work.
+[RC9.1.1 desktop recovery](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-recovery.md) requires the same release. [RC9.2](desktop-install.md) includes checks for earlier backups. Read the [desktop review and limitations](handoff.md#review-this-development-copy) before testing. The following sections record earlier work.
 
 ### RC6 setup and recovery
 

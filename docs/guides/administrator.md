@@ -8,7 +8,7 @@ For a [paper activity](parent.md), skip installation. For a classroom trial, use
 
 ## Try the Ubuntu desktop app
 
-Follow the [published RC9.1.1 guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) or the [RC9.2 development guide](../desktop-install.md). The launcher opens a temporary Firefox window. Stop on any certificate warning. Skip the manual certificate setup below.
+Follow the [earlier RC9.1.1 guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) or the [RC9.2 desktop guide](../desktop-install.md). The launcher opens a temporary Firefox window. Stop on any certificate warning. Skip the manual certificate setup below.
 
 - **Try a fictional example** opens the sample classroom and its own planner. Pause screen sharing before choosing a username and **Show for 30 seconds**. Press **Escape** to hide the password. Submit the quiz as `learner`, sign out, then check the score as `parent` under **Coach → Quizzes**.
 - **Start a blank classroom** creates a separate family classroom. Choose **Open classroom → Group learning**. Finish the first administrator account privately. Turn off guest access and self-registration. Use **Parent planner** for this classroom.

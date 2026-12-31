@@ -10,7 +10,7 @@ The maintainer coordinates scope, checks permissions and makes the merge decisio
 
 A useful invitation for an already completed task might read like this.
 
-> Thanks for offering to help. The inventory check is included with the published RC9.1.1 source. Would you like to [run it independently](../CONTRIBUTING.md#review-the-materials-inventory) and check whether the two kits contain the expected files? A short report of what you checked is enough. No patch or household setup is needed.
+> Thanks for offering to help. The inventory check is included with the published RC9.2 source. Would you like to [run it independently](../CONTRIBUTING.md#review-the-materials-inventory) and check whether the two kits contain the expected files? A short report of what you checked is enough. No patch or household setup is needed.
 
 ## Before approving a workflow run
 

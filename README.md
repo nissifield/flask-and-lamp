@@ -1,12 +1,12 @@
-# Flask and Lamp · RC9.2 in development
+# Flask and Lamp · Family Preview RC9.2
 
 **Plan the week, teach together and keep a record of what each child learned.**
 
-**[Download the published RC9.1.1 Ubuntu installer](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc9.1.1/flask-and-lamp-rc9.1.1-ubuntu24.04-amd64.deb)** · [RC9.1.1 installation guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.1.1) · [Give feedback](docs/guides/feedback.md)
+**[Download the published RC9.2 Ubuntu installer](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc9.2/flask-and-lamp-rc9.2-ubuntu24.04-amd64.deb)** · [RC9.2 installation guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/desktop-install.md) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.2) · [Give feedback](docs/guides/feedback.md)
 
-[RC9.2 test guide](docs/desktop-install.md) · [RC9.2 milestone](https://github.com/nissifield/flask-and-lamp/milestone/2)
+[RC9.2 recovery guide](docs/desktop-recovery.md) · [RC9.2 milestone](https://github.com/nissifield/flask-and-lamp/milestone/2)
 
-**Published RC9.1.1 installer · Fresh installation only.** Use a separate Ubuntu 24.04 x86-64 test computer with Firefox. Leave earlier installations and their backups intact. Check the download using the guide, then open the `.deb` in App Center. Open **Flask and Lamp** from Applications and choose **Install and open**. Try the fictional example or a blank classroom. Stay online for the first setup. The example lesson and quiz can then run offline.
+**Published RC9.2 installer · Fresh installation only.** Use a separate Ubuntu 24.04 x86-64 test computer with Firefox. Leave earlier installations and their backups intact. Check the download using the guide, then open the `.deb` in App Center. Open **Flask and Lamp RC9.2** from Applications and choose **Install and open**. Try the fictional example or a blank classroom. Stay online for the first setup. The example lesson and quiz can then run offline. The USB installer remains in private testing.
 
 Flask and Lamp is a free, open-source platform for home education. Run it on your own computer. Bring your own materials, plan for different ages, combine paper lessons with a digital classroom and prepare a review for one learner. You choose what to teach and what to share.
 
@@ -25,7 +25,7 @@ Use the downloaded tools offline. The desktop trial runs on one computer. A sepa
 
 Try the [offline recovery checklist](docs/recovery-check.html) after restoring fictional records. Check every file before switching computers. The organiser now blocks a known sibling’s transfer before showing the activity titles. Check the learner yourself if there is no link yet.
 
-[Match your download to its guide](docs/release-candidate.md) · [Developer source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc9.1.1.zip) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.1.1) · [Follow RC9.1.1 testing](https://github.com/nissifield/flask-and-lamp/issues/257)
+[Match your download to its guide](docs/release-candidate.md) · [Developer source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc9.2.zip) · [Release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.2) · [Follow RC9.2 testing](https://github.com/nissifield/flask-and-lamp/issues/257)
 
 ## How it helps your family
 
@@ -114,7 +114,7 @@ For a tutor, [prepare a handover](docs/parent-planner.md#prepare-an-educator-han
 
 Use a separate Linux account or test computer. A new folder alone can still open an existing family plan. [Browse guides by task](docs/README.md).
 
-- **Ubuntu desktop installer.** Use the [published RC9.1.1 instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) or the [RC9.2 test guide](docs/desktop-install.md). [Return to your classroom](docs/guides/administrator.md#return-to-the-classroom) from Applications using the same account.
+- **Ubuntu desktop installer.** Use the [published RC9.2 instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/desktop-install.md). [Return to your classroom](docs/guides/administrator.md#return-to-the-classroom) from Applications using the same account.
 - **Planner only.** In the extracted source folder or checkout, run `python3 -B parent/dashboard.py` with Python 3.10 or newer. Copy the [one-time link](docs/parent-planner.md#open-a-private-session) from the terminal into a browser on that computer. Keep the terminal open. No classroom is needed.
 - **Manual setup from source.** Ask a helper to [prepare Ubuntu](docs/ubuntu-setup.md) and check out the exact [reviewed tag or revision](docs/release-candidate.md#review-an-exact-revision) with Git. An ordinary source ZIP lacks the history needed for guided recovery. Follow the [setup wizard](docs/parent-setup.md) and verify the HTTPS certificate before signing in. Stop on a browser warning.
 - **Existing manual setup.** Keep the original account, folder and storage. [Reopen the classroom](docs/parent-setup.md#come-back-tomorrow) or [review recovery options](docs/recovery.md) before changing anything. The [USB kit](docs/portable-kit.md) remains a separate private trial.

@@ -4,7 +4,7 @@ For family instructions, [choose a guide](README.md). Use fictional records and 
 
 ## Review this development copy
 
-Keep [published RC9.1.1](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.1.1) and [RC9.2 development](desktop-install.md) results separate. Record the full commit, package version and installation method. For manual setup use [the source wizard](parent-setup.md). The [Office trial](office-start.html) is optional.
+Keep [RC9.1.1](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.1.1) and [published RC9.2](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.2) results separate. Record the full commit, package version and installation method. For manual setup use [the source wizard](parent-setup.md). The [Office trial](office-start.html) is optional.
 
 **RC9.2 desktop review, 31 December 2026.** [a80d491](https://github.com/nissifield/flask-and-lamp/tree/a80d4910a50cce5d0c9c3bb2fc3607d5e68422d2) passed [four hosted jobs](https://github.com/nissifield/flask-and-lamp/actions/runs/52870263847). Disposable Ubuntu guests exercised launcher protection, earlier backup imports, interrupted restores and keyboard navigation at two scales. Restored services stayed stopped until **Reopen classroom**. Repeat [desktop checks](desktop-testing.md) on the package being reviewed.
 

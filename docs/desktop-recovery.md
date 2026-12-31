@@ -1,6 +1,6 @@
 # Protect the installed family classroom
 
-**RC9.2 development build.** Use fictional records only. For a published version, [choose the matching guide](release-candidate.md). The desktop backup covers the family classroom, its HTTPS certificates and the saved planner. It leaves the fictional example alone.
+**RC9.2 desktop preview.** Use fictional records only. For another version, [choose the matching guide](release-candidate.md). The desktop backup covers the family classroom, its HTTPS certificates and the saved planner. It leaves the fictional example alone.
 
 Keep your original files, photos, Office attempts, downloaded evidence, separate plan drafts, settings and passwords safe on their own. See [Check separate files](recovery.md#check-separate-files).
 
