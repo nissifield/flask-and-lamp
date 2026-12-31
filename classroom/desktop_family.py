@@ -166,10 +166,33 @@ def remember(kit):
     save(record_path(), record)
 
 
-def remember_restored():
-    """Called by desktop recovery after checking the original certificate and classroom."""
-    require(not os.path.lexists(pending_path()), CHANGED)
-    remember(verified_kit())
+def stopped_restore(kit):
+    """Bind the new, never-started pair to this restore before reading its data."""
+    require(restore_pending() and not os.path.lexists(record_path())
+            and not os.path.lexists(pending_path()) and not os.path.lexists(preflight.account_file()), CHANGED)
+    record, statuses = identity(kit)
+    require(all(status in STOPPED for status in statuses), CHANGED)
+    record["issuer"] = issuer()
+    return record
+
+
+def inspect_restore():
+    """Run only the account query. Neither the web server nor the portal starts."""
+    kit = verified_kit()
+    record = stopped_restore(kit)
+    # Mount only the classroom volume checked by identity(). Never inherit host
+    # mounts, the TLS volume, or a service network. Bypass the web entrypoint.
+    reply = pod("run", "--rm", "-i", "--network=none", "--pull=never", "--log-driver=none",
+                "--env", "KOLIBRI_DISABLE_PING=true", "--env", "KOLIBRI_ZEROCONF_ENABLED=false",
+                "--volume", PROJECT + "_classroom:/kolibri", "--entrypoint=python",
+                kit["images"]["kolibri"]["id"], *guided.MANAGE[1:], "shell",
+                stdin=guided.STATUS + "print(state)\n")
+    return guided.checked_state(reply), record
+
+
+def remember_restored(record):
+    require(stopped_restore(verified_kit()) == record, CHANGED)
+    save(record_path(), record)
 
 
 def ensure_plan():
@@ -229,47 +252,60 @@ def start(notify=print, *, existing=False, locked=False):
         kit = verified_kit()
         saved = os.path.lexists(record_path())
         require(not existing or saved, CHANGED)
-        if saved:
-            ids, states = current(kit)
-            open_pair(kit, ids, states, notify)
-        else:
-            pending = pending_path()
-            intent = dict(folder=str(ROOT), revision=kit["revision"])
-            if os.path.lexists(pending):
-                require(private(pending) == intent and not os.path.lexists(preflight.account_file()), CHANGED)
+        restore_stop = False
+        try:
+            if saved:
+                ids, states = current(kit)
+                restore_stop = all(s in STOPPED for s in states)
+                open_pair(kit, ids, states, notify)
             else:
-                require(not has_records(), CHANGED)
-            if identifiers():
-                # Only resume a new, interrupted blank install from this exact folder.
-                require(os.path.lexists(pending), CHANGED)
-                record, states = identity(kit)
-                open_pair(kit, record["services"], states, notify)
-                if not os.path.lexists(certificate.default_output()):
-                    require(guided.check_classroom(True, allow_first=True) == "LAMP_EMPTY", CHANGED)
+                pending = pending_path()
+                intent = dict(folder=str(ROOT), revision=kit["revision"])
+                if os.path.lexists(pending):
+                    require(private(pending) == intent and not os.path.lexists(preflight.account_file()), CHANGED)
+                else:
+                    require(not has_records(), CHANGED)
+                if identifiers():
+                    # Only resume a new, interrupted blank install from this exact folder.
+                    require(os.path.lexists(pending), CHANGED)
+                    record, states = identity(kit)
+                    open_pair(kit, record["services"], states, notify)
+                    if not os.path.lexists(certificate.default_output()):
+                        require(guided.check_classroom(True, allow_first=True) == "LAMP_EMPTY", CHANGED)
+                else:
+                    check_unused()
+                    setup = wizard.Setup()
+                    setup.perform("check")
+                    require(setup.portable and setup.stage == "choose",
+                            "Cannot start a blank classroom. Check free space, ports and installed software. "
+                            "If you have existing records, reopen the original installation.")
+                    save(pending, intent)
+                    notify("Preparing the blank classroom and checking HTTPS…")
+                    setup.perform("blank")
+                    require(setup.stage == "ready", "Setup paused. Keep your files and choose Retry.")
+            notify("Verifying HTTPS and classroom accounts before sign-in…")
+            result = wizard.run("classroom/start.py", "--wizard-check")
+            require(result.returncode == 0, CHANGED)
+            details = wizard.check_details(result.stdout, True)
+            wizard.public_copy(details["message"])
+            require(details["classroom"] in ("empty", "configured"), CHANGED)
+            if saved:
+                current(kit)
             else:
-                check_unused()
-                setup = wizard.Setup()
-                setup.perform("check")
-                require(setup.portable and setup.stage == "choose",
-                        "Cannot start a blank classroom. Check free space, ports and installed software. "
-                        "If you have existing records, reopen the original installation.")
-                save(pending, intent)
-                notify("Preparing the blank classroom and checking HTTPS…")
-                setup.perform("blank")
-                require(setup.stage == "ready", "Setup paused. Keep your files and choose Retry.")
-        notify("Verifying HTTPS and classroom accounts before sign-in…")
-        result = wizard.run("classroom/start.py", "--wizard-check")
-        require(result.returncode == 0, CHANGED)
-        details = wizard.check_details(result.stdout, True)
-        wizard.public_copy(details["message"])
-        require(details["classroom"] in ("empty", "configured"), CHANGED)
-        if saved:
-            current(kit)
-        else:
-            remember(kit)
-            pending.unlink()
-        ensure_plan()
-        return details["classroom"]
+                remember(kit)
+                pending.unlink()
+            ensure_plan()
+            return details["classroom"]
+        except Exception:
+            # A verified, previously stopped household must not stay open after
+            # a failed return. stop() rechecks the exact pair before acting.
+            if restore_stop:
+                try:
+                    stop(locked=True)
+                except Exception as exc:
+                    raise ValueError("The classroom may still be running. Keep this computer private. "
+                                     "Choose Stop classroom. If that fails, shut it down and ask for help.") from exc
+            raise
 
 
 def stop(*, locked=False):

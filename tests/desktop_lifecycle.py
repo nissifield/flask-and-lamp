@@ -98,7 +98,47 @@ class Household(unittest.TestCase):
     def install(self):
         self.fixture()
         with family.exclusive():
-            family.remember_restored()
+            family.remember(self.kit)
+
+    def restored_fixture(self):
+        self.fixture()
+        for obj in self.services:
+            obj["State"]["Status"] = "created"
+        family.private_folder(family.record_path().parent)
+        family.restore_path().touch()
+
+    def test_private_restore_query_and_stopped_registration(self):
+        self.restored_fixture()
+
+        def probe(*args, **kwargs):
+            if args[0] != "run":
+                return self.pod(*args)
+            self.assertIn("--network=none", args)
+            self.assertIn("--entrypoint=python", args)
+            self.assertIn("--pull=never", args)
+            self.assertEqual(args[args.index("--volume")+1], "flask-and-lamp_classroom:/kolibri")
+            self.assertEqual(args[-1], "shell")
+            self.assertEqual(kwargs["stdin"], family.guided.STATUS + "print(state)\n")
+            return "LAMP_EMPTY"
+
+        with patch.object(family, "pod", side_effect=probe):
+            state, record = family.inspect_restore()
+            self.assertEqual(state, "LAMP_EMPTY")
+            family.remember_restored(record)
+            self.assertEqual(family.current(self.kit)[1], ["created", "created"])
+        self.assertFalse(self.actions)
+
+    def test_reject_changed_or_started_restore(self):
+        self.restored_fixture()
+        record = family.stopped_restore(self.kit)
+        self.services[1]["Id"] = "7"*64
+        with self.assertRaises(ValueError):
+            family.remember_restored(record)
+        self.services[0]["State"]["Status"] = "running"
+        with self.assertRaises(ValueError):
+            family.inspect_restore()
+        self.assertFalse(family.record_path().exists())
+        self.assertFalse(self.actions)
 
     def test_fresh_and_interrupted(self):
         self.assertEqual(family.state(), "missing")
@@ -146,6 +186,15 @@ class Household(unittest.TestCase):
         self.assertEqual(self.actions, [("stop", "6" * 64), ("stop", "5" * 64),
                                         ("start", "5" * 64), ("start", "6" * 64)])
         self.check.assert_called_once_with("classroom/start.py", "--wizard-check")
+
+    def test_failed_https_check_returns_to_stopped(self):
+        self.install()
+        family.stop()
+        self.check.side_effect = subprocess.TimeoutExpired("check", 30)
+        with self.assertRaises(subprocess.TimeoutExpired):
+            family.start(notify=lambda _: None, existing=True)
+        self.assertEqual(family.state(), "stopped")
+        self.assertEqual(self.actions[-2:], [("stop", "6"*64), ("stop", "5"*64)])
 
     def test_busy_port_fails_before_any_start(self):
         self.install()

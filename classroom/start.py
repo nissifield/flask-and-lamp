@@ -80,6 +80,10 @@ def classroom_state(secure, *, starter=False):
     query = STATUS + (STARTER if starter else "") + "print(state)\n"
     reply = run(*compose, "exec", "-T", "kolibri", *MANAGE, "shell",
                 data=query, capture=True, timeout=90)
+    return checked_state(reply)
+
+
+def checked_state(reply):
     results = [line for line in reply.splitlines() if line.startswith("LAMP_")]
     if len(results) != 1 or results[0] not in ("LAMP_READY", "LAMP_EMPTY"):
         if results == ["LAMP_PARTIAL"]:

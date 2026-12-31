@@ -218,33 +218,23 @@ def check_set(copies, recovery, gib, restore, notify, *, earlier_kit=None):
         plan.mkdir(mode=0o700)
         publish(plan / "plan.json", (work / "planner/plan.json").read_bytes())
         publish(certificate.default_output(), certificate_data)
-    notify("Opening the restored classroom and verifying both HTTPS addresses…")
+    notify("Checking the restored accounts with the classroom stopped…")
     portable.load()
-    certificate.run(*start.COMPOSE, "up", "-d", "--wait", "--wait-timeout", "180", timeout=1200)
+    certificate.run(*start.COMPOSE, "up", "--no-start", "--no-recreate", timeout=180)
     result = finish_restore()
     desktop_import.complete()
     return notice + result
 
 
 def finish_restore():
-    # Only reached after the original certificate, encrypted set and revision
-    # matched on a clean target. Partial or changed accounts must still fail.
-    state = start.check_classroom(True)
+    state, record = family.inspect_restore()
     need(state in ("LAMP_READY", "LAMP_EMPTY"), "Classroom setup could not be confirmed. Keep the computer isolated.")
-    family.remember_restored()
+    family.remember_restored(record)
+    guidance = ("Restored your planner and classroom. The classroom is stopped. Keep the original computer off. "
+                "Choose Reopen classroom in private to check HTTPS and ")
     if state == "LAMP_EMPTY":
-        # A parent can save plans before creating the first administrator.
-        # Stop only the verified pair while still holding the desktop lock.
-        try:
-            family.stop(locked=True)
-        except (ValueError, OSError, subprocess.SubprocessError) as exc:
-            raise Notice("The restored classroom may still be open without an administrator. "
-                         "Keep this computer private. Choose Stop classroom. If that fails, ask for help.") from exc
-        return ("Restored your planner and stopped the classroom for privacy. Keep the original computer off. "
-                "Choose Reopen classroom in private to create the first administrator. "
-                "Check your saved plans and separate files before switching over.")
-    return ("Restored on this computer. Keep the original computer off. Reopen the family classroom. "
-            "Check the learner, quiz mark, dates, planner and separate files before switching over.")
+        return guidance + "create the first administrator. Check your saved plans and separate files before switching over."
+    return guidance + "sign in. Check the learner, quiz mark, dates, planner and separate files before switching over."
 
 
 def compare(target):

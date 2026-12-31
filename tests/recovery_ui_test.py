@@ -145,7 +145,7 @@ class Recovery(unittest.TestCase):
         self.assertFalse(list(self.home.iterdir()))
 
     def test_unconfirmed_accounts_are_not_registered(self):
-        with (patch.object(actions.start, "check_classroom", return_value="LAMP_PARTIAL"),
+        with (patch.object(actions.family, "inspect_restore", return_value=("LAMP_PARTIAL", {})),
               patch.object(actions.family, "remember_restored") as remember,
               patch.object(actions.family, "stop") as stop):
             with self.assertRaises(actions.Notice):
@@ -153,13 +153,15 @@ class Recovery(unittest.TestCase):
             remember.assert_not_called()
             stop.assert_not_called()
 
-    def test_blank_stop_failure_warns_parent(self):
-        with (patch.object(actions.start, "check_classroom", return_value="LAMP_EMPTY"),
-              patch.object(actions.family, "remember_restored"),
-              patch.object(actions.family, "stop", side_effect=OSError("private detail"))):
-            with self.assertRaisesRegex(actions.Notice, "Stop classroom") as raised:
+    def test_restore_disk_failure_stays_private(self):
+        with (patch.object(actions.family, "inspect_restore", return_value=("LAMP_EMPTY", {})),
+              patch.object(actions.family, "remember_restored", side_effect=OSError("disk full")),
+              patch.object(actions.start, "check_classroom") as public_check,
+              patch.object(actions.desktop_import, "complete") as complete):
+            with self.assertRaises(OSError):
                 actions.finish_restore()
-            self.assertNotIn("private detail", str(raised.exception))
+            public_check.assert_not_called()
+            complete.assert_not_called()
 
     def test_family_backup(self):
         self.round_trip("LAMP_READY")
@@ -221,6 +223,7 @@ class Recovery(unittest.TestCase):
 
         def no_services(*command, **kwargs):
             if command[0] == "podman-compose":
+                self.assertEqual(command, (*actions.start.COMPOSE, "up", "--no-start", "--no-recreate"))
                 return
             return original_run(*command, **kwargs)
 
@@ -245,7 +248,7 @@ class Recovery(unittest.TestCase):
                   patch.object(actions.certificate, "run", no_services),
                   patch.object(actions.preflight, "main", return_value=0),
                   patch.object(actions.portable, "load"),
-                  patch.object(actions.start, "check_classroom", return_value=classroom) as check,
+                  patch.object(actions.family, "inspect_restore", return_value=(classroom, {})) as check,
                   patch.object(actions.family, "stop") as stop,
                   patch.object(actions.family, "remember_restored") as remember):
                 self.assertIn("Three encrypted", run("backup", self.home, keys, phrase))
@@ -301,10 +304,10 @@ class Recovery(unittest.TestCase):
                 if earlier:
                     self.assertIn("Backup from " + actions.family_restore.EARLIER_DESKTOP[earlier], report)
                 self.assertEqual(receipt.read_bytes(), record)
-                check.assert_called_once_with(True)
-                remember.assert_called_once_with()
+                check.assert_called_once_with()
+                remember.assert_called_once_with({})
                 if classroom == "LAMP_EMPTY":
-                    stop.assert_called_once_with(locked=True)
+                    stop.assert_not_called()
                     self.assertIn("Reopen classroom in private", report)
                     self.assertIn("first administrator", report)
                 else:
