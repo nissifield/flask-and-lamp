@@ -180,8 +180,8 @@ def check_set(copies, recovery, gib, restore, notify, *, earlier_kit=None):
     earlier_desktop = None
     notice = ""
     if not lines or lines[0] != "revision " + installed:
-        need(earlier_kit is not None, "Use the installer matching your receipt. For an RC9.1 or RC9.1.1 "
-             "desktop backup, select the earlier backup option first.")
+        need(earlier_kit is not None, "Use the installer matching your receipt. For an earlier backup "
+             "from RC9.1, RC9.1.1 or RC9.2, select Use an earlier desktop backup.")
         try:
             expected = family_restore.earlier_source(lines, earlier_kit)
         except ValueError as exc:
@@ -242,10 +242,17 @@ def compare(target):
     after = portable.verify(quiet=True, root=target)
     old, new = (upgrade_check.inventory(m["files"], kit=True) for m in (before, after))
     changes = [title for title in old if old[title] != new[title]]
+    earlier = family_restore.EARLIER_DESKTOP.get(after["revision"])
+    if earlier and before["revision"] != after["revision"]:
+        guidance = (f"The kit lists {earlier}. Do not install it over this classroom. To go back, stop this "
+                    "classroom and restore that version's own backup on a fresh isolated computer. "
+                    "Later edits will be missing.")
+    else:
+        guidance = ("Keep your original kit and a verified recovery set. "
+                    "Rehearse a return on an isolated computer.")
     return ("Current " + before["revision"][:12] + " · Candidate " + after["revision"][:12]
             + ". Changes in " + (", ".join(changes) or "no files") +
-            ". File checks alone cannot confirm source or compatibility. No changes applied. "
-            "Keep your original kit and a verified recovery set. Rehearse a return on an isolated computer.")
+            ". File checks alone cannot confirm source or compatibility. No changes applied. " + guidance)
 
 
 def perform(mode, first, second, gib, phrase, notify, *, allow_earlier=False):
