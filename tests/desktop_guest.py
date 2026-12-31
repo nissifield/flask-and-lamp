@@ -100,7 +100,7 @@ def test(revision, returning):
         saved_blank = home / office.FOLDER / office.save_blank(extension)
         assert zipfile.is_zipfile(saved_blank) and saved_blank.stat().st_mode & 0o077 == 0
     rule = desktop.desktop_devices.practice("books.games.example", False, False)
-    assert "Tablet · Blocked" in rule and "Sibling · Allowed" in rule and "Guest · Allowed" in rule
+    assert "Tablet · Blocked" in rule and "Sibling · No matching list" in rule and "Guest · No matching list" in rule
     print("STEP installed Office blanks and fictional tablet, sibling and guest rules")
     assert family.start(existing=returning) == "empty"
     family.stop()
