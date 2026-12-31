@@ -57,7 +57,7 @@ This example needs no account, server or internet after download. You can also [
 
 ## Try Office files
 
-Choose **Office files** in the launcher, select a document, spreadsheet or presentation and choose **Save a blank file…**. Edit the DOCX, XLSX or PPTX in your own app. For the browser walkthrough, open `docs/office-start.html` in the extracted ZIP.
+Choose **Office files** in the launcher, select a document, spreadsheet or presentation and choose **Save a blank file**. Open **Home → Flask and Lamp Office** to find the numbered DOCX, XLSX or PPTX. Edit it in your own app. For the browser walkthrough, open `docs/office-start.html` in the extracted ZIP.
 
 Record two attempts in the private planner and check which file matches. Save the originals separately. A fingerprint can identify a copy but cannot restore it. RC4 and earlier cannot reopen plans containing Office records.
 
@@ -155,7 +155,7 @@ For a separately configured home server, keep both devices online. You can use [
 
 ## Optional Android apps and home network controls
 
-In **Phones and family controls**, choose **Try family filters** to compare two example devices. To check a file from the planner, choose **Check a My Lamp day**. Anyone with the file can read it. Check the contents yourself before transferring it.
+In **Phones and family controls**, choose [Try family filters](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/guides/devices.md#try-the-desktop-checks) to compare two example devices. To check a file from the planner, choose **Check a My Lamp day**. Anyone with the file can read it. Check the contents yourself before transferring it.
 
 Give one child an [offline My Lamp checklist](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/my-lamp.md#prepare-a-learning-day). Ticks clear when the child leaves the screen. Parents record completed work separately.
 

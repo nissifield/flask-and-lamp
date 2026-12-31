@@ -13,8 +13,8 @@ Use fictional details. The demonstration works offline after download. The full 
 After [installing RC10](../README.md#check-the-download), try these short demonstrations with invented details.
 
 1. Open **Learning tools** and choose **Practise the educator walkthrough**. Show one learner’s work in the evidence organiser. Save a protected copy and close the temporary Firefox window.
-2. In **Office files**, save a blank document and edit it in your own app. The optional two-adult trial needs a separate test setup.
-3. In **Phones and family controls**, choose **Try family filters**. Pause the example tablet and compare the two devices. This leaves the real network unchanged.
+2. In **Office files**, choose **Save a blank file**. Open the document from **Home → Flask and Lamp Office** in your own editor. The optional two-adult trial needs a separate test setup.
+3. In **Phones and family controls**, choose **Try family filters**. Select **Pause the tablet for 30 min**, then **Compare devices**. This leaves the real network unchanged.
 
 Close private windows before sharing the screen. Leave passwords and downloaded files out of the presentation.
 
