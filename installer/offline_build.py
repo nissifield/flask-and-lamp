@@ -1,27 +1,24 @@
 """Prepare a private Ubuntu amd64 USB candidate and its signed, local-only APT repository."""
 import argparse
 from email.utils import formatdate
-from hashlib import sha256
+import json
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
-from offline import PACKAGE, ROOT
+from offline import APP, INVENTORY, PACKAGE, ROOT, application_files, digest
+import ubuntu
+
+sys.path.insert(0, str(ubuntu.ROOT / "tests"))
+from portable_rights import image_inventory
 
 BASE = str(ROOT)
 APT = "deb [signed-by=" + BASE + "/archive.gpg] file:" + BASE + "/repo ./\n"
 IMAGE = "docker.io/library/ubuntu:24.04"
-
-
-def digest(path):
-    with path.open("rb") as stream:
-        h = sha256()
-        for chunk in iter(lambda: stream.read(1048576), b""):
-            h.update(chunk)
-        return h.hexdigest()
 
 
 def write(path, data, mode=0o644):
@@ -45,10 +42,38 @@ def dpkg(work, script):
     return subprocess.check_output(cmd, cwd=work).decode()
 
 
+def check_application(folder, version):
+    """Use the trusted checkout to check the embedded ZIP and both OCI images."""
+    if folder.is_symlink() or (folder / "release.json").is_symlink():
+        raise ValueError("Unexpected application link.")
+    release = json.loads((folder / "release.json").read_text(), object_pairs_hook=ubuntu.portable.unique_keys)
+    if release.get("upstream") is not False or release.get("url") is not None:
+        raise ValueError("Build the offline application without --url or --upstream.")
+    kit = folder / "classroom.zip"
+    files = application_files(folder)
+    if release != ubuntu.metadata(kit, None, version):
+        raise ValueError("Application and classroom kit do not match.")
+    with TemporaryDirectory() as temp:
+        source = ubuntu.bootstrap.extract(kit, Path(temp), release)
+        manifest = json.loads((source / "portable.json").read_text())
+        for service, image in manifest["images"].items():
+            with (source / ubuntu.portable.archive_name(service)).open("rb") as stream:
+                image_inventory(stream, image["id"], manifest["architecture"])
+    return files
+
+
 def repository(work, deb, runtime, fingerprint):
     app = work / "app" / BASE[1:]
     repo = app / "repo"
     repo.mkdir(parents=True)
+    package = f"app{BASE}/repo/{PACKAGE}.deb"
+    shutil.copyfile(deb, repo / f"{PACKAGE}.deb")
+    version = dpkg(work, f"""test "$(dpkg-deb -f {package} Package)" = "{PACKAGE}"
+test "$(dpkg-deb -f {package} Architecture)" = amd64
+dpkg-deb -x {package} candidate
+dpkg-deb -f {package} Version""").strip()
+    files = check_application(work / "candidate" / APP.parent.relative_to("/"), version)
+    write(app / INVENTORY, json.dumps(files, sort_keys=True) + "\n")
     for path in sorted(runtime.glob("*.deb")):
         pkg = path.name.split("_")[0]
         dest = repo / (pkg + ".deb")
@@ -56,7 +81,8 @@ def repository(work, deb, runtime, fingerprint):
                 or dest.exists() or path.is_symlink() or not path.is_file()):
             raise ValueError("Unexpected or duplicate dependency.")
         shutil.copyfile(path, dest)
-    shutil.copyfile(deb, repo / f"{PACKAGE}.deb")
+    if any(not (repo / (dep.split()[0] + ".deb")).is_file() for dep in ubuntu.DEPENDENCIES):
+        raise ValueError("Missing required offline runtime packages.")
     control = dpkg(work, f"""cd app{BASE}/repo
 for f in *.deb; do
     test "$(dpkg-deb -f "$f" Package).deb" = "$f"
@@ -69,9 +95,6 @@ for f in *.deb; do
 done""")
     packages = repo / "Packages"
     write(packages, control)
-    version = dpkg(work, f"dpkg-deb -f app{BASE}/repo/{PACKAGE}.deb Version").strip()
-    if not re.fullmatch("[0-9][0-9a-z.+~-]{0,60}", version):
-        raise ValueError("Unexpected application version.")
     write(repo / "Release", f"""Origin: Flask and Lamp
 Label: Flask and Lamp RC9.2 offline
 Date: {formatdate(usegmt=True)}
