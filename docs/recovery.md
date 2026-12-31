@@ -1,6 +1,6 @@
 # Back up or move a classroom
 
-**Installed the RC9.2 desktop app?** Use [desktop backup and recovery](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/desktop-recovery.md) and keep both folders with the matching installer. For [backups from RC9.1 or RC9.1.1](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/desktop-install.md#bring-a-backup-from-rc91-or-rc911), use a clean destination and keep the original classroom off. For a manual RC9.2 setup, use [the source guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/recovery.md).
+**Installed the RC10 desktop app?** Use [desktop backup and recovery](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/desktop-recovery.md) and keep both folders with the matching installer. For [earlier desktop backups](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/desktop-recovery.md#earlier-desktop-backups), use a clean destination and keep the original classroom off. For a manual RC10 setup, use [the source guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/recovery.md).
 
 The instructions below are for `main`. Start with fictional records. A working sign-in page alone cannot tell you whether a learner’s work survived.
 

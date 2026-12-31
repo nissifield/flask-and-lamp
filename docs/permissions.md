@@ -47,4 +47,4 @@ For [#116](https://github.com/nissifield/flask-and-lamp/issues/116), record the 
 - **Apps.** The parent build includes ZXing Core. Compare [its notice](../android/NOTICE) with the copy inside the actual APK and review the rest of the build separately.
 - **Hardware.** Review the exact OS, firmware, router, image, apps, preloaded content and supplier terms. Verify that offline recipients can access the necessary notices and source. No hardware package has been cleared.
 
-The [RC9.2 rights register](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.2/docs/rights-register.md) covers that source snapshot. The Australian kit differs between branches. Repeat the review for each release.
+The [RC10 rights register](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc10/docs/rights-register.md) covers that source snapshot. The Australian kit differs between branches. Repeat the review for each release.
