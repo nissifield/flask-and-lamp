@@ -4,9 +4,11 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import os
+import platform
 import shutil
 import subprocess
 import sys
+import tempfile
 
 PACKAGE = "flask-and-lamp-rc101"
 ROOT = Path(f"/usr/lib/{PACKAGE}-offline")
@@ -44,6 +46,10 @@ def application_files(folder, expected=None):
     return files
 
 
+def fedora():
+    return (ROOT / "fedora.asc").is_file()
+
+
 def ready():
     # The two editions share a package name. APT can return success when a
     # different delivery method is already installed at the same version.
@@ -51,11 +57,44 @@ def ready():
         expected = json.loads((ROOT / INVENTORY).read_text())
         if not isinstance(expected, dict) or application_files(APP.parent, expected) != expected:
             return False
+        if fedora():
+            return subprocess.run(["/usr/bin/rpm", "-q", "--quiet", PACKAGE], timeout=10).returncode == 0
         status = subprocess.check_output(["/usr/bin/dpkg-query", "-W", "-f=${Status}", PACKAGE],
                                          stderr=subprocess.DEVNULL, timeout=10)
         return status == b"install ok installed"
     except (OSError, ValueError, subprocess.SubprocessError):
         return False
+
+
+def verify_rpms(key, packages):
+    # Use a separate temporary keyring for each signer. Never import a
+    # project release key into the computer's global RPM trust store.
+    with tempfile.TemporaryDirectory() as db:
+        keys = ["/usr/bin/rpmkeys", "--dbpath", db, "--define", "_pkgverify_level all"]
+        subprocess.run([*keys, "--import", key], check=True)
+        subprocess.run([*keys, "--checksig", *packages], check=True, stdout=subprocess.DEVNULL)
+
+
+def fedora_install(env):
+    system = platform.freedesktop_os_release()
+    if (system.get("ID"), system.get("VERSION_ID"), platform.machine()) != ("fedora", "45", "x86_64"):
+        return 1
+    try:
+        # RPM's installed inventory covers the private repo, metadata and keys.
+        subprocess.run(["/usr/bin/rpm", "-V", "--noscripts", PACKAGE + "-offline"], check=True, env=env)
+        app = ROOT / "application.rpm"
+        repo = ROOT / "repo"
+        verify_rpms(ROOT / "fedora.asc", sorted(repo.glob("*.rpm")))
+        verify_rpms(ROOT / "application.asc", [app])
+        with tempfile.TemporaryDirectory() as cache:
+            cmd = ["/usr/bin/dnf5", "--no-plugins", "--repo=lamp-local",
+                   f"--repofrompath=lamp-local,{repo.as_uri()}", "--setopt=lamp-local.pkg_gpgcheck=1",
+                   "--setopt=install_weak_deps=False", f"--setopt=system_cachedir={cache}",
+                   "-y", "install", str(app)]
+            subprocess.run(cmd, check=True, env=env, stdin=subprocess.DEVNULL)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return 1
+    return 0 if ready() else 1
 
 
 def install():
@@ -65,6 +104,8 @@ def install():
     os.chdir("/")
     env = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "HOME": "/root",
            "LANG": "C.UTF-8", "DEBIAN_FRONTEND": "noninteractive"}
+    if fedora():
+        return fedora_install(env)
     lists = Path(f"/var/lib/{PACKAGE}-offline/lists")
     lists.mkdir(parents=True, exist_ok=True)
     apt = ["/usr/bin/apt-get", "-o", f"Dir::Etc::sourcelist={SOURCES}",

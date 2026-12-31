@@ -15,12 +15,13 @@ DEPENDENCIES = (
     "system-release(45)", "python3", "python3-gobject", "gtk3", "python3-tkinter",
     "python3-pyyaml", "python3-dotenv", "firefox", "nss-tools", "podman >= 5",
     "shadow-utils", "passt", "netavark", "aardvark-dns", "gnupg2", "gnupg2-gpg-agent",
-    "gnupg2-gpgconf", "(pinentry-qt or pinentry-gnome3)", "/usr/bin/curl",
+    "gnupg2-gpgconf", "/usr/bin/gpgv", "(pinentry-qt or pinentry-gnome3)", "/usr/bin/curl",
     "openssl", "ca-certificates", "tar", "procps-ng", "util-linux-core",
 )
 
 
-def spec(revision, release_hash):
+def spec(revision, release_hash, offline=False):
+    images = "Includes both classroom images." if offline else "First setup downloads pinned classroom images."
     guard = ubuntu.replacement_guard(release_hash).replace("%", "%%")
     return f"""Name: {PACKAGE}
 Version: {VERSION}
@@ -38,7 +39,7 @@ Requires(pre): /usr/bin/sha256sum
 
 %description
 Try a fictional lesson or set up a private classroom in your desktop account.
-First setup downloads pinned classroom images. Removing the application keeps user records.
+{images} Removing the application keeps user records.
 
 %install
 mkdir -p "%{{buildroot}}"
@@ -58,12 +59,12 @@ if [ "$1" = 1 ] && [ ! -e "$app" ] && [ ! -L "$app" ]; then exit 0; fi
 """
 
 
-def build(kit, output, compose_wheel):
+def build(kit, output, compose_wheel, *, offline=False):
     portable.require(output.suffix == ".rpm" and not os.path.lexists(output), "Choose a new .rpm file.")
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp)
-        source = work / "online.zip"
-        size = ubuntu.prepare_online(kit, source)
+        source = kit if offline else work / "online.zip"
+        size = 0 if offline else ubuntu.prepare_online(kit, source)
         config = ubuntu.metadata(source, None, image_bytes=size)
         revision = config["revision"]
         config.update(platform="fedora-45", version=f"{VERSION}-1.g{revision[:12]}.fc45")
@@ -74,7 +75,7 @@ def build(kit, output, compose_wheel):
         ubuntu.stage_payload(payload, source, compose_wheel, config)
         release_hash = portable.checksum(payload / "usr/lib" / PACKAGE / "release.json")
         recipe = work / "desktop.spec"
-        recipe.write_text(spec(revision, release_hash))
+        recipe.write_text(spec(revision, release_hash, offline))
         subprocess.run(["rpmbuild", "-bb", "--define", f"_topdir {work}", str(recipe)], check=True)
         package, = (work / "RPMS/x86_64").glob("*.rpm")
         with tempfile.NamedTemporaryFile(dir=output.parent) as pending:
