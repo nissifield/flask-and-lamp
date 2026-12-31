@@ -14,6 +14,17 @@ You can also **Start a blank classroom**. Set up the administrator in private. C
 
 See [More tools for the week](desktop-install.md#more-tools-for-the-week) for printables, evidence, Office files and optional controls.
 
+## Private USB trial
+
+The public RPM above still needs internet for first setup. For an invited offline trial, use the separate Fedora USB kit on a clean, traditional Fedora Workstation 45 x86-64 test computer. Use fictional records only. Keep your current installation and all backup folders.
+
+1. Keep Fedora’s standard Firefox installation. Some systems have OpenH264 installed without Firefox or its matching Mozilla codec. The kit stops on those computers. Leave the codecs in place and use a stock Workstation test computer with Firefox.
+2. Copy the entire kit to the computer. Follow its offline guide to verify the Fedora files and their source with a trusted helper. A changed file, a signature problem or an unexpected request for a network connection means stop. Eject the USB drive.
+3. Open the verified offline RPM. Approve the first installation privately. Then choose **Set up Flask and Lamp RC10.1 offline** in Applications. Select **Install offline**. Fedora can install or update required system software from the local kit. Keep the window open until setup finishes.
+4. Select **Open Flask and Lamp RC10.1**, then **Install and open**. Choose a blank classroom or the fictional example. Restart offline and check your saved planner goal and score.
+
+If the first installation finished before a restart, reopen **Set up Flask and Lamp RC10.1 offline**. If setup stops, keep existing records, check free space and ask a helper to verify the kit. Avoid reinstalling over another classroom. See [Fedora offline checks for maintainers](fedora-usb.md).
+
 ## Help with installation
 
 A helper can install the verified RPM from the download folder using DNF. Review the package list and any approval prompt. Leave signature checks and SELinux enabled.

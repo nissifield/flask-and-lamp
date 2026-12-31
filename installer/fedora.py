@@ -76,13 +76,18 @@ def build(kit, output, compose_wheel, *, offline=False):
         release_hash = portable.checksum(payload / "usr/lib" / PACKAGE / "release.json")
         recipe = work / "desktop.spec"
         recipe.write_text(spec(revision, release_hash, offline))
-        subprocess.run(["rpmbuild", "-bb", "--define", f"_topdir {work}", str(recipe)], check=True)
+        # The full kit already contains compressed images. Avoid re-compressing at high cost.
+        payload_options = ["--define", "_binary_payload w1.zstdio"] if offline else []
+        subprocess.run(["rpmbuild", "-bb", "--define", f"_topdir {work}", *payload_options, str(recipe)],
+                       check=True)
         package, = (work / "RPMS/x86_64").glob("*.rpm")
         with tempfile.NamedTemporaryFile(dir=output.parent) as pending:
             with package.open("rb") as stream:
                 shutil.copyfileobj(stream, pending)
             pending.flush()
             os.link(pending.name, output)
+    if offline:
+        return  # The private builder will sign the package before reporting its digest.
     print(f"Fedora Linux 45 x86-64 · {revision}")
     print(f"{portable.checksum(output)}  {output.name}")
 

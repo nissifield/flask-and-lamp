@@ -33,12 +33,13 @@ def inventory(repo):
     names = set()
     for path, row in zip(paths, rows, strict=True):
         name, version, arch = row.split("\t")
-        if arch not in ("x86_64", "noarch") or name in names or name.startswith("flask-and-lamp"):
+        if (arch not in ("x86_64", "noarch") or name in names or name.startswith("flask-and-lamp")
+                or name in {"openh264", "mozilla-openh264", "gstreamer1-plugin-openh264"}):
             raise ValueError("Unexpected Fedora package or architecture.")
         names.add(name)
         lines.append(f"{row}\t{path.name}\t{offline.digest(path)}")
     expected = {dep.split()[0] for dep in fedora.DEPENDENCIES if not dep.startswith(("/", "(", "system-release"))}
-    expected.update(["curl", "gnupg2-verify", "pinentry-gnome3"])
+    expected.update(["python-unversioned-command", "curl", "gnupg2-verify", "pinentry-gnome3"])
     if expected - names:
         raise ValueError("Missing required Fedora runtime packages.")
     return "\n".join(lines) + "\n"
@@ -90,6 +91,7 @@ URL: https://github.com/nissifield/flask-and-lamp/tree/{revision}
 ExclusiveArch: x86_64
 AutoReqProv: no
 Requires: system-release(45), /usr/bin/dnf5, /usr/bin/python3, /usr/bin/rpmkeys
+Requires(pre): /usr/bin/rpm
 %global __os_install_post %{{nil}}
 %global debug_package %{{nil}}
 
@@ -103,6 +105,14 @@ cp -a "%{{_topdir}}/payload/usr" "%{{buildroot}}/"
 
 %pre
 set -eu
+if [ -e /run/ostree-booted ]; then
+    echo 'Use a traditional Fedora 45 Workstation test computer.' >&2
+    exit 1
+fi
+if /usr/bin/rpm -q --quiet openh264 && ! /usr/bin/rpm -q --quiet firefox && ! /usr/bin/rpm -q --quiet mozilla-openh264; then
+    echo '{offline.FIREFOX_REQUIRED}' >&2
+    exit 1
+fi
 for path in {BASE} /usr/lib/{PACKAGE}; do
     if [ -e "$path" ] || [ -L "$path" ]; then
         echo 'Keep the existing installation. Use a clean Fedora 45 test computer.' >&2

@@ -16,6 +16,8 @@ APP = Path("/usr/lib") / PACKAGE / "bootstrap.py"
 SOURCES = ROOT / "offline.list"
 INVENTORY = "offline-files.json"
 OPEN = "_Open Flask and Lamp RC10.1"
+FIREFOX_REQUIRED = ("This computer needs a Firefox codec outside the kit. Keep installed codecs. "
+                    "Use a stock Fedora 45 Workstation with Firefox already installed.")
 CONFLICT = ("The installed app is online, incomplete or from a different build. "
             "Keep it and your records. Use the original launcher, or try this offline kit on a clean computer.")
 
@@ -69,10 +71,19 @@ def ready():
 def verify_rpms(key, packages):
     # Use a separate temporary keyring for each signer. Never import a
     # project release key into the computer's global RPM trust store.
+    if not packages:
+        raise ValueError("Missing RPMs in the offline kit.")
     with tempfile.TemporaryDirectory() as db:
         keys = ["/usr/bin/rpmkeys", "--dbpath", db, "--define", "_pkgverify_level all"]
         subprocess.run([*keys, "--import", key], check=True)
         subprocess.run([*keys, "--checksig", *packages], check=True, stdout=subprocess.DEVNULL)
+
+
+def firefox_blocked():
+    def installed(name):
+        return subprocess.run(["/usr/bin/rpm", "-q", "--quiet", name], timeout=20).returncode == 0
+
+    return installed("openh264") and not installed("firefox") and not installed("mozilla-openh264")
 
 
 def fedora_install(env):
@@ -80,6 +91,11 @@ def fedora_install(env):
     if (system.get("ID"), system.get("VERSION_ID"), platform.machine()) != ("fedora", "45", "x86_64"):
         return 1
     try:
+        if Path("/run/ostree-booted").exists():
+            return 1
+        if firefox_blocked():
+            print(FIREFOX_REQUIRED, file=sys.stderr)
+            return 1
         # RPM's installed inventory covers the private repo, metadata and keys.
         subprocess.run(["/usr/bin/rpm", "-V", "--noscripts", PACKAGE + "-offline"], check=True, env=env)
         app = ROOT / "application.rpm"
@@ -171,6 +187,9 @@ def main():
                 os.execl("/usr/bin/python3", "python3", "-I", "-B", str(APP))
             status.set_text("This offline edition is already installed. Setup has made no changes.")
             action.set_label(OPEN)
+            return
+        if fedora() and firefox_blocked():
+            status.set_text(FIREFOX_REQUIRED)
             return
         if shutil.disk_usage("/usr").free < 2**30 or shutil.disk_usage(Path.home()).free < 3 * 2**30:
             status.set_text("Free at least 1 GiB on the system drive and 3 GiB in your home folder, then retry.")
