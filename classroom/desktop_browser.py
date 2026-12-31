@@ -112,3 +112,28 @@ def example(folder, notify):
         docs = example_pages(home)
         launch(command, [demo.BASE + "/", link, docs["educator-demo"], docs["mixed-age"],
                          demo.BASE + "/coop.html", docs["evidence-review"]], notify, demo.accounts(folder))
+
+
+def learning_pages(home, manifest):
+    """Mirror only shipped learning resources into Firefox's temporary, Snap-readable tree."""
+    folder = home / "resources"
+    folder.mkdir(mode=0o700)
+    for name, digest in manifest["files"].items():
+        path = Path(name)
+        if (path.is_absolute() or ".." in path.parts or len(path.parts) < 2
+                or path.parts[0] not in {"docs", "materials"}
+                or path.suffix.lower() not in {".html", ".md", ".pdf", ".css", ".svg", ".png", ".js", ".zip"}):
+            continue
+        dest = folder / path
+        dest.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        shutil.copyfile(demo.ROOT / path, dest)
+        demo.require(demo.portable.checksum(dest) == digest, "Learning files changed. Check the installation.")
+    start = folder / "docs/desktop-tools.html"
+    demo.require(start.is_file(), "Learning tools are missing. Check your installer.")
+    return start.as_uri()
+
+
+def learning_tools(notify, manifest):
+    with session() as home, profile(home, home_dir=home, trust=False) as command:
+        launch(command, [learning_pages(home, manifest)], notify,
+               "Private learning tools · Save each copy outside this window before closing Firefox.")

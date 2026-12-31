@@ -1,6 +1,6 @@
 # Bring the classroom home on a USB drive
 
-**Check the file type first.** This guide covers the portable classroom ZIP. For an Ubuntu `.deb`, including the private RC9.2 offline test package, follow the [desktop guide](desktop-install.md).
+**Check the file type first.** This guide covers the portable classroom ZIP. For an Ubuntu `.deb`, including the private RC10 offline test package, follow the [desktop guide](desktop-install.md).
 
 This developer preview prepares a **new blank classroom** on a Linux computer that
 already has the required tools. It does not move family records, install Linux,

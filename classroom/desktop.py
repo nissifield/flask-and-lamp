@@ -13,6 +13,8 @@ from gi.repository import Atk, Gdk, GLib, Gtk, Pango
 
 import desktop_browser as browser
 import desktop_family as family
+import desktop_devices
+import desktop_office
 import live_demo as demo
 
 
@@ -24,8 +26,16 @@ EXAMPLE_HELP = ("Fictional example · Pause sharing before showing a password. I
 
 
 def perform(action, notify):
-    if action in ("new", "retry", "open", "backup", "repair", "planner"):
+    if action in ("new", "retry", "open", "backup", "repair", "planner", "tools", "office", "devices"):
         demo.require(not family.restore_pending(), family.RESTORE_WARNING)
+    if action in ("tools", "office", "devices"):
+        manifest = family.verified_kit()
+        if action == "office":
+            return desktop_office.open_office(notify)
+        if action == "devices":
+            return desktop_devices.open_devices(notify)
+        browser.learning_tools(notify, manifest)
+        return "Learning tools closed. Keep downloaded evidence and original files with your separate backups."
     if action in ("backup", "restore", "update"):
         family.verified_kit()
         subprocess.run([sys.executable, "-E", "-s", "-B", str(family.ROOT / "classroom/recovery_ui.py"), action],
@@ -106,7 +116,7 @@ class Window(Gtk.Window):
         self.add(view)
         panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=9, margin=20)
         view.add(panel)
-        panel.add(label("FLASK AND LAMP     /     RC9.2", title=True))
+        panel.add(label("FLASK AND LAMP     /     RC10", title=True))
         self.status = label(GUIDANCE)
         self.status.get_accessible().set_role(Atk.Role.STATUSBAR)
         self.status.set_can_focus(True)
@@ -125,6 +135,14 @@ class Window(Gtk.Window):
         panel.add(planner_row)
         self.button(planner_row, "planner", "Parent planner")
         self.button(planner_row, "restore", "Restore my classroom")
+        panel.add(Gtk.Separator())
+        panel.add(label("Teaching and records", title=True))
+        tools = Gtk.Box(spacing=8)
+        panel.add(tools)
+        self.button(tools, "tools", "Learning tools")
+        self.button(tools, "office", "Office files")
+        panel.add(label("Find printables, prepare a review or check a saved copy. "
+                        "Save downloads separately before closing. Live editing is optional."))
         panel.add(Gtk.Separator())
         panel.add(label("Fictional example", title=True))
         panel.add(label("Try an existing lesson and a marked quiz. These sample accounts, scores and plans "
@@ -150,6 +168,12 @@ class Window(Gtk.Window):
             credentials.add(item)
         self.details.add(credentials)
         panel.add(self.details)
+        panel.add(Gtk.Separator())
+        panel.add(label("Optional setup", title=True))
+        devices = Gtk.Box(spacing=8)
+        panel.add(devices)
+        self.button(devices, "devices", "Phones and family controls")
+        panel.add(label("Review phone setup and practise controls. No device or router is required for lessons."))
         panel.add(Gtk.Separator())
         panel.add(label("Manage this installation", title=True))
         manage = Gtk.Box(spacing=8)
@@ -195,7 +219,7 @@ class Window(Gtk.Window):
         if interrupted:
             self.status.set_text(family.RESTORE_WARNING)
             self.actions["restore"].set_sensitive(True)
-            for action in ("new", "retry", "open", "backup", "repair", "planner"):
+            for action in ("new", "retry", "open", "backup", "repair", "planner", "tools", "office", "devices"):
                 self.actions[action].set_sensitive(False)
             self.actions["open"].hide()
             self.actions["retry"].hide()
@@ -227,7 +251,7 @@ class Window(Gtk.Window):
     def on_close(self, *_):
         if self.busy:
             self.mask()
-            self.status.set_text("Wait for setup to finish and close the separate Firefox or recovery window first.")
+            self.status.set_text("Wait for setup to finish and close the separate tools or Firefox window first.")
         return self.busy
 
     def update(self, message):

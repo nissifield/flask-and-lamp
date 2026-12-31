@@ -54,11 +54,27 @@ class DesktopTest(unittest.TestCase):
         self.assertIn("restore did not finish", window.status.get_text())
         self.assertTrue(window.actions["restore"].get_sensitive())
         self.assertEqual(window.actions["restore"].get_label(), "Check backup")
-        for action in ("new", "retry", "open", "repair", "planner", "backup"):
+        for action in ("new", "retry", "open", "repair", "planner", "backup", "tools", "office", "devices"):
             self.assertFalse(window.actions[action].get_sensitive())
             with self.assertRaisesRegex(ValueError, "restore did not finish"):
                 self.d.perform(action, print)
         self.assertTrue(family.restore_path().is_file())
+
+    def test_optional_tools_verify_install_without_starting_a_classroom(self):
+        d = self.d
+        for action, module, method in (("tools", d.browser, "learning_tools"),
+                                       ("office", d.desktop_office, "open_office"),
+                                       ("devices", d.desktop_devices, "open_devices")):
+            self.assertTrue(self.window.actions[action].get_sensitive())
+            with patch.object(d.family, "verified_kit", return_value={}) as check, \
+                    patch.object(module, method) as launch:
+                d.perform(action, print)
+                check.assert_called_once()
+                if action == "tools":
+                    launch.assert_called_once_with(print, {})
+                else:
+                    launch.assert_called_once_with(print)
+            self.assertFalse(d.family.has_records())
 
     def test_blank_and_return_options(self):
         w = self.window
@@ -130,7 +146,7 @@ class DesktopTest(unittest.TestCase):
     def test_example_keeps_local_worksheet_and_feedback_links(self):
         pages = self.d.browser.example_pages(self.home)
         source = (self.home / "educator-demo.html").read_text()
-        self.assertIn("Mention RC9.2", source)
+        self.assertIn("Mention RC10", source)
         for name in ("guides/feedback", "victoria-plan", "state-review", "evidence-review"):
             path = name + ".html"
             self.assertIn(path, source)

@@ -222,11 +222,11 @@ class DesktopPackage(unittest.TestCase):
         if shutil.which("desktop-file-validate"):
             subprocess.run(["desktop-file-validate", path], check=True)
         self.assertIn("Terminal=false", ubuntu.DESKTOP)
-        self.assertIn("Name=Flask and Lamp RC9.2", ubuntu.DESKTOP)
-        self.assertIn("/usr/bin/python3 -I -B /usr/lib/flask-and-lamp-rc92/bootstrap.py", ubuntu.DESKTOP)
+        self.assertIn("Name=Flask and Lamp RC10", ubuntu.DESKTOP)
+        self.assertIn("/usr/bin/python3 -I -B /usr/lib/flask-and-lamp-rc10/bootstrap.py", ubuntu.DESKTOP)
 
     def test_default_version_identifies_the_kit(self):
-        self.assertEqual(self.config["version"], "0.9.2~rc1-2+g" + REV[:12])
+        self.assertEqual(self.config["version"], "0.10.0~rc1-1+g" + REV[:12])
         kit(self.zip, revision="a" * 40)
         self.assertNotEqual(ubuntu.metadata(self.zip, None)["version"], self.config["version"])
         self.assertEqual(ubuntu.metadata(self.zip, None, "1.0")["version"], "1.0")
@@ -242,7 +242,7 @@ class DesktopPackage(unittest.TestCase):
             ubuntu.stage(tree, self.zip, wheel, self.config)
         return tree
 
-    def test_refuse_replacing_a_private_rc92_build_before_unpack(self):
+    def test_refuse_replacing_a_private_rc10_build_before_unpack(self):
         tree = self.stage_package()
         script = tree / "DEBIAN/preinst"
         self.assertTrue(os.access(script, os.X_OK))
@@ -259,7 +259,7 @@ class DesktopPackage(unittest.TestCase):
         self.assertNotEqual(run("upgrade").returncode, 0)
         installed.mkdir()
         metadata = installed / "release.json"
-        original = json.dumps(dict(self.config, version="0.9.2~rc1-1", revision="b" * 40))
+        original = json.dumps(dict(self.config, version="0.10.0~rc1-0", revision="b" * 40))
         metadata.write_text(original)
         for action in ("install", "upgrade"):
             result = run(action)
@@ -283,19 +283,19 @@ class DesktopPackage(unittest.TestCase):
         tree = self.stage_package()
         control = (tree / "DEBIAN/control").read_text()
         self.assertIn(f"Version: {self.config['version']}\n", control)
-        self.assertIn("Package: flask-and-lamp-rc92\n", control)
+        self.assertIn("Package: flask-and-lamp-rc10\n", control)
         self.assertNotRegex(control, r"(?m)^(Replaces|Conflicts|Breaks):")
         for path in (tree / "usr").rglob("*"):
             if path.is_file():
-                self.assertIn("flask-and-lamp-rc92", str(path.relative_to(tree)))
+                self.assertIn("flask-and-lamp-rc10", str(path.relative_to(tree)))
         self.assertEqual(offline.PACKAGE, ubuntu.PACKAGE)
-        self.assertEqual(offline.ROOT, Path("/usr/lib/flask-and-lamp-rc92-offline"))
+        self.assertEqual(offline.ROOT, Path("/usr/lib/flask-and-lamp-rc10-offline"))
         app = tree / offline.APP.relative_to("/")
         self.assertTrue(app.is_file())
-        self.assertIn("/usr/lib/flask-and-lamp-rc92/podman_compose.py",
+        self.assertIn("/usr/lib/flask-and-lamp-rc10/podman_compose.py",
                       (app.parent / "bin/podman-compose").read_text())
-        self.assertTrue((tree / "usr/share/icons/hicolor/scalable/apps/flask-and-lamp-rc92.svg").is_file())
-        self.assertEqual((tree / "usr/share/applications/flask-and-lamp-rc92.desktop").read_text(), ubuntu.DESKTOP)
+        self.assertTrue((tree / "usr/share/icons/hicolor/scalable/apps/flask-and-lamp-rc10.svg").is_file())
+        self.assertEqual((tree / "usr/share/applications/flask-and-lamp-rc10.desktop").read_text(), ubuntu.DESKTOP)
 
     def test_preflight_limits(self):
         with patch.object(bootstrap, "BASE", self.base), \

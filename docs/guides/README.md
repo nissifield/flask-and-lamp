@@ -1,6 +1,6 @@
 # Flask and Lamp guides
 
-**Trying the Ubuntu app?** Follow the [earlier RC9.1.1 guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) or the [RC9.2 desktop guide](../desktop-install.md). [Find another version](../release-candidate.md). GitHub links need internet.
+**Trying the Ubuntu app?** Follow the [earlier RC9.1.1 guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) or the [RC10 desktop guide](../desktop-install.md). [Find another version](../release-candidate.md). GitHub links need internet.
 
 **Trying it without installing?** Extract the whole source ZIP, open `docs/start-here.html` in a browser and choose **Try a lesson on paper**. Use fictional details. The lessons, assessments and PDFs demonstrate the software. Families can choose general or Christian resources and bring their own materials.
 

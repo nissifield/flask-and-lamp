@@ -2,7 +2,7 @@
 
 The starter lessons, assessments and PDFs are demonstrations only. Use fictional records. To skip the samples, [start with your own materials](own-materials.md).
 
-**Installed the Ubuntu app?** Follow the [earlier RC9.1.1 guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) or the [RC9.2 desktop guide](desktop-install.md). The app opens a temporary Firefox window. The setup commands and manual certificate steps below are for a separate installation from source.
+**Installed the Ubuntu app?** Follow the [earlier RC9.1.1 guide](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) or the [RC10 desktop guide](desktop-install.md). The app opens a temporary Firefox window. The setup commands and manual certificate steps below are for a separate installation from source.
 
 ## Try the offline demo
 

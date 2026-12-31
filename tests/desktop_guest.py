@@ -9,7 +9,7 @@ import sys
 import threading
 import time
 
-APP = Path("/usr/lib/flask-and-lamp-rc92")
+APP = Path("/usr/lib/flask-and-lamp-rc10")
 
 
 def graphical_install():
@@ -67,7 +67,7 @@ def test(revision, returning):
     receipt = home / ".review-fixture"
     config = json.loads((APP / "release.json").read_text())
     assert config["revision"] == revision
-    assert Path("/usr/share/applications/flask-and-lamp-rc92.desktop").is_file()
+    assert Path("/usr/share/applications/flask-and-lamp-rc10.desktop").is_file()
     if returning:
         assert receipt.read_text() == revision
         assert os.listdir("/sys/class/net") == ["lo"]
@@ -126,6 +126,14 @@ def test(revision, returning):
             with page.expect_response(lambda r: r.url.endswith("/save") and r.status == 200):
                 page.press("#add-goal button", "Enter")
         expect(page.locator("#learning")).to_contain_text(task)
+        with desktop.browser.session() as ui:
+            tools = browser.new_page(offline=True)
+            tools.goto(desktop.browser.learning_pages(ui, family.verified_kit()))
+            expect(tools.locator("h1")).to_have_text("Learning tools")
+            tools.locator('a[href="evidence-review.html"]').press("Enter")
+            expect(tools.locator("h1").first).to_be_visible()
+            tools.close()
+            print("STEP installed learning tools to evidence organiser offline")
         browser.close()
     # Use a dedicated Chromium trust database only in this disposable test account.
     trust = home / "chromium-fixture"

@@ -1,6 +1,6 @@
 # Prepare an Ubuntu computer for the first classroom
 
-**Installing a desktop package (`.deb`)?** Follow the [published RC9.1.1 instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) or the [RC9.2 test guide](desktop-install.md). Skip the commands below. They prepare a separate Git checkout or portable ZIP.
+**Installing a desktop package (`.deb`)?** Follow the [published RC9.1.1 instructions](https://github.com/nissifield/flask-and-lamp/blob/family-preview-rc9.1.1/docs/desktop-install.md) or the [RC10 test guide](desktop-install.md). Skip the commands below. They prepare a separate Git checkout or portable ZIP.
 
 Use this checklist once, **before creating a classroom**. If a classroom may already exist, go to [Return or recover](first-run.md#return-or-recover). Ask a trusted helper to prepare the computer if you are unfamiliar with installing software. You can [try the paper demo](first-run.md#try-the-offline-demo) while they work.
 

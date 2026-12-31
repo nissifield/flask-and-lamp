@@ -13,9 +13,13 @@ for scale in 1 2; do
         /usr/bin/python3 -B tests/desktop_ui.py
     GDK_SCALE=$scale xvfb-run -a --server-args="-screen 0 1024x768x24 -nolisten tcp" \
         /usr/bin/python3 -B tests/desktop_recovery_layout.py
+    GDK_SCALE=$scale xvfb-run -a --server-args="-screen 0 1024x768x24 -nolisten tcp" \
+        /usr/bin/python3 -B tests/office_desktop.py
+    GDK_SCALE=$scale xvfb-run -a --server-args="-screen 0 800x600x24 -nolisten tcp" \
+        /usr/bin/python3 -B tests/desktop_devices.py
 done
 xvfb-run -a --server-args="-screen 0 1366x768x24 -nolisten tcp" \
     /usr/bin/python3 -B tests/recovery_ui_test.py
-for test in desktop_coach check_download; do
+for test in desktop_coach check_download desktop_tools; do
     "${BROWSER_PYTHON:-python3}" -B "tests/$test.py"
 done
