@@ -15,6 +15,7 @@ APP = Path("/usr/lib/flask-and-lamp-rc92")
 def graphical_install():
     """Drive the installed GTK action inside its own isolated interpreter."""
     launcher = r"""
+from pathlib import Path
 import sys
 sys.path.insert(0, sys.argv[1])
 import bootstrap
