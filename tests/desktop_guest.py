@@ -8,6 +8,7 @@ import subprocess
 import sys
 import threading
 import time
+import zipfile
 
 APP = Path("/usr/lib/flask-and-lamp-rc10")
 
@@ -94,6 +95,13 @@ def test(revision, returning):
     assert family.portable.ROOT == root
     sys.path.append(str(root / "tests"))
     from pilot import browser_test
+    office = desktop.desktop_office
+    for extension in ("docx", "xlsx", "pptx"):
+        saved_blank = home / office.FOLDER / office.save_blank(extension)
+        assert zipfile.is_zipfile(saved_blank) and saved_blank.stat().st_mode & 0o077 == 0
+    rule = desktop.desktop_devices.practice("books.games.example", False, False)
+    assert "Tablet · Blocked" in rule and "Sibling · Allowed" in rule and "Guest · Allowed" in rule
+    print("STEP installed Office blanks and fictional tablet, sibling and guest rules")
     assert family.start(existing=returning) == "empty"
     family.stop()
     assert family.start(existing=True) == "empty"
