@@ -15,7 +15,7 @@ The preview reads local folders only. A reviewer must confirm which files and of
    Free access and redistribution permitted. CC-BY-SA-4.0. Creator credit and changes
    ```
 
-3. Run these commands from a trusted project checkout. Replace the example names and supply your existing publisher signing key fingerprint. Use a distinct numbered repository revision whenever any terms or file changes. Collections use this revision for display. Their units retain their own editions.
+3. Run these commands from a trusted project checkout with GnuPG installed. Replace the example names and supply your existing publisher signing key fingerprint. Use a distinct numbered repository revision whenever any terms or file changes. Collections use this revision for display. Their units retain their own editions.
 
    ```sh
    python3 -B classroom/free_sources.py catalogue /path/to/source example-free 1.0.0 \
@@ -29,7 +29,7 @@ The command reports the SHA-256 digest of the complete catalogue. Publish this e
 
 ## Independent review
 
-1. Confirm the publisher’s full primary fingerprint through an established separate channel. Use a current, unexpired and unrevoked public key. Verify the repository identity and revision against the actual publisher’s source, including offers outside the download. Read each unit and check its credits, rights and any third-party material. Ensure no private content, restrictions, gated dependencies or unlisted offers are hidden. Keep the review evidence privately.
+1. Confirm the publisher’s full primary fingerprint through an established separate channel. Use GnuPG and a single current, unexpired and unrevoked public key. Verify the repository identity and revision against the actual publisher’s source, including offers outside the download. Read each unit and check its credits, rights and any third-party material. Ensure no private content, restrictions, gated dependencies or unlisted offers are hidden. Keep the review evidence privately.
 2. Record the digest of the reviewed `catalogue.json` independently with `sha256sum`. Choose a UTC expiry date within 90 days and before any permission or key expires. Fill in the variables from your review. Create a new private review directory outside the source.
 
    ```sh

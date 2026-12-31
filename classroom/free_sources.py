@@ -117,6 +117,23 @@ def _catalogue(raw):
     return cat
 
 
+def _public_key(key):
+    # A successful detached signature verifies one signer. It does not prove
+    # that a reviewer's export contains only public key material.
+    with tempfile.TemporaryDirectory() as home:
+        try:
+            result = subprocess.run(["/usr/bin/gpg", "--no-options", "--homedir", home, "--batch",
+                                     "--no-tty", "--no-autostart", "--with-colons", "--import-options",
+                                     "show-only", "--dry-run", "--import"], input=key,
+                                    capture_output=True, timeout=10)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise ValueError("Install GnuPG to review the publisher key.") from exc
+    records = [line.split(b":", 1)[0] for line in result.stdout.splitlines()]
+    _need(result.returncode == 0 and records.count(b"pub") == 1
+          and b"sec" not in records and b"ssb" not in records,
+          "Export just one publisher public key. Never copy secret keys into an approval.")
+
+
 def _signature(raw, signature, key, fingerprint):
     # Use an isolated, pinned public key only. Never use a key from the bundle
     # or the family's GnuPG home. Require a single binary detached signature.
@@ -229,10 +246,15 @@ def inspect_bundle(path, *, trust=None):
 
 
 def _save(path, data):
-    with path.open("xb") as stream:
-        stream.write(data)
-        stream.flush()
-        os.fsync(stream.fileno())
+    stream = path.open("xb")
+    try:
+        with stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+    except OSError:
+        path.unlink(missing_ok=True)
+        raise
 
 
 def build(source, selected_ids, destination, *, expected=None, trust=None):
@@ -298,6 +320,7 @@ def approve(source, trust, key_path, fingerprint, digest, expires):
     repo = cat["repository"]
     signature = _read(source / SIGNATURE, 8192)
     key = _read(Path(key_path))
+    _public_key(key)
     _signature(raw, signature, key, _fingerprint(fingerprint))
     approval = {"format": "free-approval-1", "repository": repo, "revision": cat["revision"],
                 "fingerprint": fingerprint, "key_sha256": _sha(key), "catalogue_sha256": digest,

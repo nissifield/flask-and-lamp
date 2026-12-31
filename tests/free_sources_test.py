@@ -199,6 +199,30 @@ class Resources(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "redistribution"):
             free.catalogue(folder, REPO, "1.0.0", LICENCE, NOTICE)
 
+    def test_publisher_can_retry_after_failed_catalogue_flush(self):
+        folder = self.base / "new"
+        folder.mkdir()
+        pack = add_pack(folder)
+        with patch.object(os, "fsync", side_effect=OSError("No space")), self.assertRaises(OSError):
+            free.catalogue(folder, REPO, "1.0.0", LICENCE, NOTICE)
+        self.assertEqual(list(folder.iterdir()), [pack])
+        free.catalogue(folder, REPO, "1.0.0", LICENCE, NOTICE)
+        with self.assertRaises(FileExistsError):
+            free._save(folder / free.CATALOGUE, b"replacement")
+        self.assertEqual((folder / free.CATALOGUE).read_bytes(), self.catalogue.read_bytes())
+
+    def test_reviewer_cannot_publish_a_combined_secret_and_public_key_export(self):
+        trust = self.base / "independent-review"
+        trust.mkdir()
+        (self.source / free.SIGNATURE).unlink()
+        with signing_key() as (key, fpr, gpg):
+            sign(gpg, self.source)
+            key.write_bytes(key.read_bytes() + gpg("--export-secret-keys", fpr))
+            with self.assertRaisesRegex(ValueError, "public key"):
+                free.approve(self.source, trust, key, fpr, free._sha(self.catalogue.read_bytes()),
+                             (free._today() + timedelta(days=3)).isoformat())
+        self.assertEqual(list(trust.iterdir()), [])
+
     def test_cli_clean_account_requires_separate_trust(self):
         tool = [sys.executable, "-B", str(ROOT / "classroom/free_sources.py")]
         env = dict(os.environ, HOME=str(self.base))
