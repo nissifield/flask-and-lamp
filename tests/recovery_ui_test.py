@@ -75,7 +75,8 @@ class Recovery(unittest.TestCase):
                 self.assertIn("Choose each required", window.status.get_text())
                 if mode in ("backup", "restore"):
                     self.assertFalse(window.earlier.get_active())
-                    self.assertIn("RC9.2", window.earlier.get_accessible().get_description())
+                    for release in ("RC9.2", "RC10"):
+                        self.assertIn(release, window.earlier.get_accessible().get_description())
                 if mode == "restore":
                     window.earlier.set_active(True)
                     with (patch.object(window.first, "get_filename", return_value="one"),
@@ -226,6 +227,11 @@ class Recovery(unittest.TestCase):
 
     def test_rc92_fedora_desktop_backup(self):
         self.round_trip("LAMP_READY", "16495b5497d2ab852817615c3d95b8e9c39782c4")
+
+    def test_rc10_shared_ubuntu_and_fedora_desktop_backup(self):
+        revision = "e94723750199795ce9b8a0fa41f86f1739668c36"
+        self.assertEqual(actions.family_restore.EARLIER_DESKTOP[revision], "RC10 (Ubuntu or Fedora)")
+        self.round_trip("LAMP_READY", revision)
 
     def test_interrupted_after_record_copy(self):
         self.round_trip("LAMP_EMPTY", interrupt=True)

@@ -80,8 +80,8 @@ class Window(Gtk.Window):
             self.earlier = Gtk.CheckButton.new_with_label("Use an earlier desktop backup")
             self.earlier.get_child().set_line_wrap(True)
             self.form.add(self.earlier)
-            help_text = ("For RC9.1, RC9.1.1 or RC9.2 (Ubuntu or Fedora). Select before verifying and again "
-                         "before restoring. Keep the original backup, key and installer.")
+            help_text = ("For RC9.1 and RC9.1.1 on Ubuntu, or RC9.2 and RC10 on Ubuntu or Fedora. "
+                         "Select before verifying and again before restoring. Keep the original backup, key and installer.")
             self.earlier.get_accessible().set_description(help_text)
             self.form.add(Gtk.Label(label=help_text, xalign=0, wrap=True, max_width_chars=58))
             self.size = Gtk.SpinButton.new_with_range(1, 65536, 1)
