@@ -30,9 +30,9 @@ For a separate trial, [start a blank classroom](https://github.com/nissifield/fl
 
 Use a fresh test account on a traditional Fedora Linux 45 x86-64 desktop. The installer requests Fedora’s Firefox RPM. Atomic desktops and Flatpak Firefox are outside this trial. You need permission to install software. Stay online until the example opens. Keep existing classrooms and backups intact.
 
-1. Download the [Fedora 45 installer (.rpm)](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc9.2/flask-and-lamp-rc9.2-fedora45-x86_64.rpm) and the [Fedora download checker (source ZIP)](https://github.com/nissifield/flask-and-lamp/archive/d61640bfe65ada941c6b5319e417cefc3b1eb011.zip). The Ubuntu ZIP above checks only Ubuntu packages.
+1. Download the [Fedora 45 installer (.rpm)](https://github.com/nissifield/flask-and-lamp/releases/download/family-preview-rc9.2/flask-and-lamp-rc9.2-fedora45-x86_64.rpm) and the [Fedora download checker (source ZIP)](https://github.com/nissifield/flask-and-lamp/archive/16495b5497d2ab852817615c3d95b8e9c39782c4.zip). The Ubuntu ZIP above checks only Ubuntu packages.
 2. Extract the Fedora ZIP. Open `docs/check-download.html` locally. Choose the `.rpm`, paste the Fedora SHA-256 from the [release notes](https://github.com/nissifield/flask-and-lamp/releases/tag/family-preview-rc9.2) and choose **Check download**. A match checks the file contents only. Stop if the code differs or you are unsure of the source.
-3. [Follow the Fedora setup guide](https://github.com/nissifield/flask-and-lamp/blob/d61640bfe65ada941c6b5319e417cefc3b1eb011/docs/fedora-install.md). In **Flask and Lamp RC9.2**, choose **Install and open**, then **Try a fictional example**. Stop at any certificate warning.
+3. [Follow the Fedora setup guide](https://github.com/nissifield/flask-and-lamp/blob/16495b5497d2ab852817615c3d95b8e9c39782c4/docs/fedora-install.md). In **Flask and Lamp RC9.2**, choose **Install and open**, then **Try a fictional example**. Stop at any certificate warning.
 
 **What we checked.** The installation test uses DNF on a Fedora 45 Cloud Base virtual machine with graphical test tools. We check Firefox certificate trust separately on Fedora KDE 45. Installation through GNOME Software or Discover and transfers between Ubuntu and Fedora remain unverified.
 
