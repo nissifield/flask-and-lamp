@@ -106,9 +106,32 @@ SHA256:
     write(app / "archive.gpg", subprocess.check_output(["gpg", "--batch", "--export", fingerprint]))
     subprocess.run(["gpgv", "--keyring", str(app / "archive.gpg"), str(repo / "Release.gpg"),
                     str(repo / "Release")], check=True)
+    inventory = []
+    for section in control.strip().split("\n\n"):
+        fields = dict(re.findall(r"^([A-Za-z0-9-]+): (.+)$", section, re.M))
+        inventory.append("\t".join(fields[key] for key in ("Package", "Version", "Architecture", "SHA256")))
+    write(app / "PACKAGES.txt", "Package\tVersion\tArchitecture\tSHA256\n" + "\n".join(inventory) + "\n")
     write(app / "offline.list", APT)
     write(app / "offline.py", Path(__file__).with_name("offline.py").read_bytes(), 0o755)
     return version
+
+
+def preinstall(files, index_hash):
+    # Guard the payload as well as the wrapper. Do not replace an unrelated
+    # offline repository even when a family has not finished the second step.
+    return ubuntu.platform_guard() + f"""
+root={BASE}
+if [ -e "$root" ] || [ -L "$root" ]; then
+    if [ -L "$root" ] || [ -L "$root/repo" ] || [ -L "$root/repo/Packages" ] ||
+       ! printf '%s  %s\\n' '{index_hash}' "$root/repo/Packages" | /usr/bin/sha256sum --check --status -
+    then
+        echo 'Keep the earlier offline setup. Try this build on a clean computer.' >&2
+        exit 1
+    fi
+fi
+app=/usr/lib/{PACKAGE}
+if [ ! -e "$app" ] && [ ! -L "$app" ]; then exit 0; fi
+""" + ubuntu.replacement_guard(files["release.json"])
 
 
 def build(application, runtime, output, signer):
@@ -118,6 +141,9 @@ def build(application, runtime, output, signer):
         work = Path(stage)
         version = repository(work, application, runtime, signer)
         tree = work / "app"
+        payload = tree / BASE[1:]
+        files = json.loads((payload / INVENTORY).read_text())
+        write(tree / "DEBIAN/preinst", preinstall(files, digest(payload / "repo/Packages")), 0o755)
         write(tree / f"usr/share/applications/{PACKAGE}-offline.desktop", f"""[Desktop Entry]
 Type=Application
 Name=Set up Flask and Lamp RC10.1 offline
@@ -144,7 +170,7 @@ Description: Local offline software collection for Flask and Lamp RC10.1
  without downloading the software again. Requires Ubuntu Desktop 24.04 with Firefox.
 """)
         for f in (tree, *tree.rglob("*")):
-            f.chmod(0o755 if f.is_dir() or f.name == "offline.py" else 0o644)
+            f.chmod(0o755 if f.is_dir() or f.name in ("offline.py", "preinst") else 0o644)
         dpkg(work, "dpkg-deb --root-owner-group -Zgzip -z1 --build app offline.deb")
         with output.open("xb") as dest, (work / "offline.deb").open("rb") as src:
             shutil.copyfileobj(src, dest)

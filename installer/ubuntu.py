@@ -76,12 +76,23 @@ def metadata(kit, url, version=None, image_bytes=0):
                 extracted=size, sha256=portable.checksum(kit), manifest=bootstrap.hash_bytes(raw))
 
 
+def platform_guard():
+    # Both DEBs must refuse unsupported systems before unpacking files.
+    return """#!/bin/sh
+set -eu
+case "$1" in install|upgrade) ;; *) exit 0 ;; esac
+. /etc/os-release
+if [ "$ID" != ubuntu ] || [ "$VERSION_ID" != 24.04 ] || [ "$(uname -m)" != x86_64 ]; then
+    echo 'Choose Ubuntu Desktop 24.04 for 64-bit Intel or AMD. Keep the existing installation.' >&2
+    exit 1
+fi
+"""
+
+
 def preinstall(release_hash):
     # Debian runs this before unpacking. Only read the system metadata, never
     # inspect user homes or run code from an earlier installation as root.
-    return rf"""#!/bin/sh
-set -eu
-app=/usr/lib/{PACKAGE}
+    return platform_guard() + rf"""app=/usr/lib/{PACKAGE}
 case "$1" in
     install) if [ ! -e "$app" ] && [ ! -L "$app" ]; then exit 0; fi ;;
     upgrade) ;;

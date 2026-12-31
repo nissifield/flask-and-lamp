@@ -248,6 +248,7 @@ class DesktopPackage(unittest.TestCase):
         self.assertTrue(os.access(script, os.X_OK))
         # Redirect the installed package path to a disposable directory only.
         text = script.read_text().replace("app=/usr/lib/" + ubuntu.PACKAGE, 'app="$PWD/installed"')
+        text = text.replace(". /etc/os-release", "ID=ubuntu; VERSION_ID=24.04").replace("$(uname -m)", "x86_64")
         self.assertIn('app="$PWD/installed"', text)
         installed = self.home / "installed"
 
