@@ -6,6 +6,8 @@ Give a family a single lesson pack or a collection of units. Families can inspec
 
 **Parents** can go straight to [reviewing a pack](#review-a-family-import). **Publishers** can use the commands below. These tools work with local files. They do not follow repositories, verify an author or handle payments.
 
+For optional USB sharing, see [Take free resources to another computer](free-resources.md) and the [publisher and reviewer checks](free-source-review.md). These require a separate signed catalogue and local approval.
+
 ## Prepare a pilot edition
 
 Use Python 3.10 or later. Run these commands from the project folder in the same terminal. Keep the private work folder outside Git and shared storage. Each output needs a new filename.

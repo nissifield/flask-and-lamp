@@ -26,10 +26,16 @@ EXAMPLE_HELP = ("Fictional example · Pause sharing before showing a password. I
 
 
 def perform(action, notify):
-    if action in ("new", "retry", "open", "backup", "repair", "planner", "tools", "office", "devices"):
+    if action in ("new", "retry", "open", "backup", "repair", "planner", "tools", "office", "devices", "resources"):
         demo.require(not family.restore_pending(), family.RESTORE_WARNING)
-    if action in ("tools", "office", "devices"):
+    if action in ("tools", "office", "devices", "resources"):
         manifest = family.verified_kit()
+        if action == "resources":
+            notify("Choose free resources in the separate window. You can leave the classroom blank.")
+            subprocess.run([sys.executable, "-E", "-s", "-B", str(family.ROOT / "classroom/desktop_resources.py")],
+                           cwd=family.ROOT, check=True, stdin=subprocess.DEVNULL,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return "Resource window closed. Find imported packs in Parent planner under Provider library."
         if action == "office":
             return desktop_office.open_office(notify)
         if action == "devices":
@@ -143,6 +149,10 @@ class Window(Gtk.Window):
         self.button(tools, "office", "Office files")
         panel.add(label("Find printables, prepare a review or check a saved copy. "
                         "Save downloads separately before closing. Live editing is optional."))
+        resources = Gtk.Box()
+        panel.add(resources)
+        self.button(resources, "resources", "Include free resources")
+        panel.add(label("Prepare a USB folder or bring approved packs into your parent planner."))
         panel.add(Gtk.Separator())
         panel.add(label("Fictional example", title=True))
         panel.add(label("Try an existing lesson and a marked quiz. These sample accounts, scores and plans "
@@ -219,7 +229,7 @@ class Window(Gtk.Window):
         if interrupted:
             self.status.set_text(family.RESTORE_WARNING)
             self.actions["restore"].set_sensitive(True)
-            for action in ("new", "retry", "open", "backup", "repair", "planner", "tools", "office", "devices"):
+            for action in ("new", "retry", "open", "backup", "repair", "planner", "tools", "office", "devices", "resources"):
                 self.actions[action].set_sensitive(False)
             self.actions["open"].hide()
             self.actions["retry"].hide()

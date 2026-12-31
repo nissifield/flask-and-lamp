@@ -54,7 +54,7 @@ class DesktopTest(unittest.TestCase):
         self.assertIn("restore did not finish", window.status.get_text())
         self.assertTrue(window.actions["restore"].get_sensitive())
         self.assertEqual(window.actions["restore"].get_label(), "Check backup")
-        for action in ("new", "retry", "open", "repair", "planner", "backup", "tools", "office", "devices"):
+        for action in ("new", "retry", "open", "repair", "planner", "backup", "tools", "office", "devices", "resources"):
             self.assertFalse(window.actions[action].get_sensitive())
             with self.assertRaisesRegex(ValueError, "restore did not finish"):
                 self.d.perform(action, print)
@@ -133,6 +133,16 @@ class DesktopTest(unittest.TestCase):
             d.perform("open", print)
             start.assert_called_once_with(print, existing=True, locked=True)
             session.assert_called_once_with(print, blank=False)
+
+    def test_resource_tool_is_optional_and_opens_without_family_records(self):
+        d = self.d
+        self.assertTrue(self.window.actions["resources"].is_sensitive())
+        with patch.object(d.family, "verified_kit") as check, patch.object(d.subprocess, "run") as run:
+            d.perform("resources", lambda _: None)
+            check.assert_called_once()
+            self.assertEqual(run.call_args.args[0], [sys.executable, "-E", "-s", "-B",
+                                                     str(d.family.ROOT / "classroom/desktop_resources.py")])
+        self.assertFalse(d.family.has_records())
 
     def test_recovery_actions_never_pass_credentials(self):
         d = self.d
