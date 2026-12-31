@@ -10,7 +10,8 @@ from threading import Thread
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import GLib, Gtk, Pango
+gi.require_version("Atk", "1.0")
+from gi.repository import Atk, GLib, Gtk, Pango
 
 import recovery_ui_actions as actions
 
@@ -52,7 +53,10 @@ class Window(Gtk.Window):
     def __init__(self, mode):
         super().__init__(title=TITLES[mode] + " · Flask and Lamp")
         self.mode, self.busy = mode, False
-        self.set_default_size(660, 640)
+        monitor = self.get_display().get_primary_monitor() or self.get_display().get_monitor(0)
+        bounds = monitor.get_workarea()
+        width = min(660, bounds.width - 32)
+        self.set_default_size(width, min(640, max(180, bounds.height - 90)))
         self.connect("delete-event", lambda *_: self.busy)
         self.connect("destroy", lambda *_: Gtk.main_quit() if Gtk.main_level() else None)
         scroll = Gtk.ScrolledWindow()
@@ -62,6 +66,8 @@ class Window(Gtk.Window):
         scroll.add(self.box)
         title = self.label("")
         title.set_markup("<b>FLASK AND LAMP     /     FAMILY RECOVERY</b>")
+        title.set_selectable(True)
+        title.get_accessible().set_role(Atk.Role.HEADING)
         self.label(INTRO[mode])
         self.details = self.label(summary())
         self.label(EXCLUSIONS)
@@ -72,6 +78,7 @@ class Window(Gtk.Window):
         if mode != "update":
             self.second = self.choose("Drive for recovery key and receipt" if mode == "backup" else "Recovery key folder")
             self.earlier = Gtk.CheckButton.new_with_label("Use an RC9.1 or RC9.1.1 desktop backup")
+            self.earlier.get_child().set_line_wrap(True)
             self.form.add(self.earlier)
             self.form.add(Gtk.Label(label="For checking or restoring earlier backups only. Keep the original "
                                    "backup, key and installer for recovery.", xalign=0, wrap=True, max_width_chars=58))
@@ -96,9 +103,15 @@ class Window(Gtk.Window):
         if mode == "restore":
             self.warning = self.label(actions.family.RESTORE_WARNING)
             self.warning.set_no_show_all(True)
+            self.warning.set_selectable(True)
+            self.warning.get_accessible().set_role(Atk.Role.ALERT)
         self.status = self.label("Choose the folders above to begin.")
-        self.status.set_can_focus(True)
+        self.status.set_selectable(True)
+        self.status.get_accessible().set_role(Atk.Role.STATUSBAR)
+        self.status.connect("size-allocate", self.reveal_status)
         self.buttons = Gtk.ButtonBox(spacing=6)
+        if width < 580:
+            self.buttons.set_orientation(Gtk.Orientation.VERTICAL)
         self.buttons.set_layout(Gtk.ButtonBoxStyle.END)
         self.box.pack_start(self.buttons, False, False, 0)
         if mode in ("backup", "restore"):
@@ -140,6 +153,16 @@ class Window(Gtk.Window):
         self.primary.set_sensitive(not pending)
         self.warning.set_visible(pending)
         return pending
+
+    def reveal_status(self, widget, allocation):
+        # Progress and failure text can expand after focus scrolls into view.
+        if widget.is_focus():
+            scroll = self.get_child()
+            position = widget.translate_coordinates(scroll, 0, 0)
+            if position:
+                adjustment = scroll.get_vadjustment()
+                top = adjustment.get_value() + position[1]
+                adjustment.clamp_page(top, top + allocation.height)
 
     def report(self, message):
         self.status.set_text(message)
