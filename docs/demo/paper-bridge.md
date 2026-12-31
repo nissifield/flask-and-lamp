@@ -6,9 +6,9 @@
 
 A paper bridge spans two books. A parent moves a lesson to Wednesday, finds a printable guide and tries a Good Samaritan quiz. A local simulation compares two learners’ internet rules and shows a request for more time. The flat sheet holds two pencils and the folded one holds five. A parent selects evidence for a Victorian review and a Philippine school portfolio. The final screen invites educators to contribute and links to the [project](https://github.com/nissifield/flask-and-lamp).
 
-To follow the example, extract the [full RC10 source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc10.zip) and open `docs/educator-demo.html` in a browser. Use fictional records. Confirm document requirements with your authority or school.
+To follow the example, extract the [full RC10.1 source ZIP](https://github.com/nissifield/flask-and-lamp/archive/refs/tags/family-preview-rc10.1.zip) and open `docs/educator-demo.html` in a browser. Use fictional records. Confirm document requirements with your authority or school.
 
-The video combines separate tools. The searchable print shelf, practice quiz, control simulator and side-by-side My Lamp screens use a local presentation setup. Try these screens in the [earlier standalone tour](README.md#earlier-standalone-tour). The RC10 ZIP includes the educator walkthrough. The older simulator has a separate download. The short focuses on the experiment and the educator invitation.
+The video combines separate tools. The searchable print shelf, practice quiz, control simulator and side-by-side My Lamp screens use a local presentation setup. Try these screens in the [earlier standalone tour](README.md#earlier-standalone-tour). The RC10.1 ZIP includes the educator walkthrough. The older simulator has a separate download. The short focuses on the experiment and the educator invitation.
 
 ## Full transcript
 
